@@ -818,6 +818,8 @@ app.get("/api/timeline", async (c) => {
   const tz = settings?.timezone ?? "UTC";
   const date = c.req.query("date") ?? localDateString(tz);
 
+  await ensureRoutine(db, userId);
+
   const items = await db
     .select()
     .from(s.routineItems)
@@ -945,22 +947,26 @@ async function seedStarterFor(db: DrizzleD1Database<typeof s>, userId: string, t
     }
   }
 
-  // Default daily routine timeline (the persona's morning playbook).
-  const routine: { time: string; title: string; type: string; emoji: string; meta?: object }[] = [
-    { time: "05:00", title: "Wake up", type: "wakeup", emoji: "☀️" },
-    { time: "05:05", title: "500ml water", type: "water", emoji: "💧", meta: { amountMl: 500 } },
-    { time: "05:10", title: "Coffee", type: "food", emoji: "☕" },
-    { time: "05:12", title: "Creatine (5g)", type: "supplement", emoji: "💊" },
-    { time: "05:20", title: "Banana (pre-workout)", type: "food", emoji: "🍌" },
-    { time: "05:30", title: "Workout", type: "workout", emoji: "🏋️" },
-    { time: "07:00", title: "Whey protein shake", type: "food", emoji: "🥤" },
-    { time: "08:00", title: "Breakfast", type: "food", emoji: "🍳" },
-    { time: "13:00", title: "Lunch", type: "food", emoji: "🍛" },
-    { time: "17:00", title: "Vitamin D + Fish Oil", type: "supplement", emoji: "💊" },
-    { time: "20:00", title: "Dinner", type: "food", emoji: "🍽️" },
-    { time: "22:00", title: "Sleep (8h goal)", type: "sleep", emoji: "😴" },
-  ];
-  for (const [i, r] of routine.entries()) {
+  await insertDefaultRoutine(db, userId, ts);
+}
+
+const DEFAULT_ROUTINE: { time: string; title: string; type: string; emoji: string; meta?: object }[] = [
+  { time: "05:00", title: "Wake up", type: "wakeup", emoji: "☀️" },
+  { time: "05:05", title: "500ml water", type: "water", emoji: "💧", meta: { amountMl: 500 } },
+  { time: "05:10", title: "Coffee", type: "food", emoji: "☕" },
+  { time: "05:12", title: "Creatine (5g)", type: "supplement", emoji: "💊" },
+  { time: "05:20", title: "Banana (pre-workout)", type: "food", emoji: "🍌" },
+  { time: "05:30", title: "Workout", type: "workout", emoji: "🏋️" },
+  { time: "07:00", title: "Whey protein shake", type: "food", emoji: "🥤" },
+  { time: "08:00", title: "Breakfast", type: "food", emoji: "🍳" },
+  { time: "13:00", title: "Lunch", type: "food", emoji: "🍛" },
+  { time: "17:00", title: "Vitamin D + Fish Oil", type: "supplement", emoji: "💊" },
+  { time: "20:00", title: "Dinner", type: "food", emoji: "🍽️" },
+  { time: "22:00", title: "Sleep (8h goal)", type: "sleep", emoji: "😴" },
+];
+
+async function insertDefaultRoutine(db: DrizzleD1Database<typeof s>, userId: string, ts: number) {
+  for (const [i, r] of DEFAULT_ROUTINE.entries()) {
     await db.insert(s.routineItems).values({
       id: ulid(),
       userId,
@@ -974,6 +980,16 @@ async function seedStarterFor(db: DrizzleD1Database<typeof s>, userId: string, t
       createdAt: ts,
     });
   }
+}
+
+// Backfill the routine for accounts created before the timeline existed.
+async function ensureRoutine(db: DrizzleD1Database<typeof s>, userId: string) {
+  const [existing] = await db
+    .select({ id: s.routineItems.id })
+    .from(s.routineItems)
+    .where(eq(s.routineItems.userId, userId))
+    .limit(1);
+  if (!existing) await insertDefaultRoutine(db, userId, Date.now());
 }
 
 function flatten(error: { issues: { path: (string | number)[]; message: string }[] }) {
