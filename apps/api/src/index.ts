@@ -750,6 +750,157 @@ app.post("/api/nutrition/entries", async (c) => {
   return c.json({ data: { id, ...macros } }, 201);
 });
 
+// ---- daily timeline + score ---------------------------------------------
+async function workoutBlockFor(db: DrizzleD1Database<typeof s>, userId: string, tz: string, date: string) {
+  const dow = new Date(date + "T12:00:00Z").getUTCDay();
+  const [program] = await db
+    .select()
+    .from(s.workoutPrograms)
+    .where(and(eq(s.workoutPrograms.userId, userId), eq(s.workoutPrograms.isActive, 1)));
+  let day: any = null;
+  if (program) {
+    const [d] = await db
+      .select()
+      .from(s.workoutDays)
+      .where(and(eq(s.workoutDays.programId, program.id), eq(s.workoutDays.dayOfWeek, dow)));
+    day = d ?? null;
+  }
+  if (!day) return { isRestDay: true, dayName: "Rest", exercises: [], sessionId: null, sessionCompleted: false };
+
+  const dex = await db
+    .select({ de: s.dayExercises, ex: s.exercises })
+    .from(s.dayExercises)
+    .innerJoin(s.exercises, eq(s.dayExercises.exerciseId, s.exercises.id))
+    .where(eq(s.dayExercises.dayId, day.id))
+    .orderBy(s.dayExercises.orderIndex);
+
+  // find the session that belongs to this calendar date (in the user's tz)
+  const recent = await db
+    .select()
+    .from(s.workoutSessions)
+    .where(eq(s.workoutSessions.userId, userId))
+    .orderBy(desc(s.workoutSessions.startedAt))
+    .limit(20);
+  const session = recent.find((r) => localDateString(tz, new Date(r.startedAt)) === date) ?? null;
+
+  // completed-set counts per exercise for that session
+  const doneByExercise = new Map<string, number>();
+  if (session) {
+    const logs = await db.select().from(s.exerciseLogs).where(eq(s.exerciseLogs.sessionId, session.id));
+    const logIds = logs.map((l) => l.id);
+    const sets = logIds.length
+      ? await db.select().from(s.setLogs).where(inArray(s.setLogs.exerciseLogId, logIds))
+      : [];
+    for (const st of sets) {
+      if (st.isCompleted && !st.isWarmup) doneByExercise.set(st.exerciseId, (doneByExercise.get(st.exerciseId) ?? 0) + 1);
+    }
+  }
+
+  return {
+    isRestDay: false,
+    dayName: day.name,
+    sessionId: session?.id ?? null,
+    sessionCompleted: session?.status === "completed",
+    exercises: dex.map(({ de, ex }) => ({
+      exerciseId: ex.id,
+      name: ex.name,
+      targetSets: de.targetSets,
+      targetReps: de.targetReps,
+      completedSets: doneByExercise.get(ex.id) ?? 0,
+    })),
+  };
+}
+
+app.get("/api/timeline", async (c) => {
+  const db = c.get("db");
+  const userId = c.get("userId");
+  const settings = await settingsFor(db, userId);
+  const tz = settings?.timezone ?? "UTC";
+  const date = c.req.query("date") ?? localDateString(tz);
+
+  const items = await db
+    .select()
+    .from(s.routineItems)
+    .where(and(eq(s.routineItems.userId, userId), eq(s.routineItems.isActive, 1)))
+    .orderBy(s.routineItems.orderIndex);
+  const checks = await db
+    .select()
+    .from(s.routineChecks)
+    .where(and(eq(s.routineChecks.userId, userId), eq(s.routineChecks.logDate, date)));
+  const checked = new Set(checks.filter((c2) => c2.completed).map((c2) => c2.routineItemId));
+
+  const block = await workoutBlockFor(db, userId, tz, date);
+
+  let done = 0;
+  const timeline = items.map((it) => {
+    let isDone: boolean;
+    let workout = undefined as any;
+    if (it.type === "workout") {
+      workout = block;
+      isDone = block.isRestDay ? true : block.sessionCompleted;
+    } else {
+      isDone = checked.has(it.id);
+    }
+    if (isDone) done++;
+    return {
+      id: it.id,
+      time: it.time,
+      title: it.type === "workout" && !block.isRestDay ? `${block.dayName} workout` : it.title,
+      type: it.type,
+      emoji: it.emoji,
+      meta: it.meta ? JSON.parse(it.meta) : null,
+      done: isDone,
+      workout,
+    };
+  });
+  const total = timeline.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  await db
+    .insert(s.dailyScores)
+    .values({ userId, logDate: date, done, total, pct, updatedAt: Date.now() })
+    .onConflictDoUpdate({
+      target: [s.dailyScores.userId, s.dailyScores.logDate],
+      set: { done, total, pct, updatedAt: Date.now() },
+    });
+
+  return c.json({ data: { date, score: { done, total, pct }, timeline } });
+});
+
+app.post("/api/timeline/check", async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const routineItemId = String(body.routineItemId ?? "");
+  const date = String(body.date ?? "");
+  const completed = body.completed !== false;
+  if (!routineItemId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return err(c, 422, "Validation failed");
+  const db = c.get("db");
+  const userId = c.get("userId");
+
+  // ownership
+  const [item] = await db
+    .select()
+    .from(s.routineItems)
+    .where(and(eq(s.routineItems.id, routineItemId), eq(s.routineItems.userId, userId)));
+  if (!item) return err(c, 404, "Routine item not found");
+
+  await db
+    .insert(s.routineChecks)
+    .values({ id: ulid(), userId, routineItemId, logDate: date, completed: completed ? 1 : 0, checkedAt: Date.now() })
+    .onConflictDoUpdate({
+      target: [s.routineChecks.routineItemId, s.routineChecks.logDate],
+      set: { completed: completed ? 1 : 0, checkedAt: Date.now() },
+    });
+
+  // side effects: checking a water item logs water
+  if (completed && item.type === "water" && item.meta) {
+    const meta = JSON.parse(item.meta);
+    if (meta.amountMl) {
+      await db.insert(s.waterLogs).values({ id: ulid(), userId, logDate: date, amountMl: meta.amountMl, createdAt: Date.now() });
+    }
+  }
+  return c.json({ data: { ok: true } });
+});
+
 // ---- starter seed (per new user) ----------------------------------------
 async function seedStarterFor(db: DrizzleD1Database<typeof s>, userId: string, ts: number) {
   // Create a PPL-ish week mapped to the persona's schedule using GLOBAL exercises.
@@ -792,6 +943,36 @@ async function seedStarterFor(db: DrizzleD1Database<typeof s>, userId: string, t
         restSeconds: 90,
       });
     }
+  }
+
+  // Default daily routine timeline (the persona's morning playbook).
+  const routine: { time: string; title: string; type: string; emoji: string; meta?: object }[] = [
+    { time: "05:00", title: "Wake up", type: "wakeup", emoji: "☀️" },
+    { time: "05:05", title: "500ml water", type: "water", emoji: "💧", meta: { amountMl: 500 } },
+    { time: "05:10", title: "Coffee", type: "food", emoji: "☕" },
+    { time: "05:12", title: "Creatine (5g)", type: "supplement", emoji: "💊" },
+    { time: "05:20", title: "Banana (pre-workout)", type: "food", emoji: "🍌" },
+    { time: "05:30", title: "Workout", type: "workout", emoji: "🏋️" },
+    { time: "07:00", title: "Whey protein shake", type: "food", emoji: "🥤" },
+    { time: "08:00", title: "Breakfast", type: "food", emoji: "🍳" },
+    { time: "13:00", title: "Lunch", type: "food", emoji: "🍛" },
+    { time: "17:00", title: "Vitamin D + Fish Oil", type: "supplement", emoji: "💊" },
+    { time: "20:00", title: "Dinner", type: "food", emoji: "🍽️" },
+    { time: "22:00", title: "Sleep (8h goal)", type: "sleep", emoji: "😴" },
+  ];
+  for (const [i, r] of routine.entries()) {
+    await db.insert(s.routineItems).values({
+      id: ulid(),
+      userId,
+      time: r.time,
+      title: r.title,
+      type: r.type,
+      emoji: r.emoji,
+      meta: r.meta ? JSON.stringify(r.meta) : null,
+      orderIndex: i,
+      isActive: 1,
+      createdAt: ts,
+    });
   }
 }
 

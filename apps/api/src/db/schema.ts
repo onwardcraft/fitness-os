@@ -229,6 +229,52 @@ export const waterLogs = sqliteTable(
   (t) => ({ userDateIx: index("ix_water_user_date").on(t.userId, t.logDate) }),
 );
 
+// Daily routine template: the time-ordered playbook (wake, water, supplements, meals, workout, sleep).
+export const routineItems = sqliteTable(
+  "routine_items",
+  {
+    id: id(),
+    userId: text("user_id").notNull(),
+    time: text("time").notNull(), // "HH:MM"
+    title: text("title").notNull(),
+    type: text("type").notNull(), // wakeup|water|supplement|food|workout|sleep|custom
+    emoji: text("emoji"),
+    meta: text("meta"), // JSON: {amountMl?, note?}
+    orderIndex: integer("order_index").notNull().default(0),
+    isActive: integer("is_active").notNull().default(1),
+    createdAt: now(),
+  },
+  (t) => ({ userIx: index("ix_routine_user").on(t.userId, t.orderIndex) }),
+);
+
+// Per-day check-off log for routine items.
+export const routineChecks = sqliteTable(
+  "routine_checks",
+  {
+    id: id(),
+    userId: text("user_id").notNull(),
+    routineItemId: text("routine_item_id").notNull(),
+    logDate: text("log_date").notNull(),
+    completed: integer("completed").notNull().default(1),
+    checkedAt: integer("checked_at").notNull(),
+  },
+  (t) => ({ uq: uniqueIndex("uq_routine_check").on(t.routineItemId, t.logDate) }),
+);
+
+// Daily score snapshot (computed at night / on demand).
+export const dailyScores = sqliteTable(
+  "daily_scores",
+  {
+    userId: text("user_id").notNull(),
+    logDate: text("log_date").notNull(),
+    done: integer("done").notNull().default(0),
+    total: integer("total").notNull().default(0),
+    pct: integer("pct").notNull().default(0),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => ({ pk: primaryKey({ columns: [t.userId, t.logDate] }) }),
+);
+
 export const weightLogs = sqliteTable(
   "weight_logs",
   {
