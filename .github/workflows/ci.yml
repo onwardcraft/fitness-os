@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Typecheck core
+        run: npm run typecheck -w @fitness-os/core --if-present
+      - name: Generate D1 migration (drift check)
+        working-directory: apps/api
+        run: npx drizzle-kit generate && git diff --exit-code migrations || (echo "Schema changed without committed migration" && exit 1)
+      - name: Build API (dry run)
+        working-directory: apps/api
+        run: npx wrangler deploy --dry-run --outdir=dist
+      - name: Export web app
+        working-directory: apps/app
+        run: npx expo export --platform web
