@@ -3,12 +3,16 @@ import { api } from "./api";
 import { saveToken, loadToken, clearToken } from "./storage";
 
 type User = { id: string; name: string; email: string };
+type Settings = { onboardingDone?: number } & Record<string, any>;
 type AuthState = {
   user: User | null;
+  settings: Settings | null;
+  needsOnboarding: boolean;
   loading: boolean;
   signup: (name: string, email: string, password: string, confirmPassword: string) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  refresh: () => Promise<void>;
 };
 
 const Ctx = createContext<AuthState>(null as any);
@@ -16,15 +20,21 @@ export const useAuth = () => useContext(Ctx);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
+
+  async function loadMe(token?: string) {
+    const me = await api<{ user: User; settings: Settings }>("/api/me", token ? { token } : {});
+    setUser(me.user);
+    setSettings(me.settings ?? null);
+  }
 
   useEffect(() => {
     (async () => {
       const token = await loadToken();
       if (token) {
         try {
-          const me = await api<{ user: User }>("/api/me", { token });
-          setUser(me.user);
+          await loadMe(token);
         } catch {
           await clearToken();
         }
@@ -39,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       body: { name, email, password, confirmPassword },
     });
     await saveToken(res.token);
-    setUser(res.user);
+    await loadMe(res.token);
   }
 
   async function login(email: string, password: string) {
@@ -48,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       body: { email, password },
     });
     await saveToken(res.token);
-    setUser(res.user);
+    await loadMe(res.token);
   }
 
   async function logout() {
@@ -57,7 +67,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {}
     await clearToken();
     setUser(null);
+    setSettings(null);
   }
 
-  return <Ctx.Provider value={{ user, loading, signup, login, logout }}>{children}</Ctx.Provider>;
+  const needsOnboarding = !!user && !!settings && !settings.onboardingDone;
+
+  return (
+    <Ctx.Provider value={{ user, settings, needsOnboarding, loading, signup, login, logout, refresh: () => loadMe() }}>
+      {children}
+    </Ctx.Provider>
+  );
 }

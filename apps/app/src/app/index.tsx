@@ -5,7 +5,7 @@ import { useAuth } from "../lib/auth";
 import { c } from "../lib/theme";
 
 export default function Index() {
-  const { user, loading } = useAuth();
+  const { user, needsOnboarding, loading } = useAuth();
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: c.bg }}>
@@ -13,5 +13,7 @@ export default function Index() {
       </View>
     );
   }
-  return <Redirect href={user ? "/today" : "/login"} />;
+  if (!user) return <Redirect href="/login" />;
+  if (needsOnboarding) return <Redirect href="/onboarding" />;
+  return <Redirect href="/today" />;
 }

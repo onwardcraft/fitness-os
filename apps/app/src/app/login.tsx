@@ -17,7 +17,7 @@ export default function Login() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Redirect href="/today" />;
+  if (user) return <Redirect href="/" />;
 
   function validate(): Record<string, string> {
     const e: Record<string, string> = {};
@@ -42,7 +42,7 @@ export default function Login() {
     try {
       if (mode === "signup") await signup(name.trim(), email.trim(), password, confirm);
       else await login(email.trim(), password);
-      router.replace("/today");
+      router.replace("/");
     } catch (e) {
       if (e instanceof ApiError && e.fields) {
         setFieldErrors(friendlyFields(e.fields));

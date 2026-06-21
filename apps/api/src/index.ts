@@ -20,6 +20,7 @@ import {
   localDayOfWeek,
   WEEKDAY_NAMES,
   scaleMacros,
+  suggestTargets,
   type SessionExercise,
   type TodayPayload,
   type TodayExercise,
@@ -901,6 +902,155 @@ app.post("/api/timeline/check", async (c) => {
     }
   }
   return c.json({ data: { ok: true } });
+});
+
+// ---- onboarding: plan generation + apply --------------------------------
+type DayTpl = { name: string; dow: number; ex: [string, number, number][] };
+type WorkoutTpl = { key: string; name: string; daysPerWeek: number; summary: string; days: DayTpl[] };
+
+const WORKOUT_TEMPLATES: WorkoutTpl[] = [
+  {
+    key: "full_body_3",
+    name: "Full Body",
+    daysPerWeek: 3,
+    summary: "3 days/week — best for beginners or busy weeks. Mon/Wed/Fri.",
+    days: [
+      { name: "Full Body A", dow: 1, ex: [["Back Squat", 3, 8], ["Bench Press", 3, 8], ["Barbell Row", 3, 8], ["Overhead Press", 3, 10], ["Plank", 3, 1]] },
+      { name: "Full Body B", dow: 3, ex: [["Deadlift", 3, 5], ["Overhead Press", 3, 8], ["Lat Pulldown", 3, 10], ["Leg Press", 3, 12], ["Barbell Curl", 3, 12]] },
+      { name: "Full Body C", dow: 5, ex: [["Back Squat", 3, 8], ["Incline Dumbbell Press", 3, 10], ["Pull Up", 3, 8], ["Romanian Deadlift", 3, 10], ["Standing Calf Raise", 3, 15]] },
+    ],
+  },
+  {
+    key: "upper_lower_4",
+    name: "Upper / Lower",
+    daysPerWeek: 4,
+    summary: "4 days/week — great balance of volume and recovery. Mon/Tue/Thu/Fri.",
+    days: [
+      { name: "Upper A", dow: 1, ex: [["Bench Press", 4, 8], ["Barbell Row", 4, 8], ["Overhead Press", 3, 10], ["Lat Pulldown", 3, 12], ["Barbell Curl", 3, 12], ["Triceps Pushdown", 3, 12]] },
+      { name: "Lower A", dow: 2, ex: [["Back Squat", 4, 8], ["Romanian Deadlift", 3, 10], ["Leg Press", 3, 12], ["Leg Curl", 3, 12], ["Standing Calf Raise", 4, 15]] },
+      { name: "Upper B", dow: 4, ex: [["Incline Dumbbell Press", 4, 10], ["Pull Up", 4, 8], ["Dumbbell Shoulder Press", 3, 10], ["Face Pull", 3, 15], ["Dip", 3, 10]] },
+      { name: "Lower B", dow: 5, ex: [["Deadlift", 3, 5], ["Back Squat", 3, 10], ["Leg Press", 3, 15], ["Standing Calf Raise", 4, 15], ["Hanging Leg Raise", 3, 15]] },
+    ],
+  },
+  {
+    key: "ppl_5",
+    name: "Push / Pull / Legs",
+    daysPerWeek: 5,
+    summary: "5–6 days/week — highest volume, for intermediate+ lifters. PPL + Upper + Legs.",
+    days: [
+      { name: "Push", dow: 1, ex: [["Bench Press", 4, 8], ["Overhead Press", 3, 8], ["Incline Dumbbell Press", 3, 10], ["Triceps Pushdown", 3, 12]] },
+      { name: "Pull", dow: 2, ex: [["Deadlift", 3, 5], ["Pull Up", 3, 8], ["Barbell Row", 3, 8], ["Barbell Curl", 3, 12]] },
+      { name: "Legs", dow: 3, ex: [["Back Squat", 4, 8], ["Romanian Deadlift", 3, 10], ["Leg Press", 3, 12], ["Standing Calf Raise", 4, 15]] },
+      { name: "Upper", dow: 5, ex: [["Bench Press", 3, 8], ["Barbell Row", 3, 8], ["Overhead Press", 3, 10], ["Lat Pulldown", 3, 12]] },
+      { name: "Legs + Abs", dow: 6, ex: [["Back Squat", 4, 8], ["Leg Press", 3, 12], ["Standing Calf Raise", 4, 15], ["Hanging Leg Raise", 3, 15]] },
+    ],
+  },
+];
+
+function dietOptions(profile: any) {
+  const base = suggestTargets({
+    weightKg: profile.weightKg ?? 75,
+    heightCm: profile.heightCm ?? 175,
+    age: profile.age ?? 25,
+    gender: profile.gender ?? "male",
+    activityLevel: profile.activityLevel ?? "moderate",
+    goal: profile.goal ?? "recomp",
+  });
+  const w = profile.weightKg ?? 75;
+  const highP = Math.round(w * 2.4);
+  const hpFat = Math.round((base.calories * 0.2) / 9);
+  const hpCarb = Math.max(0, Math.round((base.calories - highP * 4 - hpFat * 9) / 4));
+  const lcCarb = Math.round(base.carbsG * 0.6);
+  const lcFat = Math.round(base.fatG * 1.3);
+  const lcCal = base.proteinG * 4 + lcCarb * 4 + lcFat * 9;
+  return [
+    { key: "balanced", name: "Balanced", desc: "Even macro split — easy to stick to.", calories: base.calories, proteinG: base.proteinG, carbsG: base.carbsG, fatG: base.fatG },
+    { key: "high_protein", name: "High protein", desc: "~2.4g/kg protein — best for muscle + fat loss.", calories: base.calories, proteinG: highP, carbsG: hpCarb, fatG: hpFat },
+    { key: "lower_carb", name: "Lower carb", desc: "Fewer carbs, more fat — good if carbs make you sluggish.", calories: lcCal, proteinG: base.proteinG, carbsG: lcCarb, fatG: lcFat },
+  ];
+}
+
+app.post("/api/onboarding/plan", async (c) => {
+  const profile = await c.req.json().catch(() => ({}));
+  const days = Number(profile.daysPerWeek ?? 5);
+  const recoWorkout = days <= 3 ? "full_body_3" : days === 4 ? "upper_lower_4" : "ppl_5";
+  const recoDiet = profile.goal === "lose_fat" || profile.goal === "recomp" ? "high_protein" : "balanced";
+  return c.json({
+    data: {
+      targets: suggestTargets({
+        weightKg: profile.weightKg ?? 75,
+        heightCm: profile.heightCm ?? 175,
+        age: profile.age ?? 25,
+        gender: profile.gender ?? "male",
+        activityLevel: profile.activityLevel ?? "moderate",
+        goal: profile.goal ?? "recomp",
+      }),
+      workoutOptions: WORKOUT_TEMPLATES.map((t) => ({
+        key: t.key,
+        name: t.name,
+        daysPerWeek: t.daysPerWeek,
+        summary: t.summary,
+        recommended: t.key === recoWorkout,
+      })),
+      dietOptions: dietOptions(profile).map((d) => ({ ...d, recommended: d.key === recoDiet })),
+    },
+  });
+});
+
+app.post("/api/onboarding/apply", async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const profile = body.profile ?? {};
+  const db = c.get("db");
+  const userId = c.get("userId");
+  const ts = Date.now();
+
+  const tpl = WORKOUT_TEMPLATES.find((t) => t.key === body.workoutKey) ?? WORKOUT_TEMPLATES[2];
+  const diet = dietOptions(profile).find((d) => d.key === body.dietKey) ?? dietOptions(profile)[0];
+
+  // settings + targets
+  await db
+    .update(s.userSettings)
+    .set({
+      age: profile.age ?? null,
+      gender: profile.gender ?? null,
+      heightCm: profile.heightCm ?? null,
+      activityLevel: profile.activityLevel ?? null,
+      experience: profile.experience ?? null,
+      fitnessGoal: profile.goal ?? null,
+      targetWeightKg: profile.targetWeightKg ?? null,
+      targetCalories: diet.calories,
+      targetProteinG: diet.proteinG,
+      targetCarbsG: diet.carbsG,
+      targetFatG: diet.fatG,
+      onboardingDone: 1,
+      updatedAt: ts,
+    })
+    .where(eq(s.userSettings.userId, userId));
+
+  if (profile.weightKg) {
+    await db
+      .insert(s.weightLogs)
+      .values({ id: ulid(), userId, logDate: localDateString(profile.timezone ?? "UTC"), weightKg: profile.weightKg, createdAt: ts })
+      .onConflictDoUpdate({ target: [s.weightLogs.userId, s.weightLogs.logDate], set: { weightKg: profile.weightKg } });
+  }
+
+  // archive existing programs, create the chosen one
+  await db.update(s.workoutPrograms).set({ isActive: 0, isArchived: 1 }).where(eq(s.workoutPrograms.userId, userId));
+  const globals = await db.select().from(s.exercises).where(sql`${s.exercises.userId} IS NULL`);
+  const byName = new Map(globals.map((g) => [g.name, g.id]));
+  const programId = ulid();
+  await db.insert(s.workoutPrograms).values({ id: programId, userId, name: tpl.name, description: tpl.summary, isActive: 1, isArchived: 0, createdAt: ts });
+  for (const [di, day] of tpl.days.entries()) {
+    const dayId = ulid();
+    await db.insert(s.workoutDays).values({ id: dayId, programId, userId, name: day.name, dayOfWeek: day.dow, orderIndex: di, createdAt: ts });
+    for (const [oi, [exName, sets, reps]] of day.ex.entries()) {
+      const exId = byName.get(exName);
+      if (!exId) continue;
+      await db.insert(s.dayExercises).values({ id: ulid(), dayId, exerciseId: exId, userId, orderIndex: oi, targetSets: sets, targetReps: reps, restSeconds: 90 });
+    }
+  }
+  await ensureRoutine(db, userId);
+  return c.json({ data: { ok: true, program: tpl.name, targets: diet } });
 });
 
 // ---- starter seed (per new user) ----------------------------------------
