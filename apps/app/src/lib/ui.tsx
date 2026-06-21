@@ -31,6 +31,8 @@ export function Button({
 }) {
   const bg = variant === "primary" ? c.primary : variant === "green" ? c.green : "transparent";
   const border = variant === "ghost" ? c.border : "transparent";
+  // Dark text on bright fills (premium + AA contrast); light text on ghost.
+  const fg = variant === "ghost" ? c.text : c.primaryText;
   return (
     <Pressable
       onPress={disabled ? undefined : onPress}
@@ -39,7 +41,7 @@ export function Button({
         { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
       ]}
     >
-      <Text style={[styles.btnText, { color: variant === "ghost" ? c.text : "#fff" }]}>{title}</Text>
+      <Text style={[styles.btnText, { color: fg }]}>{title}</Text>
     </Pressable>
   );
 }

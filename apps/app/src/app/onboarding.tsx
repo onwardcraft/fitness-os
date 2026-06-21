@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   coachBubble: { backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderTopLeftRadius: 2 },
   userBubble: { backgroundColor: c.primary, borderTopRightRadius: 2 },
   coachText: { color: c.text, fontSize: 15, lineHeight: 21 },
-  userText: { color: "#fff", fontSize: 15, fontWeight: "600" },
+  userText: { color: c.primaryText, fontSize: 15, fontWeight: "600" },
   dock: { padding: sp.lg, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.bg },
   numInput: { backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, paddingHorizontal: sp.md, paddingVertical: sp.md, color: c.text, width: 130, fontSize: 16 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: sp.sm },

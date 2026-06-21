@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, paddingVertical: sp.sm, alignItems: "center", borderRadius: radius.sm },
   tabOn: { backgroundColor: c.primary },
   tabText: { color: c.muted, fontWeight: "700" },
-  tabTextOn: { color: "#fff" },
+  tabTextOn: { color: c.primaryText },
   label: { color: c.muted, marginBottom: sp.xs, fontSize: 13, fontWeight: "600" },
   input: {
     backgroundColor: c.bg,
