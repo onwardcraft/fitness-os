@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fitness OS — App Pages (Glass + Volt)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --volt:#36E27E; --volt2:#19D3B0; --amber:#FF9F45; --violet:#A78BFA; --sky:#56C7FF; --rose:#FF6B86;
+    --text:#EAF2F0; --muted:#9CB0B7; --faint:#64757d;
+    --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.09); --line:rgba(255,255,255,.12);
+    --onVolt:#04130b; --fd:'Sora'; --fb:'Inter';
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#06090f;color:var(--text);font-family:var(--fb),system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  header.top{position:sticky;top:0;z-index:30;background:rgba(6,9,15,.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08);padding:16px 22px}
+  header.top h1{font-family:var(--fd);font-size:19px;font-weight:800}
+  header.top p{color:var(--muted);font-size:13px;margin-top:3px;max-width:760px}
+  .badge-dir{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;color:var(--onVolt);background:var(--volt);padding:3px 10px;border-radius:999px}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 20px 90px;display:flex;flex-wrap:wrap;gap:26px;justify-content:center}
+  .frame{flex:0 0 auto}
+  .frame .cap{font-size:12px;color:var(--muted);margin:0 0 8px 6px;font-weight:600}
+
+  /* phone */
+  .phone{width:330px;height:716px;border-radius:44px;border:10px solid #02040a;background:#0a0f1a;
+    box-shadow:0 30px 70px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.04);overflow:hidden;position:relative}
+  .inner{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;
+    background:
+      radial-gradient(80% 50% at 8% -5%, rgba(54,226,126,.20) 0%, transparent 55%),
+      radial-gradient(80% 55% at 100% 28%, rgba(25,211,176,.16) 0%, transparent 55%),
+      radial-gradient(90% 60% at 50% 110%, rgba(167,139,250,.14) 0%, transparent 60%),
+      #0a0f1a;}
+  .sb{display:flex;justify-content:space-between;align-items:center;padding:13px 24px 2px;font-size:12px;font-weight:700}
+  .sb .r{letter-spacing:1px}
+  .scr{flex:1;overflow:hidden;padding:6px 16px 0}
+  .scr.noscroll{overflow:hidden}
+
+  /* glass primitives */
+  .glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);
+    border:1px solid var(--line);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.18)}
+  h1.title{font-family:var(--fd);font-weight:800;font-size:23px;letter-spacing:-.4px}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .muted{color:var(--muted)}
+  .cta{display:block;text-align:center;font-family:var(--fd);font-weight:800;font-size:15px;color:var(--onVolt);
+    background:linear-gradient(180deg,var(--volt),var(--volt2));border-radius:16px;padding:15px;
+    box-shadow:0 8px 22px rgba(54,226,126,.32), inset 0 1px 0 rgba(255,255,255,.4)}
+  .cta.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--text);
+    background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 15px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--volt);
+    background:rgba(54,226,126,.12);border:1px solid rgba(54,226,126,.3);border-radius:999px;padding:6px 12px}
+
+  /* tab bar */
+  .tabs{margin-top:auto;display:flex;justify-content:space-around;padding:10px 6px 18px;border-top:1px solid rgba(255,255,255,.08);
+    background:rgba(10,15,26,.6);backdrop-filter:blur(16px)}
+  .tab{font-size:10px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600}
+  .tab .ic{font-size:17px;opacity:.8}
+  .tab.active{color:var(--volt)} .tab.active .ic{opacity:1}
+
+  /* score */
+  .ring{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(from -90deg,var(--volt),var(--volt2) 58%,rgba(255,255,255,.08) 0);box-shadow:0 0 22px rgba(54,226,126,.25)}
+  .ring i{width:62px;height:62px;border-radius:50%;background:#0c1422;display:grid;place-items:center;font-family:var(--fd);font-weight:800;font-style:normal;color:var(--volt);font-size:17px}
+  .bignum{font-family:var(--fd);font-weight:800;font-size:40px;letter-spacing:-1px;line-height:1}
+  .bignum small{font-size:18px;color:var(--muted);font-weight:700}
+
+  /* timeline */
+  .tl{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .tli{display:flex;gap:10px}
+  .rail{width:38px;display:flex;flex-direction:column;align-items:center;padding-top:14px}
+  .rail .t{font-size:10.5px;font-weight:700;color:var(--muted)}
+  .rail .d{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18);margin-top:6px}
+  .tli.done .rail .d{background:var(--volt);box-shadow:0 0 10px rgba(54,226,126,.6)}
+  .tlc{flex:1;display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:18px}
+  .tlc .e{font-size:19px}
+  .tlc .nm{flex:1;font-weight:700;font-size:14px}
+  .tli.done .nm{color:var(--muted);text-decoration:line-through}
+  .tlc .s{font-size:11px;color:var(--muted)}
+  .ck{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--muted);font-size:13px}
+  .tli.done .ck{background:var(--volt);color:var(--onVolt);border-color:var(--volt)}
+  .chev{color:var(--muted);font-size:22px}
+
+  /* set grid */
+  .gh,.sr{display:grid;grid-template-columns:26px 1fr 1fr 38px;gap:8px;align-items:center}
+  .gh{margin:14px 0 6px}.gh span{font-size:10.5px;color:var(--muted);font-weight:700;text-align:center}
+  .sr{padding:6px 0}.sr .ix{text-align:center;color:var(--muted);font-weight:700;font-size:13px}
+  .cell{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:8px 0;text-align:center;font-weight:600;font-size:15px}
+  .sck{width:36px;height:32px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-weight:800}
+  .sr.done .sck{background:var(--volt);color:var(--onVolt);border-color:var(--volt)}
+
+  /* macro rings */
+  .mrow{display:flex;gap:10px;margin-top:14px}
+  .mring{flex:1;border-radius:18px;padding:12px 8px;text-align:center}
+  .mr{width:54px;height:54px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center}
+  .mr i{width:40px;height:40px;border-radius:50%;background:#0c1422;display:grid;place-items:center;font-weight:800;font-size:12px;font-style:normal}
+  .ml{font-size:11px;color:var(--muted);font-weight:600}
+
+  /* coach bubbles */
+  .bbl{max-width:84%;padding:12px 14px;border-radius:18px;font-size:14px;line-height:1.45;margin-bottom:9px}
+  .bbl.coach{border-top-left-radius:4px}
+  .bbl.me{margin-left:auto;border-top-right-radius:4px;background:linear-gradient(180deg,var(--volt),var(--volt2));color:var(--onVolt);font-weight:600}
+
+  /* select cards */
+  .sel{padding:14px;border-radius:18px;margin-bottom:9px;position:relative;border:1px solid var(--line)}
+  .sel.on{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt),0 0 22px rgba(54,226,126,.15)}
+  .sel .h{font-family:var(--fd);font-weight:700;font-size:15px}
+  .sel .d{font-size:12px;color:var(--muted);margin-top:3px}
+  .rec{position:absolute;top:12px;right:12px;font-size:10px;font-weight:800;color:var(--volt);border:1px solid var(--volt);border-radius:999px;padding:2px 8px}
+
+  /* stat tiles */
+  .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:14px}
+  .tile{padding:13px 10px;border-radius:16px;text-align:center}
+  .tile .v{font-family:var(--fd);font-weight:800;font-size:20px}
+  .tile .l{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .seg{display:flex;background:var(--glass2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:14px}
+  .seg b{flex:1;text-align:center;font-size:13px;font-weight:700;padding:7px;border-radius:9px;color:var(--muted)}
+  .seg b.on{background:var(--volt);color:var(--onVolt)}
+
+  /* welcome */
+  .logo{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;font-size:36px;
+    background:linear-gradient(160deg,rgba(54,226,126,.25),rgba(167,139,250,.18));border:1px solid var(--line);box-shadow:0 0 40px rgba(54,226,126,.25)}
+  .stars{color:var(--amber);font-size:13px;letter-spacing:2px}
+
+  /* celebration / share */
+  .confetti{position:absolute;inset:0;pointer-events:none}
+  .confetti i{position:absolute;width:8px;height:8px;border-radius:2px;opacity:.9}
+  .sharecard{border-radius:22px;padding:20px;background:
+    radial-gradient(120% 80% at 0 0,rgba(54,226,126,.35),transparent 55%),
+    radial-gradient(120% 80% at 100% 100%,rgba(167,139,250,.3),transparent 55%),#0b1320;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>💪 Fitness OS — App Pages</h1>
+  <p>The core screens designed in the chosen direction. Same content as the real app, production-intent visuals.</p>
+  <span class="badge-dir">Chosen style: Liquid Glass × Volt emerald × gamified celebration</span>
+</header>
+<div class="wrap">
+
+  <!-- 1 WELCOME -->
+  <div class="frame"><p class="cap">1 · Welcome</p>
+  <div class="phone"><div class="inner">
+    <div class="sb"><span>9:41</span><span class="r">●●●● 5G ▮</span></div>
+    <div class="scr noscroll" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px">
+      <div class="logo">💪</div>
+      <h1 class="title" style="margin-top:26px;font-size:30px;line-height:1.1">Run your day.<br>Win your body.</h1>
+      <p class="sub" style="margin-top:14px;max-width:250px">Your daily fitness OS — workouts, nutrition, habits & an AI coach, all in one place.</p>
+      <div class="stars" style="margin-top:22px">★★★★★ &nbsp;<span class="muted" style="font-size:12px">Loved by 150k+ lifters</span></div>
+      <div style="flex:1"></div>
+      <a class="cta" style="width:100%">Get Started</a>
+      <a class="cta ghost" style="width:100%;margin-top:10px">I already have an account</a>
+    </div>
+  </div></div></div>
+
+  <!-- 2 ONBOARDING COACH -->
+  <div class="frame"><p class="cap">2 · Onboarding — AI Coach</p>
+  <div class="phone"><div class="inner">
+    <div class="sb"><span>9:41</span><span class="r">●●●● 5G ▮</span></div>
+    <div class="scr" style="padding-top:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <span class="muted" style="font-size:13px;font-weight:700">Build your plan</span><span class="muted" style="font-size:13px;font-weight:700">3 / 8</span>
+      </div>
+      <div style="height:5px;background:var(--glass2);border-radius:9px;overflow:hidden;margin-bottom:18px"><div style="width:37%;height:100%;background:linear-gradient(90deg,var(--volt),var(--volt2))"></div></div>
+      <div class="bbl coach glass">Hey Ritik 👋 I'm your coach. Let's dial in your training.</div>
+      <div class="bbl coach glass">How many days a week can you realistically train?</div>
+      <div class="bbl me">4 days</div>
+      <div class="bbl coach glass">Nice — Upper/Lower will fit that perfectly. And how long have you been lifting?</div>
+    </div>
+    <div style="padding:14px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:8px;flex-wrap:wrap">
+      <span class="chip">&lt; 6 months</span><span class="chip">6–12 mo</span><span class="chip">1–2 yrs</span><span class="chip">2+ yrs</span>
+    </div>
+  </div></div></div>
+
+  <!-- 3 PLAN SELECT -->
+  <div class="frame"><p class="cap">3 · Onboarding — Choose your plan</p>
+  <div class="phone"><div class="inner">
+    <div class="sb"><span>9:41</span><span class="r">●●●● 5G ▮</span></div>
+    <div class="scr">
+      <h1 class="title">Your plan</h1><p class="sub">TDEE ~2,710 kcal. I've pre-picked the best fit.</p>
+      <p class="muted" style="font-size:12px;font-weight:700;margin:14px 0 8px">WORKOUT SPLIT</p>
+      <div class="sel glass">Full Body<div class="d">3 days · beginners / busy weeks</div></div>
+      <div class="sel glass on">Upper / Lower<span class="rec">PICKED</span><div class="d">4 days · best balance for you</div></div>
+      <p class="muted" style="font-size:12px;font-weight:700;margin:14px 0 8px">NUTRITION</p>
+      <div class="sel glass on">High protein<span class="rec">PICKED</span><div class="d">2,302 kcal · 180P / 281C / 51F</div></div>
+      <div class="sel glass">Balanced<div class="d">2,302 kcal · 150P / 282C / 64F</div></div>
+    </div>
+    <div style="padding:14px 16px"><a class="cta">✨ Create my plan</a></div>
+  </div></div></div>
+
+  <!-- 4 TODAY -->
+  <div class="frame"><p class="cap">4 · Today / Daily Timeline ★ signature</p>
+  <div class="phone"><div class="inner">
+    <div class="sb"><span>9:41</span><span class="r">●●●● 5G ▮</span></div>
+    <div class="scr">
+      <h1 class="title">Good morning, Ritik</h1><p class="sub">Mon 22 · Push day</p>
+      <div class="glass" style="margin-top:14px;padding:16px;display:flex;align-items:center;justify-content:space-between">
+        <div><div class="muted" style="font-size:12px;font-weight:600">Today's score</div>
+          <div class="bignum" style="margin-top:4px">7<small> / 12</small></div>
+          <div style="font-size:12px;margin-top:5px">Solid day 💪 Finish strong.</div></div>
+        <div class="ring"><i>58%</i></div>
+      </div>
+      <div class="tl">
+        <div class="tli done"><div class="rail"><span class="t">05:00</span><span class="d"></span></div><div class="tlc glass"><span class="e">☀️</span><span class="nm">Wake up</span><span class="ck">✓</span></div></div>
+        <div class="tli done"><div class="rail"><span class="t">05:05</span><span class="d"></span></div><div class="tlc glass"><span class="e">💧</span><span class="nm">500ml water</span><span class="ck">✓</span></div></div>
+        <div class="tli done"><div class="rail"><span class="t">05:12</span><span class="d"></span></div><div class="tlc glass"><span class="e">💊</span><span class="nm">Creatine (5g)</span><span class="ck">✓</span></div></div>
+        <div class="tli"><div class="rail"><span class="t">05:30</span><span class="d" style="background:var(--volt)"></span></div><div class="tlc glass"><span class="e">🏋️</span><div style="flex:1"><div class="nm">Push workout</div><div class="s">Bench 3/4 · OHP 0/3 sets</div></div><span class="chev">›</span></div></div>
+        <div class="tli"><div class="rail"><span class="t">08:00</span><span class="d"></span></div><div class="tlc glass"><span class="e">🍳</span><span class="nm">Breakfast</span><span class="ck">✓</span></div></div>
+      </div>
+    </div>
+    <div class="tabs"><div class="tab active"><span class="ic">◉</span>Today</div><div class="tab"><span class="ic">🏋</span>Train</div><div class="tab"><span class="ic">🍽</span>Nutrition</div><div class="tab"><span class="ic">📈</span>Progress</div><div class="tab"><span class="ic">✦</span>Coach</div></div>
+  </div></div></div>
+
+  <!-- 5 WORKOUT -->
+  <div class="frame"><p class="cap">5 · Workout Logger</p>
+  <div class="phone"><div class="inner">
+    <div class="sb"><span>9:41</span><span class="r">●●●● 5G ▮</span></div>
+    <div class="scr">
+      <h1 class="title">Push</h1><p class="sub">5 exercises · 66 min · tap ✓ to complete a set</p>
+      <div class="glass" style="margin-top:16px;padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-family:var(--fd);font-weight:800;font-size:17px">Bench Press</div><div class="muted" style="font-size:12px;margin-top:2px">Target 4 × 8 · est 1RM 52kg</div></div>
+          <span class="chip" style="padding:6px 11px">⇄</span>
+        </div>
+        <div class="gh"><span>Set</span><span>kg</span><span>reps</span><span>✓</span></div>
+        <div class="sr done"><div class="ix">1</div><div class="cell">40</div><div class="cell">8</div><div class="sck">✓</div></div>
+        <div class="sr done"><div class="ix">2</div><div class="cell">40</div><div class="cell">8</div><div class="sck">✓</div></div>
+        <div class="sr done"><div class="ix">3</div><div class="cell">42.5</div><div class="cell">8</div><div class="sck">✓</div></div>
+        <div class="sr"><div class="ix">4</div><div class="cell">42.5</div><div class="cell">—</div><div class="sck">✓</div></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><span class="pill">⏱ Rest 1:30</span></div>
+        <div style="font-size:12px;color:var(--amber);font-weight:600;margin-top:10px">💡 Hit 40kg×8 twice — try 42.5kg next session</div>
+      </div>
+    </div>
+    <div style="padding:14px 16px"><a class="cta">✅ Finish workout</a></div>
+  </div></div></div>
+
+  <!-- 6 NUTRITION -->
+  <div class="frame"><p class="cap">6 · Nutrition</p>
+  <div class="phone"><div class="inner">
+    <div class="sb"><span>9:41</span><span class="r">●●●● 5G ▮</span></div>
+    <div class="scr">
+      <h1 class="title">Nutrition</h1><p class="sub">1,450 / 2,302 kcal · 850 to go</p>
+      <div class="mrow">
+        <div class="mring glass"><div class="mr" style="background:conic-gradient(var(--volt) 63%,rgba(255,255,255,.08) 0)"><i style="color:var(--volt)">63%</i></div><div class="ml">Calories</div></div>
+        <div class="mring glass"><div class="mr" style="background:conic-gradient(var(--sky) 75%,rgba(255,255,255,.08) 0)"><i style="color:var(--sky)">135g</i></div><div class="ml">Protein</div></div>
+        <div class="mring glass"><div class="mr" style="background:conic-gradient(var(--amber) 48%,rgba(255,255,255,.08) 0)"><i style="color:var(--amber)">48%</i></div><div class="ml">Carbs</div></div>
+        <div class="mring glass"><div class="mr" style="background:conic-gradient(var(--violet) 40%,rgba(255,255,255,.08) 0)"><i style="color:var(--violet)">40%</i></div><div class="ml">Fat</div></div>
+      </div>
+      <div class="glass" style="margin-top:14px;padding:8px 12px;display:flex;align-items:center;gap:8px"><span class="muted">🔍</span><span class="muted" style="font-size:14px">Search foods…</span></div>
+      <p class="muted" style="font-size:12px;font-weight:700;margin:16px 0 8px">RECENT</p>
+      <div class="glass" style="padding:12px 14px;display:flex;align-items:center;margin-bottom:8px"><div style="flex:1"><div style="font-weight:700;font-size:14px">Chicken Breast</div><div class="muted" style="font-size:11px">165 kcal · 31P / 100g</div></div><span class="pill">+ add</span></div>
+      <div class="glass" style="padding:12px 14px;display:flex;align-items:center"><div style="flex:1"><div style="font-weight:700;font-size:14px">Whey Protein</div><div class="muted" style="font-size:11px">120 kcal · 24P / scoop</div></div><span class="pill">+ add</span></div>
+    </div>
+    <div class="tabs"><div class="tab"><span class="ic">◉</span>Today</div><div class="tab"><span class="ic">🏋</span>Train</div><div class="tab active"><span class="ic">🍽</span>Nutrition</div><div class="tab"><span class="ic">📈</span>Progress</div><div class="tab"><span class="ic">✦</span>Coach</div></div>
+  </div></div></div>
+
+  <!-- 7 PROGRESS -->
+  <div class="frame"><p class="cap">7 · Progress</p>
+  <div class="phone"><div class="inner">
+    <div class="sb"><span>9:41</span><span class="r">●●●● 5G ▮</span></div>
+    <div class="scr">
+      <h1 class="title">Progress</h1>
+      <div class="seg"><b class="on">Activity</b><b>Body</b></div>
+      <div class="tiles">
+        <div class="tile glass"><div class="v">14</div><div class="l">Workouts</div></div>
+        <div class="tile glass"><div class="v">17h</div><div class="l">In the gym</div></div>
+        <div class="tile glass"><div class="v">48k</div><div class="l">kg lifted</div></div>
+      </div>
+      <div class="glass" style="margin-top:14px;padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:var(--fd);font-weight:700">Back Squat</div><div><span class="bignum" style="font-size:26px">110</span><span class="muted" style="font-size:12px"> kg max</span></div></div>
+        <svg viewBox="0 0 300 110" style="width:100%;height:96px;margin-top:8px">
+          <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#36E27E" stop-opacity=".35"/><stop offset="1" stop-color="#36E27E" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0,95 L45,86 L90,80 L135,66 L180,54 L225,30 L270,18 L300,20 L300,110 L0,110 Z" fill="url(#g)"/>
+          <path d="M0,95 L45,86 L90,80 L135,66 L180,54 L225,30 L270,18 L300,20" fill="none" stroke="#36E27E" stroke-width="2.5"/>
+          <circle cx="225" cy="30" r="4" fill="#FF9F45"/><text x="218" y="20" fill="#FF9F45" font-size="11" font-family="Sora" font-weight="700">PR</text>
+        </svg>
+      </div>
+      <div class="glass" style="margin-top:12px;padding:14px;display:flex;align-items:center;gap:12px">
+        <div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,var(--amber),var(--rose));display:grid;place-items:center;font-size:22px">🔥</div>
+        <div style="flex:1"><div style="font-weight:700;font-size:14px">12-day streak</div><div class="muted" style="font-size:12px">Best: 18 days</div></div>
+        <span class="pill">Share</span>
+      </div>
+    </div>
+    <div class="tabs"><div class="tab"><span class="ic">◉</span>Today</div><div class="tab"><span class="ic">🏋</span>Train</div><div class="tab"><span class="ic">🍽</span>Nutrition</div><div class="tab active"><span class="ic">📈</span>Progress</div><div class="tab"><span class="ic">✦</span>Coach</div></div>
+  </div></div></div>
+
+  <!-- 8 COACH -->
+  <div class="frame"><p class="cap">8 · AI Coach chat</p>
+  <div class="phone"><div class="inner">
+    <div class="sb"><span>9:41</span><span class="r">●●●● 5G ▮</span></div>
+    <div class="scr" style="padding-top:8px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(160deg,var(--violet),var(--sky));display:grid;place-items:center">✦</div>
+        <div><div style="font-family:var(--fd);font-weight:700">Coach</div><div class="muted" style="font-size:11px">always-on · knows your plan</div></div>
+      </div>
+      <div class="bbl me">My gym has no leg press today 😩</div>
+      <div class="bbl coach glass">No problem — swap it for <b>Bulgarian Split Squats</b> (same quads/glutes, just dumbbells). Want me to update today's session?</div>
+      <div class="bbl me">yes do it</div>
+      <div class="bbl coach glass">Done ✅ Today's Legs now has Split Squats 3×12. You've got this 💪</div>
+    </div>
+    <div style="padding:10px 16px 0;display:flex;gap:8px;flex-wrap:wrap"><span class="chip">Am I progressing?</span><span class="chip">I'm sore</span></div>
+    <div style="padding:12px 16px;display:flex;gap:8px;align-items:center">
+      <div class="glass" style="flex:1;padding:11px 14px;color:var(--muted);font-size:14px">Ask your coach…</div>
+      <div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(180deg,var(--volt),var(--volt2));display:grid;place-items:center;color:var(--onVolt);font-weight:800">➤</div>
+    </div>
+  </div></div></div>
+
+  <!-- 9 CELEBRATION / SHARE -->
+  <div class="frame"><p class="cap">9 · Green Day 🎉 + Share</p>
+  <div class="phone"><div class="inner">
+    <div class="confetti" id="cf"></div>
+    <div class="sb"><span>9:41</span><span class="r">●●●● 5G ▮</span></div>
+    <div class="scr noscroll" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:24px">
+      <div class="ring" style="width:120px;height:120px;box-shadow:0 0 40px rgba(54,226,126,.45);background:conic-gradient(from -90deg,var(--volt),var(--volt2) 100%,rgba(255,255,255,.08) 0)"><i style="width:96px;height:96px;font-size:30px">100%</i></div>
+      <h1 class="title" style="margin-top:20px;font-size:26px">GREEN DAY! 🎉</h1>
+      <p class="sub" style="max-width:240px">You hit every goal today. That's 13 green days this month.</p>
+      <div class="sharecard" style="margin-top:18px;width:100%;text-align:left">
+        <div style="font-size:11px;font-weight:700;color:var(--volt);letter-spacing:1px">FITNESS OS · GREEN DAY</div>
+        <div class="bignum" style="font-size:46px;margin-top:8px">12/12 ✅</div>
+        <div class="muted" style="font-size:13px;margin-top:4px">Workout · 160g protein · 4L water · 8h sleep</div>
+        <div style="margin-top:10px;font-size:12px" class="muted">🔥 12-day streak · @ritik</div>
+      </div>
+      <div style="flex:1"></div>
+      <a class="cta" style="width:100%;background:linear-gradient(180deg,#25D366,#1faa52)">Share to WhatsApp</a>
+      <a class="cta ghost" style="width:100%;margin-top:9px">Share to Story · Save image</a>
+    </div>
+  </div></div></div>
+
+</div>
+<script>
+  // confetti for celebration screen
+  const cf=document.getElementById('cf');const cols=['#36E27E','#19D3B0','#A78BFA','#FF9F45','#56C7FF'];
+  if(cf){for(let i=0;i<40;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*70+'%';s.style.background=cols[i%cols.length];s.style.transform='rotate('+Math.random()*360+'deg)';cf.appendChild(s);}}
+</script>
+</body>
+</html>
