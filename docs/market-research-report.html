@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness OS — Market Research & Business Validation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#FF7A3D; --accentLite:#FF9D63; --accentDeep:#F2622E; --onAccent:#1C0A02;
+    --ink:#16161A; --ink2:#3C3C44; --muted:#6E6E78; --faint:#9A9AA4;
+    --bg:#FBFAF8; --card:#FFFFFF; --line:#ECEAE5; --line2:#E2DFD8;
+    --chipBg:#FFF1E8; --good:#1E9E62; --warn:#C9851F; --bad:#D2452F;
+    --shadow:0 1px 2px rgba(20,20,26,.04), 0 12px 32px -16px rgba(20,20,26,.18);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Inter",system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--ink2);
+    font-size:15.5px; line-height:1.62; -webkit-font-smoothing:antialiased;
+    padding-bottom:80px;
+  }
+  .display{font-family:"Instrument Sans",sans-serif;letter-spacing:-.02em}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  section{scroll-margin-top:24px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:radial-gradient(120% 120% at 80% -10%, #1f1f24 0%, #0E0E12 55%, #080809 100%);
+    color:#fff; padding:64px 0 56px; position:relative; overflow:hidden;
+  }
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:340px;height:340px;
+    background:radial-gradient(circle, rgba(255,122,61,.35), transparent 65%);filter:blur(10px)}
+  .hero .wrap{position:relative;z-index:1}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+  .flame{width:42px;height:42px;border-radius:12px;background:linear-gradient(150deg,var(--accentLite),var(--accentDeep));
+    display:grid;place-items:center;font-size:22px;box-shadow:0 8px 22px -8px rgba(242,98,46,.7)}
+  .brand b{font-family:"Instrument Sans";font-weight:700;font-size:19px;color:#fff;letter-spacing:-.01em}
+  .eyebrow{color:var(--accentLite);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+  .hero h1{font-family:"Instrument Sans";font-weight:700;color:#fff;font-size:clamp(34px,6vw,56px);line-height:1.02;letter-spacing:-.035em;max-width:15ch}
+  .hero p.sub{color:#C9C9D2;font-size:17px;margin-top:18px;max-width:60ch}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .meta span{font-size:12.5px;color:#B9B9C4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    padding:6px 12px;border-radius:999px}
+
+  /* verdict band */
+  .verdict{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+  .vchip{background:rgba(255,122,61,.12);border:1px solid rgba(255,157,99,.3);border-radius:14px;padding:14px 18px;flex:1;min-width:150px}
+  .vchip .k{font-size:12px;color:var(--accentLite);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+  .vchip .v{font-family:"Instrument Sans";font-weight:700;color:#fff;font-size:24px;margin-top:4px;letter-spacing:-.02em}
+  .vchip .v small{font-size:13px;color:#9A9AA4;font-weight:500}
+
+  /* ---------- TOC ---------- */
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 30px;margin:38px 0;box-shadow:var(--shadow)}
+  .toc h3{font-family:"Instrument Sans";font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:16px}
+  .toc ol{list-style:none;counter-reset:t;columns:2;column-gap:40px}
+  .toc li{counter-increment:t;padding:6px 0;break-inside:avoid}
+  .toc a{color:var(--ink);text-decoration:none;font-weight:500;font-size:14.5px;display:flex;gap:10px;align-items:baseline}
+  .toc a::before{content:counter(t,decimal-leading-zero);color:var(--accent);font-family:"Instrument Sans";font-weight:700;font-size:13px;min-width:22px}
+  .toc a:hover{color:var(--accent)}
+  @media(max-width:640px){.toc ol{columns:1}}
+
+  /* ---------- sections ---------- */
+  .sec{padding:46px 0;border-top:1px solid var(--line)}
+  .sec:first-of-type{border-top:none}
+  .secnum{font-family:"Instrument Sans";font-weight:700;color:var(--accent);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+  .sec h2{font-family:"Instrument Sans";font-weight:700;color:var(--ink);font-size:clamp(26px,4vw,34px);line-height:1.1;letter-spacing:-.03em;margin:8px 0 6px}
+  .sec h3{font-family:"Instrument Sans";font-weight:600;color:var(--ink);font-size:20px;letter-spacing:-.02em;margin:30px 0 12px}
+  .sec h4{font-weight:700;color:var(--ink);font-size:15.5px;margin:22px 0 8px}
+  .sec p{margin:12px 0}
+  .sec ul,.sec ol{margin:12px 0 12px 4px;padding-left:22px}
+  .sec li{margin:7px 0}
+  strong{color:var(--ink);font-weight:600}
+  a{color:var(--accentDeep);text-decoration:none;border-bottom:1px solid rgba(242,98,46,.25)}
+  a:hover{border-bottom-color:var(--accentDeep)}
+  .lead{font-size:18px;color:var(--ink2);line-height:1.6}
+  em{color:var(--muted)}
+
+  /* callout */
+  .note{background:var(--chipBg);border:1px solid #FBD9C4;border-left:3px solid var(--accent);
+    border-radius:12px;padding:16px 20px;margin:20px 0;font-size:14.5px}
+  .note.dark{background:#15151A;border-color:#2A2A30;border-left-color:var(--accent);color:#C9C9D2}
+  .note.dark strong{color:#fff}
+  .est{display:inline-block;background:#EFEDE8;color:var(--muted);font-size:11px;font-weight:600;
+    padding:1px 7px;border-radius:6px;letter-spacing:.03em;vertical-align:middle}
+
+  /* tables */
+  .tbl{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--card)}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#FAF7F3;font-weight:600;color:var(--ink);font-size:12px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#FCFAF7}
+  td strong{color:var(--ink)}
+  .star{color:var(--accentDeep);font-weight:700}
+
+  /* score grid */
+  .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:24px 0}
+  .score{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+  .score .lab{font-size:12.5px;color:var(--muted);font-weight:500;min-height:32px}
+  .score .num{font-family:"Instrument Sans";font-weight:700;font-size:40px;color:var(--ink);letter-spacing:-.03em;line-height:1}
+  .score .num small{font-size:17px;color:var(--faint)}
+  .bar{height:6px;background:var(--line);border-radius:99px;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accentLite),var(--accentDeep));border-radius:99px}
+
+  /* prob cards */
+  .probs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+  .prob{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 14px;box-shadow:var(--shadow)}
+  .prob .pct{font-family:"Instrument Sans";font-weight:700;font-size:42px;letter-spacing:-.03em;line-height:1}
+  .prob .pl{font-size:13px;color:var(--muted);margin-top:6px}
+  .prob.hi .pct{color:var(--good)} .prob.mid .pct{color:var(--warn)} .prob.lo .pct{color:var(--bad)}
+  @media(max-width:560px){.probs{grid-template-columns:1fr}}
+
+  /* phase cards */
+  .phase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:14px 0;box-shadow:var(--shadow)}
+  .phase h4{margin-top:0;color:var(--accentDeep);display:flex;align-items:center;gap:10px}
+  .phase .tag{font-size:11px;background:var(--chipBg);color:var(--accentDeep);padding:3px 9px;border-radius:99px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .dot{font-size:11px} .g{color:var(--good)} .y{color:var(--warn)} .r{color:var(--bad)}
+
+  .rec{background:linear-gradient(140deg,#15151A,#0E0E12);color:#fff;border-radius:var(--radius);padding:32px 34px;margin:24px 0;box-shadow:var(--shadow)}
+  .rec h3{color:#fff;margin-top:0}
+  .rec .big{font-family:"Instrument Sans";font-weight:700;font-size:30px;color:var(--accentLite);letter-spacing:-.02em;margin:6px 0 14px}
+  .rec p{color:#C9C9D2}
+  .rec strong{color:#fff}
+
+  footer{margin-top:50px;padding:30px 0;border-top:1px solid var(--line);color:var(--faint);font-size:13px;text-align:center}
+
+  @media print{
+    body{background:#fff;font-size:11px}
+    .hero{background:#0E0E12 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .toc,.tbl,.score,.prob,.phase{box-shadow:none}
+    .sec{padding:22px 0}
+    a{border:none;color:var(--ink2)}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><div class="flame">🔥</div><b>Fitness OS</b></div>
+    <div class="eyebrow">Market Research &amp; Business Validation</div>
+    <h1 class="display">Should we build a strength-training app?</h1>
+    <p class="sub">A complete market, competitor, user, monetization, GTM, SEO, financial and risk study for Fitness OS — a web-first workout tracker for gym-goers and lifters.</p>
+    <div class="meta">
+      <span>📅 Prepared 2026-06-22</span>
+      <span>🔍 7 parallel research streams · live web data</span>
+      <span>📊 13 objectives · 12 deliverables</span>
+      <span>🏋️ ~25 competitors analyzed</span>
+    </div>
+    <div class="verdict">
+      <div class="vchip"><div class="k">Verdict</div><div class="v">BUILD ✅</div></div>
+      <div class="vchip"><div class="k">Market opportunity</div><div class="v">8<small>/10</small></div></div>
+      <div class="vchip"><div class="k">SEO opportunity</div><div class="v">9<small>/10</small></div></div>
+      <div class="vchip"><div class="k">3-yr ARR (base)</div><div class="v">~$920K</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc">
+    <h3>Contents</h3>
+    <ol>
+      <li><a href="#s1">Executive Summary</a></li>
+      <li><a href="#s2">Market Analysis</a></li>
+      <li><a href="#s3">Competitor Analysis</a></li>
+      <li><a href="#s4">User Research</a></li>
+      <li><a href="#s5">Opportunity Gap Analysis</a></li>
+      <li><a href="#s6">Monetization Strategy</a></li>
+      <li><a href="#s7">Marketing &amp; GTM</a></li>
+      <li><a href="#s8">SEO Strategy</a></li>
+      <li><a href="#s9">Product Roadmap</a></li>
+      <li><a href="#s10">Financial Forecasts</a></li>
+      <li><a href="#s11">Risks &amp; Challenges</a></li>
+      <li><a href="#s12">Final Recommendation</a></li>
+    </ol>
+  </nav>
+
+  <div class="note">
+    <strong>How to read this:</strong> Every external figure is cited with a source link. Numbers marked <span class="est">EST</span> are modeled estimates, not sourced data. Top-line market sizes vary by source scope; competitor user/revenue figures are largely self-reported (directional). SEO volumes are SERP/traffic-triangulated — validate the top ~50 terms in Ahrefs/Semrush before spending.
+  </div>
+
+  <!-- 1 -->
+  <section id="s1" class="sec">
+    <div class="secnum">Section 01</div>
+    <h2>Executive Summary</h2>
+    <p class="lead"><strong>The verdict: BUILD — but win on a wedge, not on features.</strong> The workout-tracking market is large, growing double-digits, and full of money that already changes hands ($24–96/yr per paying lifter). It is also crowded and brand-walled at the top. A bootstrapped indie cannot out-feature Hevy or out-spend Fitbod — but it can win a defensible slice by exploiting three openings the incumbents have left wide open.</p>
+
+    <h3>The three wedges that make Fitness OS fundable</h3>
+    <ol>
+      <li><strong>We are a real web app — competitors are app-first.</strong> Hevy, Strong, Fitbod, JEFIT can only <em>blog</em> about "1RM calculator," "push pull legs," "nSuns tracker." We can put the <strong>actual working tool / program-generator on an indexable URL</strong>, rank for it, and convert the visitor in the same browser session. <a href="https://www.similarweb.com/website/tdeecalculator.net/">tdeecalculator.net pulls 250k–500k visits/mo on one calculator</a>; <a href="https://www.similarweb.com/website/muscleandstrength.com/">muscleandstrength.com does ~4.2M/mo</a> on programs + calculators. This is a moat app-only competitors <strong>structurally cannot copy</strong>.</li>
+      <li><strong>The loudest unmet needs are unglamorous:</strong> an unlimited free tier (Strong caps at 3 routines), faster logging, self-driving percentage programs (5/3/1, nSuns, GZCLP — the spreadsheet's only moat), and a real web app with data export. None require AI; all are achievable at MVP.</li>
+      <li><strong>A daily-OS + social retention layer.</strong> Fitness apps die of churn (<a href="https://www.jmir.org/2024/1/e56897">70% discontinue within 100 days</a>; ~9.2% monthly subscription churn). Fitness OS's <strong>daily playbook + Peak Day reward + Squads</strong> targets the one variable that decides survival — habit formation and social accountability cut churn <a href="https://retentioncheck.com/churn-benchmarks/fitness-apps">20–35%</a>.</li>
+    </ol>
+
+    <h3>Headline numbers</h3>
+    <ul>
+      <li>Global fitness-app market ≈ <strong>$12.1B (2025)</strong>, growing <strong>13–16% CAGR</strong> (<a href="https://www.grandviewresearch.com/industry-analysis/fitness-app-market">Grand View Research</a>); workout/exercise sub-segment ≈ <strong>$5.4B</strong> <span class="est">EST</span>.</li>
+      <li>Serviceable market (English-speaking strength trainers who'd use a tracker) ≈ <strong>15M users / ~$600M spend</strong> <span class="est">EST</span>.</li>
+      <li>Realistic 3-year obtainable revenue: <strong>~$185K → ~$920K → ~$4.6M ARR</strong> (conservative / base / optimistic).</li>
+    </ul>
+    <div class="note"><strong>Strategy in one line:</strong> Launch a free, fast, web-first strength tracker with built-in Reddit programs · target intermediate lifters via Reddit + ASO + programmatic SEO · monetize at $9.99/mo · $39.99/yr · $129 lifetime · layer a coach (B2B) marketplace as the high-LTV second act.</div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2" class="sec">
+    <div class="secnum">Section 02</div>
+    <h2>Market Analysis</h2>
+
+    <h3>Top-line market</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Metric</th><th>Figure</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Global fitness-app market 2025</td><td><strong>$12.1B</strong> (range $12–18B by scope)</td><td><a href="https://www.grandviewresearch.com/industry-analysis/fitness-app-market">Grand View Research</a></td></tr>
+        <tr><td>2030–33 forecast</td><td><strong>$33.6B (2033)</strong> to <strong>$56.3B (2030)</strong></td><td>GVR / ResearchAndMarkets</td></tr>
+        <tr><td>CAGR</td><td><strong>13.4–16.3%</strong></td><td>GVR / Markntel</td></tr>
+        <tr><td>Workout &amp; exercise apps as % of market</td><td><strong>45.4%</strong> → ~$5.4B sub-segment <span class="est">EST</span></td><td><a href="https://www.polarismarketresearch.com/industry-analysis/fitness-app-market">Polaris</a></td></tr>
+        <tr><td>Gym/fitness B2B software market</td><td>$2–11.3B (scope-dependent), ~10–14% CAGR</td><td>Future Market Report</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Demand signal — strength is the fastest-growing activity.</strong> Strava logged <a href="https://press.strava.com/articles/strava-overhauls-strength-experience-with-expanded-partner-ecosystem-new-workout-log-and-muscle-maps">500M+ strength uploads in 2025</a> and rebuilt its app around strength in 2026, integrating Fitbod, Hevy, JEFIT and Caliber. We're entering the category growing fastest.</p>
+
+    <h3>Engagement &amp; retention reality (the make-or-break layer)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Metric</th><th>Benchmark</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>H&amp;F downloads 2024</td><td><strong>3.6B</strong> (record)</td><td><a href="https://sensortower.com/blog/state-of-mobile-health-and-fitness-in-2025">Sensor Tower</a></td></tr>
+        <tr><td>H&amp;F in-app revenue 2025</td><td>&gt;$4B projected</td><td>Sensor Tower</td></tr>
+        <tr><td><strong>Median discontinuation</strong></td><td><strong>70% within 100 days</strong></td><td><a href="https://www.jmir.org/2024/1/e56897">JMIR 2024</a></td></tr>
+        <tr><td>Day 1 / Day 30 retention</td><td>~30–35% / ~8–12%</td><td>Lucid.now</td></tr>
+        <tr><td>Monthly subscription churn</td><td><strong>9.2%</strong> avg (top quartile 2.0%)</td><td><a href="https://retentioncheck.com/churn-benchmarks/fitness-apps">RetentionCheck</a></td></tr>
+        <tr><td>12-mo install LTV (H&amp;F)</td><td><strong>$1.21</strong> — highest of <em>any</em> App Store category</td><td><a href="https://adapty.io/blog/health-fitness-app-subscription-benchmarks/">Adapty</a></td></tr>
+        <tr><td>Revenue concentration</td><td>Top 10% of apps = <strong>92.6%</strong> of category revenue</td><td>Adapty</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><strong>Interpretation:</strong> The market doesn't reward the most features — it rewards the app that survives the first 100 days and the first renewal. Retention <em>is</em> the strategy.</div>
+
+    <h3>Regional opportunity (launch order)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Region</th><th>Market / signal</th><th>Gym penetration</th><th>WTP</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td><strong>US</strong></td><td>&gt;50% of global H&amp;F app spend</td><td>24.9% (77M)</td><td>Highest</td><td><strong>1</strong></td></tr>
+        <tr><td><strong>UK</strong></td><td>#2 global app market (~8% spend)</td><td>15.9% (12.2M)</td><td>High</td><td><strong>1</strong></td></tr>
+        <tr><td>Canada</td><td>$635M → $2.46B by 2033 (18.1% CAGR)</td><td>15.5%</td><td>High</td><td>2</td></tr>
+        <tr><td>Australia</td><td>$103.5M, ~30% CAGR</td><td>~35% (world-leading)</td><td>High</td><td>2</td></tr>
+        <tr><td>Europe (EU)</td><td>$3.28B, 26.5% CAGR; 75.5M members</td><td>10.1%</td><td>Med-High</td><td>3</td></tr>
+        <tr><td>India</td><td>$436–521M, <strong>18.7–19.5% CAGR</strong> (fastest)</td><td>Low (organized)</td><td>Lowest</td><td>4</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Launch English-speaking first</strong> (US/UK/CA/AU) — highest WTP; annual-plan LTV varies up to 4.4× by market (<a href="https://adapty.io/blog/health-fitness-app-subscription-benchmarks/">Adapty</a>). India is a large <em>user</em> play, not a <em>revenue</em> play.</p>
+
+    <h3>TAM / SAM / SOM</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Layer</th><th>Definition</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td><strong>TAM</strong></td><td>Global workout-tracking app spend</td><td><strong>~$5.4B/yr</strong> <span class="est">EST</span></td></tr>
+        <tr><td><strong>SAM</strong></td><td>Strength trainers in US/UK/CA/AU who'd use a tracker</td><td><strong>~15.4M users</strong>; ~$18.5M/yr realistic paid pool <span class="est">EST</span></td></tr>
+        <tr><td>SOM Yr 1–2</td><td>Indie capture, conservative</td><td>~$185K/yr (~4,600 paid) <span class="est">EST</span></td></tr>
+        <tr><td>SOM Yr 2–3</td><td>Base</td><td>~$920K/yr (~23,000 paid) <span class="est">EST</span></td></tr>
+        <tr><td>SOM Yr 3–5</td><td>Optimistic</td><td>~$4.6M/yr (~115,000 paid) <span class="est">EST</span></td></tr>
+      </tbody>
+    </table></div>
+    <p><em>SAM build-up:</em> US 77M + UK 12.2M + AU 7M + CA 6M gym members × 50% strength-training × 30% would-use-app ≈ 15.4M; × $40 blended ARPU. <strong>The constraint is not market size — it's retention and distribution against incumbents.</strong></p>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3" class="sec">
+    <div class="secnum">Section 03</div>
+    <h2>Competitor Analysis</h2>
+
+    <h3>The landscape in one picture</h3>
+    <ul>
+      <li><strong>Two-horse mainstream race:</strong> <strong>Strong</strong> (fastest pure logging, iOS-first, stagnating, Android neglected) vs <strong>Hevy</strong> (cross-platform incl. web, social feed, cheapest Pro, clear momentum). Hevy's <a href="https://www.revenuecat.com/blog/growth/guillem-ros-hevy-podcast/">~$2M ARR was built on almost no paid marketing</a> — product + community + SEO (77% organic).</li>
+      <li><strong>AI/auto-programming axis:</strong> Fitbod (AI gen + recovery map), Alpha Progression (science generator + volume), <a href="https://www.unkoa.com/the-indie-fitness-app-earning-400k-month-what-gravl-got-right-and-what-most-founders-miss/">Gravl (~$440K/mo bootstrapped)</a>, FitnessAI.</li>
+      <li><strong>Program-first:</strong> <a href="https://www.boostcamp.app/">Boostcamp</a> — 130+ free coach programs + 11,000 community routines ("get Reddit's programs out of spreadsheets").</li>
+      <li><strong>Coaching/B2B:</strong> <a href="https://techcrunch.com/2020/10/13/caliber-with-2-2-million-in-seed-funding-launches-a-fitness-coaching-platform/">Caliber</a> (free logger + 1:1 human coaching marketplace — <em>most strategically threatening</em>), TrainHeroic, Trainerize/TrueCoach.</li>
+      <li><strong>Power-user / value:</strong> Liftosaur (scriptable, lifetime), HeavySet, Setgraph, RepCount, Liftin', GymBook, StrongLifts 5×5.</li>
+      <li><strong>Adjacent threats:</strong> Strava's 2026 strength overhaul (a 195M-user social graph entering strength), Garmin Connect, Apple Watch/Fitness+.</li>
+    </ul>
+
+    <h3>Core comparison matrix</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>App</th><th>Platforms</th><th>Free tier</th><th>Mo / Yr / Lifetime</th><th>App&nbsp;Store&nbsp;★</th><th>Killer feature</th><th>Biggest weakness</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Strong</strong></td><td>iOS, Android, Watch</td><td>3 routines</td><td>$4.99 / $29.99 / <strong>$99.99</strong></td><td><span class="star">4.9</span> (108K)</td><td>Fastest logging + best Watch</td><td>Android neglect; no web/social/AI</td></tr>
+        <tr><td><strong>Hevy</strong></td><td>iOS, Android, web, Watch</td><td>4 routines, ~3mo</td><td><strong>$2.99 / $23.99 / $74.99</strong></td><td><span class="star">4.9</span> (76K)</td><td>Social feed + cross-platform</td><td>Logging slower than Strong; bloat</td></tr>
+        <tr><td><strong>Fitbod</strong></td><td>iOS, Android, Watch, Mac</td><td>3 workouts</td><td>$12.99–15.99 / $79.99–95.99 / —</td><td><span class="star">4.8</span> (274K)</td><td>AI gen + recovery map</td><td>Expensive; weak for serious lifters</td></tr>
+        <tr><td><strong>Alpha Progression</strong></td><td>iOS, Android, web</td><td>logging free, gen paid</td><td>$12.99 / $79.99 / —</td><td><span class="star">4.9</span> (2K)</td><td>Science generator + volume algo</td><td>No Apple Watch / Wear OS</td></tr>
+        <tr><td><strong>JEFIT</strong></td><td>iOS, Android, web, Watch</td><td>ad-supported, big DB</td><td>$12.99 / $69.99 / —</td><td><span class="star">4.8</span> (47K)</td><td>Huge exercise DB + community</td><td>Dated/cluttered; Play ★ falling to ~4.0</td></tr>
+        <tr><td><strong>Boostcamp</strong></td><td>iOS, Android, web creator</td><td><strong>full program library free</strong></td><td>$14.99 / $59.99 / —</td><td><span class="star">4.8</span> (9.2K)</td><td>130+ free coach/Reddit programs</td><td>Small team; Android bugs; no lifetime</td></tr>
+        <tr><td><strong>Caliber</strong></td><td>iOS, Android, web</td><td><strong>full app free</strong></td><td>$12 / $72 / — (1:1 ~$200+/mo)</td><td><span class="star">4.8</span> (5.7K)</td><td>Free logger + coaching marketplace</td><td>Coaching opaque/expensive</td></tr>
+        <tr><td><strong>Gravl</strong></td><td>iOS, Android, Watch</td><td>3 workouts</td><td>$14.99 / ~$48–80 / —</td><td><span class="star">4.9</span> (3.2K)</td><td>Adaptive AI auto-coach</td><td>Narrow equipment lib; price</td></tr>
+        <tr><td><strong>Liftosaur</strong></td><td>iOS, Android, web</td><td>yes</td><td>$4.99 / $39.99 / $99.99</td><td><span class="star">4.9</span> (329)</td><td>Scriptable any program</td><td>Steep learning curve</td></tr>
+        <tr><td><strong>StrongLifts</strong></td><td>iOS, Android</td><td>basics</td><td>$11.99 / $59.99 / —</td><td><span class="star">4.9</span> (76K)</td><td>Owns "5×5", zero-decision</td><td>Narrow ~5-movement program</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><strong>Data flags:</strong> Fitbod was <strong>never acquired</strong> (common Fitbit confusion). Strong's <em>real</em> Play rating is <strong>4.31</strong>, far below its advertised 4.9. JEFIT's Play rating recently fell to ~4.0 on update backlash. All user/revenue counts are self-reported or estimated.</div>
+
+    <h4>What this means for us</h4>
+    <ul>
+      <li>Don't fight Strong/Hevy on the head "workout tracker" term (brand-walled) — win the long tail + tools + programs where incumbents only blog.</li>
+      <li>The most threatening model is <strong>Caliber's</strong> (free logger → human-coaching marketplace at $200+/mo) — which is why our B2B/marketplace act is the response.</li>
+      <li>The "Strava-for-lifting" social layer is contested and decisive — Hevy owns it, Strava is entering it, most others have none. Ship Squads <em>early</em>.</li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4" class="sec">
+    <div class="secnum">Section 04</div>
+    <h2>User Research</h2>
+
+    <h3>Segments (ranked by launch priority)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>Segment</th><th>Rel. size <span class="est">EST</span></th><th>WTP/mo</th><th>Attractiveness</th><th>Best channels</th></tr></thead>
+      <tbody>
+        <tr><td>2 ⭐</td><td><strong>Intermediate gym users</strong></td><td>~25–30%</td><td>$5–12</td><td><strong>High</strong> (habitual, low CAC)</td><td>ASO, Reddit, YouTube</td></tr>
+        <tr><td>1</td><td>Beginner lifters</td><td>~45–55%</td><td>$0–8</td><td>Low-Med (funnel-feed)</td><td>TikTok/IG, ASO</td></tr>
+        <tr><td>3</td><td>Advanced / bodybuilders</td><td>~8–12%</td><td>$8–20</td><td>Med-High (high LTV)</td><td>YouTube creators, forums</td></tr>
+        <tr><td>5 ⭐</td><td>Personal trainers (B2B)</td><td>~2–4%</td><td>$9–342</td><td><strong>High</strong> (B2B2C flywheel)</td><td>Sales, coach communities</td></tr>
+        <tr><td>4</td><td>Online coaching clients</td><td>~10–15%</td><td>$50–300</td><td>Med (you take a cut)</td><td>Via coaches</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Target intermediate lifters first:</strong> lowest CAC (intent-driven search), highest retention (identity-driven habit), proven WTP. Beginners graduate up into it; advanced lifters upsell from it; nailing the consumer logger is the prerequisite to winning coaches (richest expansion lane).</p>
+
+    <h3>What users complain about (ranked)</h3>
+    <ol>
+      <li><strong>Subscription/paywall backlash</strong> — "it used to be a one-time purchase" (Strong's 3-routine cap; StrongLifts removing lifetime; Strava "paywalling one feature at a time").</li>
+      <li><strong>Ads in free tier</strong> (JEFIT: <em>"intrusive ads that interrupt your rest timer"</em>).</li>
+      <li>Crippled free tiers ("just frustrating enough to push upgrades").</li>
+      <li><strong>Logging friction</strong> — too many taps, no auto-advance.</li>
+      <li>Sync/reliability bugs (data loss, Apple Watch sync failures).</li>
+      <li>Shallow analytics / confusing stat tracking.</li>
+      <li>No/weak web app + poor export.</li>
+      <li>Over-conservative AI (Fitbod: <em>"painfully slow, super-conservative suggestions"</em>).</li>
+    </ol>
+
+    <h3>Most-requested missing features</h3>
+    <p>1. Unlimited free routines · 2. Faster logging · 3. Better/custom analytics · 4. <strong>Web app + reliable sync + CSV export</strong> · 5. Flexible exercise DB · 6. Standalone reliable Apple Watch · 7. Smarter rest timers · 8. <strong>Native %-program templates (5/3/1, nSuns, GZCLP)</strong> · 9. Social/gym communities · 10. Streaks + smarter notifications.</p>
+
+    <div class="note"><strong>The spreadsheet holdouts — a large, winnable segment.</strong> Serious lifters resist apps: <em>"too many things on the phone that can pull you out of your workout zone."</em> The moat to copy is one quote: <em>"I like being able to change one number on the spreadsheet, and have all of my lifts for the next month calculated for me."</em> Win that — a self-driving %-program engine + freeform notes + distraction-free mode + data export — and you take the most evangelical users in the market.</div>
+
+    <h4>What drives retention &amp; payment</h4>
+    <ul>
+      <li><strong>Pays:</strong> removing the routine cap (the single most-cited trigger), progress graphs, good-enough longevity.</li>
+      <li><strong>Retains:</strong> frictionless logging speed (&gt; features), streaks <em>with rest-day grace</em>, standalone Watch, social feed.</li>
+      <li><strong>AI is a churn risk, not a guarantee</strong> — even paying AI-app users revert to manual programming when suggestions feel timid. Ship AI assistive, credible, transparent — never autopilot users can't trust.</li>
+    </ul>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5" class="sec">
+    <div class="secnum">Section 05</div>
+    <h2>Opportunity Gap Analysis</h2>
+
+    <h3>What incumbents do poorly</h3>
+    <p>Lock basics behind paywalls · app-only (can't rank/convert search demand) · slow multi-tap logging · no self-driving %-programs · thin/absent social (except Hevy) · AI too conservative to trust · hostile pricing changes that trigger 1-star storms.</p>
+
+    <h3>The three-tier opportunity</h3>
+    <div class="phase">
+      <h4><span class="tag">Quick wins</span> ship to win marketing arguments</h4>
+      <p>Generous free tier (unlimited routines/logging) · fastest logging in the category · free web calculators + program pages that <em>are</em> the product and rank in Google · CSV export + real web app · built-in Reddit programs free.</p>
+    </div>
+    <div class="phase">
+      <h4><span class="tag">Medium-term</span> features competitors execute poorly</h4>
+      <p>Self-driving percentage-program engine (beats spreadsheets) · equipment-aware plan generation that re-validates gym↔home seamlessly · transparent, aggressive progression (fixes Fitbod/Gravl trust gap) · daily OS + Peak Day + Squads habit layer.</p>
+    </div>
+    <div class="phase">
+      <h4><span class="tag">Long-term moats</span></h4>
+      <p>SEO/content flywheel (~1,500–2,800 useful pages → ~800K–1.5M visits/mo, uncopyable by app-only rivals) · coach B2B → coaching marketplace ("no cut of your revenue") · data + social graph creating switching cost and network effects.</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6" class="sec">
+    <div class="secnum">Section 06</div>
+    <h2>Monetization Strategy</h2>
+
+    <h3>Benchmarks that set the strategy</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Metric</th><th>Benchmark</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Download→paid, freemium (soft paywall)</td><td>~2.2%</td><td><a href="https://www.revenuecat.com/state-of-subscription-apps-2025/">RevenueCat 2025</a></td></tr>
+        <tr><td>Download→paid, hard paywall after trial</td><td>~12.1%</td><td>RevenueCat</td></tr>
+        <tr><td>Trial→paid (H&amp;F)</td><td>median 39.9%, top-10% 68.3%</td><td>RevenueCat</td></tr>
+        <tr><td>Category median annual price</td><td>~$29.65 (~3.8× monthly)</td><td>RevenueCat</td></tr>
+        <tr><td>Annual share of revenue</td><td>~61% (rising)</td><td><a href="https://adapty.io/blog/health-fitness-app-subscription-benchmarks/">Adapty</a></td></tr>
+        <tr><td>Monthly churn / refund rate</td><td>9.2% / 4.71%</td><td>RetentionCheck / RevenueCat</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><strong>Key lever:</strong> users doing &lt;3 workouts in their first 14 days churn 3–4× faster → onboarding-to-habit is the #1 retention investment.</div>
+
+    <h3>Recommended price ladder</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Tier</th><th>Price</th><th>Rationale</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Free</strong></td><td>$0</td><td>Unlimited logging + history + exercise DB + web calculators. Free core wins the funnel and beats spreadsheets/ChatGPT.</td></tr>
+        <tr><td><strong>Pro Monthly</strong></td><td><strong>$9.99</strong></td><td>Proven H&amp;F high-price point; intentionally unattractive vs annual.</td></tr>
+        <tr><td><strong>Pro Annual</strong></td><td><strong>$39.99</strong> (~$3.33/mo)</td><td>Between Hevy ($24) and Fitbod ($96); ~4× monthly = category norm; captures the 61% who buy annual. <strong>Primary push.</strong></td></tr>
+        <tr><td><strong>Lifetime</strong></td><td><strong>$129</strong></td><td>Cash-flow accelerant; brackets Strong's $99.99 as a premium signal. Use sparingly.</td></tr>
+        <tr><td><strong>Coach (B2B)</strong></td><td><strong>$15/coach + $2/client/mo</strong></td><td>No payment cut — undercuts Trainerize/TrueCoach hidden fees. "No fees on your revenue" is the wedge.</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Model:</strong> hard paywall on <em>premium</em> features after a 7-day trial (12% vs 2% conversion), but keep <strong>logging free</strong>. Push annual to fight 9.2% monthly churn. Blended download→paid <strong>~6–9%</strong> <span class="est">EST</span>.</p>
+
+    <h3>Additional revenue streams (sequenced by ROI)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Stream</th><th>Model</th><th>Potential <span class="est">EST</span></th><th>When</th></tr></thead>
+      <tbody>
+        <tr><td>Subscription ladder</td><td>as above</td><td>core</td><td>Now</td></tr>
+        <tr><td>Supplement affiliate</td><td>10–30% commission</td><td>Med, near-zero effort</td><td>Now</td></tr>
+        <tr><td>Premium/branded programs</td><td>$20–60 or creator rev-share 50–70%</td><td>Med-High (doubles as acquisition)</td><td>M3–9</td></tr>
+        <tr><td>AI coaching upsell</td><td>+$3–5/mo or "AI+" tier</td><td>Med-High</td><td>M3–9</td></tr>
+        <tr><td>Coach B2B SaaS</td><td>$15/coach + $2/client/mo</td><td>High, sticky, B2B2C installs</td><td>M9–18</td></tr>
+        <tr><td><strong>Coaching marketplace</strong></td><td>15–25% take-rate</td><td><strong>Highest LTV</strong> (1K clients × $100 × 20% = $20K/mo)</td><td>M12–24</td></tr>
+        <tr><td>Corporate wellness</td><td>$3–8/employee/mo</td><td>High ceiling, long sales cycle</td><td>Yr 2+</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7" class="sec">
+    <div class="secnum">Section 07</div>
+    <h2>Marketing &amp; GTM Strategy</h2>
+
+    <h3>Channel scorecard (1–5; 5 = best fit)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Channel</th><th>Difficulty</th><th>Cost</th><th>Time</th><th>Traffic</th><th>Fit</th></tr></thead>
+      <tbody>
+        <tr><td><strong>App Store / Play ASO + January spike</strong></td><td>2</td><td>1</td><td>Med</td><td>5</td><td><strong>5</strong></td></tr>
+        <tr><td><strong>Reddit (organic + programs)</strong></td><td>3</td><td>1</td><td>Fast</td><td>4</td><td><strong>5</strong></td></tr>
+        <tr><td><strong>Programmatic SEO</strong></td><td>4</td><td>2</td><td>Slow</td><td>5</td><td><strong>5</strong></td></tr>
+        <tr><td>Fitness blogging</td><td>3</td><td>2</td><td>Slow</td><td>4</td><td>4</td></tr>
+        <tr><td>YouTube (via creators)</td><td>4</td><td>3</td><td>Slow</td><td>4</td><td>3</td></tr>
+        <tr><td>TikTok / IG Reels</td><td>3</td><td>2</td><td>Fast</td><td>4</td><td>3</td></tr>
+        <tr><td>Pinterest / Quora / Product Hunt</td><td>2</td><td>1</td><td>varies</td><td>2–3</td><td>2</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Top 3: ASO, Reddit, Programmatic SEO</strong> — exactly the stack that built Hevy (<a href="https://www.revenuecat.com/blog/growth/guillem-ros-hevy-podcast/">~$15K total ad spend, 77% organic web traffic, January breakout month</a>) and Boostcamp.</p>
+
+    <h3>First 1,000 users playbook</h3>
+    <ul>
+      <li><strong>Pre-launch (wk -4→0):</strong> seed own Discord/subreddit; recruit 20–50 beta lifters (free lifetime for feedback); ASO foundation; Product Hunt teaser.</li>
+      <li><strong>Wk 1–4 (→~200):</strong> ship free in-app Reddit programs (PPL, GZCLP, nSuns, 5/3/1, BWF RR). Post in program-specific subs. <strong>Hook:</strong> <em>"Got tired of the nSuns Google Sheet breaking on my phone, so I built a free tracker that auto-calculates your sets. No paywall — feedback wanted."</em> Ship fixes in 48h.</li>
+      <li><strong>Wk 4–6 (→~350):</strong> Product Hunt launch; seed r/weightroom + program Facebook groups.</li>
+      <li><strong>Wk 6–10 (→~700):</strong> turn on the auto-generated PR/workout-summary share image (Hevy's biggest return loop). Recruit 5–10 micro-creators.</li>
+      <li><strong>Wk 10+ (→1,000+):</strong> publish first 20–30 programmatic pages; time a push for late-Dec/January (highest-ROI fitness window; <a href="https://famesters.com/blog/how-to-promote-fitness-apps-for-higher-roi-tips-and-strategies-from-influencer-marketing-experts/">59% of installs come from in-store search</a>).</li>
+    </ul>
+
+    <h3>Community etiquette &amp; influencers</h3>
+    <p><strong>Etiquette:</strong> 9:1 give-to-promote ratio · use self-promo threads · lead with value not links · disclose you're the maker · build account history first · give the community something free.</p>
+    <p><strong>Influencers:</strong> start with gifted lifetime premium + 20–30% recurring affiliate for nano/micro creators (1k–100k) — cheap, performance-aligned. Find via #nsuns #531 #ppl #gymtok and your own app's top users. Move to flat sponsorship ($150–800/video) only after CAC/retention is proven.</p>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8" class="sec">
+    <div class="secnum">Section 08</div>
+    <h2>SEO Strategy</h2>
+    <p class="lead"><strong>The thesis:</strong> we are a web app, so calculators and program generators can both <strong>rank</strong> and <strong>convert in-browser</strong> — app-only competitors structurally cannot.</p>
+
+    <h3>Keyword clusters <span class="est">EST — validate before spending</span></h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Cluster</th><th>Example terms</th><th>Vol (US, est.)</th><th>KD</th><th>Monetization</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A · Tracking</strong> (brand-walled)</td><td>workout tracker, gym tracker, lifting log, free workout tracker</td><td>40–60k head; long tail winnable</td><td>High</td><td>Very high</td></tr>
+        <tr><td><strong>B · Programs</strong> (best volume/relevance)</td><td>push pull legs, 5x5, 531, upper lower split, beginner gym routine</td><td>15–50k each</td><td>Med-High</td><td>High</td></tr>
+        <tr><td><strong>C · Exercise DB</strong> (programmatic engine)</td><td>how to [exercise], [exercise] form/alternatives, [muscle] exercises</td><td>1M+ aggregate</td><td>Low-Med</td><td>Low-Med</td></tr>
+        <tr><td><strong>D · Tools</strong> (highest traffic/page)</td><td>1RM calc, TDEE, macro calc, plate calc, RPE chart, wilks, bench calc</td><td>TDEE 100–200k; 1RM 30–50k</td><td>Med</td><td>High</td></tr>
+      </tbody>
+    </table></div>
+    <p>Proof points: <a href="https://www.similarweb.com/website/muscleandstrength.com/">muscleandstrength.com ~4.2M visits/mo</a> ranks on <em>bench press calculator, upper lower split</em>; <a href="https://www.similarweb.com/website/tdeecalculator.net/">tdeecalculator.net 250–500k/mo on one calculator</a>.</p>
+
+    <h3>Programmatic SEO opportunity</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Page type</th><th>Count</th><th>Aggregate traffic (mature) <span class="est">EST</span></th></tr></thead>
+      <tbody>
+        <tr><td>Exercise pages (how-to, form, muscles)</td><td>800–1,500</td><td>300k–700k/mo</td></tr>
+        <tr><td>[exercise] alternatives</td><td>600–1,200</td><td>80k–200k/mo</td></tr>
+        <tr><td>Muscle-group hubs</td><td>30–60</td><td>150k–400k/mo</td></tr>
+        <tr><td>Program pages (+ interactive builder)</td><td>40–120</td><td>200k–500k/mo</td></tr>
+        <tr><td>Calculator pages</td><td>15–30</td><td>400k–900k/mo</td></tr>
+        <tr><td>Comparison / "[competitor] alternative"</td><td>20–50</td><td>30k–90k/mo</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Mature potential (~1,500–2,800 pages): ~800K–1.5M organic visits/mo</strong> — Hevy-scale — <em>contingent on every page carrying real utility</em> (the actual tool, real data, video, schema), not thin text.</p>
+
+    <h3>Roadmap</h3>
+    <ul>
+      <li><strong>M0–3:</strong> SSR/indexable architecture, schema, 1RM/plate/RPE/531 calculators, ~10 cornerstone program pages → <strong>0→3–8k/mo.</strong></li>
+      <li><strong>M3–9:</strong> 400–800 exercise pages + interactive program generator + macro/TDEE → <strong>8k→80–150k/mo.</strong></li>
+      <li><strong>M9–18:</strong> scale to 1,500–2,800 pages, contest head terms, optimize for AI Overviews/Perplexity citations, digital PR → <strong>150k→500k–1.2M/mo.</strong></li>
+    </ul>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9" class="sec">
+    <div class="secnum">Section 09</div>
+    <h2>Product Roadmap</h2>
+    <p>Effort: <span class="dot g">🟢</span> low · <span class="dot y">🟡</span> medium · <span class="dot r">🔴</span> high. ⭐ = differentiator.</p>
+
+    <div class="phase">
+      <h4><span class="tag">Phase 1 · MVP</span> the fastest, most generous free logger that ranks in Google</h4>
+      <ul>
+        <li>🟢 Fast set logging (auto-advance, prefill, distraction-free) ⭐</li>
+        <li>🟢 Unlimited free routines + history ⭐ — beats Strong's #1 complaint</li>
+        <li>🟡 Flexible exercise library (custom bar weights, merge/rename)</li>
+        <li>🟡 Built-in Reddit/canonical programs free (PPL, 5×5, nSuns, GZCLP, 5/3/1) ⭐</li>
+        <li>🟢 1RM / plate / RPE calculators as indexable web tools ⭐</li>
+        <li>🟡 Progress charts (volume, e1RM, PRs) + CSV export</li>
+        <li>🟡 Onboarding → equipment-aware plan generation (gym checklist / home kit) ⭐</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <h4><span class="tag">Phase 2 · Growth</span> retention + virality</h4>
+      <ul>
+        <li>🟡 Daily OS / playbook + Peak Day reward ⭐</li>
+        <li>🟡 Streaks with rest-day grace ⭐</li>
+        <li>🟡 Squads / social feed + shareable PR images ⭐ (contested social layer + viral loop)</li>
+        <li>🟡 Self-driving percentage-program engine ⭐ (beats spreadsheets)</li>
+        <li>🟢 Apple Watch / wearable companion · 🟡 Nutrition/macro + TDEE calculators · 🟡 Programmatic pages at scale</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <h4><span class="tag">Phase 3 · Compete with leaders</span> B2B + marketplace</h4>
+      <ul>
+        <li>🔴 Coach (B2B) dashboard — "no cut of your revenue" ⭐</li>
+        <li>🔴 Coaching marketplace (15–25% take-rate) — highest-LTV stream ⭐</li>
+        <li>🟡 Premium/branded programs (creator rev-share) · 🟡 Advanced analytics (per-muscle volume, deload automation)</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <h4><span class="tag">Phase 4 · AI &amp; advanced</span></h4>
+      <ul>
+        <li>🔴 Transparent, aggressive AI coach ⭐ (shows <em>why</em> it suggested a weight — fixes Fitbod/Gravl trust gap)</li>
+        <li>🔴 AI plan adjustment on stalls · 🟡 AI form feedback, photo food logging · 🟡 Corporate wellness tier</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10" class="sec">
+    <div class="secnum">Section 10</div>
+    <h2>Financial Forecasts</h2>
+    <p><strong>Assumptions <span class="est">EST</span>:</strong> blended ARPU $40/yr · download→paid 6% (base) · organic-led acquisition (low paid CAC) · costs dominated by founder time + near-zero infra (Cloudflare/D1) + modest creator/affiliate spend.</p>
+
+    <h3>Year 1</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Worst</th><th>Realistic</th><th>Best</th></tr></thead>
+      <tbody>
+        <tr><td>Signups (cumulative)</td><td>8,000</td><td>25,000</td><td>70,000</td></tr>
+        <tr><td>Paid subscribers</td><td>320</td><td>1,250</td><td>4,200</td></tr>
+        <tr><td>Conversion</td><td>4%</td><td>5%</td><td>6%</td></tr>
+        <tr><td><strong>Revenue</strong></td><td><strong>~$13K</strong></td><td><strong>~$50K</strong></td><td><strong>~$168K</strong></td></tr>
+        <tr><td>Net</td><td>~$5K</td><td>~$30K</td><td>~$123K</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Year 2</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Worst</th><th>Realistic</th><th>Best</th></tr></thead>
+      <tbody>
+        <tr><td>Signups (cumulative)</td><td>30K</td><td>120K</td><td>350K</td></tr>
+        <tr><td>Paid subscribers</td><td>1,500</td><td>7,000</td><td>26,000</td></tr>
+        <tr><td><strong>Revenue</strong></td><td><strong>~$65K</strong></td><td><strong>~$320K</strong></td><td><strong>~$1.2M</strong></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Year 3</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Worst</th><th>Realistic</th><th>Best</th></tr></thead>
+      <tbody>
+        <tr><td>Signups (cumulative)</td><td>80K</td><td>350K</td><td>1.0M+</td></tr>
+        <tr><td>Paid subscribers</td><td>4,600</td><td>23,000</td><td>115,000</td></tr>
+        <tr><td><strong>Total Revenue (ARR)</strong></td><td><strong>~$185K</strong></td><td><strong>~$920K</strong></td><td><strong>~$4.6M</strong></td></tr>
+        <tr><td>Implied SOM share</td><td>~0.1%</td><td>~0.5%</td><td>~1.5%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><strong>Biggest swing factor is retention</strong> (9.2% monthly churn vs 2% top-quartile changes the 3-year outcome by &gt;3×). Second is whether the SEO flywheel reaches escape velocity (Hevy-scale organic = the difference between Realistic and Best).</div>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11" class="sec">
+    <div class="secnum">Section 11</div>
+    <h2>Risks &amp; Challenges</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Risk</th><th>Severity</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Churn (70% in 100 days)</strong></td><td>🔴 Critical</td><td>Onboarding-to-habit (&lt;3 workouts/14d = 3–4× churn); daily OS, streaks-with-grace, Squads; push annual.</td></tr>
+        <tr><td>Brand-walled incumbents + Strava entering</td><td>🔴 High</td><td>Win long-tail SEO + web-tool wedge + generous free tier + program-specific communities.</td></tr>
+        <tr><td>Commoditization — "just another logger"</td><td>🟠 High</td><td>Lead with web-app + self-driving programs + equipment-aware + daily OS combo no single competitor has.</td></tr>
+        <tr><td>SEO slow (4–9 mo); Google penalizes thin pSEO</td><td>🟠 Med-High</td><td>Every page carries real utility; pair with fast Reddit/ASO wins.</td></tr>
+        <tr><td>Subscription fatigue / pricing backlash</td><td>🟠 Med</td><td>Keep logging free forever; honor lifetime buyers; never add ads to free.</td></tr>
+        <tr><td>Solo/small-team velocity vs funded rivals</td><td>🟠 Med</td><td>Web-first single codebase (Expo universal); ship the wedge, not parity.</td></tr>
+        <tr><td>AI over-promise → trust erosion</td><td>🟡 Med</td><td>Ship AI assistive + transparent; never autopilot.</td></tr>
+        <tr><td>Health-data privacy</td><td>🟡 Med</td><td>Private R2 for photos; Cloudflare Workers AI / official Gemini; clear data export.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><strong>Why fitness apps fail:</strong> confusing UX (#1 abandonment driver — JMIR), motivation loss, hostile monetization, no habit loop, no distribution. <strong>Why they survive:</strong> fast core experience, a habit/identity hook, organic acquisition, and a free tier that earns trust. Build for the survivors' profile.</div>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12" class="sec">
+    <div class="secnum">Section 12</div>
+    <h2>Final Recommendation</h2>
+
+    <h3>Market scorecard</h3>
+    <div class="scores">
+      <div class="score"><div class="lab">Market opportunity</div><div class="num">8<small>/10</small></div><div class="bar"><i style="width:80%"></i></div></div>
+      <div class="score"><div class="lab">Competition intensity (high = harder)</div><div class="num">8<small>/10</small></div><div class="bar"><i style="width:80%"></i></div></div>
+      <div class="score"><div class="lab">Monetization potential</div><div class="num">7<small>/10</small></div><div class="bar"><i style="width:70%"></i></div></div>
+      <div class="score"><div class="lab">SEO opportunity</div><div class="num">9<small>/10</small></div><div class="bar"><i style="width:90%"></i></div></div>
+      <div class="score"><div class="lab">Viral potential</div><div class="num">6<small>/10</small></div><div class="bar"><i style="width:60%"></i></div></div>
+      <div class="score"><div class="lab">Long-term sustainability</div><div class="num">6<small>/10</small></div><div class="bar"><i style="width:60%"></i></div></div>
+    </div>
+
+    <div class="rec">
+      <h3>Investment recommendation</h3>
+      <div class="big">BUILD ✅ (conditional)</div>
+      <p>Build it — the market is large, growing, monetizable, and has clear, exploitable gaps. <strong>The condition:</strong> commit to the <em>wedge</em>, not feature-parity. Fitness OS wins only if it is (1) web-first and SEO-led, (2) ruthlessly fast + generously free at the core, (3) retention-obsessed from day one. Without those three, it's "another logger" and the math fails.</p>
+    </div>
+
+    <h3>Probability of success <span class="est">EST</span></h3>
+    <div class="probs">
+      <div class="prob hi"><div class="pct">85%</div><div class="pl">reach 1,000 users<br><em>&lt;3 months via Reddit + ASO</em></div></div>
+      <div class="prob mid"><div class="pct">50%</div><div class="pl">reach 10,000 users<br><em>needs SEO + viral loop</em></div></div>
+      <div class="prob lo"><div class="pct">18%</div><div class="pl">reach 100,000 users<br><em>venture-scale; hardest leap</em></div></div>
+    </div>
+
+    <h3>If I were founding this today</h3>
+    <ul>
+      <li><strong>Build first:</strong> the fastest, free, web-first strength logger with built-in Reddit/canonical programs and indexable calculators (1RM, plate, RPE) + a program generator. Every piece is a gap + an SEO asset.</li>
+      <li><strong>Niche to target:</strong> intermediate lifters running structured programs (5/3/1, nSuns, PPL) currently on spreadsheets or paying for Strong/Hevy — proven WTP, lowest CAC, highest stickiness, loudest unmet needs.</li>
+      <li><strong>Acquire first users:</strong> program-specific subreddits/Discords with the honest-maker hook → Product Hunt → PR-share viral loop → a January push. Near-zero ad spend, mirroring Hevy.</li>
+      <li><strong>12-month roadmap:</strong> <em>Q1</em> — ship MVP + 4 calculators + 10 program pages; win program subs. <em>Q2</em> — daily OS, streaks, Squads + share loop; start 400-page SEO. <em>Q3</em> — self-driving %-engine + equipment-aware generator + Apple Watch; scale SEO to ~80–150k/mo. <em>Q4</em> — premium programs + AI coach beta + coach (B2B) pilot; fire the January campaign at full strength.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Fitness OS · Market Research &amp; Business Validation · synthesized from 7 parallel live-research streams.<br>
+    Figures cited inline; <span class="est">EST</span> = modeled estimate. Prepared 2026-06-22. Tip: ⌘P / Ctrl-P → "Save as PDF" to export.
+  </footer>
+</div>
+
+</body>
+</html>

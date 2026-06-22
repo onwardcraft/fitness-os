@@ -1,0 +1,112 @@
+---
+const APP = 'https://app.domain.fit';
+---
+
+<section class="pad" id="coach">
+  <div class="wrap split">
+    <div class="split-copy reveal">
+      <span class="kick" style="margin-bottom:18px"><span class="dot"></span> AI Coach</span>
+      <h2>A coach who actually <em>knows your numbers</em>.</h2>
+      <p>
+        Most "AI" in fitness apps spits out generic tips. Yours sees your real history —
+        every set, every lift, your sleep and your score — and answers with specifics.
+        Ask anything, anytime.
+      </p>
+      <div class="flist">
+        <div class="fitem"><span class="fck"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><div><b>Grounded in your data</b><span>"You hit 40kg×8 twice — bump to 42.5." Not "great job, champ."</span></div></div>
+        <div class="fitem"><span class="fck"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><div><b>Adapts to real life</b><span>Travelling, sore, short on time? It reshapes today's plan in seconds.</span></div></div>
+        <div class="fitem"><span class="fck"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><div><b>Explains the why</b><span>Form cues, deload timing, and what to prioritise — coaching, not commands.</span></div></div>
+      </div>
+      <a href={APP} class="btn pri" style="margin-top:28px">Ask your coach
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <div class="split-media reveal">
+      <div class="chat-card">
+        <div class="chat-head">
+          <span class="cmark"><svg viewBox="0 0 24 24" fill="none" stroke="#1C0A02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z"/></svg></span>
+          <div><b>Coach</b><span>Knows your last 90 days</span></div>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  .split-copy h2{font:700 34px/1.1 var(--fd);letter-spacing:-.02em;margin:18px 0 18px;}
+  .split-copy h2 em{font-style:italic;color:var(--accent);}
+  .split-copy p{color:var(--sub);font:400 16px/1.65 var(--fb);margin-bottom:24px;}
+  .flist{display:flex;flex-direction:column;gap:14px;}
+  .fitem{display:flex;gap:13px;align-items:flex-start;}
+  .fitem .fck{width:26px;height:26px;border-radius:9px;background:rgba(255,122,61,.12);border:1px solid rgba(255,122,61,.25);display:grid;place-items:center;flex:none;margin-top:1px;}
+  .fitem .fck svg{width:13px;height:13px;}
+  .fitem .fck path{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+  .fitem b{font:700 15px var(--fd);display:block;margin-bottom:3px;}
+  .fitem span{color:var(--sub);font:400 14px/1.55 var(--fb);}
+
+  .chat-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-height:380px;}
+  .chat-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px;}
+  .cmark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,var(--accentLite),var(--accentDeep));}
+  .cmark svg{width:20px;height:20px;}
+  .chat-head b{font:700 15px var(--fd);display:block;}
+  .chat-head span{font:400 12px var(--fb);color:var(--faint);}
+  .chat-body{display:flex;flex-direction:column;gap:11px;}
+
+  @media(max-width:980px){.split{grid-template-columns:1fr;gap:40px;}}
+</style>
+
+<!-- Bubbles are created in JS at runtime, so they can't carry Astro's scoped
+     class attribute — these rules must be global to apply. Scoped to #chatBody. -->
+<style is:global>
+  #chatBody .bub{max-width:84%;padding:12px 15px;border-radius:18px;font:400 14px/1.5 var(--fb);opacity:0;transform:translateY(8px);transition:.4s cubic-bezier(.22,1,.36,1);}
+  #chatBody .bub.show{opacity:1;transform:none;}
+  #chatBody .bub.ai{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:6px;}
+  #chatBody .bub.me{background:var(--accent);color:var(--onAccent);margin-left:auto;border-bottom-right-radius:6px;font-weight:500;}
+  #chatBody .bub.typing{display:inline-flex;gap:5px;align-items:center;width:auto;max-width:none;align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:6px;}
+  #chatBody .bub.typing i{width:6px;height:6px;border-radius:9px;background:var(--sub);animation:tdot 1.2s infinite;}
+  #chatBody .bub.typing i:nth-child(2){animation-delay:.18s;}
+  #chatBody .bub.typing i:nth-child(3){animation-delay:.36s;}
+  @keyframes tdot{0%,60%,100%{opacity:.3;transform:translateY(0);}30%{opacity:1;transform:translateY(-4px);}}
+</style>
+
+<script>
+  const body = document.getElementById('chatBody');
+  const script = [
+    { who: 'me', text: "My score's been dropping all week. What's going on?" },
+    { who: 'ai', text: "Your training's solid — it's recovery. You averaged 5h12m sleep and missed water 4 days. That's dragging the score, not the gym." },
+    { who: 'me', text: 'Should I still hit legs today?' },
+    { who: 'ai', text: "Yes, but cap it. Do your main squat work, drop the accessories, and get to bed early. Tomorrow's score will thank you. 💪" },
+  ];
+
+  function bubble(cls: string, html = '') {
+    const el = document.createElement('div');
+    el.className = 'bub ' + cls;
+    el.innerHTML = html;
+    body?.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    return el;
+  }
+
+  let started = false;
+  async function play() {
+    if (started || !body) return;
+    started = true;
+    for (const m of script) {
+      if (m.who === 'ai') {
+        const t = bubble('typing', '<i></i><i></i><i></i>');
+        await new Promise((r) => setTimeout(r, 1100));
+        t.remove();
+      } else {
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      bubble(m.who, m.text);
+      await new Promise((r) => setTimeout(r, 650));
+    }
+  }
+
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && play()), { threshold: 0.4 });
+  if (body) io.observe(body);
+</script>

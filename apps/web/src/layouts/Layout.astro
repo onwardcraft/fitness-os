@@ -1,0 +1,116 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Fitness OS — Your daily training operating system',
+  description = 'Plan, train, and track every lift in one place. A daily 0–100 score that turns consistency into a game, programs that auto-progress, and an AI coach that knows your real numbers. Free in your browser — no download needed.',
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href={canonical} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0B0A0C" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: Instrument Sans (display + numerals) · Inter (body/UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'Fitness OS',
+      applicationCategory: 'HealthApplication',
+      operatingSystem: 'Web, iOS, Android',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', ratingCount: '1280' },
+      description,
+    })} />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <slot />
+
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // sticky nav border
+      const nav = document.getElementById('nav');
+      const onScroll = () => nav?.classList.toggle('scrolled', window.scrollY > 12);
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // reveal-on-scroll
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        }),
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll('.reveal').forEach((el, i) => {
+        (el as HTMLElement).style.transitionDelay = Math.min(i % 4, 3) * 0.06 + 's';
+        io.observe(el);
+      });
+
+      // count-up for [data-count] numbers
+      const fmt = (n: number, suffix: string) => {
+        if (suffix === 'M') return (n / 1e6).toFixed(1) + 'M';
+        if (suffix === 'k') return Math.round(n / 1e3) + 'k';
+        return Math.round(n).toLocaleString();
+      };
+      const countIO = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target as HTMLElement;
+          countIO.unobserve(el);
+          const target = parseFloat(el.dataset.count || '0');
+          const suffix = el.dataset.suffix || '';
+          const prefix = el.dataset.prefix || '';
+          if (reduce) { el.textContent = prefix + fmt(target, suffix) + (el.dataset.tail || ''); return; }
+          const dur = 1100, t0 = performance.now();
+          const step = (t: number) => {
+            const p = Math.min(1, (t - t0) / dur);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = prefix + fmt(target * eased, suffix) + (el.dataset.tail || '');
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      }, { threshold: 0.6 });
+      document.querySelectorAll('[data-count]').forEach((el) => countIO.observe(el));
+
+      // magnetic primary CTA (pointer only, motion allowed)
+      if (!reduce && matchMedia('(pointer:fine)').matches) {
+        document.querySelectorAll<HTMLElement>('.magnetic').forEach((btn) => {
+          btn.addEventListener('mousemove', (e) => {
+            const r = btn.getBoundingClientRect();
+            btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.22}px,${(e.clientY - r.top - r.height / 2) * 0.3}px)`;
+          });
+          btn.addEventListener('mouseleave', () => (btn.style.transform = ''));
+        });
+      }
+    </script>
+  </body>
+</html>

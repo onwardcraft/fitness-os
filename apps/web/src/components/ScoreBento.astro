@@ -1,0 +1,141 @@
+---
+// The hero feature: a single 0–100 daily score, shown as a LIVE, pokeable widget.
+// Visitors toggle the day's rituals and watch the dial + label react — the one
+// "wow" interactive tile per the research.
+const inputs = [
+  { key: 'train', label: 'Train', weight: 35, on: true, color: 'var(--accent)' },
+  { key: 'protein', label: 'Protein', weight: 20, on: true, color: 'var(--teal)' },
+  { key: 'water', label: 'Water', weight: 15, on: true, color: 'var(--blue)' },
+  { key: 'steps', label: 'Steps', weight: 15, on: false, color: 'var(--violet)' },
+  { key: 'sleep', label: 'Sleep', weight: 15, on: true, color: 'var(--amber)' },
+];
+---
+
+<section class="pad" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kick">The core loop</div>
+      <h2 class="sec">Your whole day, <em>one number</em>.</h2>
+      <p class="sec-sub">
+        Training, protein, water, sleep and steps roll up into a single 0–100 score.
+        Cross 80 and you've hit a Peak Day. Try it — toggle today's rituals and watch it move.
+      </p>
+    </div>
+
+    <div class="bento">
+      <!-- BIG interactive tile -->
+      <div class="tile col4 score-tile reveal">
+        <span class="badge">Live demo</span>
+        <div class="score-live">
+          <div class="dial">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--card2)" stroke-width="11" />
+              <circle id="dialArc" cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="56.5" transform="rotate(-90 60 60)" />
+            </svg>
+            <div class="dial-num"><b id="scoreNum">82</b><span id="scoreState">Peak Day 🔥</span></div>
+          </div>
+          <div class="score-controls">
+            <p class="ctl-hint">Tap a ritual to toggle it:</p>
+            {inputs.map((i) => (
+              <button class="ritual" data-weight={i.weight} data-on={i.on ? '1' : '0'} aria-pressed={i.on}>
+                <span class="rdot" style={`background:${i.color}`}></span>
+                <b>{i.label}</b>
+                <span class="rw">+{i.weight}</span>
+                <span class="rcheck"><svg class="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- small explainer tiles -->
+      <div class="tile col2 reveal">
+        <div class="ficon" style="background:rgba(255,122,61,.14)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <h3>One glance, total clarity</h3>
+        <p>No dashboard of forty metrics. Just "did I win today?" — answered before you finish your coffee.</p>
+      </div>
+
+      <div class="tile col3 reveal">
+        <div class="ficon" style="background:rgba(143,183,255,.14)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-8"/><path d="M14 7h6v6"/></svg>
+        </div>
+        <h3>Weighted to what matters</h3>
+        <p>Training counts most, recovery and nutrition fill in the rest. You set the targets; the score keeps you honest.</p>
+      </div>
+
+      <div class="tile col3 reveal">
+        <div class="ficon" style="background:rgba(123,224,194,.14)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-1 5-2 6.5C8.5 10.5 8 12 9 14c.5-1 1.5-1.5 2-2.5.8 1.2 2 2 2 4a3 3 0 1 1-6 0c0-3 3-4.5 3-7.5 0-2 .5-4 2-6Z"/></svg>
+        </div>
+        <h3>80 is the magic number</h3>
+        <p>Hit 80 and the day is a win — your ring, checks and streak all light up. Below it, the coach nudges you to close the gap.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .score-tile{display:flex;align-items:center;}
+  .score-live{display:grid;grid-template-columns:200px 1fr;gap:30px;align-items:center;width:100%;}
+  .dial{position:relative;width:200px;height:200px;}
+  .dial svg{width:100%;height:100%;}
+  #dialArc{transition:stroke-dashoffset .6s var(--ease),stroke .3s;}
+  .dial-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .dial-num b{font:700 56px var(--fd);letter-spacing:-.04em;line-height:1;}
+  .dial-num span{font:600 13px var(--fb);color:var(--accent);margin-top:6px;}
+  .ctl-hint{font:500 12px var(--fb);color:var(--faint);margin-bottom:12px;}
+  .score-controls{display:flex;flex-direction:column;gap:9px;}
+  .ritual{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:14px;background:var(--bg);border:1px solid var(--line);cursor:pointer;transition:.2s var(--ease);text-align:left;}
+  .ritual:hover{border-color:var(--faint);}
+  .ritual .rdot{width:9px;height:9px;border-radius:99px;flex:none;}
+  .ritual b{flex:1;font:600 14px var(--fd);color:var(--txt);}
+  .ritual .rw{font:600 12px var(--fb);color:var(--faint);}
+  .ritual .rcheck{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;transition:.2s var(--spring);}
+  .ritual .rcheck .tick path{stroke:var(--onAccent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .3s var(--ease);}
+  .ritual[aria-pressed="true"]{border-color:rgba(255,122,61,.4);background:linear-gradient(100deg,rgba(255,122,61,.08),var(--bg));}
+  .ritual[aria-pressed="true"] .rcheck{background:var(--accent);border-color:var(--accent);}
+  .ritual[aria-pressed="true"] .rcheck .tick path{stroke-dashoffset:0;}
+
+  @media(max-width:640px){
+    .score-live{grid-template-columns:1fr;justify-items:center;text-align:center;}
+    .score-controls{width:100%;}
+  }
+</style>
+
+<script>
+  const C = 314.16; // 2πr, r=50
+  const num = document.getElementById('scoreNum');
+  const state = document.getElementById('scoreState');
+  const arc = document.getElementById('dialArc') as unknown as SVGCircleElement | null;
+  const rituals = Array.from(document.querySelectorAll<HTMLButtonElement>('.ritual'));
+
+  function recompute() {
+    let score = 0;
+    rituals.forEach((r) => {
+      if (r.getAttribute('aria-pressed') === 'true') score += Number(r.dataset.weight || 0);
+    });
+    if (num) num.textContent = String(score);
+    if (arc) arc.style.strokeDashoffset = String(C * (1 - score / 100));
+    let label = 'Keep going';
+    if (score >= 95) label = 'Perfect day 🏆';
+    else if (score >= 80) label = 'Peak Day 🔥';
+    else if (score >= 60) label = 'Solid day 💪';
+    else if (score >= 30) label = 'Slow start';
+    else label = "Let's go";
+    if (state) state.textContent = label;
+    const color = score >= 80 ? 'var(--accent)' : score >= 50 ? 'var(--amber)' : 'var(--faint)';
+    if (arc) arc.style.stroke = color;
+    if (state) state.style.color = color;
+  }
+
+  rituals.forEach((r) =>
+    r.addEventListener('click', () => {
+      const on = r.getAttribute('aria-pressed') === 'true';
+      r.setAttribute('aria-pressed', String(!on));
+      recompute();
+    })
+  );
+  recompute();
+</script>
