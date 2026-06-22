@@ -8,6 +8,13 @@ const tools = [
   { name: 'RPE → %1RM', desc: 'Translate effort into load', icon: 'M3 17l6-6 4 4 7-8' },
   { name: 'Program Generator', desc: 'A full plan in 30 seconds', icon: 'M4 6h16M4 12h16M4 18h10' },
 ];
+const bars = [42, 58, 35, 70, 52, 84, 96];
+const devices = [
+  { k: 'Web', d: 'M3 5h18v11H3zM8 20h8M10 16v4M14 16v4' },
+  { k: 'iOS', d: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM11 18h2' },
+  { k: 'Android', d: 'M8 4h8a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM10 5h4' },
+  { k: 'Watch', d: 'M7 8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM9 6V3h6v3M9 18v3h6v-3' },
+];
 ---
 
 <section class="pad" id="web">
@@ -18,26 +25,69 @@ const tools = [
       <p class="sec-sub">The full app runs at app.domain.fit — plan on your laptop, log on your phone, glance on your watch. Same account, instant sync. Most apps make you install first; we don't.</p>
     </div>
 
-    <div class="browser reveal">
-      <div class="bbar">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <div class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> app.domain.fit</div>
-      </div>
-      <div class="bcontent">
-        <div>
-          <h3>The full app, <em>right in your tab</em></h3>
-          <p>Build programs on a big screen, drop in your gym's equipment, and run free tools instantly — no signup wall. Then pick up your phone at the gym and it's all there.</p>
-          <a href={APP} class="btn pri">Open the web app
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
+    <div class="wf-stage reveal">
+      <!-- desktop app, in a browser -->
+      <div class="browser">
+        <div class="bbar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> app.domain.fit/dashboard</div>
+          <span class="synced"><span class="sdot"></span> Synced</span>
         </div>
-        <div class="devices">
-          <span class="dev">💻 Web</span>
-          <span class="dev">📱 iOS</span>
-          <span class="dev">🤖 Android</span>
-          <span class="dev">⌚ Watch</span>
+        <div class="appui">
+          <aside class="rail">
+            <span class="rlogo"></span>
+            {[0,1,2,3,4].map((i) => <span class={i===0 ? 'ric on' : 'ric'}></span>)}
+          </aside>
+          <main class="appmain">
+            <div class="apptop">
+              <div><span class="amdate">Tuesday, June 22</span><b>This week</b></div>
+              <span class="ascore">82<small>/100</small></span>
+            </div>
+            <div class="dash">
+              <div class="panel chartp">
+                <div class="ph"><b>Weekly volume</b><span>+12% vs last</span></div>
+                <div class="bars">
+                  {bars.map((h, i) => <span class="bar" style={`height:${h}%;${i===bars.length-1?'background:linear-gradient(180deg,var(--accentLite),var(--accentDeep));':''}`}></span>)}
+                </div>
+                <div class="days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+              </div>
+              <div class="panel scorep">
+                <div class="ring2">
+                  <svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="var(--card2)" stroke-width="9"/><circle cx="46" cy="46" r="40" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="45.2" transform="rotate(-90 46 46)"/></svg>
+                  <b>82</b>
+                </div>
+                <span class="sp-l">Today's score</span>
+                <span class="sp-s">Peak day 🔥</span>
+              </div>
+              <div class="panel progp">
+                <div class="prow"><span class="pdot on"></span><b>Upper A — Chest &amp; Back</b><span class="pmeta">6 lifts</span></div>
+                <div class="prow"><span class="pdot"></span><b>Lower A — Squat focus</b><span class="pmeta">Tomorrow</span></div>
+                <div class="prow"><span class="pdot"></span><b>Conditioning — Z2</b><span class="pmeta">Thu</span></div>
+              </div>
+            </div>
+          </main>
         </div>
       </div>
+
+      <!-- phone, overlapping, showing the same account -->
+      <div class="wf-phone">
+        <div class="wfp-top"><span>9:41</span></div>
+        <div class="wfp-score"><b>82</b><span>Today</span></div>
+        <div class="wfp-row"><span class="c on"></span>Wake + water</div>
+        <div class="wfp-row"><span class="c on"></span>Creatine</div>
+        <div class="wfp-row"><span class="c"></span>Upper A</div>
+      </div>
+    </div>
+
+    <!-- sync band -->
+    <div class="syncband reveal">
+      <div class="sb-line"></div>
+      {devices.map((d) => (
+        <div class="sb-dev">
+          <span class="sb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={d.d}/></svg></span>
+          <span class="sb-k">{d.k}</span>
+        </div>
+      ))}
     </div>
 
     <!-- free tools bento -->
@@ -58,20 +108,69 @@ const tools = [
 </section>
 
 <style>
-  .browser{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow);max-width:920px;margin:0 auto;}
-  .bbar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--bg2);}
+  .wf-stage{position:relative;max-width:1000px;margin:0 auto;}
+  .browser{background:var(--card);border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden;box-shadow:0 50px 100px -50px rgba(0,0,0,.9);}
+  .bbar{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--bg2);}
   .bbar .dots{display:flex;gap:7px;}
-  .bbar .dots i{width:11px;height:11px;border-radius:99px;background:var(--line);}
-  .bbar .url{flex:1;margin-left:12px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font:500 12.5px var(--fb);color:var(--sub);display:flex;align-items:center;gap:8px;}
+  .bbar .dots i{width:11px;height:11px;border-radius:99px;background:var(--line2);}
+  .bbar .url{flex:1;margin-left:8px;max-width:340px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font:500 12.5px var(--fb);color:var(--sub);display:flex;align-items:center;gap:8px;}
   .bbar .url svg{width:12px;height:12px;color:var(--teal);}
-  .bcontent{padding:36px 40px;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;}
-  .bcontent h3{font:700 26px var(--fd);letter-spacing:-.02em;margin-bottom:12px;}
-  .bcontent h3 em{font-style:italic;color:var(--accent);}
-  .bcontent p{color:var(--sub);font:400 15px/1.6 var(--fb);margin-bottom:20px;}
-  .devices{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  .dev{background:var(--bg);border:1px solid var(--line);border-radius:var(--r3);padding:14px;font:700 14px var(--fd);text-align:center;}
+  .synced{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:600 12px var(--fb);color:var(--sub);}
+  .synced .sdot{width:8px;height:8px;border-radius:99px;background:#7BE0C2;box-shadow:0 0 0 0 rgba(123,224,194,.6);animation:pulse 2s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(123,224,194,.5);}70%{box-shadow:0 0 0 7px rgba(123,224,194,0);}100%{box-shadow:0 0 0 0 rgba(123,224,194,0);}}
 
-  .tools-head{text-align:center;margin:60px 0 26px;}
+  .appui{display:grid;grid-template-columns:60px 1fr;min-height:360px;}
+  .rail{border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0;background:var(--bg2);}
+  .rlogo{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,var(--accentLite),var(--accentDeep));}
+  .ric{width:30px;height:30px;border-radius:9px;background:var(--card2);}
+  .ric.on{background:var(--wash);box-shadow:inset 0 0 0 1px rgba(255,122,61,.4);}
+  .appmain{padding:24px 26px;}
+  .apptop{display:flex;align-items:center;justify-content:space-between;}
+  .amdate{font:500 12px var(--fb);color:var(--faint);}
+  .apptop b{display:block;font:700 22px var(--fd);letter-spacing:-.02em;margin-top:2px;}
+  .ascore{font:800 26px var(--fnum);color:var(--accent);letter-spacing:-.02em;}
+  .ascore small{font-size:13px;color:var(--faint);font-weight:600;}
+  .dash{display:grid;grid-template-columns:1.5fr .9fr;grid-auto-rows:min-content;gap:14px;margin-top:20px;}
+  .panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;}
+  .ph{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
+  .ph b{font:700 13px var(--fd);}
+  .ph span{font:600 11px var(--fb);color:#7BE0C2;}
+  .chartp{grid-row:span 2;}
+  .bars{display:flex;align-items:flex-end;gap:9px;height:120px;}
+  .bars .bar{flex:1;background:var(--card2);border-radius:6px 6px 3px 3px;min-height:8px;}
+  .days{display:flex;gap:9px;margin-top:8px;}
+  .days span{flex:1;text-align:center;font:600 10px var(--fb);color:var(--faint);}
+  .scorep{display:flex;flex-direction:column;align-items:center;text-align:center;}
+  .ring2{position:relative;width:92px;height:92px;}
+  .ring2 b{position:absolute;inset:0;display:grid;place-items:center;font:800 26px var(--fnum);}
+  .sp-l{font:600 12px var(--fb);color:var(--sub);margin-top:10px;}
+  .sp-s{font:700 12px var(--fd);color:var(--accent);margin-top:2px;}
+  .progp{display:flex;flex-direction:column;gap:11px;}
+  .prow{display:flex;align-items:center;gap:10px;font:600 12.5px var(--fb);}
+  .prow b{font-family:var(--fd);font-weight:600;flex:1;}
+  .prow .pmeta{color:var(--faint);font-weight:500;font-size:11px;}
+  .pdot{width:9px;height:9px;border-radius:99px;background:var(--card2);flex:none;}
+  .pdot.on{background:var(--accent);}
+
+  .wf-phone{position:absolute;right:-18px;bottom:-34px;width:152px;border-radius:26px;padding:14px;
+    background:linear-gradient(180deg,#26242b,#0c0b0e);border:1px solid rgba(255,255,255,.06);
+    box-shadow:0 40px 70px -30px rgba(0,0,0,.95);transform:rotate(4deg);}
+  .wfp-top{font:600 9px var(--fb);color:var(--sub);text-align:center;margin-bottom:8px;}
+  .wfp-score{background:linear-gradient(145deg,var(--accentLite),var(--accentDeep));color:var(--onAccent);border-radius:14px;padding:12px;text-align:center;margin-bottom:9px;}
+  .wfp-score b{display:block;font:800 30px var(--fnum);line-height:1;}
+  .wfp-score span{font:600 10px var(--fb);opacity:.75;}
+  .wfp-row{display:flex;align-items:center;gap:8px;font:600 10px var(--fb);color:var(--sub);padding:6px 0;}
+  .wfp-row .c{width:14px;height:14px;border-radius:5px;border:1.5px solid var(--line2);flex:none;}
+  .wfp-row .c.on{background:var(--accent);border-color:var(--accent);}
+
+  .syncband{position:relative;display:flex;justify-content:space-between;max-width:560px;margin:64px auto 0;}
+  .sb-line{position:absolute;top:24px;left:8%;right:8%;height:2px;background:repeating-linear-gradient(90deg,var(--line2) 0 6px,transparent 6px 12px);}
+  .sb-dev{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;}
+  .sb-ic{width:50px;height:50px;border-radius:14px;background:var(--card);border:1px solid var(--line2);display:grid;place-items:center;color:var(--txt);}
+  .sb-ic svg{width:22px;height:22px;}
+  .sb-k{font:600 12px var(--fb);color:var(--sub);}
+
+  .tools-head{text-align:center;margin:72px 0 26px;}
   .tools-head h3{font:700 24px var(--fd);letter-spacing:-.015em;}
   .tools-head p{color:var(--sub);font:400 15px var(--fb);margin-top:8px;}
   .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
@@ -84,6 +183,12 @@ const tools = [
   .tool .arr{margin-left:auto;color:var(--faint);flex:none;transition:transform .2s,color .2s;}
   .tool:hover .arr{color:var(--accent);transform:translateX(3px);}
 
-  @media(max-width:880px){.bcontent{grid-template-columns:1fr;}}
-  @media(max-width:760px){.tools-grid{grid-template-columns:1fr;}}
+  @media(max-width:760px){
+    .dash{grid-template-columns:1fr;}
+    .chartp{grid-row:auto;}
+    .wf-phone{display:none;}
+    .syncband{max-width:none;}
+    .sb-ic{width:44px;height:44px;}
+    .tools-grid{grid-template-columns:1fr;}
+  }
 </style>

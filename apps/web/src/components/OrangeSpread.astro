@@ -1,6 +1,10 @@
 ---
-// The full-bleed orange "page turn" — dark ink on orange, one manifesto line
-// + three count-up stats. The brand's exclamation point.
+// Full-bleed orange "page turn" — a full-width manifesto whose words glow on
+// as you scroll, plus three count-up stats.
+const manifesto =
+  "Motivation fades. Systems don't. Fitness OS makes the right move the obvious one — every single day.";
+const accent = new Set(['Systems', 'obvious']);
+const words = manifesto.split(' ');
 const stats = [
   { count: '1400000', suffix: 'M', tail: '+', k: 'workouts logged' },
   { count: '41', suffix: '', tail: '', k: 'avg active streak (days)' },
@@ -8,12 +12,13 @@ const stats = [
 ];
 ---
 
-<section class="spread">
+<section class="spread" id="spread">
   <div class="grain-light" aria-hidden="true"></div>
   <div class="wrap">
-    <p class="manifesto reveal">
-      Motivation fades. <span class="i">Systems</span> don't.
-      Fitness OS makes the right move the <span class="i">obvious</span> one — every single day.
+    <p class="manifesto" id="manifesto">
+      {words.map((w) => (
+        <span class={accent.has(w.replace(/[^A-Za-z]/g, '')) ? 'w i' : 'w'}>{w}</span>
+      ))}
     </p>
 
     <div class="spread-stats">
@@ -30,18 +35,55 @@ const stats = [
 <style>
   .spread{position:relative;overflow:hidden;
     background:linear-gradient(135deg,var(--accentLite) 0%,var(--accent) 48%,var(--accentDeep) 100%);
-    color:var(--onAccent);padding:104px 0;}
-  /* darker grain over the orange so it isn't a flat fill */
+    color:var(--onAccent);padding:124px 0;}
   .grain-light{position:absolute;inset:0;pointer-events:none;opacity:.12;mix-blend-mode:multiply;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  /* full-width manifesto with per-word scroll glow */
   .manifesto{position:relative;font-family:var(--fd);font-weight:700;
-    font-size:clamp(1.9rem,4.2vw,3.4rem);line-height:1.1;letter-spacing:-.03em;max-width:20ch;}
-  .manifesto .i{font-style:italic;font-weight:700;}
-  .spread-stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:64px;border-top:1px solid rgba(25,10,2,.18);padding-top:40px;}
+    font-size:clamp(2.1rem,5vw,4rem);line-height:1.12;letter-spacing:-.03em;max-width:none;}
+  .manifesto .w{display:inline-block;opacity:.2;margin-right:.26em;
+    transition:opacity .12s linear,text-shadow .3s var(--ease);}
+  .manifesto .w.i{font-style:italic;}
+  .manifesto .w.lit{text-shadow:0 0 26px rgba(255,248,242,.5),0 0 8px rgba(255,248,242,.35);}
+
+  .spread-stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:72px;border-top:1px solid rgba(25,10,2,.2);padding-top:44px;}
   .sstat b{display:block;font-family:var(--fd);font-weight:800;font-size:clamp(2.8rem,5vw,4.2rem);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
   .sstat span{display:block;margin-top:10px;font-weight:600;font-size:.95rem;color:rgba(25,10,2,.7);}
+
   @media(max-width:760px){
-    .spread{padding:64px 0;}
+    .spread{padding:80px 0;}
     .spread-stats{grid-template-columns:1fr;gap:30px;text-align:left;}
   }
+  @media (prefers-reduced-motion: reduce){
+    .manifesto .w{opacity:1;}
+  }
 </style>
+
+<script>
+  const sec = document.getElementById('spread');
+  const words = Array.from(document.querySelectorAll('#manifesto .w')) as HTMLElement[];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (sec && words.length && !reduce) {
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    let ticking = false;
+    const paint = () => {
+      ticking = false;
+      const r = sec.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // 0 when the section's top sits at 80% of the viewport, 1 once it reaches 25%
+      const start = vh * 0.8, end = vh * 0.25;
+      const p = clamp((start - r.top) / (start - end));
+      const n = words.length;
+      words.forEach((w, i) => {
+        const wp = clamp(p * (n + 4) - i);
+        w.style.opacity = (0.18 + 0.82 * wp).toFixed(3);
+        w.classList.toggle('lit', wp > 0.55);
+      });
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll, { passive: true });
+    paint();
+  }
+</script>

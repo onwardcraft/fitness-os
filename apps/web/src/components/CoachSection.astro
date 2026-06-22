@@ -17,8 +17,8 @@ const APP = 'https://app.domain.fit';
         <div class="fitem"><span class="fck"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><div><b>Adapts to real life</b><span>Travelling, sore, short on time? It reshapes today's plan in seconds.</span></div></div>
         <div class="fitem"><span class="fck"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><div><b>Explains the why</b><span>Form cues, deload timing, and what to prioritise — coaching, not commands.</span></div></div>
       </div>
-      <a href={APP} class="btn pri" style="margin-top:28px">Ask your coach
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <a href={APP} class="btn pri lg round magnetic" style="margin-top:30px">Ask your coach
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
     </div>
 
@@ -28,7 +28,12 @@ const APP = 'https://app.domain.fit';
           <span class="cmark"><svg viewBox="0 0 24 24" fill="none" stroke="#1C0A02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z"/></svg></span>
           <div><b>Coach</b><span>Knows your last 90 days</span></div>
         </div>
-        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-body" id="chatBody">
+          <div class="bub me">My score's been dropping all week. What's going on?</div>
+          <div class="bub ai">Your training's solid — it's recovery. You averaged 5h12m sleep and missed water 4 days. That's dragging the score, not the gym.</div>
+          <div class="bub me">Should I still hit legs today?</div>
+          <div class="bub ai">Yes, but cap it. Do your main squat work, drop the accessories, and get to bed early. Tomorrow's score will thank you. 💪</div>
+        </div>
       </div>
     </div>
   </div>
@@ -58,55 +63,55 @@ const APP = 'https://app.domain.fit';
   @media(max-width:980px){.split{grid-template-columns:1fr;gap:40px;}}
 </style>
 
-<!-- Bubbles are created in JS at runtime, so they can't carry Astro's scoped
-     class attribute — these rules must be global to apply. Scoped to #chatBody. -->
-<style is:global>
-  #chatBody .bub{max-width:84%;padding:12px 15px;border-radius:18px;font:400 14px/1.5 var(--fb);opacity:0;transform:translateY(8px);transition:.4s cubic-bezier(.22,1,.36,1);}
-  #chatBody .bub.show{opacity:1;transform:none;}
-  #chatBody .bub.ai{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:6px;}
+<style>
+  #chatBody .bub{max-width:84%;padding:12px 15px;border-radius:18px;font:400 14px/1.5 var(--fb);}
+  #chatBody .bub.ai{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start;}
   #chatBody .bub.me{background:var(--accent);color:var(--onAccent);margin-left:auto;border-bottom-right-radius:6px;font-weight:500;}
-  #chatBody .bub.typing{display:inline-flex;gap:5px;align-items:center;width:auto;max-width:none;align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:6px;}
+  /* JS adds .anim so messages appear one-by-one; without JS they all show */
+  #chatBody.anim .bub{display:none;}
+  #chatBody.anim .bub.show{display:block;animation:bubin .42s cubic-bezier(.22,1,.36,1) both;}
+  #chatBody .bub.typing{display:inline-flex;gap:5px;align-items:center;width:auto;max-width:none;align-self:flex-start;}
   #chatBody .bub.typing i{width:6px;height:6px;border-radius:9px;background:var(--sub);animation:tdot 1.2s infinite;}
   #chatBody .bub.typing i:nth-child(2){animation-delay:.18s;}
   #chatBody .bub.typing i:nth-child(3){animation-delay:.36s;}
+  @keyframes bubin{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:none;}}
   @keyframes tdot{0%,60%,100%{opacity:.3;transform:translateY(0);}30%{opacity:1;transform:translateY(-4px);}}
 </style>
 
 <script>
   const body = document.getElementById('chatBody');
-  const script = [
-    { who: 'me', text: "My score's been dropping all week. What's going on?" },
-    { who: 'ai', text: "Your training's solid — it's recovery. You averaged 5h12m sleep and missed water 4 days. That's dragging the score, not the gym." },
-    { who: 'me', text: 'Should I still hit legs today?' },
-    { who: 'ai', text: "Yes, but cap it. Do your main squat work, drop the accessories, and get to bed early. Tomorrow's score will thank you. 💪" },
-  ];
-
-  function bubble(cls: string, html = '') {
-    const el = document.createElement('div');
-    el.className = 'bub ' + cls;
-    el.innerHTML = html;
-    body?.appendChild(el);
-    requestAnimationFrame(() => el.classList.add('show'));
-    return el;
-  }
-
-  let started = false;
-  async function play() {
-    if (started || !body) return;
-    started = true;
-    for (const m of script) {
-      if (m.who === 'ai') {
-        const t = bubble('typing', '<i></i><i></i><i></i>');
-        await new Promise((r) => setTimeout(r, 1100));
-        t.remove();
-      } else {
-        await new Promise((r) => setTimeout(r, 500));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  if (body && !reduce) {
+    const bubbles = Array.from(body.querySelectorAll('.bub')) as HTMLElement[];
+    body.classList.add('anim');
+    let played = false;
+    const showTyping = () => {
+      const t = document.createElement('div');
+      t.className = 'bub ai typing show';
+      t.innerHTML = '<i></i><i></i><i></i>';
+      body.appendChild(t);
+      return t;
+    };
+    async function play() {
+      if (played) return;
+      played = true;
+      for (const b of bubbles) {
+        if (b.classList.contains('ai')) {
+          const t = showTyping();
+          await wait(950);
+          t.remove();
+        } else {
+          await wait(420);
+        }
+        b.classList.add('show');
+        await wait(620);
       }
-      bubble(m.who, m.text);
-      await new Promise((r) => setTimeout(r, 650));
     }
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && play()),
+      { threshold: 0.35 }
+    );
+    io.observe(body);
   }
-
-  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && play()), { threshold: 0.4 });
-  if (body) io.observe(body);
 </script>
