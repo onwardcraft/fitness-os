@@ -1,6 +1,6 @@
 ---
-// Full-bleed orange "page turn" — a full-width manifesto whose words glow on
-// as you scroll, plus three count-up stats.
+// Manifesto "page turn" — dark section, no container border. The heading text
+// carries an orange outline whose glow lights up word-by-word as you scroll.
 const manifesto =
   "Motivation fades. Systems don't. Fitness OS makes the right move the obvious one — every single day.";
 const accent = new Set(['Systems', 'obvious']);
@@ -13,17 +13,19 @@ const stats = [
 ---
 
 <section class="spread" id="spread">
-  <div class="grain-light" aria-hidden="true"></div>
   <div class="wrap">
     <p class="manifesto" id="manifesto">
       {words.map((w) => (
-        <span class={accent.has(w.replace(/[^A-Za-z]/g, '')) ? 'w i' : 'w'}>{w}</span>
+        <>
+          <span class={accent.has(w.replace(/[^A-Za-z]/g, '')) ? 'w i' : 'w'}>{w}</span>
+          {' '}
+        </>
       ))}
     </p>
 
-    <div class="spread-stats">
+    <div class="spread-stats reveal">
       {stats.map((s) => (
-        <div class="sstat reveal">
+        <div class="sstat">
           <b data-count={s.count} data-suffix={s.suffix} data-tail={s.tail}>0{s.tail}</b>
           <span>{s.k}</span>
         </div>
@@ -33,30 +35,37 @@ const stats = [
 </section>
 
 <style>
-  .spread{position:relative;overflow:hidden;
-    background:linear-gradient(135deg,var(--accentLite) 0%,var(--accent) 48%,var(--accentDeep) 100%);
-    color:var(--onAccent);padding:124px 0;}
-  .grain-light{position:absolute;inset:0;pointer-events:none;opacity:.12;mix-blend-mode:multiply;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .spread{position:relative;overflow:hidden;background:var(--bg2);padding:124px 0;}
+  .spread::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(60% 70% at 50% 45%,rgba(255,122,61,.08),transparent 70%);}
 
-  /* full-width manifesto with per-word scroll glow */
-  .manifesto{position:relative;font-family:var(--fd);font-weight:700;
-    font-size:clamp(2.1rem,5vw,4rem);line-height:1.12;letter-spacing:-.03em;max-width:none;}
-  .manifesto .w{display:inline-block;opacity:.2;margin-right:.26em;
-    transition:opacity .12s linear,text-shadow .3s var(--ease);}
-  .manifesto .w.i{font-style:italic;}
-  .manifesto .w.lit{text-shadow:0 0 26px rgba(255,248,242,.5),0 0 8px rgba(255,248,242,.35);}
+  /* orange outline always; glow turns on per-word on scroll */
+  .manifesto{position:relative;font-family:var(--fd);font-weight:800;
+    font-size:clamp(2rem,4.8vw,3.8rem);line-height:1.16;letter-spacing:-.03em;
+    color:var(--txt);max-width:none;}
+  .manifesto .w{display:inline-block;color:var(--txt);
+    -webkit-text-stroke:0.8px rgba(255,122,61,.55);
+    text-shadow:none;transition:text-shadow .45s var(--ease),-webkit-text-stroke-color .45s var(--ease);}
+  .manifesto .w.lit{-webkit-text-stroke-color:rgba(255,122,61,.85);
+    text-shadow:0 0 16px rgba(255,122,61,.55),0 0 40px rgba(255,122,61,.3);}
+  .manifesto .w.i{font-style:italic;color:var(--accent);-webkit-text-stroke-color:rgba(255,159,99,.7);}
+  .manifesto .w.i.lit{-webkit-text-stroke-color:rgba(255,159,99,.95);
+    text-shadow:0 0 22px rgba(255,122,61,.8),0 0 50px rgba(255,122,61,.45);}
 
-  .spread-stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:72px;border-top:1px solid rgba(25,10,2,.2);padding-top:44px;}
-  .sstat b{display:block;font-family:var(--fd);font-weight:800;font-size:clamp(2.8rem,5vw,4.2rem);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
-  .sstat span{display:block;margin-top:10px;font-weight:600;font-size:.95rem;color:rgba(25,10,2,.7);}
+  .spread-stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
+    margin-top:60px;border-top:1px solid var(--line);padding-top:44px;}
+  .sstat b{display:block;font-family:var(--fd);font-weight:800;font-size:clamp(2.4rem,4vw,3.2rem);
+    line-height:1;letter-spacing:-.025em;color:var(--txt);font-variant-numeric:tabular-nums;}
+  .sstat span{display:block;margin-top:10px;font-weight:500;font-size:.92rem;color:var(--sub);}
 
   @media(max-width:760px){
     .spread{padding:80px 0;}
-    .spread-stats{grid-template-columns:1fr;gap:30px;text-align:left;}
+    .spread-stats{grid-template-columns:1fr;gap:28px;}
   }
+  /* no-JS / reduced-motion: show the glow statically */
   @media (prefers-reduced-motion: reduce){
-    .manifesto .w{opacity:1;}
+    .manifesto .w{-webkit-text-stroke-color:rgba(255,122,61,.85);
+      text-shadow:0 0 16px rgba(255,122,61,.5),0 0 38px rgba(255,122,61,.28);}
   }
 </style>
 
@@ -71,15 +80,10 @@ const stats = [
       ticking = false;
       const r = sec.getBoundingClientRect();
       const vh = window.innerHeight;
-      // 0 when the section's top sits at 80% of the viewport, 1 once it reaches 25%
-      const start = vh * 0.8, end = vh * 0.25;
-      const p = clamp((start - r.top) / (start - end));
+      // 0 when the section top sits at 82% of the viewport, 1 once it reaches 28%
+      const p = clamp((vh * 0.82 - r.top) / (vh * 0.82 - vh * 0.28));
       const n = words.length;
-      words.forEach((w, i) => {
-        const wp = clamp(p * (n + 4) - i);
-        w.style.opacity = (0.18 + 0.82 * wp).toFixed(3);
-        w.classList.toggle('lit', wp > 0.55);
-      });
+      words.forEach((w, i) => w.classList.toggle('lit', p * (n + 3) > i + 0.5));
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } };
     addEventListener('scroll', onScroll, { passive: true });
