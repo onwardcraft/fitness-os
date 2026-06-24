@@ -1,0 +1,507 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Habit tracker — stay consistent, every day | Fitness OS';
+const description =
+  'A browser-first fitness habit tracker that turns each day into a 0–100 score and streaks you won’t want to break — so consistency becomes a game you win. Free, no download.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Features', '/features'],
+  ['Habit Tracker', '/habit-tracker'],
+];
+
+const bullets = [
+  'One daily 0–100 score from training, steps, sleep and nutrition',
+  'Streaks and a calendar you won’t want to break',
+  'A clear, single number that answers "did I win today?"',
+];
+
+// PROOF / trust signals. NOTE: placeholder figures — wire to real analytics at launch.
+const proof = [
+  { n: 12, suffix: 'k', tail: '+', k: 'Lifters on streaks' },
+  { n: 41, tail: '', k: 'Longest avg streak · days', plain: true },
+  { n: 86, tail: '%', k: 'Hit their daily goal', plain: true },
+  { n: 1.9, suffix: 'M', tail: '+', k: 'Days scored' },
+];
+
+// the four inputs that roll into the score
+const inputs = [
+  { name: 'Training', pts: 40, c: 'var(--accent)', d: 'Logged your planned session' },
+  { name: 'Nutrition', pts: 24, c: 'var(--teal)', d: 'Hit your protein & calorie targets' },
+  { name: 'Steps', pts: 14, c: 'var(--blue)', d: 'Reached your daily movement goal' },
+  { name: 'Sleep', pts: 9, c: 'var(--violet)', d: '7h+ logged or synced' },
+];
+const scoreTotal = inputs.reduce((a, b) => a + b.pts, 0);
+
+const caps = [
+  { name: 'Daily 0–100 score', blurb: 'Four inputs roll into one honest number, so you always know if today counted — no spreadsheet, no debate.', icon: 'M12 2a10 10 0 100 20 10 10 0 000-20zM8 12l3 3 5-6' },
+  { name: 'Streaks that stick', blurb: 'Consecutive days above your goal build a streak — the number you protect at 11pm when you almost skip.', icon: 'M12 2s5 4 5 9a5 5 0 01-10 0c0-2 1-3 1-3s3 1 4-6z' },
+  { name: 'Streak insurance', blurb: 'A rest day or a missed gym shouldn’t torch a month. Earn freeze days so one off-day never breaks the chain.', icon: 'M12 2v20M2 12h20M5 5l14 14M19 5L5 19' },
+  { name: 'Custom habits', blurb: 'Track what matters to you — mobility, water, journaling — and fold each into the daily score.', icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11' },
+  { name: 'Weekly recap', blurb: 'A simple end-of-week card: days won, current streak and the one habit to tighten next week.', icon: 'M3 9h18M3 15h18M7 4v16M17 4v16' },
+  { name: 'Reminders that respect you', blurb: 'One gentle nudge at the time you set — never a barrage of guilt notifications.', icon: 'M12 13V9M9 2h6M12 21a8 8 0 100-16 8 8 0 000 16z' },
+];
+
+const steps = [
+  { t: 'Set your daily goal', d: 'Pick a target score and the habits that count — training, protein, steps, sleep, or your own.' },
+  { t: 'Live your day, log lightly', d: 'Most of it auto-fills from your workouts and synced data. Your score ticks up as the day goes.' },
+  { t: 'Keep the streak alive', d: 'End above your goal and the chain grows another day. Miss one? Spend a freeze and keep going.' },
+];
+
+const related = [
+  { href: '/features', name: 'All features', blurb: 'The full Fitness OS platform that the score pulls from.', icon: 'M4 6h16M4 12h16M4 18h10' },
+  { href: '/analytics', name: 'Strength analytics', blurb: 'Turn consistent days into a strength curve that climbs.', icon: 'M3 3v18h18M7 15l4-4 3 3 5-6' },
+  { href: '/community/challenges', name: 'Community challenges', blurb: 'Put your streak on the line in group challenges.', icon: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75' },
+  { href: '/workout-tracker', name: 'Workout tracker', blurb: 'Logging a session is the biggest chunk of your score.', icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11' },
+];
+
+const faqs = [
+  { q: 'How does the daily fitness score work?', a: 'Each day, Fitness OS scores you 0–100 from four inputs: training (up to 40 points), nutrition (24), steps (14) and sleep (9), plus any custom habits you add. Most of it fills in automatically from your logged workouts and synced data, so one honest number tells you whether the day counted.' },
+  { q: 'What counts as a streak?', a: 'A streak is the number of consecutive days you finish above your chosen goal score. Hit your goal today and the streak grows by one; the calendar fills in so you can see the chain you are building and the days you do not want to break.' },
+  { q: 'What happens if I miss a day or take a rest day?', a: 'Rest is part of training, so a planned rest day still counts toward your score. For genuine off-days, you earn freeze days — streak insurance — that protect the chain so one missed day never wipes out a month of consistency.' },
+  { q: 'Can I track my own custom habits?', a: 'Yes. Beyond training, nutrition, steps and sleep you can add your own habits — mobility, water, journaling, whatever matters — and choose how much each contributes to your daily score.' },
+  { q: 'Does habit tracking actually help consistency?', a: 'Turning a vague goal into a visible daily number and an unbroken streak makes consistency concrete and slightly addictive. People skip far less often when they can see the chain they would break — which is the whole point, since consistency, not any single session, is what builds strength.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+// score ring geometry
+const ringScore = 87;
+const ringR = 52;
+const ringC = 2 * Math.PI * ringR;
+const ringOffset = ringC * (1 - ringScore / 100);
+
+// 12 weeks × 7 days heatmap intensity (0–4)
+const heat = [
+  3,4,4,2,4,3,0, 4,3,4,4,2,4,1, 0,4,3,4,4,3,4, 4,4,2,4,3,4,0,
+  3,4,4,4,2,4,4, 4,3,4,0,4,3,4, 2,4,4,4,3,4,4, 4,4,3,4,4,2,4,
+  3,4,4,4,4,3,0, 4,2,4,4,4,4,3, 4,4,3,4,2,4,4, 1,4,4,4,3,4,4,
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <!-- hero -->
+    <header class="wrap hb-hero">
+      <div class="hb-hero-copy reveal">
+        <div class="kick"><span class="dot"></span> Habit tracking</div>
+        <h1>Consistency, turned into a <em>game</em>.</h1>
+        <p class="sub2">
+          Fitness OS scores every day 0–100 and builds a streak you won't want to break —
+          so showing up stops being a chore and starts being a win.
+        </p>
+        <ul class="hero-bul">
+          {bullets.map((b) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>{b}</li>
+          ))}
+        </ul>
+        <div class="hero-cta">
+          <a href={APP} class="btn pri lg round magnetic">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/features" class="btn ghost lg">See all features</a>
+        </div>
+        <div class="trust-row">
+          <span class="tr-stars" aria-hidden="true">★★★★★</span>
+          <span>Loved by <b>12,000+</b> lifters</span>
+        </div>
+      </div>
+
+      <div class="hb-hero-media reveal">
+        <div class="feat-card hb-score">
+          <div class="hs-top"><span class="lg-k">Today · Tuesday</span><span class="hs-streak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s5 4 5 9a5 5 0 01-10 0c0-2 1-3 1-3s3 1 4-6z" /></svg>41-day streak</span></div>
+          <div class="hs-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r={ringR} fill="none" stroke="var(--card2)" stroke-width="11" />
+              <circle cx="60" cy="60" r={ringR} fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round"
+                stroke-dasharray={ringC} stroke-dashoffset={ringOffset} transform="rotate(-90 60 60)" />
+            </svg>
+            <div class="hs-num"><b>{ringScore}</b><span>/ 100</span></div>
+          </div>
+          <span class="hs-label">You're winning today.</span>
+          <div class="hs-rows">
+            {inputs.map((p) => (
+              <div class="hs-row">
+                <span class="hs-dot" style={`background:${p.c}`}></span>
+                <span class="hs-name">{p.name}</span>
+                <span class="hs-pts">+{p.pts}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- proof band -->
+    <section class="statband">
+      <div class="wrap stat-grid">
+        {proof.map((s) => (
+          <div class="stat reveal">
+            <b class="stat-n" data-count={s.n} data-suffix={s.suffix || ''} data-tail={s.tail || ''}>0</b>
+            <span class="stat-k">{s.k}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- AIO answer lede -->
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="lede-answer reveal">
+          The <strong>Fitness OS habit tracker</strong> scores each day 0–100 from your training,
+          nutrition, steps and sleep, then builds a streak from the days you hit your goal. One
+          honest number and an unbroken chain turn consistency into a game you actually want to
+          win — in your browser, on any device.
+        </p>
+      </div>
+    </section>
+
+    <!-- WEDGE 1: the daily score -->
+    <section class="pad">
+      <div class="wrap feat">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">The daily score</div>
+          <h2>Four inputs, one honest <em>number</em>.</h2>
+          <p class="lede">Most days you don't know if you actually did enough. Fitness OS folds training, nutrition, steps and sleep into a single 0–100 score — so at a glance you know whether today counted, and exactly what would push it higher.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Weighted, not vanity</b><span class="fd">Training carries the most weight; sleep and steps fill it out.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Mostly automatic</b><span class="fd">Logged workouts and synced steps and sleep fill the score for you.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Always actionable</b><span class="fd">It shows the one thing that would move today's number most.</span></div></li>
+          </ul>
+          <a href="/analytics" class="feat-go">See how it adds up <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card hb-breakdown">
+            <div class="hbk-head"><span class="lg-k">Today's score</span><b class="hbk-total">{scoreTotal}<small>/ 100</small></b></div>
+            <div class="hbk-bar" aria-hidden="true">
+              {inputs.map((p) => (
+                <span class="hbk-seg" style={`flex:${p.pts};background:${p.c}`}></span>
+              ))}
+              <span class="hbk-rest" style={`flex:${100 - scoreTotal}`}></span>
+            </div>
+            <div class="hbk-list">
+              {inputs.map((p) => (
+                <div class="hbk-row">
+                  <span class="hbk-dot" style={`background:${p.c}`}></span>
+                  <div class="hbk-txt"><b>{p.name}</b><span>{p.d}</span></div>
+                  <span class="hbk-pts">+{p.pts}</span>
+                </div>
+              ))}
+            </div>
+            <div class="hbk-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>Log a 7h+ sleep tonight for the last 9 — and a clean 100.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDGE 2: streaks & recovery -->
+    <section class="pad">
+      <div class="wrap feat rev">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Streaks</div>
+          <h2>Don't break the <em>chain</em>.</h2>
+          <p class="lede">Every day you beat your goal adds a link. The calendar fills in, the number climbs, and that little count is what gets you to the gym at 9pm. And because real life happens, freeze days mean one off-day never costs you the whole streak.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>A chain you can see</b><span class="fd">A 12-week calendar makes your consistency impossible to ignore.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Streak insurance</b><span class="fd">Earn freeze days so a single missed day doesn't reset you to zero.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Personal bests</b><span class="fd">Beat your longest streak and the app makes a moment of it.</span></div></li>
+          </ul>
+          <a href="/community/challenges" class="feat-go">Join a challenge <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card hb-streakcard">
+            <div class="hsc-head">
+              <div><span class="lg-k">Last 12 weeks</span><b>Current streak · 41 days</b></div>
+              <span class="hsc-best">Best 58</span>
+            </div>
+            <div class="heat" aria-hidden="true">
+              {heat.map((lvl) => (
+                <span class={`heat-c l${lvl}`}></span>
+              ))}
+            </div>
+            <div class="heat-key">
+              <span>Less</span>
+              <span class="heat-c l0"></span><span class="heat-c l1"></span><span class="heat-c l2"></span><span class="heat-c l3"></span><span class="heat-c l4"></span>
+              <span>More</span>
+            </div>
+            <div class="hsc-foot">
+              <span class="hsc-freeze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" /></svg>2 freeze days banked</span>
+              <span class="hsc-note">You skipped one day — a freeze kept the chain.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- capability bento -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Everything in it</div>
+          <h2 class="sec">Built to keep you coming <em>back</em>.</h2>
+          <p class="sec-sub">The score, the streaks and the small touches that make consistency feel like a game instead of a grind.</p>
+        </div>
+        <div class="bento">
+          {caps.map((c) => (
+            <div class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={c.icon} /></svg></span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">Win the day in <em>three</em>.</h2>
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.t}</b>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Habit tracker <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">The rest of your <em>system</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Motivation fades. <em>Systems don't.</em></h2>
+          <p>Start your streak today — score your first day in your browser, free, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0; }
+
+  /* hero */
+  .hb-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 40px 0 8px; }
+  .hb-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 18px; }
+  .sub2 { color: var(--sub); font-size: clamp(1.08rem, 1rem + .4vw, 1.28rem); line-height: 1.5; max-width: 46ch; }
+  .hero-bul { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .hero-bul li { display: flex; gap: 11px; align-items: flex-start; font: 500 1rem var(--fb); color: var(--txt); }
+  .hero-bul svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .trust-row { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--sub); font-size: .95rem; }
+  .tr-stars { color: var(--accent); letter-spacing: 2px; }
+  .trust-row b { color: var(--txt); font-family: var(--fnum); }
+
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+
+  /* hero score ring card */
+  .hb-score { padding: 26px; text-align: center; }
+  .hs-top { display: flex; align-items: center; justify-content: space-between; }
+  .hs-streak { display: inline-flex; align-items: center; gap: 6px; font: 700 12px var(--fnum); color: var(--accent); background: var(--wash); border: 1px solid rgba(255, 122, 61, .25); border-radius: 99px; padding: 6px 11px; }
+  .hs-streak svg { width: 13px; height: 13px; }
+  .hs-ring { position: relative; width: 168px; height: 168px; margin: 14px auto 6px; }
+  .hs-ring svg { width: 100%; height: 100%; }
+  .hs-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .hs-num b { font: 800 46px var(--fnum); color: var(--txt); line-height: 1; font-variant-numeric: tabular-nums; }
+  .hs-num span { font: 600 12px var(--fb); color: var(--faint); margin-top: 4px; }
+  .hs-label { display: block; font: 700 14px var(--fd); color: var(--accent); margin-bottom: 16px; }
+  .hs-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .hs-row { display: flex; align-items: center; gap: 8px; text-align: left; }
+  .hs-dot { width: 9px; height: 9px; border-radius: 99px; flex: none; }
+  .hs-name { font: 600 12px var(--fb); color: var(--sub); flex: 1; }
+  .hs-pts { font: 700 12px var(--fnum); color: var(--txt); }
+
+  /* proof band */
+  .statband { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); margin-top: 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 40px 24px; text-align: center; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat-n { display: block; font: 800 clamp(2.2rem, 4vw, 3rem) var(--fnum); color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-k { display: block; margin-top: 10px; color: var(--sub); font-size: .9rem; }
+
+  /* AIO answer lede */
+  .lede-answer { font: 500 clamp(1.2rem, 1rem + .8vw, 1.7rem) var(--fd); line-height: 1.4; letter-spacing: -.015em; color: var(--txt); max-width: 46ch; }
+  .lede-answer strong { color: var(--accent); font-weight: 700; }
+
+  /* feature shared */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; font: 700 .95rem var(--fd); color: var(--accent); }
+  .feat-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .feat-go:hover svg { transform: translateX(3px); }
+
+  /* score breakdown card */
+  .hb-breakdown { padding: 26px; }
+  .hbk-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .hbk-total { font: 800 30px var(--fnum); color: var(--txt); }
+  .hbk-total small { font-size: .42em; color: var(--faint); margin-left: 4px; }
+  .hbk-bar { display: flex; gap: 3px; height: 14px; border-radius: 99px; overflow: hidden; margin-bottom: 22px; }
+  .hbk-seg { border-radius: 3px; }
+  .hbk-rest { background: var(--card2); border-radius: 3px; }
+  .hbk-list { display: flex; flex-direction: column; gap: 11px; }
+  .hbk-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 12px; }
+  .hbk-dot { width: 12px; height: 12px; border-radius: 4px; }
+  .hbk-txt b { display: block; font: 700 13.5px var(--fd); }
+  .hbk-txt span { font: 500 11.5px var(--fb); color: var(--faint); }
+  .hbk-pts { font: 800 15px var(--fnum); color: var(--txt); }
+  .hbk-tip { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font: 500 12.5px var(--fb); color: var(--sub); line-height: 1.5; }
+  .hbk-tip svg { width: 16px; height: 16px; color: var(--accent); flex: none; margin-top: 1px; }
+
+  /* streak heatmap card */
+  .hb-streakcard { padding: 26px; }
+  .hsc-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+  .hsc-head b { display: block; font: 700 17px var(--fd); letter-spacing: -.02em; margin-top: 3px; }
+  .hsc-best { font: 700 12px var(--fnum); color: var(--sub); background: var(--card2); border: 1px solid var(--line); border-radius: 99px; padding: 6px 11px; }
+  .heat { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 5px; }
+  .heat-c { aspect-ratio: 1; border-radius: 4px; background: var(--card2); }
+  .heat-c.l0 { background: var(--card2); }
+  .heat-c.l1 { background: rgba(255, 122, 61, .28); }
+  .heat-c.l2 { background: rgba(255, 122, 61, .5); }
+  .heat-c.l3 { background: rgba(255, 122, 61, .74); }
+  .heat-c.l4 { background: var(--accent); }
+  .heat-key { display: flex; align-items: center; gap: 5px; margin-top: 16px; font: 500 10.5px var(--fb); color: var(--faint); }
+  .heat-key .heat-c { width: 12px; height: 12px; aspect-ratio: auto; }
+  .heat-key span:first-child { margin-right: 3px; }
+  .heat-key span:last-child { margin-left: 3px; }
+  .hsc-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .hsc-freeze { display: inline-flex; align-items: center; gap: 8px; font: 600 12px var(--fb); color: var(--blue); }
+  .hsc-freeze svg { width: 15px; height: 15px; }
+  .hsc-note { font: 500 11.5px var(--fb); color: var(--faint); }
+
+  /* how it works */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 920px) {
+    .hb-hero { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>

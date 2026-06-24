@@ -1,0 +1,542 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Workout tracker — get stronger automatically | Fitness OS';
+const description =
+  'A browser-first workout tracker that auto-fills your last sets and tells you the exact weight to beat next session — so you get stronger automatically. Free, no download.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Features', '/features'],
+  ['Workout Tracker', '/workout-tracker'],
+];
+
+// Hero proof bullets (outcome + moat first, speed as support).
+const bullets = [
+  'Beat your numbers automatically — it sets the next target for you',
+  "Last workout auto-fills — confirm and log in two taps",
+  'Plan on desktop, log at the rack, sync instantly',
+];
+
+// PROOF / trust signals. NOTE: placeholder figures — wire to real analytics at launch
+// and keep consistent with the homepage SocialProof numbers.
+const proof = [
+  { n: 12, suffix: 'k', tail: '+', k: 'Active lifters' },
+  { n: 120, suffix: 'k', tail: '+', k: 'Workouts logged' },
+  { n: 2.3, suffix: 'M', tail: '+', k: 'Sets completed' },
+  { n: 38, tail: ' min', k: 'Average session', plain: true },
+];
+
+const caps = [
+  { name: 'Auto-filled sets', blurb: "Every set loads with last session's weight and reps. Adjust, tap, done.", icon: 'M4 12l5 5L20 6' },
+  { name: 'Automatic rest timer', blurb: 'Starts the second you finish a set and nudges you back at the right moment.', icon: 'M12 13V9M9 2h6M12 21a8 8 0 100-16 8 8 0 000 16z' },
+  { name: 'Supersets & drop sets', blurb: 'Group movements, log drop sets and giant sets without breaking flow.', icon: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
+  { name: 'RPE & notes per set', blurb: 'Tag effort, log a quick note, and the next session remembers it.', icon: 'M11 4h10M11 12h10M11 20h10M3 4l2 2 3-3' },
+  { name: 'Instant PR detection', blurb: 'Beat a weight or rep record and the app flags it the moment you log it.', icon: 'M12 2l2.5 5 5.5.8-4 3.9.9 5.5L12 18l-4.9 2.6.9-5.5-4-3.9 5.5-.8z' },
+  { name: 'Works offline', blurb: 'Bad signal in the basement gym? It logs locally and syncs when you reconnect.', icon: 'M5 12.5a7 7 0 0114 0M2 9a11 11 0 0120 0M8.5 16a3.5 3.5 0 017 0M12 20h.01' },
+];
+
+const imports = [
+  { name: 'Strong', href: '/import-from-strong' },
+  { name: 'Hevy', href: '/import-from-hevy' },
+  { name: 'JEFIT', href: '/import-from-jefit' },
+  { name: 'CSV / Spreadsheet', href: '/import-from-a-spreadsheet' },
+];
+
+const steps = [
+  { t: 'Bring your history', d: 'Import from Strong, Hevy, JEFIT or a spreadsheet in about 30 seconds — or start fresh with a program.' },
+  { t: 'Log in two taps', d: "Your previous sets auto-fill, the rest timer runs itself. Eyes on the bar, not the screen." },
+  { t: 'Get stronger automatically', d: 'Hit your targets and the next session steps the weight up for you. Your charts and score update live.' },
+];
+
+const related = [
+  { href: '/progressive-overload', name: 'Progressive overload', blurb: 'The engine that tells you the exact weight to beat.', icon: 'M4 18l6-6 4 4 6-8' },
+  { href: '/web-app', name: 'Web & desktop app', blurb: 'The full tracker in your browser — plan on any screen.', icon: 'M3 5h18v11H3zM8 21h8M12 16v5' },
+  { href: '/exercises', name: 'Exercise library', blurb: 'Form guides and a built-in logger for every movement.', icon: 'M6 4v16M18 4v16M6 9h12M6 15h12' },
+  { href: '/programs', name: 'Workout programs', blurb: 'PPL, 5/3/1, Upper/Lower — start one in a tap.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'Is the workout tracker free?', a: 'Yes. Logging workouts, your full training history, the programs and the calculators are free forever. Pro adds deeper analytics, AI coaching and unlimited nutrition logging.' },
+  { q: 'How does it help me get stronger?', a: 'Fitness OS reads your last sessions and hands you the exact weight and reps to beat. Hit the target and it progresses the load automatically — progressive overload without the spreadsheet, which is the single biggest driver of getting stronger.' },
+  { q: 'Can I use it without downloading an app?', a: 'Yes — Fitness OS runs entirely in your browser, so you can plan on a laptop and start logging in seconds on any device. You can also install it as a desktop or phone app, and the native iOS and Android apps share the same account.' },
+  { q: 'Can I import my workouts from Strong, Hevy or a spreadsheet?', a: 'Yes. The importer brings your exercises, workouts and personal records over from Strong, Hevy, JEFIT, Fitbod or a spreadsheet, usually in about 30 seconds — so you never lose your history.' },
+  { q: 'Does it track supersets, drop sets and RPE?', a: 'Yes. You can group movements into supersets, log drop sets and giant sets, and tag every set with RPE and a note that carries into your next session.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+const sets = [
+  { w: '40', r: '8', done: true },
+  { w: '40', r: '8', done: true },
+  { w: '42.5', r: '8', done: true },
+  { w: '42.5', r: '7', done: false, target: true },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <!-- hero: outcome-led, light, 3 bullets + CTA + trust row -->
+    <header class="wrap wt-hero">
+      <div class="wt-hero-copy reveal">
+        <div class="kick"><span class="dot"></span> Workout tracking</div>
+        <h1>Get stronger every session — <em>automatically</em>.</h1>
+        <p class="sub2">
+          Fitness OS shows you the exact weight to beat and auto-fills your last sets —
+          in your browser or on your phone.
+        </p>
+        <ul class="hero-bul">
+          {bullets.map((b) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>{b}</li>
+          ))}
+        </ul>
+        <div class="hero-cta">
+          <a href={APP} class="btn pri lg round magnetic">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/import-from-strong" class="btn ghost lg">Import from Strong · 30s</a>
+        </div>
+        <div class="trust-row">
+          <span class="tr-stars" aria-hidden="true">★★★★★</span>
+          <span>Loved by <b>12,000+</b> lifters</span>
+        </div>
+      </div>
+
+      <div class="wt-hero-media reveal">
+        <div class="feat-card wt-log">
+          <div class="lg-head">
+            <div><span class="lg-k">Push day · Exercise 1</span><b>Incline Bench Press</b></div>
+            <span class="lg-timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8" /><path d="M12 13V9M9 2h6" /></svg>1:30</span>
+          </div>
+          <div class="lg-grid lg-hd"><span>Set</span><span>kg</span><span>Reps</span><span></span></div>
+          {sets.map((s, i) => (
+            <div class={`lg-grid lg-row ${s.done ? 'done' : ''} ${s.target ? 'target' : ''}`}>
+              <span class="lg-set">{i + 1}</span>
+              <span class="lg-w">{s.w}</span>
+              <span class="lg-r">{s.r}</span>
+              <span class="lg-ck">
+                {s.target && <em class="tgt">Target</em>}
+                <i class="ck"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" /></svg></i>
+              </span>
+            </div>
+          ))}
+          <button class="lg-add" type="button">+ Add set</button>
+          <div class="lg-foot"><span>Volume <b>1,330 kg</b></span><span class="lg-next">Next: Cable Fly →</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- proof band -->
+    <section class="statband">
+      <div class="wrap stat-grid">
+        {proof.map((s) => (
+          <div class="stat reveal">
+            <b class="stat-n" data-count={s.n} data-suffix={s.suffix || ''} data-tail={s.tail || ''}>0</b>
+            <span class="stat-k">{s.k}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- self-contained AIO answer lede -->
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="lede-answer reveal">
+          Fitness OS is a <strong>browser-first workout tracker</strong> that auto-fills your
+          previous sets, runs the rest timer for you, and tells you the exact weight to beat
+          next session — so you get stronger automatically, on desktop and phone, with no
+          download.
+        </p>
+      </div>
+    </section>
+
+    <!-- WEDGE 1 (outcome): auto-progression -->
+    <section class="pad">
+      <div class="wrap feat">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Get stronger</div>
+          <h2>The app tells you what to <em>beat</em>.</h2>
+          <p class="lede">Logging is table stakes. Fitness OS reads your last sessions and hands you the exact load and reps to progress — progressive overload, the one thing that actually builds strength, done for you.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Auto-progression</b><span class="fd">Hit your targets twice and the next session steps the weight for you.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Deloads when you stall</b><span class="fd">Miss reps two weeks running and it backs you off before you burn out.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Live e1RM & volume trends</b><span class="fd">See your strength curve climb, per exercise and per muscle.</span></div></li>
+          </ul>
+          <a href="/progressive-overload" class="feat-go">How progression works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card wt-prog">
+            <span class="lg-k">Today's target · Back Squat</span>
+            <div class="po-now">
+              <div><span class="po-lbl">Last week</span><b class="po-old">40<small>kg</small> × 8 <span class="po-x">×2</span></b></div>
+              <svg class="po-arr" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg>
+              <div><span class="po-lbl">Today, do</span><b class="po-new">42.5<small>kg</small> × 8</b></div>
+            </div>
+            <div class="po-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>You beat 40&nbsp;kg twice. Bump to 42.5 — small, repeatable, sustainable.</div>
+            <div class="po-bars" aria-hidden="true">
+              {[34, 40, 38, 52, 58, 55, 66, 70, 78, 82, 91, 100].map((h, i) => (
+                <span class={`po-bar ${i === 11 ? 'on' : ''}`} style={`height:${h}%`}></span>
+              ))}
+            </div>
+            <span class="po-cap">Estimated 1RM trend · 12 weeks · <b>+22%</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDGE 2 (moat): browser-first, desktop + phone -->
+    <section class="pad">
+      <div class="wrap feat rev">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Browser-first</div>
+          <h2>Plan on desktop. Log at the <em>rack</em>.</h2>
+          <p class="lede">Every other tracker lives behind an app store. Fitness OS is the full app in your browser — build your week on a laptop, log it from your phone, and it syncs the instant you tap.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>No download to start</b><span class="fd">Open a link, sign up, log your first set in seconds — on any device.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Big-screen planning</b><span class="fd">Edit programs and read analytics on a real screen — not a 6-inch phone.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>One account, every screen</b><span class="fd">Browser, desktop install, iOS, Android and Apple Watch — always in sync.</span></div></li>
+          </ul>
+          <a href="/web-app" class="feat-go">See the web app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="sync-wrap">
+            <div class="feat-card sync-desk">
+              <div class="sd-bar"><span></span><span></span><span></span></div>
+              <span class="lg-k">Week 3 · Push / Pull / Legs</span>
+              <div class="sd-grid">
+                {['Mon · Push', 'Tue · Pull', 'Thu · Legs', 'Fri · Upper'].map((d, i) => (
+                  <div class={`sd-day ${i === 0 ? 'on' : ''}`}><b>{d}</b><span>{i === 0 ? '6 exercises · 18 sets' : 'Planned'}</span></div>
+                ))}
+              </div>
+            </div>
+            <div class="sync-phone">
+              <span class="sp-k">Logging now</span>
+              <b class="sp-x">Incline Bench</b>
+              <div class="sp-set"><span>42.5 × 8</span><i class="ck on"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" /></svg></i></div>
+              <span class="sp-sync"><span class="dotpulse"></span> Synced</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- capability bento (fast logging = support) -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Fast by default</div>
+          <h2 class="sec">Logging that gets out of the <em>way</em>.</h2>
+          <p class="sec-sub">Big targets, fast taps, zero friction — so the only thing you think about is the next set.</p>
+        </div>
+        <div class="bento">
+          {caps.map((c) => (
+            <div class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={c.icon} /></svg></span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- BIG import section -->
+    <section class="pad">
+      <div class="wrap wt-import reveal">
+        <div class="wi-head">
+          <div class="sec-kick">Switching is painless</div>
+          <h2 class="sec">Bring your history in <em>30</em> seconds.</h2>
+          <p class="sec-sub">Nobody wants to lose years of PRs. Point Fitness OS at your old app and your exercises, workouts and records come straight across — then pick up exactly where you left off.</p>
+        </div>
+        <div class="wi-sources">
+          {imports.map((s) => (
+            <a href={s.href} class="wi-src">
+              <span class="wi-name">{s.name}</span>
+              <span class="wi-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="wi-foot">
+          <span class="wi-safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>Your full history is preserved — nothing is lost.</span>
+          <a href="/import" class="btn pri round magnetic">
+            Import my workouts
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">From rack to record in <em>three</em>.</h2>
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.t}</b>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Workout tracker <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Works with</div>
+          <h2 class="sec">The rest of your <em>system</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Your next PR starts <em>here</em>.</h2>
+          <p>Start logging in your browser right now — free, no download, no credit card.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0; }
+
+  /* hero */
+  .wt-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 40px 0 8px; }
+  .wt-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 18px; }
+  .sub2 { color: var(--sub); font-size: clamp(1.08rem, 1rem + .4vw, 1.28rem); line-height: 1.5; max-width: 46ch; }
+  .hero-bul { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .hero-bul li { display: flex; gap: 11px; align-items: flex-start; font: 500 1rem var(--fb); color: var(--txt); }
+  .hero-bul svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .trust-row { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--sub); font-size: .95rem; }
+  .tr-stars { color: var(--accent); letter-spacing: 2px; }
+  .trust-row b { color: var(--txt); font-family: var(--fnum); }
+
+  /* hero log mock */
+  .wt-log { padding: 24px; }
+  .lg-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+  .lg-head b { display: block; font: 700 19px var(--fd); letter-spacing: -.02em; margin-top: 3px; }
+  .lg-timer { display: inline-flex; align-items: center; gap: 7px; font: 700 13px var(--fnum); color: var(--accent); background: var(--wash); border: 1px solid rgba(255, 122, 61, .25); border-radius: 99px; padding: 8px 13px; }
+  .lg-timer svg { width: 14px; height: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 46px 1fr 1fr 80px; align-items: center; gap: 10px; }
+  .lg-hd { padding: 0 6px 10px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 11px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 13px 6px; border-bottom: 1px solid var(--line); }
+  .lg-set { width: 26px; height: 26px; border-radius: 8px; background: var(--card2); display: grid; place-items: center; font: 700 13px var(--fnum); color: var(--sub); }
+  .lg-w, .lg-r { font: 700 16px var(--fnum); }
+  .lg-row.target .lg-w, .lg-row.target .lg-r { color: var(--accent); }
+  .lg-ck { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .tgt { font-style: normal; font: 700 9.5px var(--fd); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(255, 122, 61, .4); padding: 3px 7px; border-radius: 6px; }
+  .ck { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line2); display: grid; place-items: center; }
+  .lg-row.done .ck, .ck.on { background: var(--accent); border-color: var(--accent); }
+  .ck svg { width: 13px; height: 13px; fill: none; stroke: var(--onAccent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  .lg-row.done .ck svg, .ck.on svg { opacity: 1; }
+  .lg-add { margin: 14px 0 4px; width: 100%; border: 1px dashed var(--line2); background: transparent; color: var(--sub); border-radius: 12px; padding: 12px; font: 700 13px var(--fd); cursor: pointer; transition: .2s; }
+  .lg-add:hover { border-color: var(--accent); color: var(--accent); }
+  .lg-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font: 500 13px var(--fb); color: var(--sub); }
+  .lg-foot b { color: var(--txt); font-family: var(--fnum); }
+  .lg-next { color: var(--accent); font-weight: 600; }
+
+  /* proof band */
+  .statband { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); margin-top: 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 40px 24px; text-align: center; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat-n { display: block; font: 800 clamp(2.2rem, 4vw, 3rem) var(--fnum); color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-k { display: block; margin-top: 10px; color: var(--sub); font-size: .9rem; }
+
+  /* AIO answer lede */
+  .lede-answer { font: 500 clamp(1.2rem, 1rem + .8vw, 1.7rem) var(--fd); line-height: 1.4; letter-spacing: -.015em; color: var(--txt); max-width: 40ch; }
+  .lede-answer strong { color: var(--accent); font-weight: 700; }
+
+  /* tiles */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; font: 700 .95rem var(--fd); color: var(--accent); }
+  .feat-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .feat-go:hover svg { transform: translateX(3px); }
+
+  /* progression mock */
+  .wt-prog { padding: 28px; }
+  .po-now { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; margin: 18px 0 16px; }
+  .po-lbl { font: 600 10.5px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); display: block; margin-bottom: 6px; }
+  .po-old { font: 700 20px var(--fnum); color: var(--sub); }
+  .po-old small, .po-new small { font-size: .6em; color: var(--faint); margin-left: 1px; }
+  .po-x { font-size: .7em; color: var(--faint); }
+  .po-new { font: 800 24px var(--fnum); color: var(--accent); }
+  .po-arr { width: 22px; height: 22px; }
+  .po-note { display: flex; gap: 10px; align-items: flex-start; background: var(--wash); border: 1px solid rgba(255, 122, 61, .22); border-radius: var(--r3); padding: 13px 15px; font: 500 13px var(--fb); color: var(--txt); line-height: 1.5; }
+  .po-note svg { width: 17px; height: 17px; color: var(--accent); flex: none; margin-top: 1px; }
+  .po-bars { display: flex; align-items: flex-end; gap: 8px; height: 96px; margin: 22px 0 10px; }
+  .po-bar { flex: 1; background: var(--card2); border-radius: 5px 5px 0 0; }
+  .po-bar.on { background: linear-gradient(to top, var(--accentDeep), var(--accent)); }
+  .po-cap { font: 500 11.5px var(--fb); color: var(--faint); }
+  .po-cap b { color: var(--teal); font-family: var(--fnum); }
+
+  /* browser-first sync mock */
+  .sync-wrap { position: relative; padding-bottom: 30px; }
+  .sync-desk { padding: 20px; }
+  .sd-bar { display: flex; gap: 6px; margin-bottom: 16px; }
+  .sd-bar span { width: 9px; height: 9px; border-radius: 99px; background: var(--card2); }
+  .sd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .sd-day { background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px; }
+  .sd-day.on { border-color: rgba(255, 122, 61, .5); background: var(--wash); }
+  .sd-day b { display: block; font: 700 13.5px var(--fd); }
+  .sd-day span { font: 500 11.5px var(--fb); color: var(--faint); }
+  .sd-day.on span { color: var(--accent); }
+  .sync-phone { position: absolute; right: 6px; bottom: 0; width: 178px; background: var(--card); border: 1px solid var(--line2); border-radius: 20px; padding: 16px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .9); }
+  .sp-k { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .sp-x { display: block; font: 700 15px var(--fd); margin: 4px 0 12px; }
+  .sp-set { display: flex; align-items: center; justify-content: space-between; background: var(--card2); border-radius: var(--r3); padding: 10px 12px; font: 700 15px var(--fnum); }
+  .sp-sync { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; font: 600 11.5px var(--fb); color: var(--teal); }
+  .dotpulse { width: 8px; height: 8px; border-radius: 99px; background: var(--teal); box-shadow: 0 0 0 0 rgba(123, 224, 194, .5); animation: pulse 2s var(--ease) infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(123, 224, 194, 0); } 100% { box-shadow: 0 0 0 0 rgba(123, 224, 194, 0); } }
+
+  /* import section */
+  .wt-import { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 52px; }
+  .wi-head { max-width: 640px; }
+  .wt-import .sec-kick { margin-bottom: 16px; }
+  .wt-import h2 { margin-bottom: 14px; }
+  .wt-import .sec-sub { margin: 0; }
+  .wi-sources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 34px 0 28px; }
+  .wi-src { display: flex; align-items: center; justify-content: space-between; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r2); padding: 18px 20px; transition: border-color .25s, transform .25s var(--ease); }
+  .wi-src:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .wi-name { font: 700 1.05rem var(--fd); }
+  .wi-go svg { width: 16px; height: 16px; color: var(--accent); }
+  .wi-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--line); }
+  .wi-safe { display: inline-flex; align-items: center; gap: 9px; color: var(--sub); font: 500 .95rem var(--fb); }
+  .wi-safe svg { width: 18px; height: 18px; color: var(--teal); }
+
+  /* how it works */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 920px) {
+    .wt-hero { grid-template-columns: 1fr; gap: 36px; }
+    .wi-sources { grid-template-columns: repeat(2, 1fr); }
+    .wt-import { padding: 36px; }
+  }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .steps { grid-template-columns: 1fr; }
+    .sync-phone { position: static; width: 100%; margin-top: 16px; }
+  }
+</style>

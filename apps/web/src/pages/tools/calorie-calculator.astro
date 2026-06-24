@@ -1,0 +1,455 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Calorie calculator — daily calorie target | Fitness OS';
+const description =
+  'Free calorie calculator. Find your daily calorie target to lose, maintain, or gain weight at a safe pace, from your details and activity level. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Calorie Calculator', '/tools/calorie-calculator'],
+];
+
+const related = [
+  { href: '/tools/tdee-calculator', name: 'TDEE calculator', blurb: 'See your full daily burn and goal table.', icon: 'M3 12h4l3 8 4-16 3 8h4' },
+  { href: '/tools/macro-calculator', name: 'Macro calculator', blurb: 'Split your target into protein, carbs, and fat.', icon: 'M12 3a9 9 0 109 9h-9z' },
+  { href: '/tools/maintenance-calorie-calculator', name: 'Maintenance calorie calculator', blurb: 'The calories to hold your weight steady.', icon: 'M4 12h16M8 7l-4 5 4 5M16 7l4 5-4 5' },
+  { href: '/nutrition-tracker', name: 'Nutrition tracker', blurb: 'Log food against your target, in the browser.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'How many calories should I eat a day to lose weight?', a: 'Start from your maintenance calories — your TDEE — and subtract a deficit. A loss of about 0.5 kg or 1 lb per week needs roughly 500 fewer calories a day; 0.25 kg per week needs about 250. This calculator does that math from your details, so you get an exact daily number instead of a generic 1,500 or 2,000.' },
+  { q: 'How is my daily calorie target calculated?', a: 'It finds your BMR with the Mifflin-St Jeor equation, multiplies by your activity factor to get maintenance calories, then adds or subtracts calories for your chosen goal and pace. One kilogram of body fat stores roughly 7,700 calories, so a 1 kg-per-week change works out to about 1,000 calories a day.' },
+  { q: 'How fast is it safe to lose weight?', a: 'For most people about 0.5 to 1 percent of body weight per week is sustainable and protects muscle — roughly 0.5 kg a week for an 80 kg lifter. Faster than that and you risk losing muscle, energy, and adherence. A gentler 0.25 kg pace is easier to hold and easier to keep off.' },
+  { q: 'Should I eat back the calories I burn exercising?', a: 'Usually no, if you selected an activity level that already includes your training — that burn is baked into your maintenance number. Eating exercise calories back on top double-counts them and stalls progress. Pick your activity level honestly once and trust the target.' },
+  { q: 'Why am I not losing weight in a calorie deficit?', a: 'Most often the intake estimate is off — untracked oils, drinks, and bites add up fast — or the deficit is smaller than it looks because activity dropped. Weigh and log for two weeks, watch the trend rather than daily noise, and adjust by 100 to 200 calories if the scale is flat.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Calorie Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/calorie-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Calorie calculator — your <em>daily target</em>.</h1>
+      <p class="answer">
+        This calorie calculator tells you how many calories to eat each day to lose, maintain, or
+        gain weight. It finds your maintenance calories with the Mifflin-St Jeor equation and your
+        activity level, then adjusts for your goal and chosen pace. Enter your details below — the
+        result updates instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Sex">
+              <button type="button" class="seg-b on" data-sex="male">Male</button>
+              <button type="button" class="seg-b" data-sex="female">Female</button>
+            </div>
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="metric">Metric</button>
+              <button type="button" class="seg-b" data-unit="imperial">Imperial</button>
+            </div>
+            <label>Age
+              <input id="age" type="number" inputmode="numeric" min="14" max="100" step="1" value="30" />
+            </label>
+            <div class="metric-fields">
+              <label>Height <span class="lu">cm</span>
+                <input id="hcm" type="number" inputmode="decimal" min="120" max="230" step="0.5" value="178" />
+              </label>
+              <label>Weight <span class="lu">kg</span>
+                <input id="wkg" type="number" inputmode="decimal" min="35" max="250" step="0.5" value="80" />
+              </label>
+            </div>
+            <div class="imperial-fields" hidden>
+              <div class="ht-row">
+                <label>Height <span class="lu">ft</span>
+                  <input id="hft" type="number" inputmode="numeric" min="4" max="7" step="1" value="5" />
+                </label>
+                <label>&nbsp;<span class="lu">in</span>
+                  <input id="hin" type="number" inputmode="numeric" min="0" max="11" step="1" value="10" />
+                </label>
+              </div>
+              <label>Weight <span class="lu">lb</span>
+                <input id="wlb" type="number" inputmode="decimal" min="80" max="550" step="1" value="176" />
+              </label>
+            </div>
+            <label>Activity level
+              <select id="act">
+                <option value="1.2">Sedentary — desk job, little exercise</option>
+                <option value="1.375">Lightly active — 1–3 sessions/week</option>
+                <option value="1.55" selected>Moderately active — 3–5 sessions/week</option>
+                <option value="1.725">Very active — 6–7 sessions/week</option>
+                <option value="1.9">Extra active — 2x/day or physical job</option>
+              </select>
+            </label>
+            <div class="goal-pick">
+              <div class="seg" role="group" aria-label="Goal">
+                <button type="button" class="seg-b on" data-goal="lose">Lose</button>
+                <button type="button" class="seg-b" data-goal="maintain">Maintain</button>
+                <button type="button" class="seg-b" data-goal="gain">Gain</button>
+              </div>
+              <label id="rate-wrap">Rate
+                <select id="rate">
+                  <option value="0.25">0.25 kg / week — gentle</option>
+                  <option value="0.5" selected>0.5 kg / week — steady</option>
+                  <option value="1">1 kg / week — aggressive</option>
+                </select>
+              </label>
+            </div>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k" id="out-k">Eat this to lose weight</span>
+            <b id="target" class="co-v">—</b>
+            <span id="target-sub" class="co-sub">calories per day</span>
+            <span id="maint-line" class="co-bmr">Maintenance — kcal</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my target
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track every meal against it in Fitness OS.</span>
+          </div>
+        </div>
+        <p class="safe-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          <span><b>How fast is safe:</b> aim for about 0.5 to 1 percent of body weight per week. Faster loss risks muscle and adherence; a gentle pace is easier to hold and to keep off.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The calorie math, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. Maintenance from Mifflin-St Jeor, then a deficit or surplus tied to your pace.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 1 · Maintenance</span>
+            <code class="meth-eq">BMR × activity factor</code>
+            <p>Mifflin-St Jeor BMR — <code>10 × kg + 6.25 × cm − 5 × age + s</code> — times 1.2 to 1.9 for activity.</p>
+          </div>
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Step 2 · Adjust</span>
+            <code class="meth-eq">target = maintenance ∓ deficit</code>
+            <p>About <b>500 kcal/day</b> per 0.5 kg/week, <b>1,000 kcal/day</b> per 1 kg/week — from the ~7,700 kcal in a kilo of fat.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Pace</span>
+            <code class="meth-eq">0.25 · 0.5 · 1 kg / week</code>
+            <p>Pick the rate you can sustain. Slower keeps more muscle and is easier to live with than a crash deficit.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          The 7,700-calorie-per-kilo rule is a useful average, not a law. Real loss varies with water, glycogen, and adherence, so track your weight for two to three weeks and adjust intake by 100 to 200 calories if the trend stalls.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related nutrition <em>calculators</em>.</h2>
+          <p class="sec-sub">See the full picture — your burn, your maintenance line, and the macro split behind the number.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/tools/macro-calculator" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Next step</span>
+              <b>Split your target into macros</b>
+              <p>Calories tell you how much; macros tell you what. The macro calculator turns your target into protein, carbs, and fat in grams.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All nutrition calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Calorie target <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your target. <em>Hit it daily.</em></h2>
+          <p>Free in your browser — Fitness OS holds your calorie goal and logs every meal against it, so you always know where you stand.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var sex = 'male', unit = 'metric', goal = 'lose';
+      var age = document.getElementById('age'),
+        hcm = document.getElementById('hcm'),
+        wkg = document.getElementById('wkg'),
+        hft = document.getElementById('hft'),
+        hin = document.getElementById('hin'),
+        wlb = document.getElementById('wlb'),
+        act = document.getElementById('act'),
+        rate = document.getElementById('rate'),
+        rateWrap = document.getElementById('rate-wrap'),
+        targetEl = document.getElementById('target'),
+        outK = document.getElementById('out-k'),
+        maintLine = document.getElementById('maint-line'),
+        warn = document.getElementById('warn'),
+        metricF = document.querySelector('.metric-fields'),
+        imperialF = document.querySelector('.imperial-fields');
+
+      function fmt(n) { return Math.round(n).toLocaleString(); }
+
+      function calc() {
+        var A = parseInt(age.value, 10);
+        var f = parseFloat(act.value) || 1.55;
+        var kg, cm;
+        if (unit === 'metric') {
+          cm = parseFloat(hcm.value);
+          kg = parseFloat(wkg.value);
+        } else {
+          var ft = parseInt(hft.value, 10) || 0;
+          var inch = parseInt(hin.value, 10) || 0;
+          cm = (ft * 12 + inch) * 2.54;
+          kg = parseFloat(wlb.value) * 0.453592;
+        }
+        rateWrap.style.display = goal === 'maintain' ? 'none' : '';
+        if (!A || A < 14 || !cm || cm <= 0 || !kg || kg <= 0) {
+          targetEl.textContent = '—';
+          maintLine.textContent = 'Enter your details above';
+          warn.hidden = true;
+          return;
+        }
+        warn.hidden = true;
+        var bmr = 10 * kg + 6.25 * cm - 5 * A + (sex === 'male' ? 5 : -161);
+        var maint = bmr * f;
+        var perWeek = parseFloat(rate.value) || 0.5;
+        var dailyAdj = (perWeek * 7700) / 7;
+        var target = maint;
+        if (goal === 'lose') { target = maint - dailyAdj; outK.textContent = 'Eat this to lose weight'; }
+        else if (goal === 'gain') { target = maint + dailyAdj; outK.textContent = 'Eat this to gain weight'; }
+        else { outK.textContent = 'Eat this to maintain'; }
+
+        // floor: never recommend below a sensible minimum
+        var floor = sex === 'male' ? 1500 : 1200;
+        if (target < floor) {
+          target = floor;
+          warn.hidden = false;
+          warn.textContent = 'Capped at a safe minimum — slow the pace or move more for faster loss.';
+        }
+        targetEl.textContent = fmt(target);
+        maintLine.textContent = 'Maintenance ' + fmt(maint) + ' kcal';
+      }
+
+      document.querySelectorAll('[data-sex]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sex = b.getAttribute('data-sex');
+          document.querySelectorAll('[data-sex]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          calc();
+        });
+      });
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          metricF.hidden = unit !== 'metric';
+          imperialF.hidden = unit !== 'imperial';
+          calc();
+        });
+      });
+      document.querySelectorAll('[data-goal]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          goal = b.getAttribute('data-goal');
+          document.querySelectorAll('[data-goal]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          calc();
+        });
+      });
+      [age, hcm, wkg, hft, hin, wlb, act, rate].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .metric-fields, .imperial-fields { display: flex; flex-direction: column; gap: 16px; }
+  .ht-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .goal-pick { display: flex; flex-direction: column; gap: 16px; }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-bmr { font: 600 .8rem var(--fnum); color: var(--sub); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+  .safe-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 22px; color: var(--sub); font: 500 .92rem var(--fb); line-height: 1.6; max-width: 72ch; }
+  .safe-note svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 2px; }
+  .safe-note b { color: var(--txt); }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 72ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

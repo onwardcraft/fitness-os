@@ -1,0 +1,493 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Community — train with people who show up | Fitness OS';
+const description =
+  'Train alongside people who show up. Shared routines, strength leaderboards, challenges and PR cards: opt-in motivation, not a noisy feed. Free in your browser.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Features', '/features'],
+  ['Community', '/community'],
+];
+
+// Hero proof bullets — outcome (consistency) + the "tasteful, opt-in" framing.
+const bullets = [
+  'Shared routines and PR cards from lifters on the same path',
+  'Leaderboards and challenges that reward showing up, not noise',
+  'Opt-in motivation — no endless feed, no comparison spiral',
+];
+
+// PROOF / trust signals. NOTE: placeholder figures — wire to real analytics at launch
+// and keep consistent with the homepage SocialProof numbers (~12k lifters scale).
+const proof = [
+  { n: 12, suffix: 'k', tail: '+', k: 'Active lifters' },
+  { n: 3.4, suffix: 'k', tail: '+', k: 'Shared routines' },
+  { n: 480, tail: '+', k: 'Challenges run', plain: true },
+  { n: 41, tail: ' days', k: 'Median streak', plain: true },
+];
+
+const caps = [
+  { name: 'Opt-in by design', blurb: 'Community lives in its own space. No feed hijacking your workout, ever.', icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
+  { name: 'Strength-based ranks', blurb: 'Boards rank real lifts and relative strength — not follower counts.', icon: 'M6 9V2h12v7a6 6 0 11-12 0zM6 22h12M9 22v-4M15 22v-4' },
+  { name: 'Group challenges', blurb: 'Join a 30-day squat block or a volume push and track it together.', icon: 'M13 2L3 14h7l-1 8 10-12h-7l1-8z' },
+  { name: 'PR cards worth sharing', blurb: 'Hit a record and get a clean card with the numbers — share it or keep it.', icon: 'M12 2l2.5 5 5.5.8-4 3.9.9 5.5L12 18l-4.9 2.6.9-5.5-4-3.9 5.5-.8z' },
+  { name: 'Follow routines that work', blurb: 'Clone a proven routine into your own plan in one tap, then make it yours.', icon: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
+  { name: 'Cheers, not comments', blurb: 'A quick nod when someone hits a PR — encouragement, not a comment war.', icon: 'M14 9V5a3 3 0 00-6 0v4M5 9h14l1 12H4L5 9z' },
+];
+
+const steps = [
+  { t: 'Opt in when you want it', d: 'Community is its own space — join a challenge or a routine only when it helps, ignore it when it doesn’t.' },
+  { t: 'Train with the group', d: 'Log your sets as normal and your challenge progress and board position update automatically.' },
+  { t: 'Show up, climb, repeat', d: 'Streaks, ranks and PR cards turn consistency into something you can see — and a few people who notice.' },
+];
+
+const related = [
+  { href: '/community/challenges', name: 'Challenges', blurb: '30-day blocks and volume pushes you join and track with a group.', icon: 'M13 2L3 14h7l-1 8 10-12h-7l1-8z' },
+  { href: '/community/leaderboards', name: 'Leaderboards', blurb: 'Strength and relative-strength ranks, by lift and by class.', icon: 'M6 9V2h12v7a6 6 0 11-12 0z' },
+  { href: '/community/transformations', name: 'Transformations', blurb: 'Real progress over months — numbers and milestones, not filters.', icon: 'M3 17l6-6 4 4 8-9' },
+  { href: '/coaching', name: 'AI coaching', blurb: 'A coach that reads your real numbers and sets the next move.', icon: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z' },
+];
+
+const faqs = [
+  { q: 'Is the Fitness OS community a social feed?', a: 'No — and that’s deliberate. Community is opt-in motivation that lives in its own space: shared routines, strength leaderboards, challenges and PR cards. There’s no endless scrolling feed hijacking your workout. You engage when it helps you stay consistent and ignore it when it doesn’t.' },
+  { q: 'How do the leaderboards work?', a: 'Leaderboards rank real strength, not popularity. They use your logged lifts and relative strength (load relative to bodyweight), broken out by exercise and weight class, so you’re measured against people on the same path — not follower counts.' },
+  { q: 'What are challenges?', a: 'Challenges are time-boxed group goals — a 30-day squat block, a weekly volume push, a consistency streak. You join one, your logged workouts update your progress automatically, and you see how the group is tracking. They’re built to reward showing up, not to pressure you.' },
+  { q: 'Can I share my routine or copy someone else’s?', a: 'Yes. You can publish a routine you’re running and let others clone it into their own plan in one tap, and you can copy proven routines from other lifters and adapt them to your numbers. Cloning never overwrites your history.' },
+  { q: 'Is the community free?', a: 'Yes. Joining challenges, viewing leaderboards, sharing routines and earning PR cards are free in your browser. Pro adds deeper analytics and AI coaching, but the community itself is open to everyone.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+// hero leaderboard mock
+const board = [
+  { r: 1, name: 'Mara K.', lift: '142.5', cls: '63 kg', you: false },
+  { r: 2, name: 'Devon R.', lift: '140', cls: '66 kg', you: false },
+  { r: 3, name: 'You', lift: '137.5', cls: '64 kg', you: true },
+  { r: 4, name: 'Sam O.', lift: '135', cls: '62 kg', you: false },
+  { r: 5, name: 'Priya N.', lift: '132.5', cls: '60 kg', you: false },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <!-- hero: outcome-led, light, 3 bullets + CTA + trust row -->
+    <header class="wrap cm-hero">
+      <div class="cm-hero-copy reveal">
+        <div class="kick"><span class="dot"></span> Community</div>
+        <h1>Train with people who actually show <em>up</em>.</h1>
+        <p class="sub2">
+          Shared routines, strength leaderboards, challenges and PR cards — opt-in
+          motivation that keeps you consistent, not a noisy feed.
+        </p>
+        <ul class="hero-bul">
+          {bullets.map((b) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>{b}</li>
+          ))}
+        </ul>
+        <div class="hero-cta">
+          <a href={APP} class="btn pri lg round magnetic">
+            Join the community
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/community/challenges" class="btn ghost lg">See this month's challenges</a>
+        </div>
+        <div class="trust-row">
+          <span class="tr-stars" aria-hidden="true">★★★★★</span>
+          <span>Joined by <b>12,000+</b> lifters</span>
+        </div>
+      </div>
+
+      <div class="cm-hero-media reveal">
+        <div class="feat-card cm-board">
+          <div class="lb-head">
+            <div><span class="lg-k">Back squat · 60–66 kg class</span><b>Strength leaderboard</b></div>
+            <span class="lb-tab">This week</span>
+          </div>
+          <div class="lb-list">
+            {board.map((p) => (
+              <div class={`lb-row ${p.you ? 'you' : ''}`}>
+                <span class={`lb-rank ${p.r <= 3 ? 'top' : ''}`}>{p.r}</span>
+                <span class="lb-name">{p.name}{p.you && <em class="lb-tag">you</em>}</span>
+                <span class="lb-cls">{p.cls}</span>
+                <span class="lb-lift">{p.lift}<small>kg</small></span>
+              </div>
+            ))}
+          </div>
+          <div class="lb-foot"><span class="dotpulse"></span> Updates the second you log a set</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- proof band -->
+    <section class="statband">
+      <div class="wrap stat-grid">
+        {proof.map((s) => (
+          <div class="stat reveal">
+            <b class="stat-n" data-count={s.n} data-suffix={s.suffix || ''} data-tail={s.tail || ''}>0</b>
+            <span class="stat-k">{s.k}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- self-contained AIO answer lede -->
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="lede-answer reveal">
+          The Fitness OS community is <strong>opt-in motivation, not a social feed</strong> —
+          shared routines, strength-based leaderboards, group challenges and PR cards that
+          reward showing up. You train alongside people on the same path and turn consistency
+          into something you can see, without the noise or comparison spiral.
+        </p>
+      </div>
+    </section>
+
+    <!-- WEDGE 1: challenges & leaderboards -->
+    <section class="pad">
+      <div class="wrap feat">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Challenges & leaderboards</div>
+          <h2>Showing up becomes a <em>game</em>.</h2>
+          <p class="lede">Motivation fades; systems don't. Join a challenge, climb a board built on real strength, and let the group do what a quiet gym can't — give you a reason to come back on the days you'd rather not.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Ranked on strength, not noise</b><span class="fd">Boards use your real lifts and relative strength, by lift and class.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Time-boxed group challenges</b><span class="fd">A 30-day squat block or volume push — join, track, finish together.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Progress updates itself</b><span class="fd">Log a set and your rank and challenge bar move — no extra steps.</span></div></li>
+          </ul>
+          <a href="/community/challenges" class="feat-go">See this month's challenges <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card cm-chal">
+            <div class="ch-top">
+              <span class="ch-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" /></svg></span>
+              <div><span class="lg-k">June challenge</span><b>30-day squat block</b></div>
+              <span class="ch-live">Day 18 / 30</span>
+            </div>
+            <div class="ch-prog">
+              <div class="ch-bar"><span style="width:60%"></span></div>
+              <span class="ch-pct">60% complete</span>
+            </div>
+            <div class="ch-meta">
+              <div><span class="cd-lbl">Joined</span><b>842</b></div>
+              <div><span class="cd-lbl">Your sessions</span><b>11</b></div>
+              <div><span class="cd-lbl">Rank</span><b class="hot">#34</b></div>
+            </div>
+            <div class="ch-faces" aria-hidden="true">
+              {['MK', 'DR', 'SO', 'PN', 'JT'].map((f) => (<span class="ch-face">{f}</span>))}
+              <span class="ch-more">+837</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDGE 2: shared routines & PR cards -->
+    <section class="pad">
+      <div class="wrap feat rev">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Routines & PR cards</div>
+          <h2>Borrow what <em>works</em>, share your wins.</h2>
+          <p class="lede">The best routine is one someone already proved out. Clone a working plan into your own in a tap, then when you hit a record, get a clean PR card with the numbers — keep it, or share it. Tasteful, never spammy.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>One-tap routine clone</b><span class="fd">Copy a proven plan into yours and adjust the numbers — history stays safe.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Auto PR cards</b><span class="fd">Beat a record and a clean card is ready — share it or keep it private.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Cheers, not comment wars</b><span class="fd">A quick nod when someone hits a milestone — encouragement, not noise.</span></div></li>
+          </ul>
+          <a href="/community/transformations" class="feat-go">See real transformations <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="cm-prwrap">
+            <div class="feat-card cm-pr">
+              <div class="pr-top"><span class="pr-badge">New PR</span><span class="lg-k">Deadlift</span></div>
+              <b class="pr-num">180<small>kg</small></b>
+              <span class="pr-sub">× 1 · previous best 172.5 kg</span>
+              <div class="pr-delta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-6 4 4 6-8" /></svg> +7.5 kg in 6 weeks</div>
+              <div class="pr-cheers"><span class="ch-face">DR</span><span class="ch-face">MK</span><span class="ch-face">JT</span><span class="pr-by">+28 cheered</span></div>
+            </div>
+            <div class="feat-card cm-routine">
+              <span class="lg-k">Shared routine</span>
+              <b class="rt-name">Upper / Lower · 4 day</b>
+              <span class="rt-meta">by Devon R. · cloned 1.2k times</span>
+              <button class="rt-clone" type="button">Clone to my plan →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- supporting bento -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Why it's different</div>
+          <h2 class="sec">Motivation without the <em>noise</em>.</h2>
+          <p class="sec-sub">Community is opt-in and strength-first — built to keep you consistent, not to keep you scrolling.</p>
+        </div>
+        <div class="bento">
+          {caps.map((c) => (
+            <div class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={c.icon} /></svg></span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">Consistency, made <em>visible</em>.</h2>
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.t}</b>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Community <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Explore</div>
+          <h2 class="sec">Find your <em>people</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Better with a few people who <em>notice</em>.</h2>
+          <p>Join challenges, climb the boards and share your PRs — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Join the community
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0; }
+
+  /* hero */
+  .cm-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 40px 0 8px; }
+  .cm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 18px; }
+  .sub2 { color: var(--sub); font-size: clamp(1.08rem, 1rem + .4vw, 1.28rem); line-height: 1.5; max-width: 46ch; }
+  .hero-bul { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .hero-bul li { display: flex; gap: 11px; align-items: flex-start; font: 500 1rem var(--fb); color: var(--txt); }
+  .hero-bul svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .trust-row { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--sub); font-size: .95rem; }
+  .tr-stars { color: var(--accent); letter-spacing: 2px; }
+  .trust-row b { color: var(--txt); font-family: var(--fnum); }
+
+  /* hero leaderboard mock */
+  .cm-board { padding: 24px; }
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+  .lb-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+  .lb-head b { display: block; font: 700 19px var(--fd); letter-spacing: -.02em; margin-top: 3px; }
+  .lb-tab { font: 600 11px var(--fb); color: var(--accent); background: var(--wash); border: 1px solid rgba(255, 122, 61, .25); border-radius: 99px; padding: 7px 13px; }
+  .lb-list { display: flex; flex-direction: column; }
+  .lb-row { display: grid; grid-template-columns: 30px 1fr auto auto; align-items: center; gap: 12px; padding: 13px 6px; border-bottom: 1px solid var(--line); }
+  .lb-rank { width: 24px; height: 24px; border-radius: 8px; background: var(--card2); display: grid; place-items: center; font: 700 12px var(--fnum); color: var(--sub); }
+  .lb-rank.top { background: var(--wash); color: var(--accent); border: 1px solid rgba(255, 122, 61, .3); }
+  .lb-name { font: 600 14px var(--fb); color: var(--txt); display: inline-flex; align-items: center; gap: 8px; }
+  .lb-tag { font-style: normal; font: 700 9px var(--fd); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(255, 122, 61, .4); padding: 2px 6px; border-radius: 5px; }
+  .lb-cls { font: 500 12px var(--fb); color: var(--faint); }
+  .lb-lift { font: 700 16px var(--fnum); font-variant-numeric: tabular-nums; }
+  .lb-lift small { font-size: .6em; color: var(--faint); margin-left: 1px; }
+  .lb-row.you { background: var(--wash); border-radius: var(--r3); border-bottom: 0; padding: 13px 8px; }
+  .lb-row.you .lb-lift { color: var(--accent); }
+  .lb-foot { display: inline-flex; align-items: center; gap: 9px; margin-top: 14px; font: 500 12px var(--fb); color: var(--sub); }
+  .dotpulse { width: 8px; height: 8px; border-radius: 99px; background: var(--teal); box-shadow: 0 0 0 0 rgba(123, 224, 194, .5); animation: pulse 2s var(--ease) infinite; flex: none; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(123, 224, 194, 0); } 100% { box-shadow: 0 0 0 0 rgba(123, 224, 194, 0); } }
+
+  /* proof band */
+  .statband { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); margin-top: 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 40px 24px; text-align: center; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat-n { display: block; font: 800 clamp(2.2rem, 4vw, 3rem) var(--fnum); color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-k { display: block; margin-top: 10px; color: var(--sub); font-size: .9rem; }
+
+  /* AIO answer lede */
+  .lede-answer { font: 500 clamp(1.2rem, 1rem + .8vw, 1.7rem) var(--fd); line-height: 1.4; letter-spacing: -.015em; color: var(--txt); max-width: 44ch; }
+  .lede-answer strong { color: var(--accent); font-weight: 700; }
+
+  /* tiles + feat links */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; font: 700 .95rem var(--fd); color: var(--accent); }
+  .feat-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .feat-go:hover svg { transform: translateX(3px); }
+  .cd-lbl { display: block; font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
+
+  /* WEDGE 1 — challenge card */
+  .cm-chal { padding: 26px; }
+  .ch-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .ch-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--wash); border: 1px solid rgba(255, 122, 61, .25); display: grid; place-items: center; flex: none; }
+  .ch-icon svg { width: 19px; height: 19px; color: var(--accent); }
+  .ch-top b { display: block; font: 700 17px var(--fd); letter-spacing: -.02em; margin-top: 2px; }
+  .ch-live { margin-left: auto; font: 700 12px var(--fnum); color: var(--accent); }
+  .ch-prog { margin-bottom: 18px; }
+  .ch-bar { height: 10px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+  .ch-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accentDeep), var(--accent)); border-radius: 99px; }
+  .ch-pct { display: block; margin-top: 8px; font: 600 11.5px var(--fb); color: var(--sub); }
+  .ch-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .ch-meta > div { background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 13px; }
+  .ch-meta b { font: 800 18px var(--fnum); font-variant-numeric: tabular-nums; color: var(--txt); }
+  .ch-meta b.hot { color: var(--accent); }
+  .ch-faces { display: flex; align-items: center; gap: -8px; }
+  .ch-face { width: 30px; height: 30px; border-radius: 99px; background: var(--card2); border: 2px solid var(--card); margin-left: -8px; display: grid; place-items: center; font: 700 11px var(--fd); color: var(--sub); }
+  .ch-face:first-child { margin-left: 0; }
+  .ch-more { margin-left: 6px; font: 600 12px var(--fb); color: var(--faint); }
+
+  /* WEDGE 2 — PR + routine cards */
+  .cm-prwrap { display: flex; flex-direction: column; gap: 18px; }
+  .cm-pr { padding: 24px; position: relative; overflow: hidden; }
+  .cm-pr::after { content: ""; position: absolute; top: -40px; right: -40px; width: 140px; height: 140px; border-radius: 99px; background: var(--wash); }
+  .pr-top { display: flex; align-items: center; gap: 12px; position: relative; }
+  .pr-badge { font: 700 10px var(--fd); letter-spacing: .1em; text-transform: uppercase; color: var(--onAccent); background: var(--accent); border-radius: 99px; padding: 5px 11px; }
+  .pr-num { display: block; font: 800 clamp(2.6rem, 6vw, 3.4rem) var(--fnum); color: var(--txt); line-height: 1; margin: 16px 0 6px; font-variant-numeric: tabular-nums; position: relative; }
+  .pr-num small { font-size: .32em; color: var(--faint); margin-left: 3px; }
+  .pr-sub { font: 500 13px var(--fb); color: var(--sub); position: relative; }
+  .pr-delta { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font: 700 13px var(--fnum); color: var(--teal); position: relative; }
+  .pr-delta svg { width: 16px; height: 16px; }
+  .pr-cheers { display: flex; align-items: center; margin-top: 18px; position: relative; }
+  .pr-by { margin-left: 10px; font: 600 12px var(--fb); color: var(--faint); }
+  .cm-routine { padding: 22px; }
+  .rt-name { display: block; font: 700 16px var(--fd); letter-spacing: -.02em; margin: 5px 0 4px; }
+  .rt-meta { font: 500 12.5px var(--fb); color: var(--faint); }
+  .rt-clone { margin-top: 16px; width: 100%; border: 1px solid var(--accent); background: var(--wash); color: var(--accent); border-radius: 12px; padding: 13px; font: 700 13.5px var(--fd); cursor: pointer; transition: .2s; }
+  .rt-clone:hover { background: var(--accent); color: var(--onAccent); }
+
+  /* how it works */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 920px) {
+    .cm-hero { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .steps { grid-template-columns: 1fr; }
+    .ch-meta { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,503 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Nutrition tracker — fuel your training | Fitness OS';
+const description =
+  'A browser-first nutrition tracker that sets your protein and calories from your lifting goal — with built-in macro and TDEE calculators. Free, no download.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Features', '/features'],
+  ['Nutrition Tracker', '/nutrition-tracker'],
+];
+
+const bullets = [
+  'Protein and calorie targets set from your training goal — not a generic chart',
+  'Built-in macro and TDEE calculators do the math for you',
+  'Log on desktop or phone, see macros line up with your lifts',
+];
+
+// PROOF / trust signals. NOTE: placeholder figures — wire to real analytics at launch
+// and keep consistent with the homepage SocialProof numbers (~12k lifters scale).
+const proof = [
+  { n: 12, suffix: 'k', tail: '+', k: 'Active lifters' },
+  { n: 4.1, suffix: 'M', tail: '+', k: 'Meals logged' },
+  { n: 92, tail: '%', k: 'Hit protein on training days', plain: true },
+  { n: 30, tail: ' sec', k: 'To set your targets', plain: true },
+];
+
+const caps = [
+  { name: 'Barcode & quick add', blurb: 'Scan a label or search a verified food and your macros update instantly.', icon: 'M3 5h2v14H3zM7 5h1v14H7zM10 5h2v14h-2zM14 5h1v14h-1zM17 5h2v14h-2zM21 5h0v14' },
+  { name: 'Saved meals & recipes', blurb: 'Build a meal once, log it in a tap. Your usual breakfast is one click.', icon: 'M4 6h16M4 12h16M4 18h10' },
+  { name: 'Training-day vs rest-day', blurb: 'Eat more around lifts, less on rest days — targets shift with your week.', icon: 'M3 12h4l3 8 4-16 3 8h4' },
+  { name: 'Protein pacing', blurb: 'See protein spread across the day, not just one big number at midnight.', icon: 'M12 2v20M5 8h14M5 16h14' },
+  { name: 'Weight & trend log', blurb: 'A smoothed trend line cuts through daily noise so you see the real change.', icon: 'M4 18l6-6 4 4 6-8' },
+  { name: 'Works offline', blurb: 'Log a meal with no signal — it saves locally and syncs when you reconnect.', icon: 'M5 12.5a7 7 0 0114 0M2 9a11 11 0 0120 0M8.5 16a3.5 3.5 0 017 0M12 20h.01' },
+];
+
+const steps = [
+  { t: 'Set your goal', d: 'Cut, maintain or bulk. The TDEE and macro calculators turn it into protein, carbs and fat targets in about 30 seconds.' },
+  { t: 'Log as you eat', d: 'Scan a barcode, pick a saved meal or quick-add. Your rings fill and calories-remaining updates live.' },
+  { t: 'Eat to lift better', d: 'Hit protein, match calories to your goal, and watch it line up with your strength trend in analytics.' },
+];
+
+const related = [
+  { href: '/tools/macro-calculator', name: 'Macro calculator', blurb: 'Get your protein, carbs and fat split for your exact goal.', icon: 'M12 2a10 10 0 100 20 10 10 0 000-20zM12 12l7-4M12 12v9' },
+  { href: '/tools/tdee-calculator', name: 'TDEE calculator', blurb: 'Find your daily calorie burn, then set a smart deficit or surplus.', icon: 'M3 12h4l3 8 4-16 3 8h4' },
+  { href: '/analytics', name: 'Training analytics', blurb: 'See nutrition and strength trends side by side, week over week.', icon: 'M4 18l6-6 4 4 6-8' },
+  { href: '/workout-tracker', name: 'Workout tracker', blurb: 'Log every set and get the exact weight to beat next session.', icon: 'M6 4v16M18 4v16M6 9h12M6 15h12' },
+];
+
+const faqs = [
+  { q: 'Is the nutrition tracker free?', a: 'Yes. Logging meals, the macro and TDEE calculators, barcode search and your daily targets are free. Pro adds unlimited nutrition history, custom macro periodization and deeper analytics.' },
+  { q: 'How does it set my protein and calorie targets?', a: 'It runs your stats through the Mifflin-St Jeor TDEE formula, adjusts for your goal — cut, maintain or bulk — and sets protein around 1.6–2.2 g per kg of bodyweight, the range research links to building and keeping muscle while training.' },
+  { q: 'Does it work with the workout tracker?', a: 'Yes. Your nutrition and training live in one account, so analytics shows calories, protein and your strength trend together — you can see whether your fuel actually matches your lifting.' },
+  { q: 'Can I track macros without downloading an app?', a: 'Yes — Fitness OS runs entirely in your browser, so you can log a meal on your laptop and finish on your phone. You can also install it as a desktop or phone app, sharing one account.' },
+  { q: 'How much protein should I eat to get stronger?', a: 'For most lifters, 1.6–2.2 g of protein per kilogram of bodyweight per day supports strength and muscle. The built-in macro calculator sets your exact number from your weight and goal.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+// macro rings — data-accent colors inside the rings ONLY
+const rings = [
+  { k: 'Protein', v: 168, goal: 180, unit: 'g', pct: 93, color: 'var(--teal)' },
+  { k: 'Carbs', v: 210, goal: 240, unit: 'g', pct: 88, color: 'var(--amber)' },
+  { k: 'Fat', v: 58, goal: 70, unit: 'g', pct: 83, color: 'var(--violet)' },
+];
+
+const meals = [
+  { m: 'Breakfast', f: 'Greek yogurt, oats, berries', kcal: 480, p: 38 },
+  { m: 'Lunch', f: 'Chicken rice bowl', kcal: 620, p: 52 },
+  { m: 'Pre-lift', f: 'Banana + whey', kcal: 240, p: 26 },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <!-- hero: outcome-led, light, 3 bullets + CTA + trust row -->
+    <header class="wrap nt-hero">
+      <div class="nt-hero-copy reveal">
+        <div class="kick"><span class="dot"></span> Nutrition tracking</div>
+        <h1>Fuel that matches your <em>training</em>.</h1>
+        <p class="sub2">
+          Fitness OS sets your protein and calories from your lifting goal and tracks
+          every meal — in your browser or on your phone.
+        </p>
+        <ul class="hero-bul">
+          {bullets.map((b) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>{b}</li>
+          ))}
+        </ul>
+        <div class="hero-cta">
+          <a href={APP} class="btn pri lg round magnetic">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools/macro-calculator" class="btn ghost lg">Try the macro calculator</a>
+        </div>
+        <div class="trust-row">
+          <span class="tr-stars" aria-hidden="true">★★★★★</span>
+          <span>Loved by <b>12,000+</b> lifters</span>
+        </div>
+      </div>
+
+      <div class="nt-hero-media reveal">
+        <div class="feat-card nt-day">
+          <div class="nd-head">
+            <div><span class="lg-k">Today · Training day</span><b>Macros remaining</b></div>
+            <span class="nd-cal">1,260<small>kcal left</small></span>
+          </div>
+          <div class="nd-rings">
+            {rings.map((r) => (
+              <div class="nd-ring">
+                <svg viewBox="0 0 80 80" aria-hidden="true">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="var(--card2)" stroke-width="9" />
+                  <circle cx="40" cy="40" r="32" fill="none" stroke={r.color} stroke-width="9" stroke-linecap="round"
+                    stroke-dasharray={`${(2 * Math.PI * 32 * r.pct) / 100} ${2 * Math.PI * 32}`} transform="rotate(-90 40 40)" />
+                </svg>
+                <div class="nd-rv"><b>{r.v}</b><small>/ {r.goal}{r.unit}</small></div>
+                <span class="nd-rk">{r.k}</span>
+              </div>
+            ))}
+          </div>
+          <div class="nd-bar" aria-hidden="true">
+            <span style="width:64%"></span>
+          </div>
+          <span class="nd-barcap">Calories · <b>1,940</b> of 3,200 kcal</span>
+          <div class="nd-meals">
+            {meals.map((x) => (
+              <div class="nd-meal">
+                <div><b>{x.m}</b><span>{x.f}</span></div>
+                <span class="nd-mk">{x.kcal} kcal · {x.p}P</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- proof band -->
+    <section class="statband">
+      <div class="wrap stat-grid">
+        {proof.map((s) => (
+          <div class="stat reveal">
+            <b class="stat-n" data-count={s.n} data-suffix={s.suffix || ''} data-tail={s.tail || ''}>0</b>
+            <span class="stat-k">{s.k}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- self-contained AIO answer lede -->
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="lede-answer reveal">
+          Fitness OS is a <strong>browser-first nutrition tracker</strong> that sets your
+          protein, carbs and calories from your lifting goal, then tracks every meal against
+          them — with built-in macro and TDEE calculators, on desktop and phone, no download.
+        </p>
+      </div>
+    </section>
+
+    <!-- WEDGE 1 (outcome): targets tied to your lifting goal -->
+    <section class="pad">
+      <div class="wrap feat">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Eat to lift</div>
+          <h2>Targets tied to your <em>goal</em>.</h2>
+          <p class="lede">Generic apps hand everyone the same calorie count. Fitness OS sets protein high enough to build and keep muscle, then matches calories to whether you're cutting, maintaining or bulking — so your food actually backs your training.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Protein set for strength</b><span class="fd">1.6–2.2 g per kg bodyweight — the range that protects muscle while you train.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Calories matched to goal</b><span class="fd">A measured deficit to cut, a small surplus to bulk — no crash dieting.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Nutrition meets your lifts</b><span class="fd">Analytics shows fuel and strength on one chart, so you can spot the link.</span></div></li>
+          </ul>
+          <a href="/analytics" class="feat-go">See nutrition analytics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card nt-goal">
+            <span class="lg-k">Your goal · Lean bulk</span>
+            <div class="ng-now">
+              <div><span class="ng-lbl">Maintenance</span><b class="ng-old">2,900<small>kcal</small></b></div>
+              <svg class="ng-arr" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg>
+              <div><span class="ng-lbl">Target</span><b class="ng-new">3,200<small>kcal</small></b></div>
+            </div>
+            <div class="ng-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>+300 kcal and 180&nbsp;g protein — enough to build, lean enough to stay sharp.</div>
+            <div class="ng-split">
+              <div class="ng-row"><span>Protein</span><div class="ng-track"><span style="width:90%;background:var(--teal)"></span></div><b>180g</b></div>
+              <div class="ng-row"><span>Carbs</span><div class="ng-track"><span style="width:72%;background:var(--amber)"></span></div><b>360g</b></div>
+              <div class="ng-row"><span>Fat</span><div class="ng-track"><span style="width:46%;background:var(--violet)"></span></div><b>85g</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDGE 2 (moat + flagship tools): calculators built in -->
+    <section class="pad">
+      <div class="wrap feat rev">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Calculators built in</div>
+          <h2>The math, <em>done</em> for you.</h2>
+          <p class="lede">No spreadsheets, no separate sites. The macro and TDEE calculators live right inside the tracker — run them once, and your daily targets are set. Both are free and work in any browser.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Macro calculator</b><span class="fd">Your protein, carbs and fat split for cutting, maintaining or bulking.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>TDEE calculator</b><span class="fd">Your daily calorie burn from the Mifflin-St Jeor formula, in one tap.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>One tap to apply</b><span class="fd">Save the result and it becomes your daily target — no re-entering numbers.</span></div></li>
+          </ul>
+          <div class="tool-cta">
+            <a href="/tools/macro-calculator" class="btn pri round magnetic">Macro calculator<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/tools/tdee-calculator" class="btn ghost">TDEE calculator</a>
+          </div>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card nt-calc">
+            <span class="lg-k">Macro calculator</span>
+            <div class="nc-in">
+              <label>Bodyweight<span class="nc-val">78 kg</span></label>
+              <label>Goal<span class="nc-val">Lean bulk</span></label>
+              <label>Activity<span class="nc-val">Lifts 4×/wk</span></label>
+            </div>
+            <div class="nc-out">
+              <div class="nc-cal"><span>Daily calories</span><b>3,200<small>kcal</small></b></div>
+              <div class="nc-macros">
+                <div class="nc-m"><span class="nc-dot" style="background:var(--teal)"></span>Protein<b>180g</b></div>
+                <div class="nc-m"><span class="nc-dot" style="background:var(--amber)"></span>Carbs<b>360g</b></div>
+                <div class="nc-m"><span class="nc-dot" style="background:var(--violet)"></span>Fat<b>85g</b></div>
+              </div>
+            </div>
+            <span class="nc-foot">Mifflin-St Jeor · applied to today's targets</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- capability bento (logging features = support) -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Logging, made easy</div>
+          <h2 class="sec">Track a day in a few <em>taps</em>.</h2>
+          <p class="sec-sub">Scan, search or reuse a saved meal — your macros update the instant you log, so tracking never becomes a chore.</p>
+        </div>
+        <div class="bento">
+          {caps.map((c) => (
+            <div class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={c.icon} /></svg></span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">Goal to plate in <em>three</em>.</h2>
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.t}</b>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Nutrition tracker <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Works with</div>
+          <h2 class="sec">The rest of your <em>system</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Stop guessing. <em>Start fueling.</em></h2>
+          <p>Set your targets in 30 seconds and log your first meal — free, in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0; }
+
+  /* hero */
+  .nt-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 40px 0 8px; }
+  .nt-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 18px; }
+  .sub2 { color: var(--sub); font-size: clamp(1.08rem, 1rem + .4vw, 1.28rem); line-height: 1.5; max-width: 46ch; }
+  .hero-bul { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .hero-bul li { display: flex; gap: 11px; align-items: flex-start; font: 500 1rem var(--fb); color: var(--txt); }
+  .hero-bul svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .trust-row { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--sub); font-size: .95rem; }
+  .tr-stars { color: var(--accent); letter-spacing: 2px; }
+  .trust-row b { color: var(--txt); font-family: var(--fnum); }
+
+  /* hero day mock — macro rings + calories bar + meals */
+  .nt-day { padding: 24px; }
+  .nd-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+  .nd-head b { display: block; font: 700 19px var(--fd); letter-spacing: -.02em; margin-top: 3px; }
+  .nd-cal { font: 800 22px var(--fnum); color: var(--accent); display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+  .nd-cal small { font: 500 10.5px var(--fb); color: var(--faint); margin-top: 4px; }
+  .nd-rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .nd-ring { position: relative; text-align: center; }
+  .nd-ring svg { width: 100%; max-width: 92px; height: auto; }
+  .nd-rv { position: absolute; top: 32px; left: 0; right: 0; }
+  .nd-rv b { font: 800 16px var(--fnum); display: block; line-height: 1; }
+  .nd-rv small { font: 500 9.5px var(--fb); color: var(--faint); }
+  .nd-rk { display: block; font: 600 11px var(--fb); color: var(--sub); margin-top: 6px; }
+  .nd-bar { height: 9px; border-radius: 99px; background: var(--card2); overflow: hidden; margin: 22px 0 8px; }
+  .nd-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(to right, var(--accentDeep), var(--accent)); }
+  .nd-barcap { font: 500 11.5px var(--fb); color: var(--faint); }
+  .nd-barcap b { color: var(--txt); font-family: var(--fnum); }
+  .nd-meals { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .nd-meal { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .nd-meal b { font: 700 13.5px var(--fd); display: block; }
+  .nd-meal span { font: 500 11.5px var(--fb); color: var(--faint); }
+  .nd-mk { font: 700 12px var(--fnum); color: var(--sub); white-space: nowrap; }
+
+  /* proof band */
+  .statband { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); margin-top: 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 40px 24px; text-align: center; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat-n { display: block; font: 800 clamp(2.2rem, 4vw, 3rem) var(--fnum); color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-k { display: block; margin-top: 10px; color: var(--sub); font-size: .9rem; }
+
+  /* AIO answer lede */
+  .lede-answer { font: 500 clamp(1.2rem, 1rem + .8vw, 1.7rem) var(--fd); line-height: 1.4; letter-spacing: -.015em; color: var(--txt); max-width: 42ch; }
+  .lede-answer strong { color: var(--accent); font-weight: 700; }
+
+  /* tiles */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; font: 700 .95rem var(--fd); color: var(--accent); }
+  .feat-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .feat-go:hover svg { transform: translateX(3px); }
+  .tool-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+
+  /* goal mock */
+  .nt-goal { padding: 28px; }
+  .ng-now { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; margin: 18px 0 16px; }
+  .ng-lbl { font: 600 10.5px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); display: block; margin-bottom: 6px; }
+  .ng-old { font: 700 20px var(--fnum); color: var(--sub); }
+  .ng-old small, .ng-new small { font-size: .58em; color: var(--faint); margin-left: 2px; }
+  .ng-new { font: 800 24px var(--fnum); color: var(--accent); }
+  .ng-arr { width: 22px; height: 22px; }
+  .ng-note { display: flex; gap: 10px; align-items: flex-start; background: var(--wash); border: 1px solid rgba(255, 122, 61, .22); border-radius: var(--r3); padding: 13px 15px; font: 500 13px var(--fb); color: var(--txt); line-height: 1.5; }
+  .ng-note svg { width: 17px; height: 17px; color: var(--accent); flex: none; margin-top: 1px; }
+  .ng-split { margin-top: 20px; display: flex; flex-direction: column; gap: 13px; }
+  .ng-row { display: grid; grid-template-columns: 56px 1fr 44px; align-items: center; gap: 12px; font: 600 12px var(--fb); color: var(--sub); }
+  .ng-track { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; }
+  .ng-track span { display: block; height: 100%; border-radius: 99px; }
+  .ng-row b { font: 700 13px var(--fnum); color: var(--txt); text-align: right; }
+
+  /* calculator mock */
+  .nt-calc { padding: 26px; }
+  .nc-in { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .nc-in label { display: flex; align-items: center; justify-content: space-between; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 12px 15px; font: 600 12.5px var(--fb); color: var(--sub); }
+  .nc-val { font: 700 13.5px var(--fd); color: var(--txt); }
+  .nc-out { margin-top: 16px; background: var(--bg2); border-radius: var(--r2); padding: 20px; }
+  .nc-cal { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .nc-cal span { font: 600 11px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .nc-cal b { font: 800 26px var(--fnum); color: var(--accent); }
+  .nc-cal small { font-size: .5em; color: var(--faint); margin-left: 2px; }
+  .nc-macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .nc-m { display: flex; flex-direction: column; gap: 4px; font: 600 11px var(--fb); color: var(--sub); }
+  .nc-m b { font: 800 16px var(--fnum); color: var(--txt); }
+  .nc-dot { width: 10px; height: 10px; border-radius: 99px; }
+  .nc-foot { display: block; margin-top: 16px; font: 500 11px var(--fb); color: var(--faint); }
+
+  /* how it works */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 920px) {
+    .nt-hero { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,357 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Pricing — free forever, Pro from $3.33/mo | Fitness OS';
+const description =
+  'Fitness OS pricing: track workouts and your daily score free forever. Pro unlocks the AI coach, auto-progression and unlimited analytics for $39.99/year. No card to start.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Pricing', '/pricing'],
+];
+
+const plans = [
+  {
+    name: 'Free', desc: 'Everything you need to start training with structure.',
+    price: '$0', per: '/forever', save: 'No card required', cta: 'Start free', feat: false,
+    items: ['Daily score & Peak Days', 'Workout logging & rest timer', 'Built-in programs', 'Web app + free calculators'],
+  },
+  {
+    name: 'Pro', desc: 'The full operating system, at the best price.',
+    price: '$39.99', per: '/year', save: 'Just $3.33/mo — save 67% vs monthly', cta: 'Get Pro', feat: true,
+    items: ['Everything in Free', 'AI coach with your real history', 'Adaptive auto-progression', 'Unlimited history & analytics', 'Nutrition, share cards & more'],
+  },
+  {
+    name: 'Lifetime', desc: 'Pay once. Own it forever. No subscription.',
+    price: '$129', per: 'once', save: 'Best for long-term lifters', cta: 'Buy lifetime', feat: false,
+    items: ['Everything in Pro', 'All future updates included', 'Founding-member badge', 'One payment, zero renewals'],
+  },
+];
+
+// Free vs Pro feature matrix
+const matrix = [
+  ['Workout logging & rest timer', true, true],
+  ['Daily 0–100 score & streaks', true, true],
+  ['Built-in programs (PPL, 5/3/1…)', true, true],
+  ['Free calculators (1RM, TDEE, macros)', true, true],
+  ['Web, desktop & mobile apps', true, true],
+  ['Workout history', '90 days', 'Unlimited'],
+  ['Adaptive auto-progression', false, true],
+  ['AI coach (knows your real numbers)', false, true],
+  ['Full strength analytics & e1RM trends', false, true],
+  ['Nutrition & macro tracking', 'Basic', 'Unlimited'],
+  ['Import from Strong / Hevy / CSV', true, true],
+  ['Shareable PR cards', false, true],
+];
+
+const faqs = [
+  { q: 'Is Fitness OS really free?', a: 'Yes. Workout logging, your daily score, the built-in programs and every calculator are free forever — no card required. You only pay if you want Pro features like the AI coach, adaptive progression and unlimited analytics.' },
+  { q: 'How much does Pro cost?', a: 'Pro is $39.99 per year — about $3.33 a month, which saves 67% versus the $9.99 monthly plan. There is also a one-time $129 Lifetime option that includes all future updates with no renewals.' },
+  { q: 'Is there a free trial?', a: 'Yes — Pro comes with a 7-day free trial, and you can use the Free plan for as long as you like with no time limit and no card on file.' },
+  { q: 'Can I cancel anytime?', a: 'Yes. Pro is billed yearly or monthly and you can cancel anytime; you keep access until the end of the period and your data stays on the Free plan afterwards.' },
+  { q: 'Do I need to download anything?', a: 'No. Fitness OS runs in your browser — sign up and start in seconds. You can also install it as a desktop or phone app, and there are native iOS and Android apps on the same account.' },
+  { q: 'What happens to my data if I downgrade?', a: 'Nothing is deleted. You keep your full account on Free; some Pro-only analytics and history beyond 90 days are simply hidden until you upgrade again.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem', position: i + 1, name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question', name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: 'Fitness OS Pro',
+    description: 'The full Fitness OS: AI coach, adaptive auto-progression and unlimited analytics.',
+    brand: { '@type': 'Brand', name: 'Fitness OS' },
+    offers: [
+      { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD', url: `${SITE}/pricing` },
+      { '@type': 'Offer', name: 'Pro (annual)', price: '39.99', priceCurrency: 'USD', url: `${SITE}/pricing` },
+      { '@type': 'Offer', name: 'Lifetime', price: '129', priceCurrency: 'USD', url: `${SITE}/pricing` },
+    ],
+  },
+];
+
+const related = [
+  { href: '/features', name: 'All features', blurb: 'Everything in your training operating system.', icon: 'M4 12l5 5L20 6' },
+  { href: '/compare', name: 'Compare apps', blurb: 'See how Fitness OS stacks up against Hevy & Strong.', icon: 'M9 3v18M3 9h18' },
+  { href: '/coaching', name: 'AI coaching', blurb: 'A coach that knows your real numbers — in Pro.', icon: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 18l-4.9 2.6.9-5.5-4-3.9 5.5-.8z' },
+];
+
+const cell = (v) => v;
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <><a href={href}>{name}</a><span aria-hidden="true">/</span></>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="pad-top">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">Pricing</div>
+          <h2 class="sec">Free to start. <em>Premium</em> when you're hooked.</h2>
+          <p class="answer">
+            Fitness OS is free forever for workout logging, your daily score, programs and every
+            calculator — no card required. Pro adds the AI coach, adaptive auto-progression and
+            unlimited analytics for $39.99 a year (about $3.33/month), or a one-time $129 Lifetime.
+          </p>
+        </div>
+
+        <div class="value-compare reveal">
+          <div class="vc-card vc-without">
+            <span class="vc-h">Training without a system</span>
+            <ul>
+              <li><span class="vx"></span>History scattered across apps</li>
+              <li><span class="vx"></span>Guessing when to add weight</li>
+              <li><span class="vx"></span>Macros tracked somewhere else</li>
+              <li><span class="vx"></span>Progress is a feeling, not a number</li>
+            </ul>
+          </div>
+          <div class="vc-with-wrap">
+            <div class="vc-card vc-with">
+              <span class="vc-h">With Fitness OS</span>
+              <ul>
+                <li><span class="vk"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Every lift, meal &amp; habit in one place</li>
+                <li><span class="vk"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Auto progressive overload</li>
+                <li><span class="vk"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Nutrition &amp; training together</li>
+                <li><span class="vk"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>One daily score that proves it</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="price-grid">
+          {plans.map((p) => (
+            <div class={`plan reveal${p.feat ? ' popular' : ''}`}>
+              {p.feat && <div class="tag">Most popular</div>}
+              <div class="p-head">
+                <div class="pname">{p.name}</div>
+                <div class="pdesc">{p.desc}</div>
+              </div>
+              <div class="p-price">
+                <div class="amt"><b>{p.price}</b><span>{p.per}</span></div>
+                <div class="save">{p.save}</div>
+              </div>
+              <div class="p-feats">
+                <span class="pf-lbl">{p.feat ? 'Everything, unlocked' : "What's included"}</span>
+                <ul>
+                  {p.items.map((it) => (
+                    <li><span class="pf-ck"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>{it}</li>
+                  ))}
+                </ul>
+              </div>
+              <a href={APP} class={`btn lg ${p.feat ? 'pri' : 'ghost'} pbtn`}>{p.cta}</a>
+            </div>
+          ))}
+        </div>
+        <p class="price-note">Monthly plan also available at $9.99/mo · 7-day free trial on Pro · Cancel anytime</p>
+      </div>
+    </header>
+
+    <!-- feature matrix -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Free vs Pro</div>
+          <h2 class="sec">Exactly what you <em>get</em>.</h2>
+        </div>
+        <div class="matrix" role="table" aria-label="Free versus Pro feature comparison">
+          <div class="mx-row mx-head" role="row">
+            <span role="columnheader">Feature</span>
+            <span role="columnheader">Free</span>
+            <span role="columnheader" class="mx-pro">Pro</span>
+          </div>
+          {matrix.map(([label, free, pro]) => (
+            <div class="mx-row" role="row">
+              <span role="cell" class="mx-feat">{label}</span>
+              <span role="cell" class="mx-v">
+                {free === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : free === false ? <i class="mk no" aria-label="Not included">—</i> : <em class="mx-txt">{cell(free)}</em>}
+              </span>
+              <span role="cell" class="mx-v mx-prov">
+                {pro === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : pro === false ? <i class="mk no" aria-label="Not included">—</i> : <em class="mx-txt">{cell(pro)}</em>}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Pricing <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Before you decide</div>
+          <h2 class="sec">Take a closer <em>look</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Start free. Upgrade when you're <em>ready</em>.</h2>
+          <p>No card to begin. Track your first workout in the browser in under a minute.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-top { padding: 40px 0 0; }
+  .answer { color: var(--sub); font-size: clamp(1.02rem, 1rem + .3vw, 1.18rem); line-height: 1.6; max-width: 60ch; margin-left: auto; margin-right: auto; }
+
+  /* value compare (from Pricing component) */
+  .value-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 840px; margin: 48px auto; }
+  .vc-card { border: 1px solid var(--line); border-radius: var(--r2); padding: 24px 26px; background: var(--card); }
+  .vc-with { border-color: rgba(255, 122, 61, .5); background: linear-gradient(165deg, rgba(255, 122, 61, .09), var(--card) 60%); height: 100%; }
+  .vc-h { display: block; font: 700 13px var(--fd); letter-spacing: .02em; margin-bottom: 16px; }
+  .vc-without .vc-h { color: var(--faint); }
+  .vc-with .vc-h { color: var(--accent); }
+  .vc-card ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .vc-card li { display: flex; align-items: center; gap: 11px; font: 400 14px var(--fb); }
+  .vc-without li { color: var(--faint); }
+  .vc-with li { color: var(--txt); }
+  .vx { width: 20px; height: 20px; border-radius: 6px; flex: none; position: relative; background: rgba(255, 255, 255, .05); border: 1px solid var(--line2); }
+  .vx::before, .vx::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 1.5px; background: var(--faint); transform: translate(-50%, -50%) rotate(45deg); }
+  .vx::after { transform: translate(-50%, -50%) rotate(-45deg); }
+  .vk { width: 20px; height: 20px; border-radius: 6px; flex: none; background: var(--wash); display: grid; place-items: center; }
+  .vk svg { width: 12px; height: 12px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 560px) { .value-compare { grid-template-columns: 1fr; } }
+
+  /* plan grid (from Pricing component) */
+  .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px 28px; display: flex; flex-direction: column; position: relative; }
+  .plan.popular { border-color: rgba(255, 122, 61, .55); background: linear-gradient(165deg, rgba(255, 122, 61, .1), var(--card) 60%); box-shadow: 0 30px 70px -34px rgba(255, 122, 61, .55); }
+  .plan .tag { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); font: 700 11px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--onAccent); background: var(--accent); padding: 7px 15px; border-radius: 99px; white-space: nowrap; }
+  .p-head { min-height: 74px; }
+  .pname { font: 700 19px var(--fd); letter-spacing: -.01em; }
+  .pdesc { color: var(--faint); font: 400 13.5px/1.5 var(--fb); margin-top: 6px; }
+  .p-price { padding: 22px 0; margin-top: 6px; border-top: 1px solid var(--line); }
+  .amt { display: flex; align-items: baseline; gap: 5px; }
+  .amt b { font: 800 44px var(--fd); letter-spacing: -.03em; }
+  .amt span { color: var(--faint); font: 500 15px var(--fb); }
+  .save { font: 600 12.5px var(--fb); color: var(--teal); margin-top: 8px; min-height: 18px; }
+  .plan.popular .save { color: var(--accentLite); }
+  .pbtn { width: 100%; justify-content: center; margin-top: 2px; }
+  .p-feats { border-top: 1px solid var(--line); padding-top: 22px; margin-bottom: 24px; }
+  .pf-lbl { display: block; font: 600 11px var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-bottom: 16px; }
+  .p-feats ul { list-style: none; display: flex; flex-direction: column; gap: 13px; }
+  .p-feats li { display: flex; gap: 11px; align-items: flex-start; font: 400 14.5px/1.4 var(--fb); color: var(--sub); }
+  .pf-ck { width: 20px; height: 20px; border-radius: 6px; background: var(--wash); display: grid; place-items: center; flex: none; margin-top: 1px; }
+  .pf-ck svg { width: 12px; height: 12px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .price-note { text-align: center; color: var(--faint); font: 400 13px var(--fb); margin-top: 26px; }
+  @media (max-width: 880px) { .price-grid { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; } }
+
+  /* feature matrix */
+  .matrix { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; max-width: 820px; }
+  .mx-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .mx-row > span { padding: 15px 20px; border-bottom: 1px solid var(--line); }
+  .mx-head span { font: 700 .76rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .mx-head .mx-pro { color: var(--accent); }
+  .mx-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .mx-v { text-align: center; }
+  .mx-prov { background: rgba(255, 122, 61, .04); }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .mx-txt { font-style: normal; font: 600 .85rem var(--fnum); color: var(--sub); }
+  .mx-prov .mx-txt { color: var(--txt); }
+
+  /* tiles */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 600px) {
+    .mx-row { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr); }
+    .mx-row > span { padding: 13px 12px; }
+    .mx-feat { font-size: .88rem; }
+  }
+</style>

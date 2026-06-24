@@ -1,0 +1,142 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import glossary from '../../data/glossary.json';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+// hand-built rich pages take precedence — exclude their slugs from the dynamic route
+const HANDBUILT = new Set(['progressive-overload', 'hypertrophy', 'strength-training', 'resistance-training', 'repetition']);
+
+export function getStaticPaths() {
+  const all = glossary;
+  const handbuilt = new Set(['progressive-overload', 'hypertrophy', 'strength-training', 'resistance-training', 'repetition']);
+  return all.filter((t) => !handbuilt.has(t.slug)).map((entry) => {
+    const related = all
+      .filter((x) => x.domain === entry.domain && x.slug !== entry.slug && !handbuilt.has(x.slug))
+      .sort((a, b) => (b.searchDemand || 0) - (a.searchDemand || 0))
+      .slice(0, 6);
+    return { params: { term: entry.slug }, props: { entry, related } };
+  });
+}
+
+const { entry, related } = Astro.props;
+const { term, shortDef, domain } = entry;
+
+const title = `What is ${term}? Definition & meaning | Fitness OS`;
+const description = `${term}: ${shortDef}`.slice(0, 155);
+const breadcrumb = [['Home', '/'], ['Glossary', '/glossary'], [term, `/glossary/${entry.slug}`]];
+
+const faqs = [
+  { q: `What does ${term.toLowerCase()} mean?`, a: shortDef },
+  { q: `What category does ${term.toLowerCase()} belong to?`, a: `${term} is a term from ${domain.toLowerCase()} in strength and fitness training. Browse more ${domain.toLowerCase()} terms in the Fitness OS glossary.` },
+  { q: `Why does ${term.toLowerCase()} matter for training?`, a: `Understanding ${term.toLowerCase()} helps you train and program more deliberately — it is one of the ideas that separates guessing from a real, repeatable system.` },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'DefinedTerm', name: term, description: shortDef, inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Fitness OS Glossary', url: `${SITE}/glossary` } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+    </nav>
+
+    <article class="wrap gl">
+      <header class="gl-head">
+        <div class="sec-kick">Glossary · {domain}</div>
+        <h1>What is <em>{term}</em>?</h1>
+        <p class="gl-def">{shortDef}</p>
+      </header>
+
+      <section class="gl-body">
+        <h2>In context</h2>
+        <p><strong>{term}</strong> is a key concept in {domain.toLowerCase()}. {shortDef} Knowing what it means — and how it connects to the rest of your training — turns it from jargon into something you can actually use in the gym.</p>
+        <p>Fitness OS is built around ideas like this: it tracks the numbers behind them automatically, so the theory shows up as real progress in your logbook rather than staying abstract.</p>
+
+        <div class="gl-cta">
+          <div><b>Put the theory to work.</b><span>Track your training and watch concepts like this turn into measurable progress — free in your browser.</span></div>
+          <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+
+        {related.length > 0 && (
+          <>
+            <h2>Related {domain.toLowerCase()} terms</h2>
+            <div class="gl-rel">
+              {related.map((r) => <a href={`/glossary/${r.slug}`} class="gl-pill">{r.term}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
+              <a href="/glossary" class="gl-pill">All terms<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+            </div>
+          </>
+        )}
+      </section>
+
+      <section class="gl-faq" id="faq">
+        <h2 class="sec">Common <em>questions</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="gl-capture">
+        <div class="cap-box">
+          <b>Get the weekly lifting brief.</b>
+          <p>One email a week: a training principle, broken down with real numbers. No spam.</p>
+          <form class="cap-form" action={APP} method="get">
+            <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" />
+            <button type="submit" class="btn pri">Subscribe</button>
+          </form>
+          <span class="cap-or">or <a href={APP}>start training free →</a></span>
+        </div>
+      </section>
+    </article>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .gl { max-width: 820px; }
+  .gl-head { padding: 36px 0 8px; }
+  .gl-head h1 { font: 700 clamp(2rem, 4.4vw, 3.2rem) var(--fd); line-height: 1.08; letter-spacing: -.03em; margin: 16px 0 22px; }
+  .gl-def { font: 500 clamp(1.15rem, 1rem + .6vw, 1.5rem) var(--fd); line-height: 1.45; letter-spacing: -.01em; color: var(--txt); padding: 22px 26px; background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); }
+  .gl-body { padding: 16px 0; }
+  .gl-body h2 { font: 700 clamp(1.5rem, 2.4vw, 2rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 16px; }
+  .gl-body p { color: var(--sub); font-size: 1.06rem; line-height: 1.68; margin-bottom: 14px; max-width: 70ch; }
+  .gl-body a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .gl-body strong { color: var(--txt); }
+  .gl-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 26px 0; }
+  .gl-cta b { display: block; font: 700 1.15rem var(--fd); } .gl-cta span { color: var(--sub); font-size: .96rem; }
+  .gl-rel { display: flex; flex-wrap: wrap; gap: 10px; }
+  .gl-pill { display: inline-flex; align-items: center; gap: 7px; background: var(--card2); border: 1px solid var(--line2); border-radius: 99px; padding: 10px 16px; font: 600 .92rem var(--fd); color: var(--txt) !important; text-decoration: none !important; transition: border-color .2s; }
+  .gl-pill:hover { border-color: var(--accent); } .gl-pill svg { width: 14px; height: 14px; color: var(--accent); }
+  .gl-faq { padding: 24px 0; }
+  .gl-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.1rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+  .gl-capture { padding: 20px 0 0; }
+  .cap-box { background: linear-gradient(165deg, var(--wash), var(--card) 60%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r); padding: 36px; text-align: center; }
+  .cap-box b { font: 700 1.4rem var(--fd); } .cap-box p { color: var(--sub); margin: 10px auto 20px; max-width: 48ch; }
+  .cap-form { display: flex; gap: 10px; justify-content: center; max-width: 440px; margin: 0 auto; }
+  .cap-form input { flex: 1; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 13px 16px; color: var(--txt); font: 500 .98rem var(--fb); }
+  .cap-form input:focus { outline: none; border-color: var(--accent); }
+  .cap-or { display: block; margin-top: 14px; font-size: .9rem; color: var(--faint); } .cap-or a { color: var(--accent); }
+  @media (max-width: 680px) { .cap-form { flex-direction: column; } }
+</style>

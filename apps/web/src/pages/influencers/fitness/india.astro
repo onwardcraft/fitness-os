@@ -1,0 +1,132 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Nav from '../../../components/Nav.astro';
+import Footer from '../../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Top fitness influencers in India (2026) | Fitness OS';
+const description =
+  "A curated list of the top fitness influencers in India in 2026 — the country's leading fitness YouTubers and Instagram creators, by focus and reach.";
+
+const breadcrumb = [['Home', '/'], ['Influencers', '/influencers'], ['India', '/influencers/fitness/india']];
+
+// Editorial list; follower figures are approximate (2026) and rounded.
+const list = [
+  { name: 'Gaurav Taneja (Flying Beast)', platform: 'YouTube', reach: '~8M', focus: 'Fitness & vlogs' },
+  { name: 'Guru Mann', platform: 'YouTube', reach: '~5M', focus: 'Nutrition & training' },
+  { name: 'Ranveer Allahbadia (BeerBiceps)', platform: 'YouTube', reach: '~5M', focus: 'Fitness & motivation' },
+  { name: 'Arshia Goswami (Fit Arshia)', platform: 'YouTube', reach: '~5M', focus: 'Powerlifting & weightlifting' },
+  { name: 'Rohit Khatri', platform: 'YouTube', reach: '~2M', focus: 'Science-based training' },
+  { name: 'Umang Katyal', platform: 'Instagram', reach: '~1M', focus: 'Pro bodybuilding' },
+  { name: 'Yasmin Karachiwala', platform: 'Instagram', reach: '~1M', focus: 'Pilates & celebrity training' },
+  { name: 'Badri Narang', platform: 'YouTube', reach: '~800K', focus: 'Natural bodybuilding' },
+];
+
+const faqs = [
+  { q: 'Who is the top fitness influencer in India?', a: 'Gaurav Taneja (Flying Beast) is among the most-followed, with roughly 8 million YouTube subscribers, blending fitness with vlogs. Guru Mann and Ranveer Allahbadia (BeerBiceps) are also leading fitness voices in India.' },
+  { q: 'Who is the strongest fitness influencer in India?', a: "Arshia Goswami (Fit Arshia) is widely described as one of India's strongest female powerlifters and weightlifters, with a YouTube following around 5 million." },
+  { q: 'How is this list ranked?', a: 'It is editorial — weighing reach, content quality and niche influence rather than follower count alone. Figures are approximate as of 2026 and updated periodically.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Top fitness influencers in India', itemListElement: list.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+    </nav>
+
+    <header class="pad-top">
+      <div class="wrap dir-head">
+        <div class="sec-kick">Directory · Influencers · India</div>
+        <h1>Top fitness influencers in <em>India</em>.</h1>
+        <p class="answer">India's leading fitness creators in 2026 — from nutrition educators and science-based trainers to powerlifters and pro bodybuilders — ranked editorially by reach and influence.</p>
+      </div>
+    </header>
+
+    <section class="pad-sm">
+      <div class="wrap">
+        <div class="dir-table" role="table" aria-label="Top Indian fitness influencers">
+          <div class="dt-row dt-head" role="row"><span>#</span><span>Creator</span><span>Platform</span><span>Reach</span><span>Focus</span></div>
+          {list.map((x, i) => (
+            <div class="dt-row" role="row"><span class="dt-n">{i + 1}</span><span class="dt-name">{x.name}</span><span>{x.platform}</span><span class="dt-reach">{x.reach}</span><span class="dt-focus">{x.focus}</span></div>
+          ))}
+        </div>
+        <p class="cmp-note">Editorial list. Follower figures are approximate as of June 2026 and rounded — verify current numbers on each creator's profile.</p>
+        <p class="xlink">See also: <a href="/influencers/fitness/usa">Top fitness influencers in the USA</a> · <a href="/influencers">all directories</a></p>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">FAQ</div><h2 class="sec">Common <em>questions</em>.</h2></div>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cap-box">
+          <b>Are you a creator or brand?</b>
+          <p>Suggest a profile to feature or partner with Fitness OS to bring training to your audience.</p>
+          <form class="cap-form" action={APP} method="get">
+            <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" />
+            <button type="submit" class="btn pri">Get in touch</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 26px 0 40px; }
+  .dir-head h1 { font: 700 clamp(2.3rem, 4.8vw, 3.7rem) var(--fd); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.22rem); line-height: 1.62; max-width: 66ch; }
+  .dir-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; }
+  .dt-row { display: grid; grid-template-columns: 40px 2fr 1fr .8fr 1.4fr; align-items: center; }
+  .dt-row > span { padding: 14px 16px; border-bottom: 1px solid var(--line); font: 500 .94rem var(--fb); color: var(--sub); }
+  .dt-head span { font: 700 .72rem var(--fb) !important; letter-spacing: .08em; text-transform: uppercase; color: var(--sub) !important; background: var(--bg2); }
+  .dt-n { font-family: var(--fnum); font-weight: 700; color: var(--accent) !important; }
+  .dt-name { color: var(--txt) !important; font-weight: 600; }
+  .dt-reach { font-family: var(--fnum); }
+  .dt-focus { color: var(--faint); }
+  .cmp-note { color: var(--faint); font: 400 .82rem var(--fb); margin-top: 14px; }
+  .xlink { margin-top: 12px; font: 500 .95rem var(--fb); color: var(--sub); }
+  .xlink a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 23px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 23px; max-width: 70ch; }
+  .cap-box { background: linear-gradient(165deg, var(--wash), var(--card) 60%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r); padding: 40px; text-align: center; }
+  .cap-box b { font: 700 1.4rem var(--fd); } .cap-box p { color: var(--sub); margin: 10px auto 20px; max-width: 50ch; }
+  .cap-form { display: flex; gap: 10px; justify-content: center; max-width: 460px; margin: 0 auto; }
+  .cap-form input { flex: 1; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 13px 16px; color: var(--txt); font: 500 .98rem var(--fb); }
+  .cap-form input:focus { outline: none; border-color: var(--accent); }
+  @media (max-width: 720px) {
+    .dt-row { grid-template-columns: 30px 1.6fr 1fr 1.2fr; }
+    .dt-row > span:nth-child(4) { display: none; }
+    .cap-form { flex-direction: column; }
+  }
+</style>

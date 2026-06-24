@@ -1,0 +1,387 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Protein calculator — daily protein intake | Fitness OS';
+const description =
+  'Free protein calculator. Enter your weight and goal to get daily protein in grams as an evidence-based 1.6 to 2.2 g/kg range, plus a per-meal split.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Protein Calculator', '/tools/protein-calculator'],
+];
+
+const related = [
+  { href: '/tools/macro-calculator', name: 'Macro calculator', blurb: 'Set protein, then carbs and fat around it.', icon: 'M12 3a9 9 0 109 9h-9z' },
+  { href: '/tools/tdee-calculator', name: 'TDEE calculator', blurb: 'Your daily burn — the calories around your protein.', icon: 'M3 12h4l3 8 4-16 3 8h4' },
+  { href: '/tools/calorie-calculator', name: 'Calorie calculator', blurb: 'A daily calorie target for cut, maintain, or gain.', icon: 'M12 3c2 4 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4' },
+  { href: '/nutrition-tracker', name: 'Nutrition tracker', blurb: 'Hit your protein every day, in the browser.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'How much protein do I need per day to build muscle?', a: 'A meta-analysis of 49 studies found muscle gains increase up to about 1.6 grams of protein per kilogram of body weight per day, and most evidence supports a range of 1.6 to 2.2 g/kg paired with strength training. For an 80 kg lifter that is roughly 128 to 176 grams a day, with the recommended midpoint near 152 grams.' },
+  { q: 'Is more than 2.2 g/kg of protein better?', a: 'For muscle building, no. Studies show that eating more than about 2.2 grams per kilogram does not add further muscle, so extra protein beyond that mostly just displaces other calories. The exception is an aggressive cut, where pushing toward 2.4 g/kg helps protect muscle in a deficit.' },
+  { q: 'How much protein should I eat per meal?', a: 'Research points to roughly 20 to 40 grams per meal across four to six meals as a practical way to hit your daily total. Spreading protein fairly evenly through the day is a reasonable habit, but the evidence is clear that hitting your total daily protein matters far more than perfect per-meal timing.' },
+  { q: 'Should I eat more protein when cutting or bulking?', a: 'Slightly more on a cut. It feels backwards, but protein protects muscle, and that matters most in a calorie deficit — so aim toward the top of the range, around 2.0 to 2.4 g/kg, when cutting. On a bulk, 1.6 to 2.0 g/kg is plenty since the surplus and training are already driving growth.' },
+  { q: 'Can you eat too much protein?', a: 'For healthy people, intakes in the 1.6 to 2.2 g/kg range are well tolerated and safe long term. Very high intakes are not harmful for most but offer no extra muscle benefit and can crowd out the carbs that fuel training. If you have kidney disease, talk to your doctor before raising protein.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Protein Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/protein-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Protein calculator — your <em>daily protein intake</em>.</h1>
+      <p class="answer">
+        This protein calculator gives your daily protein in grams as an evidence-based range of 1.6
+        to 2.2 grams per kilogram of body weight — the band shown to maximise muscle in research —
+        with a recommended midpoint and a per-meal split. Enter your weight and goal below; it
+        updates instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="metric">Metric</button>
+              <button type="button" class="seg-b" data-unit="imperial">Imperial</button>
+            </div>
+            <label>Body weight <span class="lu" id="wlbl">kg</span>
+              <input id="wt" type="number" inputmode="decimal" min="35" max="250" step="0.5" value="80" />
+            </label>
+            <div class="seg" role="group" aria-label="Goal">
+              <button type="button" class="seg-b" data-goal="cut">Cutting</button>
+              <button type="button" class="seg-b on" data-goal="build">Build muscle</button>
+              <button type="button" class="seg-b" data-goal="maintain">Maintain</button>
+            </div>
+            <label>Meals per day
+              <select id="meals">
+                <option value="3">3 meals</option>
+                <option value="4" selected>4 meals</option>
+                <option value="5">5 meals</option>
+                <option value="6">6 meals</option>
+              </select>
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Recommended protein</span>
+            <b id="mid" class="co-v">—</b>
+            <span class="co-sub">grams per day</span>
+            <span id="range" class="co-bmr">Range — g</span>
+            <div class="permeal">
+              <span class="pm-k">Per meal</span>
+              <b id="permeal">— g</b>
+              <span id="permeal-sub" class="pm-s">across 4 meals</span>
+            </div>
+            <a href={APP} class="btn pri round magnetic">
+              Save my protein goal
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track it daily in Fitness OS.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The protein evidence, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. The range comes straight from the muscle-protein research, not a round number.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">The range</span>
+            <code class="meth-eq">1.6 – 2.2 g per kg</code>
+            <p>The band that maximises muscle with training. A meta-analysis of 49 studies found gains plateau near <b>1.6 g/kg</b>.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Goal shift</span>
+            <code class="meth-eq">cut → top · bulk → mid</code>
+            <p>Aim higher on a cut (toward <b>2.2 g/kg</b>) to protect muscle in a deficit; the midpoint is plenty otherwise.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Per meal</span>
+            <code class="meth-eq">~20 – 40 g × 4–6 meals</code>
+            <p>Spread it across the day, but hitting your <b>daily total</b> matters far more than exact timing.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Eating beyond about <b>2.2 g/kg</b> does not add more muscle, so there is no need to chase huge numbers. On an aggressive cut, pushing toward <b>2.4 g/kg</b> can help spare muscle — set the rest of your day with the <a href="/tools/macro-calculator">macro calculator</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related nutrition <em>calculators</em>.</h2>
+          <p class="sec-sub">Build the rest of your plan around your protein — calories, full macro split, and a tracker to hit them.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/tools/macro-calculator" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Next step</span>
+              <b>Build your full macro split</b>
+              <p>Protein is set — now the macro calculator fills in carbs and fat around it, so you have a complete daily plan in grams.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All nutrition calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Protein intake <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your protein goal. <em>Hit it.</em></h2>
+          <p>Free in your browser — Fitness OS counts your protein down every day and reminds you when you are short, no app store needed.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var unit = 'metric', goal = 'build';
+      var wt = document.getElementById('wt'),
+        wlbl = document.getElementById('wlbl'),
+        meals = document.getElementById('meals'),
+        warn = document.getElementById('warn'),
+        midEl = document.getElementById('mid'),
+        rangeEl = document.getElementById('range'),
+        permealEl = document.getElementById('permeal'),
+        permealSub = document.getElementById('permeal-sub');
+
+      function calc() {
+        var w = parseFloat(wt.value);
+        var m = parseInt(meals.value, 10) || 4;
+        if (!w || w <= 0) {
+          midEl.textContent = '—';
+          rangeEl.textContent = 'Enter your weight above';
+          permealEl.textContent = '— g';
+          warn.hidden = true;
+          return;
+        }
+        warn.hidden = true;
+        var kg = unit === 'metric' ? w : w * 0.453592;
+
+        // range 1.6 – 2.2; midpoint shifts with goal
+        var lo = 1.6, hi = 2.2;
+        var mid = goal === 'cut' ? 2.1 : goal === 'maintain' ? 1.8 : 1.9;
+        var loG = Math.round(kg * lo);
+        var hiG = Math.round(kg * hi);
+        var midG = Math.round(kg * mid);
+
+        midEl.textContent = midG;
+        rangeEl.textContent = 'Range ' + loG + '–' + hiG + ' g · ' + lo + '–' + hi + ' g/kg';
+        permealEl.textContent = Math.round(midG / m) + ' g';
+        permealSub.textContent = 'across ' + m + ' meals';
+      }
+
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          wlbl.textContent = unit === 'metric' ? 'kg' : 'lb';
+          calc();
+        });
+      });
+      document.querySelectorAll('[data-goal]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          goal = b.getAttribute('data-goal');
+          document.querySelectorAll('[data-goal]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          calc();
+        });
+      });
+      [wt, meals].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 10px; color: var(--sub); font: 600 .88rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-bmr { font: 600 .8rem var(--fnum); color: var(--sub); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .permeal { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 16px; padding: 14px 22px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); }
+  .pm-k { font: 600 .7rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); }
+  .permeal b { font: 800 1.5rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; }
+  .pm-s { font: 500 .76rem var(--fb); color: var(--faint); }
+  .calc-out .btn { margin-top: 18px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 72ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+  .meth-note a { color: var(--accent); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,134 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Best gyms in New York City (2026 guide) | Fitness OS';
+const description =
+  'A guide to the best gyms in New York City in 2026 — from premium all-rounders to budget chains and iconic strength gyms, by area, focus and price.';
+
+const breadcrumb = [['Home', '/'], ['Gyms', '/gyms'], ['New York', '/gyms/new-york']];
+
+// Editorial directory. Confirm hours, pricing and current operation before visiting.
+const gyms = [
+  { name: 'Chelsea Piers Fitness', area: 'Chelsea, Manhattan', best: 'Premium all-round', price: '$$$' },
+  { name: 'Equinox', area: 'Citywide', best: 'Luxury full-service', price: '$$$' },
+  { name: 'Dogpound', area: 'Tribeca / Hell’s Kitchen', best: 'Celebrity personal training', price: '$$$$' },
+  { name: 'CompleteBody', area: 'Manhattan (multiple)', best: 'Full-service + strength', price: '$$' },
+  { name: 'Mid City Gym', area: 'Midtown, Manhattan', best: 'Iconic strength gym (since 1962)', price: '$$' },
+  { name: 'New York Sports Clubs', area: 'Citywide', best: 'Mid-range all-round', price: '$$' },
+  { name: 'Crunch Fitness', area: 'Citywide', best: 'Budget-friendly all-round', price: '$' },
+  { name: 'Blink Fitness', area: 'Citywide', best: 'Budget, no-frills', price: '$' },
+];
+
+const faqs = [
+  { q: 'What is the best gym in New York City?', a: 'It depends on your goal and budget. For premium all-round training, Chelsea Piers Fitness and Equinox lead; for serious strength culture, Mid City Gym is a NYC institution; and for value, Crunch and Blink offer citywide budget access. See our dedicated powerlifting and bodybuilding guides for specialist picks.' },
+  { q: 'How much does a gym membership cost in NYC?', a: 'Budget chains like Blink and Crunch start around $15–$40 a month, mid-range clubs run roughly $60–$120, and premium or specialist gyms range from about $99 up to $300+ a month depending on coaching and amenities.' },
+  { q: 'Which NYC gyms are best for serious lifters?', a: 'For powerlifting and bodybuilding, dedicated strength gyms like JDI Barbell, Elite Barbell and Mid City Gym are far better suited than commercial chains. See our powerlifting and bodybuilding gym guides.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Best gyms in New York City', itemListElement: gyms.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+    </nav>
+
+    <header class="pad-top">
+      <div class="wrap dir-head">
+        <div class="sec-kick">Directory · Gyms · New York</div>
+        <h1>The best gyms in <em>New York</em>.</h1>
+        <p class="answer">From premium all-rounders to citywide budget chains and an iconic strength gym, here are the New York City gyms worth a look in 2026 — by area, focus and rough price. Training to lift seriously? Jump to the powerlifting and bodybuilding picks below.</p>
+      </div>
+    </header>
+
+    <section class="pad-sm">
+      <div class="wrap">
+        <div class="dir-table" role="table" aria-label="Best gyms in New York City">
+          <div class="dt-row dt-head" role="row"><span>#</span><span>Gym</span><span>Area</span><span>Best for</span><span>Price</span></div>
+          {gyms.map((x, i) => (
+            <div class="dt-row" role="row"><span class="dt-n">{i + 1}</span><span class="dt-name">{x.name}</span><span>{x.area}</span><span class="dt-focus">{x.best}</span><span class="dt-price">{x.price}</span></div>
+          ))}
+        </div>
+        <p class="cmp-note">Editorial guide. Confirm hours, pricing and current operation on each gym's website before visiting. Price tiers are indicative ($ budget → $$$$ premium).</p>
+        <p class="xlink">Specialist picks: <a href="/gyms/new-york/powerlifting">Powerlifting gyms in NYC</a> · <a href="/gyms/new-york/bodybuilding">Bodybuilding gyms in NYC</a></p>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">FAQ</div><h2 class="sec">Common <em>questions</em>.</h2></div>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cap-box">
+          <b>Own a gym? Claim your listing.</b>
+          <p>Get your gym featured and keep its details up to date. Drop your email and we'll set it up.</p>
+          <form class="cap-form" action={APP} method="get">
+            <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" />
+            <button type="submit" class="btn pri">Claim your gym</button>
+          </form>
+          <span class="cap-or">Members: track every session at any gym, free — <a href={APP}>start in your browser →</a></span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 26px 0 40px; }
+  .dir-head h1 { font: 700 clamp(2.3rem, 4.8vw, 3.7rem) var(--fd); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.22rem); line-height: 1.62; max-width: 68ch; }
+  .dir-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; }
+  .dt-row { display: grid; grid-template-columns: 40px 1.6fr 1.3fr 1.6fr .6fr; align-items: center; }
+  .dt-row > span { padding: 14px 16px; border-bottom: 1px solid var(--line); font: 500 .94rem var(--fb); color: var(--sub); }
+  .dt-head span { font: 700 .72rem var(--fb) !important; letter-spacing: .08em; text-transform: uppercase; color: var(--sub) !important; background: var(--bg2); }
+  .dt-n { font-family: var(--fnum); font-weight: 700; color: var(--accent) !important; }
+  .dt-name { color: var(--txt) !important; font-weight: 600; }
+  .dt-focus { color: var(--faint); }
+  .dt-price { font-family: var(--fnum); color: var(--accent) !important; font-weight: 700; }
+  .cmp-note { color: var(--faint); font: 400 .82rem var(--fb); margin-top: 14px; }
+  .xlink { margin-top: 12px; font: 500 .95rem var(--fb); color: var(--sub); }
+  .xlink a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 23px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 23px; max-width: 70ch; }
+  .cap-box { background: linear-gradient(165deg, var(--wash), var(--card) 60%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r); padding: 40px; text-align: center; }
+  .cap-box b { font: 700 1.4rem var(--fd); } .cap-box p { color: var(--sub); margin: 10px auto 20px; max-width: 50ch; }
+  .cap-form { display: flex; gap: 10px; justify-content: center; max-width: 460px; margin: 0 auto; }
+  .cap-form input { flex: 1; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 13px 16px; color: var(--txt); font: 500 .98rem var(--fb); }
+  .cap-form input:focus { outline: none; border-color: var(--accent); }
+  .cap-or { display: block; margin-top: 14px; font-size: .88rem; color: var(--faint); } .cap-or a { color: var(--accent); }
+  @media (max-width: 720px) {
+    .dt-row { grid-template-columns: 30px 1.6fr 1.4fr .6fr; }
+    .dt-row > span:nth-child(4) { display: none; }
+    .cap-form { flex-direction: column; }
+  }
+</style>

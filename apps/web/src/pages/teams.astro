@@ -1,0 +1,535 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Teams & gyms — strength tracking for your gym | Fitness OS';
+const description =
+  'Strength tracking for your whole gym or team. Manage seats, share programming, and keep members training with the daily score — all in the browser, no download.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Features', '/features'],
+  ['Teams & Gyms', '/teams'],
+];
+
+const bullets = [
+  'One overview of every member: active rate, volume and who’s slipping',
+  'Push shared programming to the whole floor in a few clicks',
+  'Members log in any browser — no app-store install to onboard',
+];
+
+// PROOF / trust signals. NOTE: placeholder figures — wire to real analytics at launch.
+const proof = [
+  { n: 10, suffix: 'k', tail: '+', k: 'Members trained' },
+  { n: 120, tail: '+', k: 'Gyms & teams', plain: true },
+  { n: 31, suffix: '%', k: 'Higher 90-day retention', plain: true },
+  { n: 2, tail: ' min', k: 'To add a member', plain: true },
+];
+
+const caps = [
+  { name: 'Seats & roles', blurb: 'Add coaches, members and admins; assign seats and revoke them in a click. Billing in one place.', icon: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zM23 21v-2a4 4 0 00-3-3.87' },
+  { name: 'Shared programming', blurb: 'Publish the gym’s programs once; every member trains the same block, progressed to their own loads.', icon: 'M4 6h16M4 12h16M4 18h10' },
+  { name: 'Your branding', blurb: 'Your gym’s name and logo on the member experience — it feels like your app, not ours.', icon: 'M12 2l2.5 5 5.5.8-4 3.9.9 5.5L12 18l-4.9 2.6.9-5.5-4-3.9 5.5-.8z' },
+  { name: 'Leaderboards', blurb: 'Volume and streak boards turn the floor into friendly competition — the thing that keeps members coming back.', icon: 'M8 21h8M12 17v4M6 4h12v5a6 6 0 01-12 0zM6 5H3v2a3 3 0 003 3M18 5h3v2a3 3 0 01-3 3' },
+  { name: 'Member messaging', blurb: 'Broadcast a class update or message one lifter; they reply from any device.', icon: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z' },
+  { name: 'No download for members', blurb: 'Hand a member a link and they’re logging in seconds — onboarding the whole gym takes a day, not a rollout.', icon: 'M3 5h18v11H3zM8 21h8M12 16v5' },
+];
+
+const steps = [
+  { t: 'Claim your team', d: 'Spin up a team workspace, add your branding and invite coaches and members by email or bulk import.' },
+  { t: 'Publish your programming', d: 'Build the gym’s programs once and publish them to the floor. Each member gets their own progressed loads automatically.' },
+  { t: 'Watch the floor stay active', d: 'The daily score and leaderboards keep members logging; you see active rate and total volume live and step in where it dips.' },
+];
+
+const related = [
+  { href: '/coach-dashboard', name: 'Coach dashboard', blurb: 'Manage every member’s programs and adherence from one screen.', icon: 'M3 7h18M3 12h18M3 17h18' },
+  { href: '/pricing', name: 'Pricing & seats', blurb: 'Per-seat team plans with volume pricing for bigger gyms.', icon: 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6' },
+  { href: '/coaching', name: 'Online coaching', blurb: 'Run remote coaching alongside your in-person floor.', icon: 'M12 2a10 10 0 100 20 10 10 0 000-20zM8 12l3 3 5-6' },
+  { href: '/community', name: 'Community & score', blurb: 'The daily 0–100 score and streaks that drive retention.', icon: 'M20 12a8 8 0 11-16 0 8 8 0 0116 0zM12 8v4l3 2' },
+];
+
+const faqs = [
+  { q: 'How does Fitness OS work for a whole gym or team?', a: 'You get a team workspace with seats for your coaches and members, shared programming you publish once, your gym’s branding, and a live overview of every member’s active rate and volume. Members train in the browser with no download, and the daily score and leaderboards keep them coming back.' },
+  { q: 'How are seats and billing handled?', a: 'You buy a block of seats and assign them to coaches and members; you can add, reassign or revoke seats at any time, with billing managed in one place. Larger gyms get volume pricing — book a demo and we’ll size it to your roster.' },
+  { q: 'Can I use my gym’s branding?', a: 'Yes. Your gym’s name and logo appear on the member-facing experience, so it feels like your own app rather than a generic tracker. Members still get the full Fitness OS tracker, programs and score underneath.' },
+  { q: 'How does Fitness OS help member retention?', a: 'Members get a daily 0–100 readiness-and-effort score, streaks and gym leaderboards that turn consistency into a game. Combined with shared programming and your coaches seeing who’s slipping, gyms on Fitness OS see meaningfully higher 90-day retention.' },
+  { q: 'Do members need to download an app?', a: 'No. Fitness OS runs in any browser, so a member opens a link and starts logging in seconds — onboarding the whole floor takes a day, not an app-store rollout. Members can also install it as a phone or desktop app if they prefer.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+// team overview mock
+const teamStats = [
+  { k: 'Members', v: '184', sub: 'across 6 seats' },
+  { k: 'Active this week', v: '78%', sub: '+4 pts vs last', up: true },
+  { k: 'Total volume', v: '2.4M kg', sub: 'this month' },
+];
+const seats = [
+  { in: 'AM', name: 'Coach Amara', role: 'Coach', seats: '32 members' },
+  { in: 'TJ', name: 'Coach TJ', role: 'Coach', seats: '41 members' },
+  { in: 'RP', name: 'Front desk', role: 'Admin', seats: '— ' },
+];
+const board = [
+  { r: 1, in: 'KO', name: 'Kelis O.', v: '14,200 kg' },
+  { r: 2, in: 'MN', name: 'Marco N.', v: '13,850 kg' },
+  { r: 3, in: 'SB', name: 'Sara B.', v: '12,990 kg' },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <!-- hero -->
+    <header class="wrap tm-hero">
+      <div class="tm-hero-copy reveal">
+        <div class="kick"><span class="dot"></span> Teams & gyms</div>
+        <h1>Strength tracking for your whole <em>gym</em>.</h1>
+        <p class="sub2">
+          Seats, shared programming, your branding and the daily score that keeps
+          members training — all in the browser.
+        </p>
+        <ul class="hero-bul">
+          {bullets.map((b) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>{b}</li>
+          ))}
+        </ul>
+        <div class="hero-cta">
+          <a href="mailto:teams@domain.fit?subject=Fitness%20OS%20for%20our%20gym" class="btn pri lg round magnetic">
+            Book a demo
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/pricing" class="btn ghost lg">See pricing</a>
+        </div>
+        <div class="trust-row">
+          <span class="tr-stars" aria-hidden="true">★★★★★</span>
+          <span>Trusted by gyms training <b>10,000+</b> members</span>
+        </div>
+      </div>
+
+      <div class="tm-hero-media reveal">
+        <div class="feat-card tm-overview">
+          <div class="to-head">
+            <div><span class="lg-k">Iron District · Team overview</span><b>This week</b></div>
+            <span class="rt-pill"><span class="dotpulse"></span> Live</span>
+          </div>
+          <div class="to-stats">
+            {teamStats.map((s) => (
+              <div class="to-stat">
+                <span class="lg-k">{s.k}</span>
+                <b class="to-v">{s.v}</b>
+                <span class={`to-sub ${s.up ? 'up' : ''}`}>{s.sub}</span>
+              </div>
+            ))}
+          </div>
+          <div class="to-bars" aria-hidden="true">
+            {[58, 64, 60, 72, 80, 76, 78].map((h, i) => (
+              <span class="to-bar"><i style={`height:${h}%`} class={i === 6 ? 'on' : ''}></i><small>{['M','T','W','T','F','S','S'][i]}</small></span>
+            ))}
+          </div>
+          <span class="to-cap">Active members · last 7 days · <b>+4%</b></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- proof band -->
+    <section class="statband">
+      <div class="wrap stat-grid">
+        {proof.map((s) => (
+          <div class="stat reveal">
+            <b class="stat-n" data-count={s.n} data-suffix={s.suffix || ''} data-tail={s.tail || ''}>0</b>
+            <span class="stat-k">{s.k}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- AIO answer lede -->
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="lede-answer reveal">
+          Fitness OS for <strong>teams and gyms</strong> gives you seats for your coaches and
+          members, programming you publish once, your own branding, and a live overview of who’s
+          training. Members log in any browser with no download, and the daily score keeps the
+          floor active.
+        </p>
+      </div>
+    </section>
+
+    <!-- WEDGE 1: manage seats & members -->
+    <section class="pad">
+      <div class="wrap feat">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Seats & members</div>
+          <h2>Onboard the whole floor in an <em>afternoon</em>.</h2>
+          <p class="lede">Buy a block of seats, assign coaches and members, and publish your gym’s programming once. Members open a link and start logging — no app-store rollout, no per-person setup, no IT ticket.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Bulk-add members</b><span class="fd">Invite by email or import a roster, then assign seats in a click.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Coaches, admins, members</b><span class="fd">Roles control who programs, who manages billing and who just trains.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Your branding</b><span class="fd">Your name and logo on the member experience — it feels like your own app.</span></div></li>
+          </ul>
+          <a href="/coach-dashboard" class="feat-go">See the coach dashboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card tm-seats">
+            <div class="ts-head">
+              <span class="lg-k">Seats</span>
+              <b class="ts-count">6 of 8 used</b>
+            </div>
+            <div class="ts-bar" aria-hidden="true"><i style="width:75%"></i></div>
+            <div class="ts-rows">
+              {seats.map((p) => (
+                <div class="ts-row">
+                  <span class="rt-av">{p.in}</span>
+                  <div class="ts-who"><b>{p.name}</b><small>{p.seats}</small></div>
+                  <span class="ts-role">{p.role}</span>
+                </div>
+              ))}
+              <div class="ts-row ts-open">
+                <span class="rt-av plus">+</span>
+                <div class="ts-who"><b>Add a member</b><small>2 seats free</small></div>
+                <span class="ts-role open">Invite</span>
+              </div>
+            </div>
+            <button class="ca-btn" type="button">Manage seats</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDGE 2: retention via score + leaderboards -->
+    <section class="pad">
+      <div class="wrap feat rev">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Retention</div>
+          <h2>The thing that keeps members <em>logging</em>.</h2>
+          <p class="lede">Members churn when they lose the habit. Fitness OS gives every member a daily 0–100 score, streaks and gym leaderboards, so showing up becomes a game — and your coaches see who’s slipping before they cancel.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>The daily score</b><span class="fd">A single 0–100 number turns consistency into something members chase.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Gym leaderboards</b><span class="fd">Volume and streak boards make the floor a little competitive — in a good way.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Catch drop-off early</b><span class="fd">Active-rate dips surface in your overview so you can re-engage before a cancel.</span></div></li>
+          </ul>
+          <a href="/community" class="feat-go">How the score works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card tm-board">
+            <div class="tb-score">
+              <svg class="tb-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--card2)" stroke-width="11" />
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="62" transform="rotate(-90 60 60)" />
+              </svg>
+              <div class="tb-num"><b>81</b><span>gym avg score</span></div>
+            </div>
+            <span class="lg-k tb-lbl">This week’s volume leaders</span>
+            <div class="tb-rows">
+              {board.map((p) => (
+                <div class="tb-row">
+                  <span class={`tb-rank r${p.r}`}>{p.r}</span>
+                  <span class="rt-av sm">{p.in}</span>
+                  <b class="tb-name">{p.name}</b>
+                  <span class="tb-v">{p.v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- capability bento -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Run the whole floor</div>
+          <h2 class="sec">Everything your gym needs in one <em>tab</em>.</h2>
+          <p class="sec-sub">Seats, programming, branding and retention tools — all in the browser, so onboarding a new member is a link, not a project.</p>
+        </div>
+        <div class="bento">
+          {caps.map((c) => (
+            <div class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={c.icon} /></svg></span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- partnership / contact prompt -->
+    <section class="pad">
+      <div class="wrap tm-contact reveal">
+        <div class="tc-copy">
+          <div class="sec-kick">Let’s size it to your gym</div>
+          <h2 class="sec">Bring Fitness OS to your <em>members</em>.</h2>
+          <p class="sec-sub">Tell us how many members and coaches you run and we’ll set up a workspace, walk your team through it, and quote volume pricing. Most gyms are live within a week.</p>
+        </div>
+        <div class="tc-cta">
+          <a href="mailto:teams@domain.fit?subject=Fitness%20OS%20for%20our%20gym" class="btn pri round magnetic">
+            Book a demo
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/contact" class="btn ghost">Contact sales</a>
+          <span class="tc-mail">Or email <a href="mailto:teams@domain.fit">teams@domain.fit</a></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">From sign-up to full floor in <em>three</em>.</h2>
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.t}</b>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Teams & gyms <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Built for gyms</div>
+          <h2 class="sec">The rest of your <em>setup</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Train your whole gym <em>together</em>.</h2>
+          <p>Book a demo and we’ll set up your team workspace, branding and seats — and show you the retention numbers.</p>
+          <a href="mailto:teams@domain.fit?subject=Fitness%20OS%20for%20our%20gym" class="btn lg round magnetic ctabtn">
+            Book a demo
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0; }
+
+  /* hero */
+  .tm-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 40px 0 8px; }
+  .tm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 18px; }
+  .sub2 { color: var(--sub); font-size: clamp(1.08rem, 1rem + .4vw, 1.28rem); line-height: 1.5; max-width: 46ch; }
+  .hero-bul { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .hero-bul li { display: flex; gap: 11px; align-items: flex-start; font: 500 1rem var(--fb); color: var(--txt); }
+  .hero-bul svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .trust-row { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--sub); font-size: .95rem; }
+  .tr-stars { color: var(--accent); letter-spacing: 2px; }
+  .trust-row b { color: var(--txt); font-family: var(--fnum); }
+
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+  .rt-pill { display: inline-flex; align-items: center; gap: 7px; font: 600 11px var(--fb); color: var(--teal); background: rgba(123, 224, 194, .08); border: 1px solid rgba(123, 224, 194, .25); border-radius: 99px; padding: 6px 11px; }
+  .dotpulse { width: 7px; height: 7px; border-radius: 99px; background: var(--teal); box-shadow: 0 0 0 0 rgba(123, 224, 194, .5); animation: pulse 2s var(--ease) infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(123, 224, 194, 0); } 100% { box-shadow: 0 0 0 0 rgba(123, 224, 194, 0); } }
+  .rt-av { width: 30px; height: 30px; border-radius: 9px; background: var(--card2); display: grid; place-items: center; font: 700 11px var(--fnum); color: var(--sub); flex: none; }
+  .rt-av.sm { width: 26px; height: 26px; border-radius: 8px; font-size: 10px; }
+  .rt-av.plus { color: var(--accent); border: 1px dashed var(--line2); background: transparent; font-size: 16px; }
+
+  /* team overview mock */
+  .tm-overview { padding: 24px; }
+  .to-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+  .to-head b { display: block; font: 700 18px var(--fd); letter-spacing: -.02em; margin-top: 3px; }
+  .to-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+  .to-stat { background: var(--card2); border-radius: var(--r3); padding: 14px; }
+  .to-v { display: block; font: 800 22px var(--fnum); margin: 7px 0 4px; font-variant-numeric: tabular-nums; }
+  .to-sub { font: 500 10.5px var(--fb); color: var(--faint); }
+  .to-sub.up { color: var(--teal); }
+  .to-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; height: 92px; margin-bottom: 12px; }
+  .to-bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+  .to-bar i { width: 100%; max-width: 22px; border-radius: 5px 5px 0 0; background: var(--card2); display: block; }
+  .to-bar i.on { background: linear-gradient(to top, var(--accentDeep), var(--accent)); }
+  .to-bar small { font: 600 10px var(--fb); color: var(--faint); }
+  .to-cap { font: 500 11.5px var(--fb); color: var(--faint); }
+  .to-cap b { color: var(--teal); font-family: var(--fnum); }
+
+  /* proof band */
+  .statband { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); margin-top: 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 40px 24px; text-align: center; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat-n { display: block; font: 800 clamp(2.2rem, 4vw, 3rem) var(--fnum); color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-k { display: block; margin-top: 10px; color: var(--sub); font-size: .9rem; }
+
+  /* AIO answer lede */
+  .lede-answer { font: 500 clamp(1.2rem, 1rem + .8vw, 1.7rem) var(--fd); line-height: 1.4; letter-spacing: -.015em; color: var(--txt); max-width: 42ch; }
+  .lede-answer strong { color: var(--accent); font-weight: 700; }
+
+  /* tiles */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; font: 700 .95rem var(--fd); color: var(--accent); }
+  .feat-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .feat-go:hover svg { transform: translateX(3px); }
+  .ca-btn { width: 100%; border: 0; background: var(--accent); color: var(--onAccent); border-radius: 12px; padding: 14px; font: 700 14px var(--fd); cursor: pointer; transition: background .2s; }
+  .ca-btn:hover { background: var(--accentLite); }
+
+  /* seats mock */
+  .tm-seats { padding: 26px; }
+  .ts-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .ts-count { font: 700 15px var(--fnum); }
+  .ts-bar { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; margin-bottom: 20px; }
+  .ts-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accentDeep), var(--accent)); }
+  .ts-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .ts-row { display: flex; align-items: center; gap: 12px; background: var(--card2); border-radius: var(--r3); padding: 12px 14px; }
+  .ts-row.ts-open { background: transparent; border: 1px dashed var(--line2); }
+  .ts-who { flex: 1; }
+  .ts-who b { display: block; font: 700 13.5px var(--fd); }
+  .ts-who small { font: 500 11px var(--fb); color: var(--faint); }
+  .ts-role { font: 600 11px var(--fb); color: var(--sub); background: var(--card); border: 1px solid var(--line2); border-radius: 99px; padding: 6px 11px; }
+  .ts-role.open { color: var(--accent); border-color: rgba(255, 122, 61, .4); }
+
+  /* leaderboard mock */
+  .tm-board { padding: 26px; }
+  .tb-score { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+  .tb-ring { width: 96px; height: 96px; flex: none; }
+  .tb-num b { font: 800 38px var(--fnum); color: var(--accent); line-height: 1; }
+  .tb-num span { display: block; font: 500 12px var(--fb); color: var(--faint); margin-top: 4px; }
+  .tb-lbl { display: block; margin-bottom: 12px; }
+  .tb-rows { display: flex; flex-direction: column; gap: 8px; }
+  .tb-row { display: flex; align-items: center; gap: 12px; background: var(--card2); border-radius: var(--r3); padding: 11px 14px; }
+  .tb-rank { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font: 800 12px var(--fnum); color: var(--sub); background: var(--card); }
+  .tb-rank.r1 { color: var(--onAccent); background: var(--accent); }
+  .tb-name { flex: 1; font: 700 13.5px var(--fd); }
+  .tb-v { font: 700 13px var(--fnum); color: var(--sub); font-variant-numeric: tabular-nums; }
+
+  /* partnership contact */
+  .tm-contact { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 52px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; }
+  .tm-contact .sec-kick { margin-bottom: 16px; }
+  .tm-contact h2 { margin-bottom: 14px; }
+  .tm-contact .sec-sub { margin: 0; }
+  .tc-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .tc-cta .btn { width: 100%; justify-content: center; }
+  .tc-mail { font: 500 .9rem var(--fb); color: var(--sub); }
+  .tc-mail a { color: var(--accent); }
+
+  /* how it works */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 920px) {
+    .tm-hero { grid-template-columns: 1fr; gap: 36px; }
+    .tm-contact { grid-template-columns: 1fr; gap: 28px; padding: 36px; }
+  }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .steps { grid-template-columns: 1fr; }
+    .to-stats { grid-template-columns: 1fr; }
+  }
+</style>

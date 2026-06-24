@@ -1,0 +1,495 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Coach dashboard — manage your whole roster | Fitness OS';
+const description =
+  'Coach your whole roster from one browser dashboard. Assign programs, see every client’s logged sessions and adherence live, and message them — no app to download.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Features', '/features'],
+  ['Coach Dashboard', '/coach-dashboard'],
+];
+
+const bullets = [
+  'See every client’s adherence and last session at a glance',
+  'Assign or tweak a program for the whole roster in a few clicks',
+  'You coach from any browser; clients log with no download',
+];
+
+// PROOF / trust signals. NOTE: placeholder figures — wire to real analytics at launch.
+const proof = [
+  { n: 500, tail: '+', k: 'Coaches on Fitness OS', plain: true },
+  { n: 28, suffix: 'k', tail: '+', k: 'Clients coached' },
+  { n: 92, suffix: '%', k: 'Avg program adherence', plain: true },
+  { n: 6, tail: ' hrs', k: 'Saved per week', plain: true },
+];
+
+const caps = [
+  { name: 'Roster overview', blurb: 'Every client, their program and adherence on one screen — sorted by who needs you most.', icon: 'M3 7h18M3 12h18M3 17h18' },
+  { name: 'In-app messaging', blurb: 'Send a check-in or a form cue without leaving the dashboard. Clients reply from any device.', icon: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z' },
+  { name: 'Form-check review', blurb: 'Clients attach a lift clip to a logged set; you review and reply right on the session.', icon: 'M23 7l-7 5 7 5V7zM1 5h15v14H1z' },
+  { name: 'Client notes & history', blurb: 'Injuries, preferences and PRs travel with each client — nothing lives in your head.', icon: 'M11 4h10M11 12h10M11 20h10M3 4l2 2 3-3' },
+  { name: 'Progress at a glance', blurb: 'Per-client e1RM and volume trends so you spot a stall before they quit.', icon: 'M4 18l6-6 4 4 6-8' },
+  { name: 'No download for clients', blurb: 'They open a link and start logging — onboarding a new client takes seconds, not a store install.', icon: 'M3 5h18v11H3zM8 21h8M12 16v5' },
+];
+
+const steps = [
+  { t: 'Add your roster', d: 'Invite clients by email or import them from your old spreadsheet. They log in from any browser — no app to install.' },
+  { t: 'Assign a program', d: 'Build a template once, push it to one client or the whole roster, and adjust loads per person in a few clicks.' },
+  { t: 'Coach from the data', d: 'Clients log in Fitness OS, you see every session and adherence number live, message them, and progress their loads.' },
+];
+
+const related = [
+  { href: '/coaching', name: 'Online coaching', blurb: 'How Fitness OS runs your whole coaching business in the browser.', icon: 'M12 2a10 10 0 100 20 10 10 0 000-20zM8 12l3 3 5-6' },
+  { href: '/teams', name: 'Teams & gyms', blurb: 'Seats, shared programming and retention for your whole gym.', icon: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zM23 21v-2a4 4 0 00-3-3.87' },
+  { href: '/pricing', name: 'Pricing', blurb: 'Pro unlocks the coach dashboard, unlimited clients and analytics.', icon: 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6' },
+  { href: '/progressive-overload', name: 'Auto-progression', blurb: 'The engine that sets each client’s next target for you.', icon: 'M4 18l6-6 4 4 6-8' },
+];
+
+const faqs = [
+  { q: 'What is a coach dashboard in Fitness OS?', a: 'It is the browser screen where you manage every client from one place — assign and adjust programs, see each client’s logged sessions and adherence in real time, review form clips, and message them. You coach from any browser and your clients log without downloading an app.' },
+  { q: 'How do I assign a program to a client?', a: 'Build a program template once, then push it to a single client or your whole roster in a few clicks. You can adjust the starting loads, sets and reps per person, and Fitness OS auto-progresses each client’s weights from there.' },
+  { q: 'Can I see whether my clients are actually training?', a: 'Yes. Clients log their sessions in Fitness OS and you see it live — adherence percentage, last session date, completed volume and PRs — so you can reach out the moment someone slips instead of finding out at the next check-in.' },
+  { q: 'Do my clients need to download an app?', a: 'No. Fitness OS runs entirely in the browser, so a client opens a link and starts logging in seconds on any device. They can also install it as a phone or desktop app, and the native iOS and Android apps share the same account — you see everything in your dashboard either way.' },
+  { q: 'How many clients can I coach?', a: 'The coach dashboard is part of Pro. Pro includes unlimited clients, program templates, messaging and analytics — see the pricing page for current plans.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+// roster mock rows
+const roster = [
+  { in: 'JM', name: 'Jordan M.', prog: '5/3/1 · Wk 3', adh: 96, last: 'Today', status: 'on' },
+  { in: 'PR', name: 'Priya R.', prog: 'Upper / Lower', adh: 88, last: 'Yesterday', status: 'on' },
+  { in: 'DK', name: 'Dani K.', prog: 'PPL · Wk 6', adh: 54, last: '5 days ago', status: 'risk' },
+  { in: 'SO', name: 'Sam O.', prog: 'Starting Strength', adh: 71, last: '2 days ago', status: 'watch' },
+];
+const statusLabel = { on: 'On track', risk: 'At risk', watch: 'Watch' };
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <!-- hero -->
+    <header class="wrap cd-hero">
+      <div class="cd-hero-copy reveal">
+        <div class="kick"><span class="dot"></span> Coach dashboard</div>
+        <h1>Coach your whole roster from one <em>dashboard</em>.</h1>
+        <p class="sub2">
+          Assign programs, watch every client’s sessions and adherence in real time,
+          and message them — all in your browser.
+        </p>
+        <ul class="hero-bul">
+          {bullets.map((b) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>{b}</li>
+          ))}
+        </ul>
+        <div class="hero-cta">
+          <a href={APP} class="btn pri lg round magnetic">
+            Start coaching on Pro
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/pricing" class="btn ghost lg">See pricing</a>
+        </div>
+        <div class="trust-row">
+          <span class="tr-stars" aria-hidden="true">★★★★★</span>
+          <span>Used by <b>500+</b> coaches</span>
+        </div>
+      </div>
+
+      <div class="cd-hero-media reveal">
+        <div class="feat-card cd-roster">
+          <div class="rt-head">
+            <div><span class="lg-k">Your roster</span><b>24 active clients</b></div>
+            <span class="rt-pill"><span class="dotpulse"></span> Live</span>
+          </div>
+          <div class="rt-grid rt-hd">
+            <span>Client</span><span>Program</span><span>Adherence</span><span>Status</span>
+          </div>
+          {roster.map((c) => (
+            <div class="rt-grid rt-row">
+              <span class="rt-client"><i class="rt-av">{c.in}</i><b>{c.name}</b><small>{c.last}</small></span>
+              <span class="rt-prog">{c.prog}</span>
+              <span class="rt-adh">
+                <i class="rt-bar"><i class={`rt-fill ${c.status}`} style={`width:${c.adh}%`}></i></i>
+                <b>{c.adh}%</b>
+              </span>
+              <span class={`rt-status ${c.status}`}>{statusLabel[c.status]}</span>
+            </div>
+          ))}
+          <div class="rt-foot"><span>Sorted by who needs you</span><span class="rt-next">Assign program →</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- proof band -->
+    <section class="statband">
+      <div class="wrap stat-grid">
+        {proof.map((s) => (
+          <div class="stat reveal">
+            <b class="stat-n" data-count={s.n} data-suffix={s.suffix || ''} data-tail={s.tail || ''}>0</b>
+            <span class="stat-k">{s.k}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- AIO answer lede -->
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="lede-answer reveal">
+          The Fitness OS <strong>coach dashboard</strong> lets you manage your whole roster from
+          one browser screen — assign and adjust programs, see every client’s logged
+          sessions and adherence live, and message them. You coach from any browser; your clients
+          log with no download.
+        </p>
+      </div>
+    </section>
+
+    <!-- WEDGE 1: assign & adjust programs at scale -->
+    <section class="pad">
+      <div class="wrap feat">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Programming at scale</div>
+          <h2>Assign a program to one client or <em>fifty</em>.</h2>
+          <p class="lede">Build a template once and push it to your whole roster, then dial in each person’s loads. Fitness OS auto-progresses every client from there, so you spend your time coaching, not copy-pasting spreadsheets.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Reusable templates</b><span class="fd">Save your go-to blocks once and assign them in a few clicks.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Per-client adjustments</b><span class="fd">Bump a load, swap a movement or add a deload for one person without touching the rest.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Auto-progression built in</b><span class="fd">Each client’s next target is set automatically when they hit their numbers.</span></div></li>
+          </ul>
+          <a href="/progressive-overload" class="feat-go">How progression works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card cd-assign">
+            <span class="lg-k">Assign program</span>
+            <b class="ca-title">Upper / Lower · 4 days</b>
+            <div class="ca-to">
+              <span class="ca-lbl">Assign to</span>
+              <div class="ca-chips">
+                <span class="ca-chip on">Whole roster · 24</span>
+                <span class="ca-chip">Beginners · 9</span>
+                <span class="ca-chip">Jordan M.</span>
+              </div>
+            </div>
+            <div class="ca-rows">
+              <div class="ca-row"><span>Bench press</span><b>3 × 8 <small>@ 60kg</small></b></div>
+              <div class="ca-row"><span>Barbell row</span><b>3 × 8 <small>@ 55kg</small></b></div>
+              <div class="ca-row"><span>Overhead press</span><b>3 × 10 <small>@ 35kg</small></b></div>
+            </div>
+            <button class="ca-btn" type="button">Push to 24 clients</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDGE 2: real adherence & progress, live -->
+    <section class="pad">
+      <div class="wrap feat rev">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Real adherence, live</div>
+          <h2>See who trained — before they go <em>quiet</em>.</h2>
+          <p class="lede">Your clients log their sessions in Fitness OS and you see it the moment they tap. Adherence, last session and progress are live, so you catch a drop-off in week two instead of at a monthly check-in.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Live adherence %</b><span class="fd">Roster sorts by who’s slipping, so the right name is always on top.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Session-level detail</b><span class="fd">Every set, weight and RPE a client logged — review it without asking.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Message in context</b><span class="fd">Send a cue or a nudge from the same screen — they reply from any device.</span></div></li>
+          </ul>
+          <a href="/coaching" class="feat-go">See online coaching <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card cd-client">
+            <div class="cc-head">
+              <span class="rt-av big">DK</span>
+              <div><b>Dani K.</b><span class="lg-k">PPL · Week 6</span></div>
+              <span class="rt-status risk">At risk</span>
+            </div>
+            <div class="cc-stats">
+              <div><span class="cc-lbl">Adherence</span><b class="cc-down">54%</b></div>
+              <div><span class="cc-lbl">Last session</span><b>5 days ago</b></div>
+              <div><span class="cc-lbl">e1RM trend</span><b class="cc-flat">Flat</b></div>
+            </div>
+            <div class="cc-msg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" /></svg>
+              <span>“Missed legs twice — want to drop to 3 days this week?”</span>
+            </div>
+            <button class="ca-btn" type="button">Send message</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- capability bento -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Everything in one place</div>
+          <h2 class="sec">Run coaching without the <em>busywork</em>.</h2>
+          <p class="sec-sub">The dashboard pulls programming, messaging, form review and progress into one browser tab — so the only thing you manage is coaching.</p>
+        </div>
+        <div class="bento">
+          {caps.map((c) => (
+            <div class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={c.icon} /></svg></span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">From roster to results in <em>three</em>.</h2>
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.t}</b>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Coach dashboard <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Built for coaches</div>
+          <h2 class="sec">The rest of your <em>toolkit</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Coach more lifters, <em>better</em>.</h2>
+          <p>Upgrade to Pro and run your whole roster from the browser — programs, adherence and messaging in one place.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start coaching on Pro
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0; }
+
+  /* hero */
+  .cd-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 40px 0 8px; }
+  .cd-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 18px; }
+  .sub2 { color: var(--sub); font-size: clamp(1.08rem, 1rem + .4vw, 1.28rem); line-height: 1.5; max-width: 46ch; }
+  .hero-bul { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .hero-bul li { display: flex; gap: 11px; align-items: flex-start; font: 500 1rem var(--fb); color: var(--txt); }
+  .hero-bul svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .trust-row { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--sub); font-size: .95rem; }
+  .tr-stars { color: var(--accent); letter-spacing: 2px; }
+  .trust-row b { color: var(--txt); font-family: var(--fnum); }
+
+  /* roster mock */
+  .cd-roster { padding: 22px; }
+  .rt-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+  .rt-head b { display: block; font: 700 18px var(--fd); letter-spacing: -.02em; margin-top: 3px; }
+  .rt-pill { display: inline-flex; align-items: center; gap: 7px; font: 600 11px var(--fb); color: var(--teal); background: rgba(123, 224, 194, .08); border: 1px solid rgba(123, 224, 194, .25); border-radius: 99px; padding: 6px 11px; }
+  .rt-grid { display: grid; grid-template-columns: 1.4fr 1.1fr 1.1fr .8fr; align-items: center; gap: 10px; }
+  .rt-hd { padding: 0 4px 10px; border-bottom: 1px solid var(--line); }
+  .rt-hd span { font: 600 10.5px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .rt-row { padding: 13px 4px; border-bottom: 1px solid var(--line); }
+  .rt-client { display: grid; grid-template-columns: auto 1fr; grid-auto-rows: auto; column-gap: 9px; align-items: center; }
+  .rt-av { grid-row: span 2; width: 30px; height: 30px; border-radius: 9px; background: var(--card2); display: grid; place-items: center; font: 700 11px var(--fnum); color: var(--sub); font-style: normal; }
+  .rt-av.big { width: 42px; height: 42px; border-radius: 12px; font-size: 15px; }
+  .rt-client b { font: 700 13.5px var(--fd); }
+  .rt-client small { font: 500 10.5px var(--fb); color: var(--faint); grid-column: 2; }
+  .rt-prog { font: 500 12.5px var(--fb); color: var(--sub); }
+  .rt-adh { display: flex; align-items: center; gap: 9px; }
+  .rt-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--card2); overflow: hidden; }
+  .rt-fill { display: block; height: 100%; border-radius: 99px; background: var(--teal); }
+  .rt-fill.risk { background: var(--accent); }
+  .rt-fill.watch { background: var(--amber); }
+  .rt-adh b { font: 700 13px var(--fnum); font-variant-numeric: tabular-nums; }
+  .rt-status { font: 700 10px var(--fb); letter-spacing: .04em; text-transform: uppercase; padding: 5px 9px; border-radius: 7px; text-align: center; }
+  .rt-status.on { color: var(--teal); background: rgba(123, 224, 194, .1); }
+  .rt-status.risk { color: var(--accent); background: var(--wash); }
+  .rt-status.watch { color: var(--amber); background: rgba(244, 206, 107, .1); }
+  .rt-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font: 500 12px var(--fb); color: var(--faint); }
+  .rt-next { color: var(--accent); font-weight: 600; }
+  .dotpulse { width: 7px; height: 7px; border-radius: 99px; background: var(--teal); box-shadow: 0 0 0 0 rgba(123, 224, 194, .5); animation: pulse 2s var(--ease) infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(123, 224, 194, 0); } 100% { box-shadow: 0 0 0 0 rgba(123, 224, 194, 0); } }
+
+  /* proof band */
+  .statband { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); margin-top: 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 40px 24px; text-align: center; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat-n { display: block; font: 800 clamp(2.2rem, 4vw, 3rem) var(--fnum); color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-k { display: block; margin-top: 10px; color: var(--sub); font-size: .9rem; }
+
+  /* AIO answer lede */
+  .lede-answer { font: 500 clamp(1.2rem, 1rem + .8vw, 1.7rem) var(--fd); line-height: 1.4; letter-spacing: -.015em; color: var(--txt); max-width: 42ch; }
+  .lede-answer strong { color: var(--accent); font-weight: 700; }
+
+  /* tiles */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; font: 700 .95rem var(--fd); color: var(--accent); }
+  .feat-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .feat-go:hover svg { transform: translateX(3px); }
+
+  /* assign mock */
+  .cd-assign { padding: 26px; }
+  .ca-title { display: block; font: 700 20px var(--fd); letter-spacing: -.02em; margin: 4px 0 18px; }
+  .ca-to { margin-bottom: 18px; }
+  .ca-lbl { font: 600 10.5px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); display: block; margin-bottom: 10px; }
+  .ca-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ca-chip { font: 600 12px var(--fb); color: var(--sub); background: var(--card2); border: 1px solid var(--line2); border-radius: 99px; padding: 7px 13px; }
+  .ca-chip.on { color: var(--accent); background: var(--wash); border-color: rgba(255, 122, 61, .4); }
+  .ca-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .ca-row { display: flex; align-items: center; justify-content: space-between; background: var(--card2); border-radius: var(--r3); padding: 12px 14px; }
+  .ca-row span { font: 500 13px var(--fb); color: var(--sub); }
+  .ca-row b { font: 700 14px var(--fnum); }
+  .ca-row small { color: var(--faint); font-weight: 500; margin-left: 3px; }
+  .ca-btn { width: 100%; border: 0; background: var(--accent); color: var(--onAccent); border-radius: 12px; padding: 14px; font: 700 14px var(--fd); cursor: pointer; transition: background .2s; }
+  .ca-btn:hover { background: var(--accentLite); }
+
+  /* client detail mock */
+  .cd-client { padding: 26px; }
+  .cc-head { display: flex; align-items: center; gap: 13px; margin-bottom: 20px; }
+  .cc-head b { font: 700 17px var(--fd); letter-spacing: -.02em; }
+  .cc-head > div { flex: 1; }
+  .cc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .cc-stats > div { background: var(--card2); border-radius: var(--r3); padding: 14px; }
+  .cc-lbl { font: 600 9.5px var(--fb); letter-spacing: .07em; text-transform: uppercase; color: var(--faint); display: block; margin-bottom: 8px; }
+  .cc-stats b { font: 800 17px var(--fnum); font-variant-numeric: tabular-nums; }
+  .cc-down { color: var(--accent); }
+  .cc-flat { color: var(--sub); }
+  .cc-msg { display: flex; gap: 10px; align-items: flex-start; background: var(--wash); border: 1px solid rgba(255, 122, 61, .22); border-radius: var(--r3); padding: 13px 15px; font: 500 13px var(--fb); color: var(--txt); line-height: 1.5; margin-bottom: 16px; }
+  .cc-msg svg { width: 17px; height: 17px; color: var(--accent); flex: none; margin-top: 1px; }
+
+  /* how it works */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 920px) {
+    .cd-hero { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .steps { grid-template-columns: 1fr; }
+    .cc-stats { grid-template-columns: 1fr; }
+  }
+</style>

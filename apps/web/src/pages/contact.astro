@@ -1,0 +1,100 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Contact Fitness OS | Fitness OS';
+const description = 'Get in touch with the Fitness OS team — support, partnerships, press or feedback. We read everything.';
+const breadcrumb = [['Home', '/'], ['Contact', '/contact']];
+
+const channels = [
+  { k: 'Support & feedback', e: 'hello@domain.fit', d: 'Questions, bugs, ideas — we read every message.' },
+  { k: 'Partnerships', e: 'partners@domain.fit', d: 'Creators, gyms, brands and coaches.' },
+  { k: 'Press', e: 'press@domain.fit', d: 'Media enquiries and assets.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact Fitness OS', url: `${SITE}/contact` },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+    </nav>
+
+    <article class="wrap page">
+      <header class="page-head">
+        <div class="sec-kick">Contact</div>
+        <h1>Say <em>hello</em>.</h1>
+        <p class="page-lede">Whether it is a bug, an idea, a partnership or just to say the daily score changed your training — we want to hear it.</p>
+      </header>
+
+      <section class="page-body">
+        <div class="ch-grid">
+          {channels.map((c) => (
+            <a href={`mailto:${c.e}`} class="ch">
+              <b>{c.k}</b>
+              <span class="ch-e">{c.e}</span>
+              <span class="ch-d">{c.d}</span>
+            </a>
+          ))}
+        </div>
+
+        <h2>Drop us a line</h2>
+        <form class="ct-form" id="ctForm">
+          <div class="ct-fields">
+            <input type="text" name="name" required placeholder="Your name" aria-label="Your name" autocomplete="name" />
+            <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" autocomplete="email" />
+          </div>
+          <textarea name="message" required rows="4" placeholder="How can we help?" aria-label="Message"></textarea>
+          <button type="submit" class="btn pri lg round magnetic">Send message<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></button>
+        </form>
+        <div class="ct-ok" id="ctOk" hidden><b>Thanks — message received.</b> We'll get back to you soon.</div>
+      </section>
+    </article>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script is:inline>
+    (function () {
+      var f = document.getElementById('ctForm'), ok = document.getElementById('ctOk');
+      if (!f) return;
+      f.addEventListener('submit', function (e) { e.preventDefault(); f.setAttribute('hidden', ''); ok.removeAttribute('hidden'); });
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .page { max-width: 760px; }
+  .page-head { padding: 36px 0 8px; }
+  .page-head h1 { font: 700 clamp(2.4rem, 5vw, 3.6rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 18px; }
+  .page-lede { font: 500 clamp(1.15rem, 1rem + .6vw, 1.4rem) var(--fd); line-height: 1.5; letter-spacing: -.01em; color: var(--txt); max-width: 56ch; }
+  .page-body { padding: 24px 0; }
+  .page-body h2 { font: 700 clamp(1.5rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 16px; }
+  .ch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .ch { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 22px; transition: border-color .2s, transform .2s var(--ease); }
+  .ch:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .ch b { display: block; font: 700 1.02rem var(--fd); }
+  .ch-e { display: block; color: var(--accent); font: 600 .9rem var(--fb); margin: 6px 0 8px; }
+  .ch-d { color: var(--faint); font-size: .88rem; line-height: 1.5; }
+  .ct-form { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
+  .ct-fields { display: flex; gap: 12px; }
+  .ct-form input, .ct-form textarea { background: var(--card); border: 1px solid var(--line2); border-radius: 13px; padding: 14px 16px; color: var(--txt); font: 500 1rem var(--fb); width: 100%; }
+  .ct-form input { flex: 1; min-width: 0; }
+  .ct-form textarea { resize: vertical; }
+  .ct-form input:focus, .ct-form textarea:focus { outline: none; border-color: var(--accent); }
+  .ct-form .btn { align-self: flex-start; }
+  .ct-ok { margin-top: 16px; background: var(--wash); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r2); padding: 18px 22px; color: var(--sub); }
+  .ct-ok b { color: var(--txt); }
+  @media (max-width: 640px) { .ch-grid { grid-template-columns: 1fr; } .ct-fields { flex-direction: column; } }
+</style>

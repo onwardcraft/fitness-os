@@ -1,0 +1,495 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Recovery tracker — train hard, recover smarter | Fitness OS';
+const description =
+  'A browser-first recovery and sleep tracker that scores your readiness from sleep, soreness and load — and suggests a deload before you stall. Free.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Features', '/features'],
+  ['Recovery Tracker', '/recovery-tracker'],
+];
+
+const bullets = [
+  'A daily readiness score from sleep, soreness and training load',
+  'Auto-deload suggestions when fatigue stacks — before you stall',
+  'Plan on desktop, log soreness at the rack, sync instantly',
+];
+
+// PROOF / trust signals. NOTE: placeholder figures — wire to real analytics at launch
+// and keep consistent with the homepage SocialProof numbers (~12k lifters scale).
+const proof = [
+  { n: 12, suffix: 'k', tail: '+', k: 'Active lifters' },
+  { n: 2.6, suffix: 'M', tail: '+', k: 'Readiness checks' },
+  { n: 31, tail: '%', k: 'Fewer stalled cycles', plain: true },
+  { n: 15, tail: ' sec', k: 'Daily check-in', plain: true },
+];
+
+const caps = [
+  { name: 'Resting heart rate', blurb: 'Pull RHR from your watch — a rising baseline is an early fatigue flag.', icon: 'M3 12h4l2 6 4-12 2 6h6' },
+  { name: 'Mood & energy', blurb: 'A quick check-in on how you feel feeds the score alongside the data.', icon: 'M12 2a10 10 0 100 20 10 10 0 000-20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01' },
+  { name: 'Per-muscle soreness', blurb: 'Tap the body map and the score knows which groups need another day.', icon: 'M12 2a3 3 0 100 6 3 3 0 000-6zM6 22v-7l-2-4 4-2h8l4 2-2 4v7' },
+  { name: 'Training load (ACWR)', blurb: 'Acute vs chronic workload — it flags when you ramp volume too fast.', icon: 'M4 18l6-6 4 4 6-8' },
+  { name: 'Readiness history', blurb: 'A 30-day trend shows whether you are building fitness or digging a hole.', icon: 'M3 3v18h18M7 14l3-3 3 3 5-6' },
+  { name: 'Works offline', blurb: 'Check in with no signal — it saves locally and syncs when you reconnect.', icon: 'M5 12.5a7 7 0 0114 0M2 9a11 11 0 0120 0M8.5 16a3.5 3.5 0 017 0M12 20h.01' },
+];
+
+const steps = [
+  { t: 'Check in', d: 'Log last night, rate soreness on the body map and your watch data syncs. Fifteen seconds, once a day.' },
+  { t: 'Read your readiness', d: 'A single 0–100 score blends sleep, soreness and load — so you know whether to push or pull back today.' },
+  { t: 'Train or deload', d: 'Green means go heavy. Stack enough red and Fitness OS suggests a deload before your numbers slide.' },
+];
+
+const related = [
+  { href: '/sleep-tracker', name: 'Sleep tracker', blurb: 'Track stages and consistency — the biggest input to recovery.', icon: 'M3 12a9 9 0 109-9 7 7 0 00-9 9z' },
+  { href: '/glossary/deload', name: 'What is a deload?', blurb: 'When to back off, how much, and why it makes you stronger.', icon: 'M4 18l6-6 4-4 6 8' },
+  { href: '/analytics', name: 'Training analytics', blurb: 'See readiness, load and strength trends on one timeline.', icon: 'M3 3v18h18M7 14l3-3 3 3 5-6' },
+  { href: '/blog/recovery', name: 'Recovery guide', blurb: 'How sleep, food and rest days actually drive adaptation.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'How does the readiness score work?', a: 'It blends three signals — last night’s sleep duration and quality, your per-muscle soreness, and your recent training load (acute vs chronic) — into a single 0–100 number that tells you whether to push hard or back off today.' },
+  { q: 'What is a deload and when should I take one?', a: 'A deload is a planned light week that lets accumulated fatigue clear so you come back stronger. Fitness OS suggests one when readiness stays low, soreness stacks up, or you miss target reps two weeks running.' },
+  { q: 'Do I need a wearable to use the recovery tracker?', a: 'No. You can log sleep, soreness and energy by hand and still get a readiness score. If you connect a watch, resting heart rate and sleep stages sync automatically and sharpen the number.' },
+  { q: 'Does recovery tracking work with my workouts?', a: 'Yes. Recovery and training share one account, so your readiness score factors in the exact load you logged, and a suggested deload reshapes your upcoming sessions automatically.' },
+  { q: 'Can I track recovery without downloading an app?', a: 'Yes — Fitness OS runs entirely in your browser, so you can review readiness on a laptop and check in from your phone. You can also install it as a desktop or phone app on one account.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+// readiness gauge geometry: 82/100, semicircle arc
+const score = 82;
+const R = 70;
+const circ = Math.PI * R; // half circle
+const dash = (circ * score) / 100;
+
+const inputs = [
+  { k: 'Sleep', v: '7h 42m', pct: 88, color: 'var(--blue)' },
+  { k: 'Soreness', v: 'Low', pct: 80, color: 'var(--teal)' },
+  { k: 'Load', v: 'Optimal', pct: 78, color: 'var(--violet)' },
+];
+
+const body = [
+  { m: 'Chest', s: 2 },
+  { m: 'Back', s: 1 },
+  { m: 'Quads', s: 3 },
+  { m: 'Hamstrings', s: 2 },
+  { m: 'Shoulders', s: 1 },
+  { m: 'Arms', s: 1 },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <!-- hero -->
+    <header class="wrap rc-hero">
+      <div class="rc-hero-copy reveal">
+        <div class="kick"><span class="dot"></span> Recovery tracking</div>
+        <h1>Train hard. Recover <em>smarter</em>.</h1>
+        <p class="sub2">
+          Fitness OS scores your readiness from sleep, soreness and load — and tells you
+          when to push and when to back off, on desktop or phone.
+        </p>
+        <ul class="hero-bul">
+          {bullets.map((b) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>{b}</li>
+          ))}
+        </ul>
+        <div class="hero-cta">
+          <a href={APP} class="btn pri lg round magnetic">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/sleep-tracker" class="btn ghost lg">See sleep tracking</a>
+        </div>
+        <div class="trust-row">
+          <span class="tr-stars" aria-hidden="true">★★★★★</span>
+          <span>Loved by <b>12,000+</b> lifters</span>
+        </div>
+      </div>
+
+      <div class="rc-hero-media reveal">
+        <div class="feat-card rc-ready">
+          <div class="rr-head">
+            <span class="lg-k">Today · Readiness</span>
+            <span class="rr-tag">Push day</span>
+          </div>
+          <div class="rr-gauge">
+            <svg viewBox="0 0 160 90" aria-hidden="true">
+              <path d="M10 85 A70 70 0 0 1 150 85" fill="none" stroke="var(--card2)" stroke-width="12" stroke-linecap="round" />
+              <path d="M10 85 A70 70 0 0 1 150 85" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round"
+                stroke-dasharray={`${dash} ${circ}`} />
+            </svg>
+            <div class="rr-num"><b>{score}</b><span>Ready to push</span></div>
+          </div>
+          <div class="rr-inputs">
+            {inputs.map((x) => (
+              <div class="rr-in">
+                <span class="rr-ik">{x.k}</span>
+                <div class="rr-track"><span style={`width:${x.pct}%;background:${x.color}`}></span></div>
+                <b class="rr-iv">{x.v}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- proof band -->
+    <section class="statband">
+      <div class="wrap stat-grid">
+        {proof.map((s) => (
+          <div class="stat reveal">
+            <b class="stat-n" data-count={s.n} data-suffix={s.suffix || ''} data-tail={s.tail || ''}>0</b>
+            <span class="stat-k">{s.k}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- AIO answer lede -->
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="lede-answer reveal">
+          Fitness OS is a <strong>browser-first recovery and sleep tracker</strong> that turns
+          your sleep, soreness and training load into one daily readiness score — then
+          auto-suggests a deload when fatigue stacks, so you train hard without burning out.
+        </p>
+      </div>
+    </section>
+
+    <!-- WEDGE 1: readiness from sleep + soreness + load -->
+    <section class="pad">
+      <div class="wrap feat">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Readiness</div>
+          <h2>One score that says <em>go</em>.</h2>
+          <p class="lede">Guessing how recovered you feel is a coin flip. Fitness OS blends last night's sleep, your soreness and your recent load into a single 0–100 readiness score — so every morning you know whether to chase a PR or take it easy.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Three signals, one number</b><span class="fd">Sleep, soreness and training load combine into a score you can act on.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Tap-a-muscle soreness</b><span class="fd">A body map captures what's sore so the score knows what to spare.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>No wearable required</b><span class="fd">Log by hand or connect a watch to sharpen resting heart rate and sleep.</span></div></li>
+          </ul>
+          <a href="/analytics" class="feat-go">See readiness analytics <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card rc-body">
+            <span class="lg-k">Soreness check-in</span>
+            <div class="rb-figure" aria-hidden="true">
+              <svg viewBox="0 0 120 200">
+                <circle cx="60" cy="24" r="16" fill="var(--card2)" />
+                <rect x="34" y="44" width="52" height="64" rx="16" fill="var(--card2)" />
+                <rect x="14" y="48" width="18" height="60" rx="9" fill="var(--card2)" />
+                <rect x="88" y="48" width="18" height="60" rx="9" fill="var(--card2)" />
+                <rect x="40" y="112" width="18" height="74" rx="9" fill="rgba(255,122,61,.5)" />
+                <rect x="62" y="112" width="18" height="74" rx="9" fill="rgba(255,122,61,.5)" />
+              </svg>
+            </div>
+            <div class="rb-list">
+              {body.map((b) => (
+                <div class="rb-item">
+                  <span>{b.m}</span>
+                  <span class="rb-dots" aria-hidden="true">
+                    {[1, 2, 3].map((i) => <i class={i <= b.s ? 'on' : ''}></i>)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <span class="rb-cap">Quads &amp; hamstrings high — score spares heavy legs today.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDGE 2: auto-deloads -->
+    <section class="pad">
+      <div class="wrap feat rev">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Auto-deloads</div>
+          <h2>It backs you off before you <em>stall</em>.</h2>
+          <p class="lede">Fatigue is silent until your numbers slide. When readiness stays low and missed reps stack up, Fitness OS suggests a deload — lighter loads for a week — so you clear the fatigue and come back stronger instead of grinding into a plateau.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Catches stacking fatigue</b><span class="fd">Low readiness plus missed reps two weeks running trips the suggestion.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Reshapes your week</b><span class="fd">Accept it and the next sessions drop to ~60% load automatically.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>You stay in control</b><span class="fd">It's a suggestion, not a lock — dismiss it any time you feel fresh.</span></div></li>
+          </ul>
+          <a href="/glossary/deload" class="feat-go">What is a deload? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card rc-deload">
+            <div class="rd-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>Deload suggested</div>
+            <p class="rd-reason">Readiness has sat under 60 for 6 days and you missed target reps two weeks running. A light week will clear the fatigue.</p>
+            <div class="rd-trend" aria-hidden="true">
+              {[78, 70, 64, 58, 55, 52, 49, 60].map((h, i) => (
+                <span class={`rd-bar ${i >= 5 ? 'low' : ''} ${i === 7 ? 'on' : ''}`} style={`height:${h}%`}></span>
+              ))}
+            </div>
+            <span class="rd-cap">Readiness · last 8 days · <b>deload week applied</b></span>
+            <div class="rd-cta">
+              <button class="rd-accept" type="button">Apply deload week</button>
+              <button class="rd-skip" type="button">Not yet</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- capability bento -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">What feeds the score</div>
+          <h2 class="sec">Every signal that <em>matters</em>.</h2>
+          <p class="sec-sub">Log a little or connect a wearable — the more it knows, the sharper your readiness gets.</p>
+        </div>
+        <div class="bento">
+          {caps.map((c) => (
+            <div class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={c.icon} /></svg></span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">Check in, then <em>decide</em>.</h2>
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.t}</b>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Recovery tracker <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Works with</div>
+          <h2 class="sec">The rest of your <em>system</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Recover smarter. <em>Lift heavier.</em></h2>
+          <p>Get your first readiness score today — free, in your browser, no download, no credit card.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0; }
+
+  /* hero */
+  .rc-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 40px 0 8px; }
+  .rc-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 18px; }
+  .sub2 { color: var(--sub); font-size: clamp(1.08rem, 1rem + .4vw, 1.28rem); line-height: 1.5; max-width: 46ch; }
+  .hero-bul { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .hero-bul li { display: flex; gap: 11px; align-items: flex-start; font: 500 1rem var(--fb); color: var(--txt); }
+  .hero-bul svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .trust-row { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--sub); font-size: .95rem; }
+  .tr-stars { color: var(--accent); letter-spacing: 2px; }
+  .trust-row b { color: var(--txt); font-family: var(--fnum); }
+
+  /* readiness gauge mock */
+  .rc-ready { padding: 26px; }
+  .rr-head { display: flex; align-items: center; justify-content: space-between; }
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+  .rr-tag { font: 700 10px var(--fd); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(255, 122, 61, .4); padding: 5px 10px; border-radius: 99px; }
+  .rr-gauge { position: relative; margin: 10px auto 6px; max-width: 240px; }
+  .rr-gauge svg { width: 100%; height: auto; display: block; }
+  .rr-num { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; }
+  .rr-num b { display: block; font: 800 46px var(--fnum); color: var(--accent); line-height: 1; }
+  .rr-num span { font: 600 11.5px var(--fb); color: var(--sub); }
+  .rr-inputs { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 13px; }
+  .rr-in { display: grid; grid-template-columns: 70px 1fr 70px; align-items: center; gap: 12px; }
+  .rr-ik { font: 600 12px var(--fb); color: var(--sub); }
+  .rr-track { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; }
+  .rr-track span { display: block; height: 100%; border-radius: 99px; }
+  .rr-iv { font: 700 12.5px var(--fnum); color: var(--txt); text-align: right; }
+
+  /* proof band */
+  .statband { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); margin-top: 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 40px 24px; text-align: center; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat-n { display: block; font: 800 clamp(2.2rem, 4vw, 3rem) var(--fnum); color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-k { display: block; margin-top: 10px; color: var(--sub); font-size: .9rem; }
+
+  /* AIO answer lede */
+  .lede-answer { font: 500 clamp(1.2rem, 1rem + .8vw, 1.7rem) var(--fd); line-height: 1.4; letter-spacing: -.015em; color: var(--txt); max-width: 42ch; }
+  .lede-answer strong { color: var(--accent); font-weight: 700; }
+
+  /* tiles */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; font: 700 .95rem var(--fd); color: var(--accent); }
+  .feat-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .feat-go:hover svg { transform: translateX(3px); }
+
+  /* soreness body map mock */
+  .rc-body { padding: 26px; text-align: center; }
+  .rc-body .lg-k { display: block; text-align: left; }
+  .rb-figure { margin: 14px 0 6px; }
+  .rb-figure svg { width: 96px; height: auto; }
+  .rb-list { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; text-align: left; }
+  .rb-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font: 600 12.5px var(--fb); color: var(--sub); }
+  .rb-dots { display: inline-flex; gap: 4px; }
+  .rb-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--card2); }
+  .rb-dots i.on { background: var(--accent); }
+  .rb-cap { display: block; margin-top: 16px; font: 500 12px var(--fb); color: var(--faint); text-align: left; }
+
+  /* deload mock */
+  .rc-deload { padding: 26px; }
+  .rd-flag { display: inline-flex; align-items: center; gap: 9px; font: 700 13px var(--fd); color: var(--accent); background: var(--wash); border: 1px solid rgba(255, 122, 61, .3); border-radius: 99px; padding: 9px 15px; }
+  .rd-flag svg { width: 16px; height: 16px; }
+  .rd-reason { margin-top: 14px; color: var(--sub); font: 500 13.5px var(--fb); line-height: 1.55; }
+  .rd-trend { display: flex; align-items: flex-end; gap: 8px; height: 90px; margin: 22px 0 10px; }
+  .rd-bar { flex: 1; background: var(--card2); border-radius: 5px 5px 0 0; }
+  .rd-bar.low { background: var(--line2); }
+  .rd-bar.on { background: linear-gradient(to top, var(--accentDeep), var(--accent)); }
+  .rd-cap { font: 500 11.5px var(--fb); color: var(--faint); }
+  .rd-cap b { color: var(--accent); }
+  .rd-cta { display: flex; gap: 10px; margin-top: 18px; }
+  .rd-accept { flex: 1; border: 0; background: var(--accent); color: var(--onAccent); border-radius: var(--r3); padding: 12px; font: 700 13px var(--fd); cursor: pointer; }
+  .rd-skip { border: 1px solid var(--line2); background: transparent; color: var(--sub); border-radius: var(--r3); padding: 12px 18px; font: 700 13px var(--fd); cursor: pointer; }
+
+  /* how it works */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 920px) {
+    .rc-hero { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .steps { grid-template-columns: 1fr; }
+    .rb-list { grid-template-columns: 1fr; }
+  }
+</style>

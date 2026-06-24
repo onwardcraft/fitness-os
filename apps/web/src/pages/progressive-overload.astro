@@ -1,0 +1,521 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Progressive overload tracker — get stronger | Fitness OS';
+const description =
+  'A browser-first progressive overload tracker that reads your last sets and hands you the exact weight to beat — so you progress every session, automatically. Free, no download.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Features', '/features'],
+  ['Progressive Overload', '/progressive-overload'],
+];
+
+const bullets = [
+  'It sets your next target — the exact weight and reps to beat',
+  'Linear, percentage or RPE progression, matched to your program',
+  'Auto-deloads when you stall, so you never burn out',
+];
+
+// PROOF / trust signals. NOTE: placeholder figures — wire to real analytics at launch.
+const proof = [
+  { n: 12, suffix: 'k', tail: '+', k: 'Lifters progressing' },
+  { n: 4.1, suffix: 'M', tail: '+', k: 'Targets hit' },
+  { n: 22, tail: '%', k: 'Avg e1RM gain · 16wk', plain: true },
+  { n: 86, tail: '%', k: 'Stick past week 8', plain: true },
+];
+
+// adapts-to programs (deep dive 2 mock data)
+const models = [
+  { name: 'Linear', when: 'Novice gains', step: '+2.5 kg every session', icon: 'M4 18l6-6 4 4 6-8' },
+  { name: 'Percentage (5/3/1)', when: '%1RM blocks', step: 'Cycles 65 → 95% off your TM', icon: 'M3 12h4l3-9 4 18 3-9h4' },
+  { name: 'RPE / RIR', when: 'Auto-regulated', step: 'Targets effort, not just load', icon: 'M12 2a10 10 0 100 20 10 10 0 000-20zM12 8v4l3 3' },
+  { name: 'Double progression', when: 'Hypertrophy', step: 'Reps first, then add weight', icon: 'M4 12h16M4 6h10M4 18h7' },
+];
+
+const caps = [
+  { name: 'Per-exercise targets', blurb: 'Every lift gets its own next target — squat climbs faster than your overhead press, and the app knows it.', icon: 'M4 18l6-6 4 4 6-8' },
+  { name: 'Estimated 1RM tracking', blurb: 'Your e1RM is computed from every working set, so you see real strength trends, not just gym-day feel.', icon: 'M3 12h4l3-9 4 18 3-9h4' },
+  { name: 'Plateau detection', blurb: 'Miss the same target two weeks running and it flags the stall before it costs you a month.', icon: 'M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z' },
+  { name: 'Smart deloads', blurb: 'When fatigue piles up it pulls the load back a planned amount, then ramps you straight back.', icon: 'M5 12h14M12 5l-7 7 7 7' },
+  { name: 'Volume landmarks', blurb: 'Track weekly sets per muscle against your MEV–MRV range so progression never outruns recovery.', icon: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
+  { name: 'PR-aware suggestions', blurb: 'It remembers every rep and weight record and only suggests jumps your history says you can hit.', icon: 'M12 2l2.5 5 5.5.8-4 3.9.9 5.5L12 18l-4.9 2.6.9-5.5-4-3.9 5.5-.8z' },
+];
+
+const steps = [
+  { t: 'Log your working sets', d: 'Two taps per set — your last numbers auto-fill, so the app always has fresh data to plan from.' },
+  { t: 'It reads the trend', d: 'Fitness OS checks the weight, reps and effort you logged against your program and your e1RM curve.' },
+  { t: 'You get the next target', d: 'Open your next session and the exact load and reps to beat are already waiting — overload, decided for you.' },
+];
+
+const related = [
+  { href: '/workout-tracker', name: 'Workout tracker', blurb: 'Log every set in two taps — the data this engine runs on.', icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11' },
+  { href: '/analytics', name: 'Strength analytics', blurb: 'See your e1RM trend, volume and muscle balance over time.', icon: 'M3 3v18h18M7 15l4-4 3 3 5-6' },
+  { href: '/glossary/progressive-overload', name: 'What is progressive overload?', blurb: 'The plain-English definition, with worked examples.', icon: 'M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z' },
+  { href: '/programs', name: 'Workout programs', blurb: '5/3/1, PPL, Upper/Lower — each with overload built in.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'What is progressive overload?', a: 'Progressive overload is gradually increasing the demand on your muscles over time — more weight, more reps, more sets or less rest — so they keep adapting and getting stronger. It is the single most important principle in strength training; without it, your body has no reason to change.' },
+  { q: 'How does Fitness OS automate progressive overload?', a: 'It reads your last logged sets for each exercise, compares them to your program and your estimated 1RM trend, and hands you the exact weight and reps to beat next session. Hit the target and it steps the load up; stall and it backs you off — so overload happens automatically.' },
+  { q: 'How much weight should I add each week?', a: 'For most lifters, 2.5 kg (5 lb) on upper-body lifts and 5 kg (10 lb) on lower-body lifts per week is sustainable while you are progressing linearly. As you advance, jumps get smaller and less frequent — Fitness OS sizes each one to your own history instead of guessing.' },
+  { q: 'What if I stop progressing — do I just keep adding weight?', a: 'No. When you miss the same target twice, Fitness OS flags the plateau and prescribes a deload — a planned drop in load or volume — then ramps you back up. Forcing weight on through a stall is how lifters get hurt; planned backoffs are how they keep climbing.' },
+  { q: 'Does it work for linear, 5/3/1 and RPE programs?', a: 'Yes. The engine supports linear progression, percentage-based blocks like 5/3/1, RPE and RIR auto-regulation, and double progression. It matches the model to whatever program you are running, so the targets always fit your plan.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <!-- hero -->
+    <header class="wrap po-hero">
+      <div class="po-hero-copy reveal">
+        <div class="kick"><span class="dot"></span> Progressive overload</div>
+        <h1>Progressive overload, on <em>autopilot</em>.</h1>
+        <p class="sub2">
+          Fitness OS reads your last sets and tells you the exact weight to beat —
+          so you progress every session without the spreadsheet.
+        </p>
+        <ul class="hero-bul">
+          {bullets.map((b) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>{b}</li>
+          ))}
+        </ul>
+        <div class="hero-cta">
+          <a href={APP} class="btn pri lg round magnetic">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/workout-tracker" class="btn ghost lg">See the tracker</a>
+        </div>
+        <div class="trust-row">
+          <span class="tr-stars" aria-hidden="true">★★★★★</span>
+          <span>Loved by <b>12,000+</b> lifters</span>
+        </div>
+      </div>
+
+      <div class="po-hero-media reveal">
+        <div class="feat-card po-suggest">
+          <span class="lg-k">Today's target · Back Squat</span>
+          <div class="po-now">
+            <div><span class="po-lbl">Last week</span><b class="po-old">40<small>kg</small> × 8 <span class="po-x">×2</span></b></div>
+            <svg class="po-arr" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg>
+            <div><span class="po-lbl">Today, do</span><b class="po-new">42.5<small>kg</small> × 8</b></div>
+          </div>
+          <div class="po-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>You beat 40&nbsp;kg twice. Bump to 42.5 — small, repeatable, sustainable.</div>
+          <div class="po-mini">
+            <span class="pm-k">Estimated 1RM</span>
+            <b class="pm-v">58<small>kg</small></b>
+            <span class="pm-d">+3.2 this block</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- proof band -->
+    <section class="statband">
+      <div class="wrap stat-grid">
+        {proof.map((s) => (
+          <div class="stat reveal">
+            <b class="stat-n" data-count={s.n} data-suffix={s.suffix || ''} data-tail={s.tail || ''}>0</b>
+            <span class="stat-k">{s.k}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- AIO answer lede -->
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="lede-answer reveal">
+          <strong>Progressive overload</strong> is gradually increasing the demand on your
+          muscles — more weight, reps or sets — so they keep adapting. Fitness OS automates it
+          by reading your logged sets and handing you the exact load and reps to beat next
+          session, then progressing the weight for you.
+        </p>
+      </div>
+    </section>
+
+    <!-- WEDGE 1: the suggestion engine + e1RM trend -->
+    <section class="pad">
+      <div class="wrap feat">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">The outcome engine</div>
+          <h2>It tells you what to <em>beat</em>.</h2>
+          <p class="lede">Logging is table stakes. The real work is deciding the next jump — and getting it right, every lift, every week. Fitness OS does that math from your own history so the only choice you make is to show up.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Exact next target</b><span class="fd">"You hit 40&nbsp;kg × 8 twice — do 42.5&nbsp;kg × 8." No guessing, no math.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Live e1RM trend</b><span class="fd">Watch your estimated one-rep max climb week over week, per exercise.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Sized to your history</b><span class="fd">Jumps are never bigger than your past sessions say you can hit.</span></div></li>
+          </ul>
+          <a href="/analytics" class="feat-go">See your strength trend <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card po-chartcard">
+            <div class="pc-head">
+              <div><span class="lg-k">Estimated 1RM · Back Squat</span><b>12-week trend</b></div>
+              <span class="pc-delta">+22%</span>
+            </div>
+            <div class="po-bars" aria-hidden="true">
+              {[34, 40, 38, 52, 58, 55, 66, 70, 78, 82, 91, 100].map((h, i) => (
+                <span class={`po-bar ${i === 11 ? 'on' : ''}`} style={`height:${h}%`}></span>
+              ))}
+            </div>
+            <div class="pc-axis"><span>wk 1 · 47kg</span><span>wk 12 · 58kg</span></div>
+            <div class="pc-foot">
+              <span class="pc-chip">12 PRs</span>
+              <span class="pc-chip">0 missed deloads</span>
+              <span class="pc-chip">+11 kg e1RM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDGE 2: adapts to any progression model + deloads -->
+    <section class="pad">
+      <div class="wrap feat rev">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Fits your program</div>
+          <h2>It adapts to how you <em>train</em>.</h2>
+          <p class="lede">Linear gains, a 5/3/1 percentage block, RPE auto-regulation, double progression for hypertrophy — overload looks different for each. Fitness OS matches the model to your program, then runs it for you, deloads included.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Every progression model</b><span class="fd">Linear, percentage, RPE/RIR and double progression — pick one or let it choose.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Planned deloads</b><span class="fd">Stall twice and it pulls the load back, then ramps you straight back up.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Per-lift pacing</b><span class="fd">Big lifts climb fast, small lifts crawl — each gets its own progression rate.</span></div></li>
+          </ul>
+          <a href="/programs" class="feat-go">Browse programs <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card po-models">
+            <span class="lg-k">Progression model · auto-matched</span>
+            <div class="pm-list">
+              {models.map((m, i) => (
+                <div class={`pm-row ${i === 0 ? 'on' : ''}`}>
+                  <span class="pm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={m.icon} /></svg></span>
+                  <div class="pm-txt"><b>{m.name}</b><span>{m.when}</span></div>
+                  <span class="pm-step">{m.step}</span>
+                </div>
+              ))}
+            </div>
+            <div class="po-deload">
+              <span class="dl-k">Week 7 · deload prescribed</span>
+              <div class="dl-bar" aria-hidden="true">
+                {[100, 100, 100, 100, 100, 100, 62, 100].map((h, i) => (
+                  <span class={`dl-seg ${i === 6 ? 'down' : ''}`} style={`height:${h}%`}></span>
+                ))}
+              </div>
+              <span class="dl-note">Fatigue high — load pulled to 62% for one week, then back up.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- "what is progressive overload" explainer (helps High AIO) -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">The principle</div>
+          <h2 class="sec">What is progressive <em>overload</em>?</h2>
+          <p class="sec-sub">The one rule behind every strength gain you'll ever make — and the four ways to apply it.</p>
+        </div>
+        <div class="po-explain">
+          <p>Your muscles only grow stronger when you ask more of them than last time. Give the same body the same workout forever and it has no reason to change. <b>Progressive overload</b> is the deliberate, gradual increase in training demand that keeps the adaptation going — and it's the difference between training and just exercising.</p>
+          <p>There are four practical levers. Most lifters reach for the first; the best use all four over a training career:</p>
+        </div>
+        <div class="po-levers">
+          {[
+            { n: 'Add weight', d: '40 kg → 42.5 kg for the same reps. The most direct overload.', ic: 'M6 6h12v12H6zM2 9v6M22 9v6' },
+            { n: 'Add reps', d: '8 reps → 9 at the same weight, then add load once you top your range.', ic: 'M4 12h16M12 4v16' },
+            { n: 'Add sets', d: 'Three sets → four, raising weekly volume for the muscle.', ic: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
+            { n: 'Cut rest / add tempo', d: 'Less rest or slower reps raises demand without touching the bar.', ic: 'M12 13V9M9 2h6M12 21a8 8 0 100-16 8 8 0 000 16z' },
+          ].map((l) => (
+            <div class="po-lever reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={l.ic} /></svg></span>
+              <h3>{l.n}</h3>
+              <p>{l.d}</p>
+            </div>
+          ))}
+        </div>
+        <a href="/glossary/progressive-overload" class="feat-go" style="margin-top:34px;">Read the full definition <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+      </div>
+    </section>
+
+    <!-- capability bento -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Under the hood</div>
+          <h2 class="sec">Everything that makes it <em>work</em>.</h2>
+          <p class="sec-sub">The tracking, detection and safeguards that turn raw sets into a strength curve that only goes up.</p>
+        </div>
+        <div class="bento">
+          {caps.map((c) => (
+            <div class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={c.icon} /></svg></span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">Overload in <em>three</em> steps.</h2>
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.t}</b>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Progressive overload <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">The rest of your <em>system</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Stop guessing. <em>Start progressing.</em></h2>
+          <p>Log one workout and Fitness OS hands you the exact weight to beat next time — free, in your browser.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0; }
+
+  /* hero */
+  .po-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 40px 0 8px; }
+  .po-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 18px; }
+  .sub2 { color: var(--sub); font-size: clamp(1.08rem, 1rem + .4vw, 1.28rem); line-height: 1.5; max-width: 46ch; }
+  .hero-bul { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .hero-bul li { display: flex; gap: 11px; align-items: flex-start; font: 500 1rem var(--fb); color: var(--txt); }
+  .hero-bul svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .trust-row { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--sub); font-size: .95rem; }
+  .tr-stars { color: var(--accent); letter-spacing: 2px; }
+  .trust-row b { color: var(--txt); font-family: var(--fnum); }
+
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+
+  /* hero suggestion card */
+  .po-suggest { padding: 28px; }
+  .po-suggest > .lg-k { display: block; margin-bottom: 4px; }
+  .po-now { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; margin: 14px 0 16px; }
+  .po-lbl { font: 600 10.5px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); display: block; margin-bottom: 6px; }
+  .po-old { font: 700 20px var(--fnum); color: var(--sub); }
+  .po-old small, .po-new small, .pm-v small { font-size: .6em; color: var(--faint); margin-left: 1px; }
+  .po-x { font-size: .7em; color: var(--faint); }
+  .po-new { font: 800 24px var(--fnum); color: var(--accent); }
+  .po-arr { width: 22px; height: 22px; }
+  .po-note { display: flex; gap: 10px; align-items: flex-start; background: var(--wash); border: 1px solid rgba(255, 122, 61, .22); border-radius: var(--r3); padding: 13px 15px; font: 500 13px var(--fb); color: var(--txt); line-height: 1.5; }
+  .po-note svg { width: 17px; height: 17px; color: var(--accent); flex: none; margin-top: 1px; }
+  .po-mini { display: flex; align-items: baseline; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pm-k { font: 600 10.5px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .pm-v { font: 800 22px var(--fnum); color: var(--txt); }
+  .pm-d { font: 600 12px var(--fb); color: var(--teal); margin-left: auto; }
+
+  /* proof band */
+  .statband { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); margin-top: 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 40px 24px; text-align: center; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat-n { display: block; font: 800 clamp(2.2rem, 4vw, 3rem) var(--fnum); color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-k { display: block; margin-top: 10px; color: var(--sub); font-size: .9rem; }
+
+  /* AIO answer lede */
+  .lede-answer { font: 500 clamp(1.2rem, 1rem + .8vw, 1.7rem) var(--fd); line-height: 1.4; letter-spacing: -.015em; color: var(--txt); max-width: 44ch; }
+  .lede-answer strong { color: var(--accent); font-weight: 700; }
+
+  /* feature shared */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; font: 700 .95rem var(--fd); color: var(--accent); }
+  .feat-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .feat-go:hover svg { transform: translateX(3px); }
+
+  /* e1RM chart card */
+  .po-chartcard { padding: 26px; }
+  .pc-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
+  .pc-head b { display: block; font: 700 18px var(--fd); letter-spacing: -.02em; margin-top: 3px; }
+  .pc-delta { font: 800 16px var(--fnum); color: var(--teal); background: rgba(123, 224, 194, .1); border: 1px solid rgba(123, 224, 194, .28); border-radius: 99px; padding: 6px 12px; }
+  .po-bars { display: flex; align-items: flex-end; gap: 8px; height: 120px; margin: 20px 0 10px; }
+  .po-bar { flex: 1; background: var(--card2); border-radius: 5px 5px 0 0; }
+  .po-bar.on { background: linear-gradient(to top, var(--accentDeep), var(--accent)); }
+  .pc-axis { display: flex; justify-content: space-between; font: 500 11px var(--fb); color: var(--faint); }
+  .pc-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pc-chip { font: 600 11.5px var(--fb); color: var(--sub); background: var(--card2); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; }
+
+  /* progression models card */
+  .po-models { padding: 24px; }
+  .po-models > .lg-k { display: block; margin-bottom: 14px; }
+  .pm-list { display: flex; flex-direction: column; gap: 8px; }
+  .pm-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 12px 14px; }
+  .pm-row.on { border-color: rgba(255, 122, 61, .5); background: var(--wash); }
+  .pm-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); color: var(--sub); }
+  .pm-row.on .pm-ic { color: var(--accent); }
+  .pm-ic svg { width: 17px; height: 17px; }
+  .pm-txt b { display: block; font: 700 13.5px var(--fd); }
+  .pm-txt span { font: 500 11px var(--fb); color: var(--faint); }
+  .pm-step { font: 600 11.5px var(--fb); color: var(--sub); text-align: right; max-width: 130px; }
+  .pm-row.on .pm-step { color: var(--accent); }
+  .po-deload { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .dl-k { font: 600 10.5px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .dl-bar { display: flex; align-items: flex-end; gap: 7px; height: 54px; margin: 12px 0 10px; }
+  .dl-seg { flex: 1; background: var(--card2); border-radius: 4px 4px 0 0; }
+  .dl-seg.down { background: linear-gradient(to top, var(--accentDeep), var(--accent)); }
+  .dl-note { font: 500 11.5px var(--fb); color: var(--faint); line-height: 1.5; }
+
+  /* explainer */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .po-explain { max-width: 62ch; }
+  .po-explain p { color: var(--sub); font-size: 1.05rem; line-height: 1.66; margin-bottom: 16px; }
+  .po-explain b { color: var(--txt); }
+  .po-levers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 30px; }
+  .po-lever { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 24px; }
+  .po-lever .ficon { background: var(--wash); }
+  .po-lever h3 { font: 700 1.2rem var(--fd); letter-spacing: -.02em; margin-bottom: 8px; }
+  .po-lever p { color: var(--sub); font-size: .92rem; line-height: 1.55; }
+
+  /* how it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 920px) {
+    .po-hero { grid-template-columns: 1fr; gap: 36px; }
+    .po-levers { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .steps { grid-template-columns: 1fr; }
+    .pm-step { display: none; }
+  }
+</style>

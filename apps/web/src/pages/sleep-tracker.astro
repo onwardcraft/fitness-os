@@ -1,0 +1,489 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://domain.fit';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Sleep tracker — sleep is where you get stronger | Fitness OS';
+const description =
+  'A browser-first sleep tracker that logs duration, stages and consistency, scores each night, and feeds your daily readiness score. Free, no download.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Features', '/features'],
+  ['Sleep Tracker', '/sleep-tracker'],
+];
+
+const bullets = [
+  'Track duration, stages and a nightly sleep score',
+  'See how last night feeds your daily readiness and training',
+  'Review on desktop, log on your phone, sync instantly',
+];
+
+// PROOF / trust signals. NOTE: placeholder figures — wire to real analytics at launch
+// and keep consistent with the homepage SocialProof numbers (~12k lifters scale).
+const proof = [
+  { n: 12, suffix: 'k', tail: '+', k: 'Active lifters' },
+  { n: 3.4, suffix: 'M', tail: '+', k: 'Nights logged' },
+  { n: 47, tail: ' min', k: 'More sleep per night', plain: true },
+  { n: 10, tail: ' sec', k: 'Morning log', plain: true },
+];
+
+const caps = [
+  { name: 'Bedtime consistency', blurb: 'A steady schedule beats a long lie-in — it scores how regular your nights are.', icon: 'M12 13V9M9 2h6M12 21a8 8 0 100-16 8 8 0 000 16z' },
+  { name: 'Sleep debt', blurb: 'Rolling shortfall against your target so you can see when to bank an early night.', icon: 'M3 3v18h18M7 14l3-3 3 3 5-6' },
+  { name: 'Wearable sync', blurb: 'Pull stages and duration from your watch — or log it by hand, your call.', icon: 'M9 2h6v4H9zM9 18h6v4H9zM6 6h12v12H6z' },
+  { name: 'Wind-down reminder', blurb: 'A nudge before your target bedtime so the late scroll does not eat your sleep.', icon: 'M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0' },
+  { name: 'Caffeine & note tags', blurb: 'Tag a late coffee or a bad night, then spot the pattern weeks later.', icon: 'M4 8h12v5a4 4 0 01-4 4H8a4 4 0 01-4-4zM16 8h2a2 2 0 010 4h-2M6 2v2M10 2v2M14 2v2' },
+  { name: 'Works offline', blurb: 'Log a night with no signal — it saves locally and syncs when you reconnect.', icon: 'M5 12.5a7 7 0 0114 0M2 9a11 11 0 0120 0M8.5 16a3.5 3.5 0 017 0M12 20h.01' },
+];
+
+const steps = [
+  { t: 'Log your night', d: 'Sync your watch or tap in when you went down and got up. Ten seconds with your coffee.' },
+  { t: 'Read your score', d: 'A 0–100 sleep score blends duration, stages and consistency — so you know what kind of night it really was.' },
+  { t: 'See it in your training', d: 'Last night feeds your readiness score, so a rough night quietly tells the app to ease off today.' },
+];
+
+const related = [
+  { href: '/recovery-tracker', name: 'Recovery tracker', blurb: 'Readiness from sleep, soreness and load — and auto-deloads.', icon: 'M12 2a3 3 0 100 6 3 3 0 000-6zM6 22v-7l-2-4 4-2h8l4 2-2 4v7' },
+  { href: '/blog/sleep', name: 'Sleep & strength guide', blurb: 'Why muscle is built at night and how to actually sleep more.', icon: 'M4 6h16M4 12h16M4 18h10' },
+  { href: '/analytics', name: 'Training analytics', blurb: 'Put sleep, readiness and your strength trend on one timeline.', icon: 'M3 3v18h18M7 14l3-3 3 3 5-6' },
+  { href: '/workout-tracker', name: 'Workout tracker', blurb: 'Log every set and get the exact weight to beat next session.', icon: 'M6 4v16M18 4v16M6 9h12M6 15h12' },
+];
+
+const faqs = [
+  { q: 'How does sleep affect strength and muscle?', a: 'Most muscle repair and growth-hormone release happen during deep sleep, and short sleep cuts strength, power and recovery. Lifters who sleep 7–9 hours consistently train harder and adapt faster — which is why Fitness OS treats sleep as a core training input.' },
+  { q: 'How is the sleep score calculated?', a: 'The nightly 0–100 score blends three things: total duration against your target, the balance of deep, light and REM stages, and how consistent your bedtime is night to night. Consistency is weighted heavily because a regular schedule drives recovery.' },
+  { q: 'Do I need a wearable to track sleep?', a: 'No. You can log bedtime and wake time by hand and still get a duration and consistency score. Connect a watch and it adds sleep stages and resting heart rate for a more detailed picture.' },
+  { q: 'Does sleep tracking connect to my training?', a: 'Yes. Your sleep score feeds the daily readiness score in the recovery tracker, so a string of bad nights nudges the app to suggest lighter sessions or a deload before your lifts suffer.' },
+  { q: 'Can I track sleep without downloading an app?', a: 'Yes — Fitness OS runs entirely in your browser, so you can review last night on a laptop and log from your phone. You can also install it as a desktop or phone app on one account.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+// sleep stages hypnogram segments — data-accent colors inside the mock only
+const stages = [
+  { s: 'Awake', w: 4, color: 'var(--rose)' },
+  { s: 'REM', w: 22, color: 'var(--violet)' },
+  { s: 'Light', w: 48, color: 'var(--blue)' },
+  { s: 'Deep', w: 26, color: 'var(--teal)' },
+];
+
+// 7-night duration trend (hours) vs 8h target
+const nights = [
+  { d: 'M', h: 6.8 },
+  { d: 'T', h: 7.4 },
+  { d: 'W', h: 6.2 },
+  { d: 'T', h: 7.9 },
+  { d: 'F', h: 7.1 },
+  { d: 'S', h: 8.3 },
+  { d: 'S', h: 7.7, on: true },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <!-- hero -->
+    <header class="wrap sl-hero">
+      <div class="sl-hero-copy reveal">
+        <div class="kick"><span class="dot"></span> Sleep tracking</div>
+        <h1>Sleep is where you get <em>stronger</em>.</h1>
+        <p class="sub2">
+          Fitness OS tracks your duration, stages and consistency, scores every night, and
+          ties it straight to your training — on desktop or phone.
+        </p>
+        <ul class="hero-bul">
+          {bullets.map((b) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg>{b}</li>
+          ))}
+        </ul>
+        <div class="hero-cta">
+          <a href={APP} class="btn pri lg round magnetic">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/recovery-tracker" class="btn ghost lg">See recovery tracking</a>
+        </div>
+        <div class="trust-row">
+          <span class="tr-stars" aria-hidden="true">★★★★★</span>
+          <span>Loved by <b>12,000+</b> lifters</span>
+        </div>
+      </div>
+
+      <div class="sl-hero-media reveal">
+        <div class="feat-card sl-night">
+          <div class="sn-head">
+            <div><span class="lg-k">Last night</span><b>11:18 pm — 7:00 am</b></div>
+            <div class="sn-score"><b>86</b><small>Sleep score</small></div>
+          </div>
+          <div class="sn-dur"><b>7h 42m</b><span>of 8h target</span></div>
+          <div class="sn-stages" aria-hidden="true">
+            {stages.map((st) => (
+              <span class="sn-seg" style={`width:${st.w}%;background:${st.color}`} title={st.s}></span>
+            ))}
+          </div>
+          <div class="sn-legend">
+            {stages.map((st) => (
+              <span class="sn-lg"><i style={`background:${st.color}`}></i>{st.s}</span>
+            ))}
+          </div>
+          <div class="sn-meta">
+            <div><span>Deep</span><b>2h 00m</b></div>
+            <div><span>REM</span><b>1h 42m</b></div>
+            <div><span>Consistency</span><b>High</b></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- proof band -->
+    <section class="statband">
+      <div class="wrap stat-grid">
+        {proof.map((s) => (
+          <div class="stat reveal">
+            <b class="stat-n" data-count={s.n} data-suffix={s.suffix || ''} data-tail={s.tail || ''}>0</b>
+            <span class="stat-k">{s.k}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- AIO answer lede -->
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="lede-answer reveal">
+          Fitness OS is a <strong>browser-first sleep tracker</strong> that logs your duration,
+          stages and consistency, scores every night 0–100, and feeds that into your daily
+          readiness — because muscle is built while you sleep, on desktop and phone, no download.
+        </p>
+      </div>
+    </section>
+
+    <!-- WEDGE 1: stages & consistency -->
+    <section class="pad">
+      <div class="wrap feat">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Stages &amp; consistency</div>
+          <h2>Not just hours — <em>quality</em>.</h2>
+          <p class="lede">Eight hours of broken sleep isn't eight hours of recovery. Fitness OS breaks each night into deep, light and REM, then weights how consistent your bedtime is — because a regular schedule does more for strength than the occasional long lie-in.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Stage breakdown</b><span class="fd">See deep, light and REM — deep sleep is when most repair happens.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Consistency scoring</b><span class="fd">A steady bedtime scores higher than a chaotic schedule that averages out.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>7-night trend</b><span class="fd">Watch your duration and debt across the week, not just last night.</span></div></li>
+          </ul>
+          <a href="/blog/sleep" class="feat-go">Read the sleep guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card sl-trend">
+            <span class="lg-k">Duration · last 7 nights</span>
+            <div class="st-chart" aria-hidden="true">
+              <span class="st-target"><em>8h target</em></span>
+              {nights.map((n) => (
+                <div class="st-col">
+                  <span class={`st-bar ${n.on ? 'on' : ''}`} style={`height:${(n.h / 9) * 100}%`}></span>
+                  <small>{n.d}</small>
+                </div>
+              ))}
+            </div>
+            <div class="st-foot">
+              <span>Average <b>7h 20m</b></span>
+              <span class="st-debt">Sleep debt <b>1h 40m</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEDGE 2: sleep feeds readiness & daily score -->
+    <section class="pad">
+      <div class="wrap feat rev">
+        <div class="feat-copy reveal">
+          <div class="sec-kick">Sleep meets training</div>
+          <h2>Last night shapes <em>today</em>.</h2>
+          <p class="lede">Sleep only matters if it changes what you do. Your sleep score flows straight into the daily readiness score — so a rough night quietly tells Fitness OS to ease today's targets, and a great one greenlights a PR attempt.</p>
+          <ul class="feat-list">
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Feeds your readiness</b><span class="fd">Sleep is one of the three signals behind your daily readiness score.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>Adjusts your day</b><span class="fd">Poor sleep eases targets; great sleep clears you to push the bar.</span></div></li>
+            <li><span class="fk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6" /></svg></span><div><b>One timeline</b><span class="fd">Analytics lines up sleep, readiness and strength so the link is obvious.</span></div></li>
+          </ul>
+          <a href="/recovery-tracker" class="feat-go">See the readiness score <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+        <div class="feat-media reveal">
+          <div class="feat-card sl-feed">
+            <div class="sf-flow">
+              <div class="sf-node sf-sleep"><span>Sleep score</span><b>86</b></div>
+              <svg class="sf-arr" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg>
+              <div class="sf-node sf-ready"><span>Readiness</span><b>82</b></div>
+            </div>
+            <div class="sf-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>Solid night — readiness stays high. You're cleared for heavy squats today.</div>
+            <div class="sf-day">
+              <span class="sf-k">Today's plan · adjusted for sleep</span>
+              <div class="sf-row sf-on"><span>Back Squat</span><b>Push · 42.5kg × 8</b></div>
+              <div class="sf-row"><span>RDL</span><b>Planned · 80kg × 8</b></div>
+              <div class="sf-row"><span>Leg Press</span><b>Planned · 3 × 12</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- capability bento -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Everything it tracks</div>
+          <h2 class="sec">Sleep, the whole <em>picture</em>.</h2>
+          <p class="sec-sub">Log by hand or sync a wearable — duration, stages, debt and the little habits that wreck a night.</p>
+        </div>
+        <div class="bento">
+          {caps.map((c) => (
+            <div class="tile col2 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={c.icon} /></svg></span>
+              <h3>{c.name}</h3>
+              <p>{c.blurb}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">From last night to <em>today</em>.</h2>
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+              <b>{s.t}</b>
+              <p>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Sleep tracker <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Works with</div>
+          <h2 class="sec">The rest of your <em>system</em>.</h2>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Sleep better. <em>Lift more.</em></h2>
+          <p>Log your first night and watch it shape your training — free, in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0; }
+
+  /* hero */
+  .sl-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 40px 0 8px; }
+  .sl-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.035em; margin: 20px 0 18px; }
+  .sub2 { color: var(--sub); font-size: clamp(1.08rem, 1rem + .4vw, 1.28rem); line-height: 1.5; max-width: 46ch; }
+  .hero-bul { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .hero-bul li { display: flex; gap: 11px; align-items: flex-start; font: 500 1rem var(--fb); color: var(--txt); }
+  .hero-bul svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .trust-row { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--sub); font-size: .95rem; }
+  .tr-stars { color: var(--accent); letter-spacing: 2px; }
+  .trust-row b { color: var(--txt); font-family: var(--fnum); }
+
+  /* night mock — stages bar + score */
+  .sl-night { padding: 24px; }
+  .sn-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+  .sn-head b { display: block; font: 700 17px var(--fd); letter-spacing: -.02em; margin-top: 3px; }
+  .sn-score { text-align: right; }
+  .sn-score b { display: block; font: 800 30px var(--fnum); color: var(--accent); line-height: 1; }
+  .sn-score small { font: 500 10px var(--fb); color: var(--faint); }
+  .sn-dur { display: flex; align-items: baseline; gap: 10px; }
+  .sn-dur b { font: 800 26px var(--fnum); letter-spacing: -.02em; }
+  .sn-dur span { font: 500 12px var(--fb); color: var(--faint); }
+  .sn-stages { display: flex; gap: 2px; height: 18px; margin: 16px 0 12px; border-radius: 6px; overflow: hidden; }
+  .sn-seg { height: 100%; }
+  .sn-legend { display: flex; flex-wrap: wrap; gap: 14px; }
+  .sn-lg { display: inline-flex; align-items: center; gap: 6px; font: 500 11px var(--fb); color: var(--sub); }
+  .sn-lg i { width: 9px; height: 9px; border-radius: 3px; }
+  .sn-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .sn-meta div span { display: block; font: 600 10px var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  .sn-meta div b { font: 700 15px var(--fnum); margin-top: 4px; display: block; }
+
+  /* proof band */
+  .statband { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); margin-top: 48px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 40px 24px; text-align: center; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat-n { display: block; font: 800 clamp(2.2rem, 4vw, 3rem) var(--fnum); color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-k { display: block; margin-top: 10px; color: var(--sub); font-size: .9rem; }
+
+  /* AIO answer lede */
+  .lede-answer { font: 500 clamp(1.2rem, 1rem + .8vw, 1.7rem) var(--fd); line-height: 1.4; letter-spacing: -.015em; color: var(--txt); max-width: 42ch; }
+  .lede-answer strong { color: var(--accent); font-weight: 700; }
+
+  /* tiles */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .feat-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; font: 700 .95rem var(--fd); color: var(--accent); }
+  .feat-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .feat-go:hover svg { transform: translateX(3px); }
+
+  /* 7-night trend mock */
+  .sl-trend { padding: 26px; }
+  .st-chart { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; align-items: end; height: 150px; margin: 22px 0 14px; }
+  .st-target { position: absolute; top: 11%; left: 0; right: 0; border-top: 1px dashed var(--line2); }
+  .st-target em { position: absolute; right: 0; top: -18px; font: 600 10px var(--fb); font-style: normal; color: var(--faint); }
+  .st-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 8px; }
+  .st-bar { width: 70%; max-width: 26px; background: var(--card2); border-radius: 6px 6px 0 0; }
+  .st-bar.on { background: linear-gradient(to top, var(--accentDeep), var(--accent)); }
+  .st-col small { font: 600 11px var(--fb); color: var(--faint); }
+  .st-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--line); font: 500 12.5px var(--fb); color: var(--sub); }
+  .st-foot b { color: var(--txt); font-family: var(--fnum); }
+  .st-debt b { color: var(--accent); }
+
+  /* sleep-feeds-readiness mock */
+  .sl-feed { padding: 26px; }
+  .sf-flow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+  .sf-node { background: var(--card2); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px; text-align: center; }
+  .sf-node span { font: 600 10.5px var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); display: block; }
+  .sf-node b { font: 800 30px var(--fnum); display: block; margin-top: 6px; line-height: 1; }
+  .sf-ready { border-color: rgba(255, 122, 61, .45); background: var(--wash); }
+  .sf-ready b { color: var(--accent); }
+  .sf-arr { width: 22px; height: 22px; }
+  .sf-note { display: flex; gap: 10px; align-items: flex-start; background: var(--wash); border: 1px solid rgba(255, 122, 61, .22); border-radius: var(--r3); padding: 13px 15px; font: 500 13px var(--fb); color: var(--txt); line-height: 1.5; margin: 16px 0; }
+  .sf-note svg { width: 17px; height: 17px; color: var(--accent); flex: none; margin-top: 1px; }
+  .sf-k { display: block; font: 600 10.5px var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; }
+  .sf-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 13px; border-radius: var(--r3); background: var(--card2); margin-bottom: 8px; font: 600 13px var(--fb); color: var(--sub); }
+  .sf-row b { font: 700 12.5px var(--fnum); color: var(--txt); }
+  .sf-row.sf-on { border: 1px solid rgba(255, 122, 61, .4); }
+  .sf-row.sf-on b { color: var(--accent); }
+
+  /* how it works */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 920px) {
+    .sl-hero { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>
