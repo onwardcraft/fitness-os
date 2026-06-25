@@ -7,128 +7,530 @@ const APP = '/waitlist';
 const SITE = 'https://domain.fit';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
-const title = 'Best gyms in New York City (2026 guide) | Fitness OS';
+const title = 'Best Gyms in New York City: 2026 Guide by Price | Fitness OS';
 const description =
-  'A guide to the best gyms in New York City in 2026 — from premium all-rounders to budget chains and iconic strength gyms, by area, focus and price.';
+  'A guide to the best gyms in New York City in 2026 — budget chains, premium clubs and hardcore lifting gyms — by neighborhood, focus and rough monthly price.';
 
 const breadcrumb = [['Home', '/'], ['Gyms', '/gyms'], ['New York', '/gyms/new-york']];
 
-// Editorial directory. Confirm hours, pricing and current operation before visiting.
+// E-E-A-T byline + page dates
+const author = { name: 'The Fitness OS Team', url: '/about' };
+const dateModified = '2026-06-25';
+const datePublished = '2026-05-12';
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+// ---- Editorial gym directory ----
+// Real, well-known NYC (+ one LI) operators. Price tiers are INDICATIVE ($ budget → $$$$ premium).
+// Google ratings are APPROXIMATE snapshots (rounded, vary by branch) — verify current ratings,
+// pricing and hours on each gym's site / Google listing before joining.
 const gyms = [
-  { name: 'Chelsea Piers Fitness', area: 'Chelsea, Manhattan', best: 'Premium all-round', price: '$$$' },
-  { name: 'Equinox', area: 'Citywide', best: 'Luxury full-service', price: '$$$' },
-  { name: 'Dogpound', area: 'Tribeca / Hell’s Kitchen', best: 'Celebrity personal training', price: '$$$$' },
-  { name: 'CompleteBody', area: 'Manhattan (multiple)', best: 'Full-service + strength', price: '$$' },
-  { name: 'Mid City Gym', area: 'Midtown, Manhattan', best: 'Iconic strength gym (since 1962)', price: '$$' },
-  { name: 'New York Sports Clubs', area: 'Citywide', best: 'Mid-range all-round', price: '$$' },
-  { name: 'Crunch Fitness', area: 'Citywide', best: 'Budget-friendly all-round', price: '$' },
-  { name: 'Blink Fitness', area: 'Citywide', best: 'Budget, no-frills', price: '$' },
+  { name: 'Equinox', area: 'Manhattan, Brooklyn + metro (30+ NYC-area clubs)', type: 'Luxury full-service', price: '$$$$', rating: '4.2★ on Google (approx., varies by club)', best: 'Members who want spa-grade amenities, deep class rosters and a polished space', vibe: 'Eucalyptus towels, studios, cold plunges, Kiehl\'s-stocked locker rooms; strong group-class culture', hours: 'Most clubs ~5–6am to ~10–11pm; weekends shorter', note: 'NYC dues commonly run from roughly $215/mo (single-club) up to ~$395/mo for All-Access, with Destination/flagship "E by Equinox" tiers higher [1][9]. Initiation fees reported from ~$100 up to several hundred dollars, and plans usually need a 12-month commitment. Verify current pricing and hours.', url: 'https://www.equinox.com/' },
+  { name: 'TMPL Clubs', area: 'Manhattan (Hell\'s Kitchen, West Village, Avenue A, Madison, Lexington — multiple)', type: 'Boutique luxury', price: '$$$', rating: '~4.0★ on Google (approx., varies by club)', best: 'People who want an Equinox-style club feel with bathhouse-led recovery, for a bit less', vibe: 'Saltwater/25m pools at some clubs, TMPL Baths, infrared sauna, hot yoga, reformer Pilates, boxing', hours: 'Vary by club; many open early morning to late evening', note: 'Reported tiers run roughly $150/mo (single-club commit) up to ~$220/mo for TMPL Gold, with a Madison "Gold Unlimited Baths" tier reported up to ~$420/mo [2]. A step below Equinox on price for many members; verify current rates per location.', url: 'https://www.tmplclubs.com/' },
+  { name: 'Chelsea Piers Fitness', area: 'Chelsea (Manhattan) + Brooklyn (Stamford, CT too)', type: 'Premium sports complex', price: '$$$', rating: '~4.0★ on Google (approx.)', best: 'Sport and family training — multi-sport facilities you can\'t get at a standard gym', vibe: '6-lane 75ft indoor pool, 1/4-mile indoor track, rock-climbing wall, boxing ring, 110+ classes/week', hours: 'Chelsea ~Mon–Fri 5:30am–10pm, Sat–Sun 8am–8pm [3]', note: 'Individual monthly memberships reported around $280/mo in Manhattan and $230/mo in Brooklyn, plus a one-time initiation fee (~$249, often waived in promos) [3]. Premium pricing; verify current tiers.', url: 'https://fitness.chelseapiers.com/' },
+  { name: 'Life Time', area: 'Manhattan (One Wall Street, Sky, etc.) + metro', type: 'Resort-style athletic club', price: '$$$', rating: '4.3★ on Google (approx., One Wall Street) [4]', best: 'Members who want a resort/"athletic country club" experience with pools and recovery', vibe: 'Pools, spa, large group-fitness and strength floors, recovery amenities; flagship locations are vast', hours: 'Most NYC clubs ~5am–11pm [4]', note: 'Reported Essential dues start around $159/mo with a ~$250 initiation fee, rising for premium access and clubs [4]. Rates vary widely by location and tier; verify before joining.', url: 'https://www.lifetime.life/' },
+  { name: 'CompleteBody', area: 'Manhattan (multiple)', type: 'Full-service + strength', price: '$$', rating: '~3.9★ on Google (approx.)', best: 'Lifters who still want amenities — a solid mid-to-upper middle ground', vibe: 'Strong free-weight areas alongside classes, recovery and standard club amenities', hours: 'Vary by club; verify locally', note: 'Mid-to-upper price with stronger free-weight space than most chains in its tier. Confirm current pricing and hours per location.', url: 'https://www.completebody.com/' },
+  { name: 'New York Sports Clubs (NYSC)', area: 'Citywide (Manhattan, Queens + metro)', type: 'Mid-range all-round', price: '$$', rating: '~3.6★ on Google (approx., varies widely by club)', best: 'All-round training near home/work with month-to-month flexibility', vibe: 'Barbell Club areas, functional turf, cycling studios, recovery; pools at some clubs', hours: 'Typically ~Mon–Thu 5:30am–10pm, Fri to 9pm, weekends 7am–7pm (varies) [5]', note: 'A long-running NYC chain with member-friendly month-to-month options; day passes reported around $20 [5]. Reported dues commonly land in the ~$60–$120/mo range by tier and club, with frequent promos. Verify current pricing — older locations vary a lot in quality.', url: 'https://www.newyorksportsclubs.com/' },
+  { name: 'Crunch Fitness', area: 'Citywide (Manhattan, Brooklyn, Queens, Staten Island — a dozen-plus)', type: 'Value all-round + classes', price: '$$', rating: '~3.8★ on Google (approx., varies by club)', best: 'Class-heavy, fun training on a budget; Signature clubs add premium amenities', vibe: 'Big group-class rosters, machines and free weights; "Signature" clubs add turf, recovery, saunas', hours: 'Many standard clubs 24/7 or near it; verify locally', note: 'Base from ~$9.99/mo on a 12-month commit (often $14.99–$21.99 month-to-month), Peak ~$24.99/mo, Peak Results ~$29.99/mo; "Signature" memberships start around $85/mo [6]. Many clubs add an annual fee (up to ~$89). Verify current tiers.', url: 'https://www.crunch.com/' },
+  { name: 'Blink Fitness (now PureGym US)', area: 'Citywide (Manhattan, Brooklyn, Queens + metro; dozens of clubs)', type: 'Budget, no-frills', price: '$', rating: '~3.9★ on Google (approx., varies by club)', best: 'Budget lifters who still want a brighter, more spacious feel than the cheapest chains', vibe: 'Open, colorful, "Mood Above Muscle" branding; solid machine + free-weight mix; many 24-hour clubs', hours: 'Many clubs 24 hours; verify per location [7]', note: 'Blink Fitness US clubs are transitioning to the PureGym US brand [7]. Entry tiers historically started around ~$24.99–$28/mo with a modest annual maintenance fee; some plans add multi-club access. Verify current PureGym US pricing and which clubs have rebranded.', url: 'https://www.puregym.com/us/' },
+  { name: 'Planet Fitness', area: 'Citywide (all five boroughs; 39+ NYC locations)', type: 'Budget / beginner', price: '$', rating: '~4.1★ on Google (approx., varies by club)', best: 'Beginners and machine/cardio-focused training on the tightest budget', vibe: '"Judgement Free Zone", cardio-heavy, lots of machines; limited heavy free-weight setups, no deadlift platforms', hours: 'Many locations open 24/7 (varies) [8]', note: 'The cheapest mainstream option: Classic plans ~$10–$15/mo, PF Black Card ~$24.99–$29.99/mo (multi-club + guest + amenities), plus a ~$49 annual fee [8]. Not built for serious barbell lifting. Verify current pricing.', url: 'https://www.planetfitness.com/' },
+  { name: 'Mark Fisher Fitness', area: 'Hell\'s Kitchen, Manhattan', type: 'Boutique semi-private / classes', price: '$$$', rating: '~4.8★ (Yelp; Google approx., highly rated) [10]', best: 'People who want coaching, community and accountability over a big equipment floor', vibe: 'Famously fun "Ridiculous Humans" culture; group classes + semi-private "ninja" training with a coach', hours: 'Class-schedule based; verify on site', note: 'Boutique studio model — pricing is class/coaching packages, not a flat low monthly. Best for guided training, not open-gym lifting. Verify current package pricing.', url: 'https://www.markfisherfitness.com/' },
+  { name: 'BRICK', area: 'Manhattan (NYC locations — verify current status)', type: 'CrossFit / functional', price: '$$$', rating: '~4.5★ (review aggregate; approx.)', best: 'CrossFit, conditioning and functional-fitness fans who want structured classes', vibe: 'CrossFit, BFIT strength + conditioning, and BX bodyweight/kettlebell classes; coached small groups', hours: 'Class-schedule based; verify on site', note: 'Class packages reported from ~$225/mo (8 classes) up to ~$350/mo unlimited, drop-ins ~$38 [11]. NOTE: some NYC BRICK locations show as closed/relocated on review sites — verify current open locations and pricing before signing up.', url: 'https://brick.fit/new-york/' },
+  { name: 'Solace', area: 'Manhattan', type: 'Strength / CrossFit, 24/7', price: '$$$', rating: '~4.6★ on Google (approx.)', best: 'Strength athletes and CrossFitters who want serious kit plus 24/7 access', vibe: 'Olympic platforms, strongman prowlers, sleds, rings, 100+ specialty tools; optional WOD classes', hours: '24/7 member access [12]', note: 'Combines a well-equipped strength floor with elite coaching and CrossFit-style programming. Premium independent pricing; verify current membership rates.', url: 'https://www.newyork-gyms.com/solace-gym-new-york/' },
+  { name: 'South Brooklyn Weightlifting Club', area: 'Gowanus, Brooklyn', type: 'Olympic lifting / powerlifting', price: '$$$', rating: '~4.8★ on Google (approx.; "Barbell Disneyland") [13]', best: 'Olympic weightlifters and powerlifters who want platforms, bumpers and real coaching', vibe: 'Dedicated barbell hall — platforms, bumper plates, strength + HYROX conditioning, infrared sauna', hours: 'Coached small-group schedule; verify on site', note: 'Coaching-led model: reported around $496 / 4 weeks for unlimited small-group training, nutrition coaching and scans [13]. A specialist barbell gym, not a cheap open-gym. Verify current pricing.', url: 'https://southbrooklynwc.com/' },
+  { name: 'Bev Francis Powerhouse Gym', area: 'Syosset, Long Island (NOT NYC — ~30–45 min from Manhattan)', type: 'Hardcore bodybuilding mecca', price: '$$', rating: '~4.8★ (Birdeye/Facebook; Google approx.) [14]', best: 'Serious bodybuilders willing to leave the city for the "East Coast Mecca" of bodybuilding', vibe: '35,000 sq ft of hardcore free weights, dumbbells past most racks\' ceilings; FLEX "#1 Hardcore Gym in the USA"', hours: 'Mon–Fri 4am–12am, Sat–Sun 6am–10pm, 365 days/yr [14]', note: 'IMPORTANT: this is in Syosset, Long Island — outside NYC. Included because NYC bodybuilders routinely make the trip. ~$2.5M of equipment, legendary culture. Verify current membership and day-pass pricing on site.', url: 'https://www.bevfrancis.com/' },
 ];
 
+// ---- Price tiers ----
+const tiers = [
+  { tier: '$ — Budget', range: '~$10–$60 / mo', who: 'Planet Fitness, Blink / PureGym US', best: 'Beginners, cardio + machines, tight budgets' },
+  { tier: '$$ — Mid-range', range: '~$60–$120 / mo', who: 'Crunch, NYSC, CompleteBody, Bev Francis (day rate)', best: 'All-round training, classes, fuller free-weight areas' },
+  { tier: '$$$ — Premium / boutique', range: '~$120–$300 / mo', who: 'Chelsea Piers, Life Time, TMPL, Solace, BRICK, SBWC', best: 'Amenities, pools, sport facilities, coached classes, specialist barbell halls' },
+  { tier: '$$$$ — Luxury', range: '~$215–$480+ / mo', who: 'Equinox; flagship / E by Equinox + celebrity PT studios higher', best: 'Full-service luxury, premium locations + coaching' },
+];
+
+// ---- Neighborhood picks ----
+const hoods = [
+  { borough: 'Manhattan', text: 'The densest cluster of options anywhere in the US. Equinox, TMPL, Life Time (One Wall Street) and Chelsea Piers anchor the premium end; NYSC, Crunch, Blink/PureGym and Planet Fitness blanket the island for value; and boutiques like Mark Fisher Fitness (Hell\'s Kitchen), Solace and BRICK serve the coaching and functional-fitness crowd. Midtown and FiDi have the highest gym density.' },
+  { borough: 'Brooklyn', text: 'Fast-growing scene, especially in Williamsburg, Park Slope, Gowanus and Sunset Park. Expect strong independent strength gyms and barbell clubs — South Brooklyn Weightlifting Club in Gowanus is a standout for Olympic lifting and powerlifting — alongside Equinox, Chelsea Piers (Brooklyn) and the usual budget chains. The borough to pick if you want a serious lifting room over a glossy spa.' },
+  { borough: 'Queens', text: 'Astoria and Long Island City lead, with a mix of community gyms, 24-hour clubs and budget chains (Blink/PureGym, Planet Fitness, NYSC). Independent neighborhood gyms here often beat the chains on value and free-weight space, and crowds are lighter than Manhattan at peak hours.' },
+  { borough: 'Bronx & Staten Island', text: 'Served mainly by the budget and mid-range chains (Planet Fitness, Blink/PureGym, Crunch, NYSC) plus local independents. Fewer premium clubs, but parking is realistic and monthly costs tend to run lower than in Manhattan.' },
+  { borough: 'Beyond the city (Long Island)', text: 'Worth the trip for one gym in particular: Bev Francis Powerhouse Gym in Syosset, ~30–45 minutes from Manhattan, is the East Coast bodybuilding mecca — 35,000 sq ft of hardcore free weights. Not for everyone, but NYC bodybuilders routinely make the drive.' },
+];
+
+// ---- Day passes / ClassPass ----
+const dayPass = [
+  { h: 'Single-visit day passes', d: 'Most chains sell day passes (NYSC reportedly around $20) so you can train at the time you\'d normally go before committing. Always tour at your peak hour — a gym that\'s empty at 2pm can mean a 20-minute rack wait at 6pm.' },
+  { h: 'ClassPass & Wellhub (Gympass)', d: 'ClassPass and Wellhub bundle access to many NYC studios and some gyms (Life Time and Bev Francis both appear on Wellhub partner pages). Good for sampling boutiques, classes and recovery without a single long contract — useful if you train across boroughs.' },
+  { h: 'Free trials & guest passes', d: 'Equinox, Crunch, Planet Fitness and others run free trials and guest passes; Planet Fitness Black Card and similar tiers let you bring a guest. Use these to compare two or three finalists side by side before you sign anything.' },
+];
+
+// ---- Choosing checklist ----
+const choose = [
+  { h: 'Match the gym to how you train', d: 'Chasing a big squat or deadlift? Prioritize platforms, power racks and calibrated plates over pools and saunas. Group-class person? Weight the class schedule and studios.' },
+  { h: 'Map it to your real commute', d: 'In NYC, the gym you actually use is the one on your daily line — near home, work or the subway you ride anyway. A 10-minute walk beats a "better" gym 40 minutes away.' },
+  { h: 'Check the real monthly cost', d: 'Look past the headline rate: initiation fees, annual maintenance charges and class add-ons inflate the true price. Ask for the all-in first-year cost in writing.' },
+  { h: 'Visit at your training hour', d: 'A gym that is empty at 2pm can be a 20-minute wait for a rack at 6pm. Tour (or use a day pass) at the time you would normally train before committing.' },
+  { h: 'Read the cancellation terms', d: 'Some NYC chains lock you into long contracts with awkward cancellation rules. Month-to-month or short-commitment options are worth paying a little more for.' },
+];
+
+// ---- Etiquette / what to bring ----
+const bring = ['Photo ID and your membership/app for entry', 'A padlock — many NYC gyms use bring-your-own-lock day lockers', 'A small towel (some clubs require one on equipment)', 'Indoor training shoes; flat soles for lifting', 'A water bottle — refill stations are common', 'Headphones, and a chalk-free alternative if your gym bans loose chalk'];
+const etiquette = ['Re-rack your plates and dumbbells — every time', 'Wipe down benches and machines after use', 'Don\'t sit on a machine scrolling between sets during peak hours', 'Share equipment and let others "work in"', 'Keep loose chalk and dropped deadlifts to gyms that allow them', 'Mind personal space — NYC floors get crowded fast'];
+
 const faqs = [
-  { q: 'What is the best gym in New York City?', a: 'It depends on your goal and budget. For premium all-round training, Chelsea Piers Fitness and Equinox lead; for serious strength culture, Mid City Gym is a NYC institution; and for value, Crunch and Blink offer citywide budget access. See our dedicated powerlifting and bodybuilding guides for specialist picks.' },
-  { q: 'How much does a gym membership cost in NYC?', a: 'Budget chains like Blink and Crunch start around $15–$40 a month, mid-range clubs run roughly $60–$120, and premium or specialist gyms range from about $99 up to $300+ a month depending on coaching and amenities.' },
-  { q: 'Which NYC gyms are best for serious lifters?', a: 'For powerlifting and bodybuilding, dedicated strength gyms like JDI Barbell, Elite Barbell and Mid City Gym are far better suited than commercial chains. See our powerlifting and bodybuilding gym guides.' },
+  { q: 'What is the best gym in New York City?', a: 'There is no single best gym — it depends on your goal and budget. For luxury and amenities, Equinox leads; for premium sport facilities, Chelsea Piers and Life Time stand out; for value, Crunch, Blink (now PureGym US) and Planet Fitness give citywide access; for coaching and community, boutiques like Mark Fisher Fitness, Solace and BRICK; and for serious strength, South Brooklyn Weightlifting Club (Gowanus) or — for bodybuilders willing to leave the city — Bev Francis Powerhouse Gym on Long Island. Match the gym to how you actually train.' },
+  { q: 'How much does a gym membership cost in NYC?', a: 'NYC gym memberships in 2026 broadly run from about $10 a month at budget chains (Planet Fitness Classic, Blink/PureGym US) to roughly $60–$120 a month at mid-range clubs (Crunch, NYSC), and from about $120 up to $400 or more a month at premium and luxury clubs like Chelsea Piers (~$280/mo Manhattan), Life Time and Equinox ($215–$395+/mo). Coaching-led boutiques and barbell clubs price by class or coaching package rather than a flat low monthly. Watch for initiation and annual fees on top of the headline rate.' },
+  { q: 'Which NYC gyms are best for serious lifters?', a: 'For powerlifting and Olympic lifting, South Brooklyn Weightlifting Club in Gowanus is a standout barbell hall with platforms, bumper plates and real coaching. Solace combines a serious strength floor with 24/7 access. For bodybuilding, the legendary Bev Francis Powerhouse Gym in Syosset (Long Island, ~30–45 min from Manhattan) is the East Coast mecca — many NYC lifters make the trip. See our NYC powerlifting and bodybuilding guides for more specialist picks.' },
+  { q: 'Are there cheap gyms in New York City?', a: 'Yes. Planet Fitness offers Classic plans near $10–$15 a month and a PF Black Card tier around $24.99–$29.99 a month (plus a ~$49 annual fee), while Blink (now transitioning to PureGym US) historically started around $25–$28 a month. Crunch Base can be as low as $9.99/mo on an annual commit. These budget chains are widespread across all five boroughs and are a solid starting point for beginners.' },
+  { q: 'Can I use ClassPass or a day pass instead of joining a gym in NYC?', a: 'Yes. Most NYC chains sell single-visit day passes (NYSC reportedly around $20), and apps like ClassPass and Wellhub bundle access to many studios and some gyms — Life Time and Bev Francis both appear on Wellhub partner listings. Equinox, Crunch and Planet Fitness also run free trials and guest passes. These are a good way to sample two or three finalists before committing to a contract.' },
+  { q: 'Do I need a New York gym membership to track my workouts?', a: 'No. Fitness OS runs in your browser and works at any gym, studio or home setup in New York — so you can switch gyms, travel, or train across multiple locations and keep one continuous training log. Your sets, progress and program move with you, not your membership.' },
+];
+
+// ---- Sources / references (verified URLs used in research) ----
+const refs = [
+  { n: 1, t: 'Equinox NYC membership prices, locations and hours 2026 — newyork-gyms.com', u: 'https://www.newyork-gyms.com/equinox-nyc/' },
+  { n: 2, t: 'TMPL Clubs New York memberships, pricing and locations 2026 — newyork-gyms.com', u: 'https://www.newyork-gyms.com/tmpl-clubs' },
+  { n: 3, t: 'Chelsea Piers Fitness — membership overview & pricing', u: 'https://fitness.chelseapiers.com/membership-overview' },
+  { n: 4, t: 'Life Time — One Wall Street memberships & club info', u: 'https://www.lifetime.life/locations/ny/one-wall-street/memberships.html' },
+  { n: 5, t: 'New York Sports Clubs (NYSC) prices, hours & amenities 2026 — newyork-gyms.com', u: 'https://www.newyork-gyms.com/new-york-sports-clubs-new-york/' },
+  { n: 6, t: 'Crunch Fitness — how much does a gym membership cost (2026)', u: 'https://www.crunch.com/thehub/how-much-does-a-gym-membership-cost/' },
+  { n: 7, t: 'PureGym US (formerly Blink Fitness) — membership options & NY gyms', u: 'https://www.puregym.com/us/membership-options' },
+  { n: 8, t: 'Planet Fitness — gym memberships & pricing', u: 'https://www.planetfitness.com/gym-memberships' },
+  { n: 9, t: 'Equinox membership cost in New York [2026 guide] — costcheckusa.com', u: 'https://costcheckusa.com/equinox-membership/equinox-membership-cost-in-new-york-ny/' },
+  { n: 10, t: 'Mark Fisher Fitness — official site (Hell\'s Kitchen)', u: 'https://www.markfisherfitness.com/' },
+  { n: 11, t: 'BRICK New York — pricing', u: 'https://brick.fit/new-york/pricing/' },
+  { n: 12, t: 'Solace Gym New York — pricing & locations — newyork-gyms.com', u: 'https://www.newyork-gyms.com/solace-gym-new-york/' },
+  { n: 13, t: 'South Brooklyn Weightlifting Club — gym info; BarBend feature', u: 'https://southbrooklynwc.com/gym-info/' },
+  { n: 14, t: 'Bev Francis Powerhouse Gym — hours, location & facilities (Syosset, LI)', u: 'https://www.bevfrancis.com/hours-location-facilities/' },
 ];
 
 const ld = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Best gyms in New York City', itemListElement: gyms.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Best gyms in New York City', itemListElement: gyms.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, ...(x.url ? { url: x.url } : {}) })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Best gyms in New York City (2026 guide)',
+    description, datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Fitness OS' },
+  },
+];
+
+const toc = [
+  ['best', 'Best gyms in NYC'],
+  ['neighborhood', 'Gyms by neighborhood'],
+  ['cost', 'How much they cost'],
+  ['passes', 'Day passes & ClassPass'],
+  ['compare', 'Budget vs premium vs strength'],
+  ['choose', 'How to choose'],
+  ['bring', 'What to bring & etiquette'],
+  ['faq', 'FAQ'],
+  ['sources', 'Sources'],
 ];
 ---
 
 <Layout title={title} description={description}>
   <Nav />
-  <main>
-    <nav class="crumbs wrap" aria-label="Breadcrumb">
-      {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
-    </nav>
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
 
-    <header class="pad-top">
-      <div class="wrap dir-head">
-        <div class="sec-kick">Directory · Gyms · New York</div>
-        <h1>The best gyms in <em>New York</em>.</h1>
-        <p class="answer">From premium all-rounders to citywide budget chains and an iconic strength gym, here are the New York City gyms worth a look in 2026 — by area, focus and rough price. Training to lift seriously? Jump to the powerlifting and bodybuilding picks below.</p>
+        <header class="dir-head">
+          <div class="sec-kick">Directory · Gyms · New York</div>
+          <h1>The best gyms in New York.</h1>
+          <p class="answer">New York City has the deepest gym market in the US: budget chains like Planet Fitness and Blink (now PureGym US) from around $10–$60 a month, mid-range all-rounders like Crunch and NYSC, premium clubs like Equinox and Chelsea Piers, and hardcore independent lifting gyms. This guide ranks them by focus, neighborhood and rough monthly price.</p>
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Editorial directory</span>
+              <span class="cred-date">Updated {fmtDate(dateModified)}</span>
+            </div>
+          </div>
+          <div class="hero-cta">
+            <a href={APP} class="btn ink round magnetic">Track any NYC gym free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+        </header>
       </div>
-    </header>
+    </section>
 
+    <div class="wrap layout">
+      <article class="body">
+        <!-- ============ BEST GYMS ============ -->
+        <section id="best">
+          <h2>What are the best gyms in New York City?</h2>
+          <p class="lead">For most New Yorkers the best gym is the one that matches how they train and sits on their daily commute. Equinox leads the luxury tier; Chelsea Piers and Life Time win on sport and amenities; Crunch and NYSC cover mid-range all-round training; Planet Fitness and Blink/PureGym own the budget end; Mark Fisher Fitness, Solace and BRICK serve the coaching and functional crowd; and barbell halls like South Brooklyn Weightlifting Club — plus Long Island's Bev Francis Powerhouse Gym — serve serious lifters. We expanded the directory to 14 well-known operators; the table below ranks them by type, area, approximate Google rating and rough price tier.</p>
+
+          <div class="dir-table" role="table" aria-label="Best gyms in New York City">
+            <div class="dt-row dt-head" role="row"><span>#</span><span>Gym</span><span>Area</span><span>Type / vibe</span><span>Rating</span><span>Price</span></div>
+            {gyms.map((x, i) => (
+              <div class="dt-row" role="row">
+                <span class="dt-n">{i + 1}</span>
+                <span class="dt-name">{x.url ? <a href={x.url} target="_blank" rel="nofollow noopener">{x.name}</a> : x.name}</span>
+                <span>{x.area}</span>
+                <span class="dt-focus">{x.type}</span>
+                <span class="dt-rate">{x.rating}</span>
+                <span class="dt-price">{x.price}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">Editorial guide. Google ratings are <b>approximate</b> snapshots (rounded, and they vary by branch). Price tiers are indicative ($ budget → $$$$ luxury). Always confirm current pricing, hours, ratings and operation on each gym's website and Google listing before joining — see <a href="#sources">sources</a> [1]–[14]. Outbound links are unaffiliated.</p>
+
+          <div class="cards">
+            {gyms.map((x, i) => (
+              <div class="gcard">
+                <div class="gc-top"><span class="gc-n">{i + 1}</span><span class="gc-price">{x.price}</span></div>
+                <b class="gc-name">{x.url ? <a href={x.url} target="_blank" rel="nofollow noopener">{x.name}</a> : x.name}</b>
+                <span class="gc-meta">{x.type} · {x.area}</span>
+                <span class="gc-rate">{x.rating}</span>
+                <ul class="gc-facts">
+                  <li><span>Best for</span>{x.best}</li>
+                  <li><span>Vibe / kit</span>{x.vibe}</li>
+                  <li><span>Hours</span>{x.hours}</li>
+                </ul>
+                <p>{x.note}</p>
+              </div>
+            ))}
+          </div>
+
+          <p class="xlink">Training to lift seriously? See <a href="/gyms/new-york/powerlifting">powerlifting gyms in NYC</a> · <a href="/gyms/new-york/bodybuilding">bodybuilding gyms in NYC</a> · build a plan with our <a href="/programs/powerlifting-program">powerlifting program</a> or <a href="/programs/bodybuilding-program">bodybuilding program</a></p>
+        </section>
+
+        <!-- ============ NEIGHBORHOOD ============ -->
+        <section id="neighborhood">
+          <h2>What are the best gyms by neighborhood?</h2>
+          <p>Manhattan has the most premium options and the densest coverage; Brooklyn has the strongest independent and barbell-club scene; and Queens offers the best value-per-square-foot from community gyms. Below is a borough-by-borough snapshot — pick the one that lines up with where you live or work.</p>
+          {hoods.map((h) => (
+            <div class="hood">
+              <h3>{h.borough}</h3>
+              <p>{h.text}</p>
+            </div>
+          ))}
+          <p class="cmp-note">Wherever you land, a <a href="/programs/full-body-workout">full-body</a> or <a href="/glossary/push-pull-legs">push-pull-legs</a> split works at almost any of these gyms — log it in the <a href="/workout-tracker">workout tracker</a> so the plan moves with you if you switch boroughs.</p>
+        </section>
+
+        <!-- ============ COST ============ -->
+        <section id="cost">
+          <h2>How much do NYC gyms cost?</h2>
+          <p>New York gym prices in 2026 span a wide range: budget chains start near $10 a month, mid-range clubs run roughly $60–$120, and premium or luxury clubs run from about $120 up to $400+ a month. Almost every chain adds an initiation or enrollment fee, and some add an annual maintenance charge — so the true first-year cost is higher than the sticker rate.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Price tier</th><th>Typical monthly</th><th>Examples</th><th>Best for</th></tr></thead>
+              <tbody>
+                {tiers.map((t) => (<tr><td><b>{t.tier}</b></td><td class="num">{t.range}</td><td>{t.who}</td><td>{t.best}</td></tr>))}
+              </tbody>
+            </table>
+          </div>
+          <p class="cmp-note">Ranges are general 2026 estimates compiled from public NYC gym pricing guides and operator sites [1]–[9]; individual clubs, promotions and access tiers vary. Verify before joining.</p>
+        </section>
+
+        <!-- ============ DAY PASSES / CLASSPASS ============ -->
+        <section id="passes">
+          <h2>Can you use day passes or ClassPass instead?</h2>
+          <p>You don't have to sign a contract on day one. NYC has a deep market of day passes, free trials and multi-gym apps that let you sample clubs at your real training hour before committing — and they're handy if you train across boroughs or travel a lot.</p>
+          <ol class="steps">
+            {dayPass.map((c) => (<li><b>{c.h}.</b> {c.d}</li>))}
+          </ol>
+          <p class="cmp-note">However you train, Fitness OS keeps one log across day passes, trials and memberships — see the <a href="/workout-tracker">workout tracker</a>.</p>
+        </section>
+
+        <!-- ============ COMPARE ============ -->
+        <section id="compare">
+          <h2>Budget vs premium vs powerlifting gyms — which is right?</h2>
+          <p>The three big categories serve different goals. Budget chains get you in the door cheaply for cardio and machines. Premium clubs sell amenities — pools, studios, recovery and locations. Dedicated strength gyms sell training quality: platforms, bars and a serious lifting culture. Most people only need one; matching the category to your goal saves money.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Category</th><th>You get</th><th>Trade-off</th><th>Pick it if</th></tr></thead>
+              <tbody>
+                <tr><td><b>Budget chain</b></td><td>Cheap, widespread access; cardio and machines</td><td>Limited free weights; crowded racks; basic amenities</td><td>You're new, on a budget, or train mostly machines and cardio</td></tr>
+                <tr><td><b>Premium / luxury club</b></td><td>Pools, studios, recovery, classes, prime locations</td><td>$120–$400+/mo; you pay for amenities you may not use</td><td>You value classes, spa and a polished space — and will use them</td></tr>
+                <tr><td><b>Strength / powerlifting gym</b></td><td>Platforms, calibrated plates, power racks, coaching, community</td><td>Fewer locations; minimal amenities; can be intimidating early on</td><td>Your main goal is getting strong or competing</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="xlink">Deep dives: <a href="/gyms/new-york/powerlifting">NYC powerlifting gyms</a> · <a href="/gyms/new-york/bodybuilding">NYC bodybuilding gyms</a>. New to barbell work? Start with the <a href="/exercises/conventional-deadlift">deadlift</a>, <a href="/exercises/barbell-bench-press">bench press</a> and <a href="/exercises/sumo-deadlift">sumo deadlift</a> in our <a href="/exercises">exercise library</a>, or run <a href="/programs/starting-strength">Starting Strength</a> / <a href="/programs/5x5-workout">StrongLifts 5×5</a>.</p>
+        </section>
+
+        <!-- ============ CHOOSE ============ -->
+        <section id="choose">
+          <h2>How do you choose a gym in NYC?</h2>
+          <p>Choosing a gym in New York comes down to fit, location and true cost — not the flashiest tour. Run a new gym through these five checks before you sign anything. If your goal is a number on the bar, prioritise platforms and racks; learn the lifts in the <a href="/exercises">exercise library</a> and pick a structured plan from the <a href="/programs">programs</a> list first, then choose the gym that supports it.</p>
+          <ol class="steps">
+            {choose.map((c) => (<li><b>{c.h}.</b> {c.d}</li>))}
+          </ol>
+        </section>
+
+        <!-- ============ BRING / ETIQUETTE ============ -->
+        <section id="bring">
+          <h2>What should you bring — and what's the etiquette?</h2>
+          <p>NYC gyms are busy and space is tight, so a little preparation and gym etiquette go a long way. Pack the essentials and follow a few unwritten rules and you'll fit in anywhere from a budget chain to a hardcore strength room.</p>
+          <div class="two-col">
+            <div class="tc">
+              <h3>What to bring</h3>
+              <ul class="bul">{bring.map((b) => <li>{b}</li>)}</ul>
+            </div>
+            <div class="tc">
+              <h3>Gym etiquette</h3>
+              <ul class="bul">{etiquette.map((e) => <li>{e}</li>)}</ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ FITNESS OS HOOK ============ -->
+        <section id="track">
+          <div class="hook">
+            <div class="hook-k">Works at every gym on this list</div>
+            <h3>Track your workouts at any NYC gym with Fitness OS.</h3>
+            <p>It runs in your browser — no matter which gym you join. Switch from a budget chain to a premium club, travel, or train across boroughs, and keep one continuous log. Your sets pre-fill from last time and auto-progress, so you always know the exact weight to beat.</p>
+            <div class="hook-links">
+              <a href="/exercises">Browse the exercise library →</a>
+              <a href="/programs">Find a training program →</a>
+              <a href="/workout-tracker">See the workout tracker →</a>
+            </div>
+            <a href={APP} class="btn ink round magnetic hook-btn">Start free in your browser<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+        </section>
+
+        <!-- ============ FAQ ============ -->
+        <section id="faq">
+          <h2>NYC gyms FAQ</h2>
+          <div class="faq">
+            {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+          </div>
+        </section>
+
+        <!-- ============ SOURCES ============ -->
+        <section id="sources">
+          <h2>Sources</h2>
+          <p>Pricing, ratings, hours and location counts in this guide were compiled from the operators' own sites and public NYC gym pricing roundups in 2026. Gym details change often — figures are <b>approximate</b> and should be verified before joining. Google ratings are rounded snapshots that vary by branch.</p>
+          <ol class="refs">
+            {refs.map((r) => (<li id={`ref-${r.n}`}><span class="ref-n">[{r.n}]</span> <a href={r.u} target="_blank" rel="nofollow noopener">{r.t}</a></li>))}
+          </ol>
+        </section>
+      </article>
+
+      <aside class="side">
+        <nav class="toc" aria-label="On this page">
+          <div class="toc-k">On this page</div>
+          <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+        </nav>
+        <div class="side-card">
+          <div class="sc-k">Track it anywhere</div>
+          <p>Fitness OS works at any NYC gym, free in your browser. Your log moves with you — not your membership.</p>
+          <a href={APP} class="btn ink round magnetic sc-btn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+        <div class="side-links">
+          <a href="/gyms/new-york/powerlifting">Powerlifting gyms in NYC →</a>
+          <a href="/gyms/new-york/bodybuilding">Bodybuilding gyms in NYC →</a>
+          <a href="/gyms">All gym cities →</a>
+          <a href="/programs">Training programs →</a>
+          <a href="/exercises">Exercise library →</a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ============ CLAIM ============ -->
     <section class="pad-sm">
       <div class="wrap">
-        <div class="dir-table" role="table" aria-label="Best gyms in New York City">
-          <div class="dt-row dt-head" role="row"><span>#</span><span>Gym</span><span>Area</span><span>Best for</span><span>Price</span></div>
-          {gyms.map((x, i) => (
-            <div class="dt-row" role="row"><span class="dt-n">{i + 1}</span><span class="dt-name">{x.name}</span><span>{x.area}</span><span class="dt-focus">{x.best}</span><span class="dt-price">{x.price}</span></div>
-          ))}
-        </div>
-        <p class="cmp-note">Editorial guide. Confirm hours, pricing and current operation on each gym's website before visiting. Price tiers are indicative ($ budget → $$$$ premium).</p>
-        <p class="xlink">Specialist picks: <a href="/gyms/new-york/powerlifting">Powerlifting gyms in NYC</a> · <a href="/gyms/new-york/bodybuilding">Bodybuilding gyms in NYC</a></p>
-      </div>
-    </section>
-
-    <section class="pad" id="faq">
-      <div class="wrap">
-        <div class="sec-head"><div class="sec-kick">FAQ</div><h2 class="sec">Common <em>questions</em>.</h2></div>
-        <div class="faq">
-          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
-        </div>
-      </div>
-    </section>
-
-    <section class="pad">
-      <div class="wrap">
         <div class="cap-box">
-          <b>Own a gym? Claim your listing.</b>
-          <p>Get your gym featured and keep its details up to date. Drop your email and we'll set it up.</p>
+          <b>Own a gym in New York? Claim your listing.</b>
+          <p>Get your gym featured in this guide and keep its details current. Drop your email and we'll set it up.</p>
           <form class="cap-form" action={APP} method="get">
             <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" />
-            <button type="submit" class="btn pri">Claim your gym</button>
+            <button type="submit" class="btn ink">Claim your gym</button>
           </form>
-          <span class="cap-or">Members: track every session at any gym, free — <a href={APP}>start in your browser →</a></span>
+          <span class="cap-or">Members: track every session at any NYC gym, free — <a href={APP}>start in your browser →</a></span>
         </div>
       </div>
     </section>
+
+    <!-- ============ CTA BAND ============ -->
+    <section class="wrap cta-wrap">
+      <div class="cta-box">
+        <h2>One log for <em>every</em> NYC gym.</h2>
+        <p>Whichever gym you join, track every set in two taps and let Fitness OS tell you what to beat next time — free in your browser, no download.</p>
+        <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+      </div>
+    </section>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
   </main>
   <Footer />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
 </Layout>
 
 <style>
-  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  /* dark hero band (full-width); inner .wrap holds breadcrumbs + hero, left-aligned */
+  .band-dark { padding: 104px 0 56px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
   .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
   .crumbs span[aria-current] { color: var(--txt); }
-  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 26px 0 40px; }
-  .dir-head h1 { font: 700 clamp(2.3rem, 4.8vw, 3.7rem) var(--fd); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 20px; }
-  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.22rem); line-height: 1.62; max-width: 68ch; }
-  .dir-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; }
-  .dt-row { display: grid; grid-template-columns: 40px 1.6fr 1.3fr 1.6fr .6fr; align-items: center; }
-  .dt-row > span { padding: 14px 16px; border-bottom: 1px solid var(--line); font: 500 .94rem var(--fb); color: var(--sub); }
-  .dt-head span { font: 700 .72rem var(--fb) !important; letter-spacing: .08em; text-transform: uppercase; color: var(--sub) !important; background: var(--bg2); }
+  .pad-sm { padding: 30px 0; }
+  .dir-head { max-width: 860px; text-align: left; }
+  .dir-head .sec-kick { text-align: left; }
+  .dir-head h1 { font: 700 clamp(2.3rem, 4.8vw, 3.7rem) var(--fd); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 20px; text-align: left; }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.22rem); line-height: 1.62; max-width: 70ch; text-align: left; margin-left: 0; margin-right: auto; }
+  .cred { margin-top: 20px; text-align: left; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); justify-content: flex-start; }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .hero-cta { margin-top: 26px; display: flex; justify-content: flex-start; }
+
+  .layout { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 48px; align-items: start; margin-top: 40px; }
+  .body { min-width: 0; }
+  .body section { padding-top: 14px; margin-bottom: 18px; }
+  .body h2 { font: 700 clamp(1.5rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.025em; margin: 30px 0 14px; scroll-margin-top: 96px; }
+  .body h3 { font: 700 1.12rem var(--fd); color: var(--txt); margin: 22px 0 8px; }
+  .body p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 10px; }
+  .body p.lead { font-size: 1.12rem; }
+  .body a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .body strong, .body b { color: var(--txt); }
+
+  /* directory table */
+  .dir-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 16px 0 0; }
+  .dt-row { display: grid; grid-template-columns: 40px minmax(140px,1.5fr) minmax(110px,1fr) minmax(150px,1.4fr) minmax(80px,.8fr) minmax(90px,.8fr); align-items: center; min-width: 760px; }
+  .dt-row > span { padding: 13px 14px; border-bottom: 1px solid var(--line); font: 500 .9rem var(--fb); color: var(--sub); min-width: 0; overflow-wrap: anywhere; }
+  .dt-head span { font: 700 .7rem var(--fb) !important; letter-spacing: .08em; text-transform: uppercase; color: var(--sub) !important; background: var(--bg2); }
   .dt-n { font-family: var(--fnum); font-weight: 700; color: var(--accent) !important; }
-  .dt-name { color: var(--txt) !important; font-weight: 600; }
+  .dt-name { color: var(--txt) !important; font-weight: 600; } .dt-name a { color: var(--txt); text-decoration: none; } .dt-name a:hover { color: var(--accent); }
   .dt-focus { color: var(--faint); }
+  .dt-rate { font-family: var(--fnum); color: var(--sub) !important; font-weight: 600; font-size: .82rem !important; }
   .dt-price { font-family: var(--fnum); color: var(--accent) !important; font-weight: 700; }
-  .cmp-note { color: var(--faint); font: 400 .82rem var(--fb); margin-top: 14px; }
-  .xlink { margin-top: 12px; font: 500 .95rem var(--fb); color: var(--sub); }
-  .xlink a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .cmp-note { color: var(--faint) !important; font: 400 .84rem var(--fb) !important; margin-top: 12px; }
+  .xlink { font: 500 .96rem var(--fb); color: var(--sub) !important; margin-top: 14px; }
+
+  /* gym cards */
+  .cards { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 22px; }
+  .gcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 20px; transition: border-color .2s, transform .2s var(--ease); }
+  .gcard:hover { border-color: var(--line2); transform: translateY(-2px); }
+  .gc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .gc-n { width: 26px; height: 26px; border-radius: 8px; background: var(--wash); color: var(--accent); font: 800 .82rem var(--fnum); display: grid; place-items: center; }
+  .gc-price { font: 700 .9rem var(--fnum); color: var(--accent); }
+  .gc-name { display: block; font: 700 1.08rem var(--fd); color: var(--txt); margin-bottom: 3px; } .gc-name a { color: var(--txt); text-decoration: none; } .gc-name a:hover { color: var(--accent); }
+  .gc-meta { display: block; font: 600 .78rem var(--fb); color: var(--faint); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+  .gc-rate { display: inline-block; font: 700 .82rem var(--fnum); color: var(--accent); background: var(--wash); border-radius: 6px; padding: 2px 8px; margin-bottom: 12px; }
+  .gc-facts { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .gc-facts li { font: 500 .88rem/1.45 var(--fb); color: var(--sub); }
+  .gc-facts li span { display: block; font: 700 .66rem var(--fb); letter-spacing: .07em; text-transform: uppercase; color: var(--faint); margin-bottom: 1px; }
+  .gcard p { font-size: .92rem !important; line-height: 1.58 !important; margin: 0 !important; }
+
+  /* neighborhoods */
+  .hood { border-left: 3px solid var(--line2); padding: 2px 0 2px 18px; margin: 14px 0; }
+  .hood h3 { margin: 0 0 4px; }
+  .hood p { margin: 0; }
+
+  /* tables */
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 4px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .95rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .7rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font-family: var(--fnum); color: var(--accent); white-space: nowrap; }
+
+  /* steps */
+  .steps { margin: 10px 0; padding-left: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 12px; }
+  .steps li { position: relative; padding-left: 42px; color: var(--sub); font-size: 1.02rem; line-height: 1.62; counter-increment: s; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 8px; background: var(--wash); color: var(--accent); font: 800 .9rem var(--fnum); display: grid; place-items: center; }
+
+  /* bring / etiquette */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 6px; }
+  .bul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin: 6px 0; padding: 0; }
+  .bul li { position: relative; padding-left: 24px; color: var(--sub); font-size: 1rem; line-height: 1.5; }
+  .bul li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+
+  /* fitness os hook */
+  .hook { background: linear-gradient(165deg, var(--wash), var(--card) 62%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r); padding: 32px; margin: 26px 0; }
+  .hook-k { font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+  .hook h3 { font: 700 clamp(1.3rem, 2.3vw, 1.7rem) var(--fd); color: var(--txt); margin: 0 0 10px; letter-spacing: -.02em; }
+  .hook p { margin-bottom: 16px; }
+  .hook-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 22px; }
+  .hook-links a { font: 600 .92rem var(--fb); }
+  .hook-btn { width: max-content; }
+
+  /* faq */
   .faq { max-width: 760px; }
   .qa { border-bottom: 1px solid var(--line); }
-  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 23px 0; }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
   .qa summary::-webkit-details-marker { display: none; }
   .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
   .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
   .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
   .qa[open] .pm::after { transform: scaleY(0); }
-  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 23px; max-width: 70ch; }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 72ch; margin: 0; }
+
+  /* references */
+  .refs { list-style: none; counter-reset: r; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .refs li { font: 500 .9rem/1.5 var(--fb); color: var(--sub); padding-left: 4px; }
+  .refs .ref-n { font-family: var(--fnum); font-weight: 700; color: var(--accent); margin-right: 4px; }
+  .refs a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
+
+  /* sidebar */
+  .side { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .side-card { background: linear-gradient(165deg, var(--wash), var(--card) 60%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r2); padding: 20px; }
+  .sc-k { font: 700 1rem var(--fd); color: var(--txt); margin-bottom: 8px; }
+  .side-card p { color: var(--sub); font: 400 .9rem/1.55 var(--fb); margin-bottom: 14px; }
+  .sc-btn { width: 100%; justify-content: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  /* claim box */
   .cap-box { background: linear-gradient(165deg, var(--wash), var(--card) 60%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r); padding: 40px; text-align: center; }
-  .cap-box b { font: 700 1.4rem var(--fd); } .cap-box p { color: var(--sub); margin: 10px auto 20px; max-width: 50ch; }
+  .cap-box b { font: 700 1.4rem var(--fd); } .cap-box p { color: var(--sub); margin: 10px auto 20px; max-width: 52ch; }
   .cap-form { display: flex; gap: 10px; justify-content: center; max-width: 460px; margin: 0 auto; }
   .cap-form input { flex: 1; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 13px 16px; color: var(--txt); font: 500 .98rem var(--fb); }
   .cap-form input:focus { outline: none; border-color: var(--accent); }
   .cap-or { display: block; margin-top: 14px; font-size: .88rem; color: var(--faint); } .cap-or a { color: var(--accent); }
+
+  /* cta band */
+  .cta-wrap { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: minmax(0,1fr); }
+    .side { position: static; }
+    .toc { display: none; }
+  }
   @media (max-width: 720px) {
-    .dt-row { grid-template-columns: 30px 1.6fr 1.4fr .6fr; }
-    .dt-row > span:nth-child(4) { display: none; }
+    .cards { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; gap: 8px; }
     .cap-form { flex-direction: column; }
   }
+  @media print { .side, .cta-wrap, .cap-box, .totop, nav.crumbs, .hook { display: none; } .layout { grid-template-columns: 1fr; } }
 </style>
