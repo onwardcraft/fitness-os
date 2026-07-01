@@ -4,10 +4,10 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 
 const APP = '/waitlist';
-const SITE = 'https://domain.fit';
+const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
-const title = 'Fitness glossary: training & nutrition terms | Fitness OS';
+const title = 'Fitness glossary: training & nutrition terms | Nishaana';
 const description =
   'A plain-English fitness glossary — clear definitions of training, nutrition and strength terms, each with a worked example and the exercise that demonstrates it.';
 
@@ -27,13 +27,13 @@ const cats = [
 ];
 
 const faqs = [
-  { q: 'What is the Fitness OS glossary?', a: 'A plain-English dictionary of training and nutrition terms. Each entry leads with a one-sentence definition, then explains it with a worked example and links to the exercise, program or tool that demonstrates it.' },
+  { q: 'What is the Nishaana glossary?', a: 'A plain-English dictionary of training and nutrition terms. Each entry leads with a one-sentence definition, then explains it with a worked example and links to the exercise, program or tool that demonstrates it.' },
   { q: 'Are the definitions beginner-friendly?', a: 'Yes — they are written for people new to lifting, then go deeper for those who want the detail. No jargon without an explanation.' },
 ];
 
 const ld = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Fitness glossary terms', itemListElement: terms.map(([name, slug], i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${SITE}/glossary/${slug}` })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Fitness glossary terms', itemListElement: terms.filter(([, slug]) => live.has(slug)).map(([name, slug], i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${SITE}/glossary/${slug}` })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
@@ -68,8 +68,9 @@ const ld = [
       <div class="wrap">
         <div class="sec-head"><div class="sec-kick">All terms</div><h2 class="sec">The <em>A–Z</em>.</h2></div>
         <div class="term-grid">
-          {terms.map(([name, slug]) => (
-            <a href={`/glossary/${slug}`} class={`term ${live.has(slug) ? 'is-live' : ''}`}>{name}{live.has(slug) && <span class="dotlive"></span>}</a>
+          {terms.map(([name, slug]) => (live.has(slug)
+            ? (<a href={`/glossary/${slug}`} class="term is-live">{name}<span class="dotlive"></span></a>)
+            : (<span class="term term-soon">{name}</span>)
           ))}
         </div>
         <p class="note"><span class="dotlive"></span> = live now. More terms are being added continuously.</p>
@@ -115,6 +116,7 @@ const ld = [
   .term { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; color: var(--sub); font: 600 .95rem var(--fd); transition: border-color .2s, color .2s; }
   .term:hover { border-color: var(--accent); color: var(--accent); }
   .term.is-live { color: var(--txt); }
+  .term-soon { color: var(--faint); cursor: default; opacity: .75; }
   .dotlive { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); display: inline-block; box-shadow: 0 0 0 3px var(--wash); flex: none; }
   .note { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: .88rem; margin-top: 22px; }
   .faq { max-width: 760px; }

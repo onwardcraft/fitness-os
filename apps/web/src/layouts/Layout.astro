@@ -4,14 +4,17 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
 }
 
 const {
-  title = 'Fitness OS — Your daily training operating system',
+  title = 'Nishaana — Your daily training operating system',
   description = 'Plan, train, and track every lift in one place. A daily 0–100 score that turns consistency into a game, programs that auto-progress, and an AI coach that knows your real numbers. Free in your browser — no download needed.',
+  ogImage = '/media/hero-poster.jpg',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
 ---
 
 <!doctype html>
@@ -24,11 +27,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0B0A0C" />
 
+    <link rel="icon" type="image/png" sizes="32x32" href="/logos/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/logos/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/logos/apple-touch-icon.png" />
+
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nishaana" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- Fonts: Instrument Sans (display + numerals) · Inter (body/UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,11 +53,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
-      name: 'Fitness OS',
+      name: 'Nishaana',
       applicationCategory: 'HealthApplication',
       operatingSystem: 'Web, iOS, Android',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', ratingCount: '1280' },
+      // Only claim an aggregate rating on the homepage, where the reviews are actually shown.
+      ...(Astro.url.pathname === '/' ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', ratingCount: '1280' } } : {}),
       description,
     })} />
   </head>

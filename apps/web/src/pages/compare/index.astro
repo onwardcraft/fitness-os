@@ -4,19 +4,19 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 
 const APP = '/waitlist';
-const SITE = 'https://domain.fit';
+const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
-const title = 'Compare workout tracker apps (honest) | Fitness OS';
+const title = 'Compare workout tracker apps (honest) | Nishaana';
 const description =
-  'Honest comparisons of the best workout tracker apps — Fitness OS vs Hevy, Strong, Fitbod and more, plus alternative guides and the full ranking.';
+  'Honest comparisons of the best workout tracker apps — Nishaana vs Hevy, Strong, Fitbod and more, plus alternative guides and the full ranking.';
 
 const breadcrumb = [['Home', '/'], ['Compare', '/compare']];
 
-const live = new Set(['fitness-os-vs-hevy', 'hevy-alternative', 'best-workout-tracker-apps']);
+const live = new Set(['nishaana-vs-hevy', 'hevy-alternative', 'best-workout-tracker-apps']);
 
 const vs = [
-  ['Fitness OS vs Hevy', 'fitness-os-vs-hevy'], ['Fitness OS vs Strong', 'fitness-os-vs-strong'], ['Fitness OS vs Fitbod', 'fitness-os-vs-fitbod'], ['Fitness OS vs JEFIT', 'fitness-os-vs-jefit'], ['Fitness OS vs Boostcamp', 'fitness-os-vs-boostcamp'], ['Fitness OS vs Caliber', 'fitness-os-vs-caliber'],
+  ['Nishaana vs Hevy', 'nishaana-vs-hevy'], ['Nishaana vs Strong', 'nishaana-vs-strong'], ['Nishaana vs Fitbod', 'nishaana-vs-fitbod'], ['Nishaana vs JEFIT', 'nishaana-vs-jefit'], ['Nishaana vs Boostcamp', 'nishaana-vs-boostcamp'], ['Nishaana vs Caliber', 'nishaana-vs-caliber'],
 ];
 const alts = [
   ['Hevy alternative', 'hevy-alternative'], ['Strong alternative', 'strong-alternative'], ['Fitbod alternative', 'fitbod-alternative'], ['JEFIT alternative', 'jefit-alternative'],
@@ -26,18 +26,18 @@ const lists = [
 ];
 
 const faqs = [
-  { q: 'How does Fitness OS compare to other workout apps?', a: "Fitness OS's edge is that it is web-first — the full app runs in your browser and on desktop, with free calculators that rank on Google, automatic progression and a daily score. Most rivals (Hevy, Strong, Fitbod) are phone-only. See the individual comparisons for the honest detail." },
-  { q: 'Are these comparisons biased?', a: 'We build Fitness OS, so we are upfront about that — and we write the comparisons to be fair, listing where each competitor genuinely wins. The goal is to help you pick the right app, not to mislead.' },
+  { q: 'How does Nishaana compare to other workout apps?', a: "Nishaana's edge is that it is web-first — the full app runs in your browser and on desktop, with free calculators that rank on Google, automatic progression and a daily score. Most rivals (Hevy, Strong, Fitbod) are phone-only. See the individual comparisons for the honest detail." },
+  { q: 'Are these comparisons biased?', a: 'We build Nishaana, so we are upfront about that — and we write the comparisons to be fair, listing where each competitor genuinely wins. The goal is to help you pick the right app, not to mislead.' },
 ];
 
-const allLinks = [...vs, ...alts, ...lists];
+const allLinks = [...vs, ...alts, ...lists].filter(([, slug]) => live.has(slug));
 const ld = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
   { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Workout tracker comparisons', itemListElement: allLinks.map(([name, slug], i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${SITE}/compare/${slug}` })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 
-const sections = [{ h: 'Fitness OS vs…', items: vs }, { h: 'Alternatives', items: alts }, { h: 'Best-of guides', items: lists }];
+const sections = [{ h: 'Nishaana vs…', items: vs }, { h: 'Alternatives', items: alts }, { h: 'Best-of guides', items: lists }];
 ---
 
 <Layout title={title} description={description}>
@@ -60,7 +60,7 @@ const sections = [{ h: 'Fitness OS vs…', items: vs }, { h: 'Alternatives', ite
         <a href="/compare/best-workout-tracker-apps" class="feature reveal">
           <div class="ft-tag">Start here</div>
           <h2>Best workout tracker apps in 2026</h2>
-          <p>The honest ranking of Fitness OS, Hevy, Strong, Fitbod, JEFIT and Boostcamp — with pros, cons, pricing and who each is genuinely for.</p>
+          <p>The honest ranking of Nishaana, Hevy, Strong, Fitbod, JEFIT and Boostcamp — with pros, cons, pricing and who each is genuinely for.</p>
           <span class="ft-go">Read the ranking <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
         </a>
       </div>
@@ -74,7 +74,9 @@ const sections = [{ h: 'Fitness OS vs…', items: vs }, { h: 'Alternatives', ite
               <h3 class="grp-h">{s.h}</h3>
               <ul>
                 {s.items.map(([name, slug]) => (
-                  <li><a href={`/compare/${slug}`} class={live.has(slug) ? 'is-live' : ''}>{name}{live.has(slug) && <span class="dotlive"></span>}</a></li>
+                  <li>{live.has(slug)
+                    ? (<a href={`/compare/${slug}`} class="is-live">{name}<span class="dotlive"></span></a>)
+                    : (<span class="soon">{name}</span>)}</li>
                 ))}
               </ul>
             </div>
@@ -127,6 +129,8 @@ const sections = [{ h: 'Fitness OS vs…', items: vs }, { h: 'Alternatives', ite
   .grp li a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 0; color: var(--sub); font: 500 .96rem var(--fb); transition: color .2s; }
   .grp li a:hover { color: var(--accent); }
   .grp li a.is-live { color: var(--txt); }
+  .grp li .soon { display: inline-flex; align-items: center; gap: 7px; padding: 7px 0; color: var(--faint); font: 500 .95rem var(--fb); cursor: default; }
+  .grp li .soon::after { content: "soon"; font: 600 .6rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); background: var(--wash); padding: 2px 6px; border-radius: 5px; }
   .dotlive { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); display: inline-block; box-shadow: 0 0 0 3px var(--wash); flex: none; }
   .note { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: .88rem; margin-top: 22px; }
   .faq { max-width: 760px; }
