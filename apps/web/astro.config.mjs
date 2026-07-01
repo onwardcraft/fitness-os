@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://domain.fit',
+  site: 'https://nishaana.com',
   integrations: [sitemap()],
   build: { inlineStylesheets: 'auto' },
 });

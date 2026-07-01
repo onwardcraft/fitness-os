@@ -4,10 +4,10 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 
 const APP = '/waitlist';
-const SITE = 'https://domain.fit';
+const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
-const title = 'Gym directory: find the best gyms near you | Fitness OS';
+const title = 'Gym directory: find the best gyms near you | Nishaana';
 const description =
   'A growing directory of the best gyms by city and type — from all-round clubs to specialist powerlifting and bodybuilding gyms. Browse by location.';
 
@@ -26,7 +26,7 @@ const faqs = [
 
 const ld = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Gym directory by city', itemListElement: cities.map(([name, slug], i) => ({ '@type': 'ListItem', position: i + 1, name: `Best gyms in ${name}`, url: `${SITE}/gyms/${slug}` })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Gym directory by city', itemListElement: cities.filter(([, slug]) => live.has(slug)).map(([name, slug], i) => ({ '@type': 'ListItem', position: i + 1, name: `Best gyms in ${name}`, url: `${SITE}/gyms/${slug}` })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
@@ -50,11 +50,15 @@ const ld = [
       <div class="wrap">
         <div class="sec-head"><div class="sec-kick">By city</div><h2 class="sec">Browse by <em>location</em>.</h2></div>
         <div class="city-grid">
-          {cities.map(([name, slug]) => (
-            <a href={`/gyms/${slug}`} class={`city ${live.has(slug) ? 'is-live' : ''}`}>
-              <span>{name}</span>
-              {live.has(slug) ? <span class="dotlive"></span> : <span class="soon">soon</span>}
-            </a>
+          {cities.map(([name, slug]) => (live.has(slug)
+            ? (<a href={`/gyms/${slug}`} class="city is-live">
+                <span>{name}</span>
+                <span class="dotlive"></span>
+              </a>)
+            : (<div class="city">
+                <span>{name}</span>
+                <span class="soon">soon</span>
+              </div>)
           ))}
         </div>
       </div>
@@ -81,7 +85,7 @@ const ld = [
       <div class="wrap">
         <div class="cap-box">
           <b>Train at any gym — track it all in one place.</b>
-          <p>Fitness OS works wherever you lift. Log every session free in your browser.</p>
+          <p>Nishaana works wherever you lift. Log every session free in your browser.</p>
           <form class="cap-form" action={APP} method="get">
             <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" />
             <button type="submit" class="btn pri">Start free</button>

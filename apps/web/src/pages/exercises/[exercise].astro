@@ -6,9 +6,10 @@ import exercises from '../../data/exercises.json';
 import content from '../../data/exercises-content.json';
 
 const APP = '/waitlist';
-const SITE = 'https://domain.fit';
+const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 const groupSlug = (s) => s.toLowerCase().replace(/\s+/g, '-');
+const validSlugs = new Set(exercises.map((e) => e.slug));
 
 export function getStaticPaths() {
   const all = exercises;
@@ -30,7 +31,7 @@ const eq = equipment.toLowerCase();
 const nm = name; const nml = name.toLowerCase();
 
 // ---- Title / meta ----
-const suffix = ' | Fitness OS';
+const suffix = ' | Nishaana';
 let titleBase = c?.titleTag || `${name}: how to & muscles worked`;
 if (!c?.titleTag && titleBase.length + suffix.length > 60) titleBase = `${name} exercise guide`;
 if (!c?.titleTag && titleBase.length + suffix.length > 60) titleBase = name;
@@ -99,7 +100,7 @@ if (c?.author) {
     description, datePublished: c.datePublished, dateModified: c.dateModified,
     author: { '@type': c.author.name.includes('Team') ? 'Organization' : 'Person', name: c.author.name, ...(c.author.sameAs ? { sameAs: c.author.sameAs } : {}), ...(c.author.url ? { url: `${SITE}${c.author.url}` } : {}) },
     ...(c.reviewer ? { reviewedBy: { '@type': 'Person', name: c.reviewer.name, jobTitle: c.reviewer.credentials, ...(c.reviewer.sameAs ? { sameAs: c.reviewer.sameAs } : {}) } } : {}),
-    publisher: { '@type': 'Organization', name: 'Fitness OS' },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
     ...(c.citations?.length ? { citation: c.citations.map((r) => r.title) } : {}),
   });
 }
@@ -264,7 +265,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
 
           {c?.variations?.length > 0 && (<>
             <h2 id="variations">{name} variations</h2>
-            <div class="alt-grid">{c.variations.map((v) => (<a href={`/exercises/${v.slug}`} class="alt"><b>{v.name}</b><span>{v.note}</span></a>))}</div>
+            <div class="alt-grid">{c.variations.map((v) => (validSlugs.has(v.slug) ? (<a href={`/exercises/${v.slug}`} class="alt"><b>{v.name}</b><span>{v.note}</span></a>) : (<span class="alt alt-soon"><b>{v.name}</b><span>{v.note}</span></span>)))}</div>
           </>)}
 
           {(c?.comparisons?.length || c?.equipmentComparison?.length) && (<h2 id="vs">How does the {nm.toLowerCase()} compare?</h2>)}
@@ -276,9 +277,9 @@ const refLink = (id) => id ? ` [${id}]` : '';
 
           <h2 id="alternatives">{name} alternatives</h2>
           <div class="alt-grid">
-            {(c?.alternatives?.length ? c.alternatives : alternatives).map((a) => (
-              <a href={`/exercises/${a.slug}`} class="alt"><b>{a.name}</b><span>{a.reason || `${a.equipment} · ${a.muscleGroup}`}</span></a>
-            ))}
+            {(c?.alternatives?.length ? c.alternatives : alternatives).map((a) => (validSlugs.has(a.slug)
+              ? (<a href={`/exercises/${a.slug}`} class="alt"><b>{a.name}</b><span>{a.reason || `${a.equipment} · ${a.muscleGroup}`}</span></a>)
+              : (<span class="alt alt-soon"><b>{a.name}</b><span>{a.reason || `${a.equipment} · ${a.muscleGroup}`}</span></span>)))}
           </div>
 
           {c?.oneRepMax && (<>
@@ -335,7 +336,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
             {demoSets.map((s, i) => (
               <div class="lg-grid lg-row"><span class="lg-set">{i + 1}</span><span class="lg-w">{s.w}</span><span class="lg-r">{s.r}</span><span class="lg-ck"><i class="ck"></i></span></div>
             ))}
-            <a href={APP} class="btn pri round magnetic lg-btn">Log this in Fitness OS<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href={APP} class="btn pri round magnetic lg-btn">Log this in Nishaana<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
             <span class="lg-note">Sets pre-fill from last time and auto-progress. Free in your browser.</span>
           </div>
           <div class="side-links">
@@ -358,7 +359,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
       <section class="ex-cta">
         <div class="cta-box">
           <h2>Add the {nm.toLowerCase()} to your <em>workout</em>.</h2>
-          <p>Log the {name} in two taps and let Fitness OS tell you what to beat next time — free in your browser.</p>
+          <p>Log the {name} in two taps and let Nishaana tell you what to beat next time — free in your browser.</p>
           <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
         </div>
       </section>

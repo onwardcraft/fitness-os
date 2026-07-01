@@ -4,10 +4,10 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 
 const APP = '/waitlist';
-const SITE = 'https://domain.fit';
+const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
-const title = 'Free fitness calculators & tools | Fitness OS';
+const title = 'Free fitness calculators & tools | Nishaana';
 const description =
   'Free fitness calculators that work in your browser — 1RM, TDEE, macros, protein, BMR and more. Instant results, no signup, plus generators to build your next program.';
 
@@ -41,15 +41,15 @@ const groups = [
 ];
 
 const faqs = [
-  { q: 'Are the Fitness OS calculators free?', a: 'Yes — every calculator is free, works instantly in your browser, and needs no signup. You can optionally save your results to a free Fitness OS account to track them over time.' },
+  { q: 'Are the Nishaana calculators free?', a: 'Yes — every calculator is free, works instantly in your browser, and needs no signup. You can optionally save your results to a free Nishaana account to track them over time.' },
   { q: 'Do I need to download an app to use them?', a: 'No. All the tools run on the web, on any device. If you want to log workouts and auto-apply your results, you can do that free in the browser too.' },
   { q: 'Which calculator should I start with?', a: 'For training, the 1RM calculator; for nutrition, the TDEE calculator to find your calories, then the macro calculator to split them. Each tool links to the related ones you will want next.' },
 ];
 
-const allItems = groups.flatMap((g) => g.items);
+const liveItems = groups.flatMap((g) => g.items).filter(([, slug]) => live.has(slug));
 const ld = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free fitness calculators & tools', itemListElement: allItems.map(([name, slug], i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${SITE}/tools/${slug}` })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free fitness calculators & tools', itemListElement: liveItems.map(([name, slug], i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${SITE}/tools/${slug}` })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
@@ -65,7 +65,7 @@ const ld = [
       <div class="wrap hub-head">
         <div class="sec-kick">Free tools</div>
         <h1>Fitness calculators that actually <em>work</em>.</h1>
-        <p class="answer">Every Fitness OS calculator runs instantly in your browser — no signup, no download. Estimate your 1RM, find your calories and macros, plan a program, then save it all to track your progress for free.</p>
+        <p class="answer">Every Nishaana calculator runs instantly in your browser — no signup, no download. Estimate your 1RM, find your calories and macros, plan a program, then save it all to track your progress for free.</p>
       </div>
     </header>
 
@@ -94,7 +94,9 @@ const ld = [
               <h3 class="grp-h">{g.h}</h3>
               <ul>
                 {g.items.map(([name, slug]) => (
-                  <li><a href={`/tools/${slug}`} class={live.has(slug) ? 'is-live' : ''}>{name}{live.has(slug) && <span class="dotlive" title="Live now"></span>}</a></li>
+                  <li>{live.has(slug)
+                    ? (<a href={`/tools/${slug}`} class="is-live">{name}<span class="dotlive" title="Live now"></span></a>)
+                    : (<span class="soon" title="Coming soon">{name}</span>)}</li>
                 ))}
               </ul>
             </div>
@@ -143,6 +145,8 @@ const ld = [
   .grp li a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 0; color: var(--sub); font: 500 .95rem var(--fb); transition: color .2s; }
   .grp li a:hover { color: var(--accent); }
   .grp li a.is-live { color: var(--txt); }
+  .grp li .soon { display: inline-flex; align-items: center; gap: 7px; padding: 7px 0; color: var(--faint); font: 500 .95rem var(--fb); cursor: default; }
+  .grp li .soon::after { content: "soon"; font: 600 .6rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); background: var(--wash); padding: 2px 6px; border-radius: 5px; }
   .dotlive { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); display: inline-block; box-shadow: 0 0 0 3px var(--wash); flex: none; }
   .note { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: .88rem; margin-top: 22px; }
   .faq { max-width: 760px; }
