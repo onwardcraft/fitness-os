@@ -1,0 +1,447 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = '5/3/1 calculator — Wendler training max & sets | Nishaana';
+const description =
+  'Free 5/3/1 calculator. Enter your 1RM to get your Wendler training max, the full 3-week wave percentages with AMRAP top sets, and plate math for every set. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['5/3/1 Calculator', '/tools/531-calculator'],
+];
+
+const related = [
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate the 1RM your training max is built from.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+  { href: '/tools/1rm-percentage-chart', name: '1RM percentage chart', blurb: 'The weight at every % of your 1RM.', icon: 'M4 6h16M4 12h16M4 18h16' },
+  { href: '/tools/rep-max-calculator', name: 'Rep max calculator', blurb: 'Your full 1RM through 12RM table.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  { href: '/tools/e1rm-calculator', name: 'e1RM calculator', blurb: 'Estimated 1RM with an RPE-based option.', icon: 'M4 18h4V8H4zM10 18h4V4h-4zM16 18h4v-6h-4z' },
+];
+
+// The Wendler 5/3/1 wave — % of TRAINING MAX per week, with the reps.
+const weeks = [
+  { name: 'Week 1 · 5s', sets: [{ pct: 65, reps: '5' }, { pct: 75, reps: '5' }, { pct: 85, reps: '5+', amrap: true }] },
+  { name: 'Week 2 · 3s', sets: [{ pct: 70, reps: '3' }, { pct: 80, reps: '3' }, { pct: 90, reps: '3+', amrap: true }] },
+  { name: 'Week 3 · 5/3/1', sets: [{ pct: 75, reps: '5' }, { pct: 85, reps: '3' }, { pct: 95, reps: '1+', amrap: true }] },
+  { name: 'Week 4 · deload', sets: [{ pct: 40, reps: '5' }, { pct: 50, reps: '5' }, { pct: 60, reps: '5' }] },
+];
+
+const faqs = [
+  { q: 'What is the training max in 5/3/1?', a: 'The training max in 5/3/1 is 90 percent of your true one rep max, and every working percentage is calculated from it, not from your actual max. Jim Wendler uses a training max so the top sets stay submaximal and repeatable, which lets the AMRAP sets and slow progression drive long-term strength.' },
+  { q: 'How do you calculate 5/3/1 percentages?', a: 'To calculate 5/3/1 percentages, first take 90 percent of your 1RM as the training max, then apply the weekly waves: week 1 is 65, 75, 85 percent; week 2 is 70, 80, 90 percent; week 3 is 75, 85, 95 percent; and week 4 deloads at 40, 50, 60 percent. Each week the last set is an AMRAP.' },
+  { q: 'What does the plus sign mean in 5/3/1?', a: 'The plus sign marks an AMRAP set — as many reps as possible. On the final set of weeks 1 to 3, you push past the listed number of reps while keeping good form. Beating your rep target on the top AMRAP set is the main sign that your training max should go up next cycle.' },
+  { q: 'How much do you add each 5/3/1 cycle?', a: 'After each four-week cycle you add 2.5 kg (5 lb) to the upper-body training maxes, the bench press and overhead press, and 5 kg (10 lb) to the lower-body training maxes, the squat and deadlift. Small, consistent jumps are the point of the program — they keep the top sets manageable and the progress steady.' },
+  { q: 'Is this 5/3/1 calculator free?', a: 'Yes, completely free with no signup. Save your training maxes to your Nishaana account and it auto-loads every 5/3/1 set with the exact weight and plate math, then bumps your training max each cycle so you never redo the percentages.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: '5/3/1 Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/531-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>5/3/1 calculator — your <em>Wendler wave</em>.</h1>
+      <p class="answer">
+        The 5/3/1 calculator turns your one rep max into a Wendler training max — 90 percent of your 1RM —
+        then builds the full three-week wave with AMRAP top sets and the exact plate math for every set.
+        Enter a lift and its 1RM below and the cycle fills in instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <label>Lift
+              <select id="lift">
+                <option value="squat">Back squat</option>
+                <option value="bench">Bench press</option>
+                <option value="deadlift">Deadlift</option>
+                <option value="press">Overhead press</option>
+              </select>
+            </label>
+            <label>Your 1RM
+              <input id="orm-in" type="number" inputmode="decimal" min="0" step="0.5" value="140" />
+            </label>
+            <label>Unit
+              <select id="u"><option value="kg">kg</option><option value="lb">lb</option></select>
+            </label>
+            <label>Bar weight
+              <input id="bar" type="number" inputmode="decimal" min="0" step="0.5" value="20" />
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Training max (90% of 1RM)</span>
+            <b id="tm" class="co-v">—</b>
+            <span id="tm-sub" class="co-sub">every % below is of this</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my 5/3/1
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Nishaana auto-loads every set and bumps your TM each cycle.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">Your <em>4-week cycle</em></h2>
+        <p class="pct-lede">Each set as a % of your training max, with reps, the loaded weight, and the plates per side. A <b class="amrap-key">+</b> means AMRAP — as many reps as possible.</p>
+        <div class="weeks" id="weeks">
+          {weeks.map((wk, wi) => (
+            <div class="wk">
+              <div class="wk-h">{wk.name}</div>
+              <div class="wk-sets">
+                {wk.sets.map((s, si) => (
+                  <div class={`wset ${s.amrap ? 'amrap' : ''}`}>
+                    <div class="ws-top">
+                      <span class="ws-pct">{s.pct}%</span>
+                      <span class="ws-reps">× {s.reps}</span>
+                    </div>
+                    <b class="ws-w" data-week={wi} data-set={si} data-pct={s.pct}>—</b>
+                    <span class="ws-plates" data-week={wi} data-set={si} data-pct={s.pct}>—</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- methodology -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">The 5/3/1 <em>method</em>.</h2>
+          <p class="sec-sub">Jim Wendler's 5/3/1 is built on a submaximal training max and slow, honest progression. Here is every number the calculator uses.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Step 1 · training max</span>
+            <code class="meth-eq">TM = 0.9 × 1RM</code>
+            <p>All working sets are a % of this, not your true max. <span class="meth-eg">140 kg 1RM → 126 kg TM.</span></p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 2 · the waves</span>
+            <code class="meth-eq">65/75/85 · 70/80/90 · 75/85/95</code>
+            <p>Weeks 1–3 of TM, last set AMRAP. Week 4 deloads at 40/50/60.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 3 · progress</span>
+            <code class="meth-eq">+2.5 kg upper · +5 kg lower</code>
+            <p>Add to the TM after each 4-week cycle (5 lb / 10 lb).</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Set weights are rounded to the nearest loadable weight for your bar and plates. Source: Jim Wendler, <em>5/3/1: The Simplest and Most Effective Training System</em>. The AMRAP top set (the <b>+</b>) is how you earn the next cycle's training-max bump.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related strength <em>calculators</em>.</h2>
+          <p class="sec-sub">Same math, dialled in per goal — plus the tracker that runs the program for you.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Run 5/3/1 in the workout tracker</b>
+              <p>Save your training maxes and Nishaana loads every set, logs your AMRAP reps, and bumps your TM each cycle — the whole program, automated.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All training calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">5/3/1 <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your cycle. <em>Auto-run it.</em></h2>
+          <p>Free in your browser — Nishaana loads every 5/3/1 set, logs your AMRAP reps, and progresses your training max, so you never redo the math.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var lift = document.getElementById('lift'),
+        ormIn = document.getElementById('orm-in'),
+        u = document.getElementById('u'),
+        bar = document.getElementById('bar'),
+        tm = document.getElementById('tm'),
+        tmSub = document.getElementById('tm-sub'),
+        warn = document.getElementById('warn'),
+        wCells = document.querySelectorAll('.ws-w'),
+        pCells = document.querySelectorAll('.ws-plates');
+
+      var PLATES = { kg: [25, 20, 15, 10, 5, 2.5, 1.25], lb: [45, 35, 25, 10, 5, 2.5] };
+
+      function roundLoadable(target, bar, unit) {
+        // round the per-side weight to the smallest plate increment (x2 for both sides)
+        var smallest = PLATES[unit][PLATES[unit].length - 1];
+        var step = smallest * 2;
+        var loadable = Math.round((target - bar) / step) * step + bar;
+        if (loadable < bar) loadable = bar;
+        return loadable;
+      }
+
+      function plateStack(target, bar, unit) {
+        var per = (target - bar) / 2;
+        if (per <= 0) return 'bar only';
+        var out = [], rem = per;
+        PLATES[unit].forEach(function (p) {
+          var n = Math.floor(rem / p + 1e-9);
+          if (n > 0) { out.push(n + '×' + p); rem -= n * p; }
+        });
+        return out.length ? out.join(' + ') + ' /side' : 'bar only';
+      }
+
+      function calc() {
+        var O = parseFloat(ormIn.value),
+          unit = u.value,
+          barW = parseFloat(bar.value);
+
+        if (isNaN(barW) || barW < 0) barW = unit === 'kg' ? 20 : 45;
+
+        if (!O || O <= 0) {
+          tm.textContent = '—';
+          tmSub.textContent = 'Enter your 1RM';
+          warn.hidden = true;
+          wCells.forEach(function (c) { c.textContent = '—'; });
+          pCells.forEach(function (c) { c.textContent = '—'; });
+          return;
+        }
+        warn.hidden = true;
+
+        var trainingMax = O * 0.9;
+        var tmR = unit === 'kg' ? Math.round(trainingMax * 2) / 2 : Math.round(trainingMax);
+        tm.textContent = tmR + ' ' + unit;
+        tmSub.textContent = '90% of a ' + O + ' ' + unit + ' 1RM';
+
+        wCells.forEach(function (c) {
+          var pct = parseFloat(c.getAttribute('data-pct'));
+          var raw = trainingMax * pct / 100;
+          var loaded = roundLoadable(raw, barW, unit);
+          c.textContent = loaded + ' ' + unit;
+        });
+        pCells.forEach(function (c) {
+          var pct = parseFloat(c.getAttribute('data-pct'));
+          var raw = trainingMax * pct / 100;
+          var loaded = roundLoadable(raw, barW, unit);
+          c.textContent = plateStack(loaded, barW, unit);
+        });
+      }
+
+      // sensible default bar per unit when the unit flips
+      u.addEventListener('change', function () {
+        bar.value = u.value === 'kg' ? 20 : 45;
+        calc();
+      });
+
+      [lift, ormIn, bar].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 28ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 64ch; margin: 0 0 22px; }
+  .amrap-key { color: var(--accent); font-family: var(--fnum); }
+
+  .weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .wk { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; display: flex; flex-direction: column; }
+  .wk-h { font: 700 .82rem var(--fb); letter-spacing: .04em; text-transform: uppercase; color: var(--txt); padding: 14px 18px; border-bottom: 1px solid var(--line2); background: var(--bg2); }
+  .wk-sets { display: flex; flex-direction: column; gap: 1px; background: var(--line); }
+  .wset { background: var(--card); padding: 16px 18px; }
+  .wset.amrap { background: var(--wash); }
+  .ws-top { display: flex; align-items: baseline; justify-content: space-between; }
+  .ws-pct { font: 600 .78rem var(--fb); letter-spacing: .04em; color: var(--faint); }
+  .wset.amrap .ws-pct { color: var(--accent); }
+  .ws-reps { font: 600 .8rem var(--fb); color: var(--sub); }
+  .wset.amrap .ws-reps { color: var(--accent); }
+  .ws-w { display: block; font: 800 1.35rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; margin: 8px 0 3px; }
+  .wset.amrap .ws-w { color: var(--accent); }
+  .ws-plates { display: block; font: 500 .74rem var(--fnum); color: var(--faint); line-height: 1.4; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .std-note, .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 80ch; }
+  .std-note svg, .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .std-note b, .meth-note b { color: var(--txt); }
+  .meth-note em { font-style: italic; }
+
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 .98rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-eg { color: var(--faint); }
+  .meth-avg p b { color: var(--accent); font-family: var(--fnum); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 900px) {
+    .weeks { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

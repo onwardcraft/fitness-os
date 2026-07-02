@@ -1,0 +1,468 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Push-up test calculator — rate your reps by age | Nishaana';
+const description =
+  'Free push-up test calculator. Enter your reps in one set to see your muscular-endurance rating by age and sex, using the ACSM push-up norm tables. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Push-up Test Calculator', '/tools/pushup-test-calculator'],
+];
+
+const related = [
+  { href: '/tools/pullup-progression', name: 'Pull-up progression', blurb: 'Turn your current reps into a clear plan to your next pull-up.', icon: 'M6 3v6a6 6 0 0012 0V3M6 3h12' },
+  { href: '/tools/vo2-max-calculator', name: 'VO2 max calculator', blurb: 'Estimate your aerobic ceiling from a 12-minute run test.', icon: 'M4 18l5-6 4 3 7-9' },
+  { href: '/exercises/push-up', name: 'Push-up exercise guide', blurb: 'Perfect the form the test rates — cues, mistakes, variations.', icon: 'M4 15h16M6 15V9a6 6 0 0112 0v6' },
+  { href: '/tools', name: 'All fitness calculators', blurb: 'Every test, tool, and calculator in one place.', icon: 'M4 6h16M4 12h10M4 18h7' },
+];
+
+// ACSM push-up test norms — full push-ups (men), modified/knee push-ups (women).
+// Categories: Excellent, Good, Average, Fair, Poor. Source: ACSM's Health-Related
+// Physical Fitness Assessment Manual / Canadian norm tables (widely published).
+const normsMen = [
+  { age: '20–29', ex: '36+', g: '29–35', a: '22–28', f: '17–21', p: '<17' },
+  { age: '30–39', ex: '30+', g: '22–29', a: '17–21', f: '12–16', p: '<12' },
+  { age: '40–49', ex: '25+', g: '17–24', a: '13–16', f: '10–12', p: '<10' },
+  { age: '50–59', ex: '21+', g: '13–20', a: '10–12', f: '7–9', p: '<7' },
+  { age: '60+', ex: '18+', g: '11–17', a: '8–10', f: '5–7', p: '<5' },
+];
+const normsWomen = [
+  { age: '20–29', ex: '30+', g: '21–29', a: '15–20', f: '10–14', p: '<10' },
+  { age: '30–39', ex: '27+', g: '20–26', a: '13–19', f: '8–12', p: '<8' },
+  { age: '40–49', ex: '24+', g: '15–23', a: '11–14', f: '5–10', p: '<5' },
+  { age: '50–59', ex: '21+', g: '11–20', a: '7–10', f: '2–6', p: '<2' },
+  { age: '60+', ex: '17+', g: '12–16', a: '5–11', f: '2–4', p: '<2' },
+];
+
+const faqs = [
+  { q: 'How do you do the push-up test?', a: 'Do as many push-ups as you can in a single continuous set with no rest, stopping when your form breaks. Men use the standard push-up from the toes; women use the modified push-up from the knees, as in the ACSM protocol. Lower until your chest is a fist-height off the floor, then press up fully — partial reps do not count.' },
+  { q: 'What is a good push-up score for my age?', a: 'A good score falls in the upper bands of the ACSM norms. For a man aged 30 to 39, roughly 22 to 29 push-ups rate as good and 30 or more as excellent; for a woman the same age doing modified push-ups, about 20 to 26 is good and 27 or more excellent. Standards drop by a few reps per decade, so the table adjusts by age.' },
+  { q: 'How many push-ups should I be able to do?', a: 'It depends on age and sex, but as a rough benchmark, an average-fitness man in his 20s does about 22 to 28 full push-ups in a set and an average-fitness woman does about 15 to 20 modified push-ups. Reaching the "good" or "excellent" band takes consistent training; this calculator shows exactly which band your reps land in.' },
+  { q: 'Do men and women use different push-up tests?', a: 'Yes. The standard ACSM protocol has men perform full push-ups from the toes and women perform modified push-ups from the knees, and the norm tables differ accordingly. If a woman prefers to test with full push-ups, that is valid strength data, but the reps will not map to the modified-push-up bands on this page.' },
+  { q: 'How can I improve my push-up test score?', a: 'Train push-ups two to three times a week with progressive overload: add reps, add sets, or slow the tempo each week, and include incline and close-grip variations to build the pressing pattern. Pairing push-ups with rows and core work protects the shoulders. Most people add several reps to their max within four to six weeks of consistent practice.' },
+  { q: 'Is the push-up test a good measure of fitness?', a: 'The push-up test is a validated field measure of upper-body muscular endurance, one component of health-related fitness alongside aerobic capacity, flexibility, and body composition. A 2019 JAMA study even linked push-up capacity to lower cardiovascular risk in men. It does not measure maximal strength, so pair it with other tests for a full picture.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Push-up Test Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/pushup-test-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Push-up test calculator — rate your <em>reps by age</em>.</h1>
+      <p class="answer">
+        The push-up test measures upper-body muscular endurance from the most push-ups you can do in one
+        set. This calculator takes your reps, age, and sex and places them into a fitness rating — poor to
+        excellent — using the ACSM push-up norm tables. Enter your best set below to see exactly where you
+        land, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Sex">
+              <button type="button" class="seg-b on" data-sex="male">Male</button>
+              <button type="button" class="seg-b" data-sex="female">Female</button>
+            </div>
+            <label>Age
+              <input id="age" type="number" inputmode="numeric" min="15" max="90" step="1" value="30" />
+            </label>
+            <label>Push-ups in one set
+              <input id="reps" type="number" inputmode="numeric" min="0" max="150" step="1" value="25" />
+            </label>
+            <p id="proto" class="field-note">Men: full push-ups from the toes. Women: modified push-ups from the knees (ACSM protocol).</p>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Your fitness rating</span>
+            <b id="rating" class="co-v">—</b>
+            <span id="rating-sub" class="co-sub">25 push-ups · men 30–39</span>
+            <span id="pct-line" class="co-bmr">—</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my result
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Retest and track progress in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">Push-up test <em>norm tables</em></h2>
+        <p class="pct-lede">Reps needed for each rating, by age and sex. Your row and band highlight once you enter your reps. Bands from the ACSM push-up norms.</p>
+        <div class="norm-tabs" role="tablist" aria-label="Norm table by sex">
+          <button type="button" class="nt on" data-tab="men">Men — full push-ups</button>
+          <button type="button" class="nt" data-tab="women">Women — modified</button>
+        </div>
+        <div class="tbl-wrap" data-norm="men">
+          <table class="tbl ntbl">
+            <thead><tr><th>Age</th><th>Poor</th><th>Fair</th><th>Average</th><th>Good</th><th>Excellent</th></tr></thead>
+            <tbody>
+              {normsMen.map((r) => (
+                <tr data-age={r.age}>
+                  <td><b>{r.age}</b></td>
+                  <td data-cat="Poor">{r.p}</td>
+                  <td data-cat="Fair">{r.f}</td>
+                  <td data-cat="Average">{r.a}</td>
+                  <td data-cat="Good">{r.g}</td>
+                  <td data-cat="Excellent">{r.ex}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-wrap" data-norm="women" hidden>
+          <table class="tbl ntbl">
+            <thead><tr><th>Age</th><th>Poor</th><th>Fair</th><th>Average</th><th>Good</th><th>Excellent</th></tr></thead>
+            <tbody>
+              {normsWomen.map((r) => (
+                <tr data-age={r.age}>
+                  <td><b>{r.age}</b></td>
+                  <td data-cat="Poor">{r.p}</td>
+                  <td data-cat="Fair">{r.f}</td>
+                  <td data-cat="Average">{r.a}</td>
+                  <td data-cat="Good">{r.g}</td>
+                  <td data-cat="Excellent">{r.ex}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's scored</div>
+          <h2 class="sec">The method, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. Your reps are placed against published, age- and sex-adjusted norm bands — here's the protocol.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 1 · Test</span>
+            <code class="meth-eq">max push-ups, one set, no rest</code>
+            <p>Continuous reps with full range of motion until form fails. Count only clean reps. <span class="meth-eg">e.g. 25 in a row.</span></p>
+          </div>
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Step 2 · Look up</span>
+            <code class="meth-eq">band by age × sex</code>
+            <p>Your reps are matched to the ACSM norm row for your age and sex → Poor … Excellent.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 3 · Retest</span>
+            <code class="meth-eq">re-run every 4–6 weeks</code>
+            <p>The test shines as a trend: added reps over a block confirm your training is working.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Worked example — a 35-year-old man does 25 full push-ups. On the men's 30–39 row that lands in the <b>good</b> band (22–29). The push-up test measures muscular endurance, not maximal strength; a 2019 JAMA Network Open study of active men linked higher push-up capacity to lower cardiovascular-event risk, which is why it stays a staple field test.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related fitness <em>tools</em>.</h2>
+          <p class="sec-sub">Test your other patterns, learn the movement, and log the retests that prove you're improving.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your push-up test over time</b>
+              <p>Save your reps and Nishaana charts each retest, so climbing from the average band to good is a line you can watch move.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All fitness calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Push-up test <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your score. <em>Beat it.</em></h2>
+          <p>Free in your browser — Nishaana logs your retests and the push-up training behind them, so your progress is a chart, not a memory. No download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var age = document.getElementById('age'),
+        reps = document.getElementById('reps'),
+        rating = document.getElementById('rating'),
+        ratingSub = document.getElementById('rating-sub'),
+        pctLine = document.getElementById('pct-line'),
+        proto = document.getElementById('proto'),
+        warn = document.getElementById('warn');
+      var sex = 'male';
+
+      function bandRange(s) {
+        s = s.replace(/–/g, '-');
+        if (s.indexOf('<') === 0) return [-Infinity, parseFloat(s.slice(1)) - 1];
+        if (s.indexOf('+') > -1) return [parseFloat(s), Infinity];
+        var p = s.split('-');
+        return [parseFloat(p[0]), parseFloat(p[1])];
+      }
+      function ageBucket(a) {
+        if (a < 30) return '20–29';
+        if (a < 40) return '30–39';
+        if (a < 50) return '40–49';
+        if (a < 60) return '50–59';
+        return '60+';
+      }
+
+      function calc() {
+        var A = parseInt(age.value, 10);
+        var R = parseInt(reps.value, 10);
+        document.querySelectorAll('.ntbl td').forEach(function (c) { c.classList.remove('hit'); });
+        document.querySelectorAll('.ntbl tr').forEach(function (r) { r.classList.remove('rowhit'); });
+        if (!A || A < 15 || A > 90 || isNaN(R) || R < 0) {
+          rating.textContent = '—'; ratingSub.textContent = 'Enter age and reps'; pctLine.textContent = '';
+          warn.hidden = true; return;
+        }
+        if (A < 20) {
+          warn.hidden = false;
+          warn.textContent = 'Norms start at age 20 — using the 20–29 band as the closest reference.';
+        } else { warn.hidden = true; }
+
+        var tbl = document.querySelector('[data-norm="' + (sex === 'male' ? 'men' : 'women') + '"]');
+        var bucket = ageBucket(A);
+        var row = tbl.querySelector('tr[data-age="' + bucket + '"]');
+        row.classList.add('rowhit');
+        var cells = row.querySelectorAll('td[data-cat]');
+        var cat = 'Poor';
+        for (var i = 0; i < cells.length; i++) {
+          var rg = bandRange(cells[i].textContent);
+          if (R >= rg[0] && R <= rg[1]) { cat = cells[i].getAttribute('data-cat'); cells[i].classList.add('hit'); break; }
+        }
+        rating.textContent = cat;
+        ratingSub.textContent = R + ' push-up' + (R === 1 ? '' : 's') + ' · ' + (sex === 'male' ? 'men ' : 'women ') + bucket;
+        pctLine.textContent = 'ACSM norm band · ' + (sex === 'male' ? 'full push-ups' : 'modified push-ups');
+      }
+
+      document.querySelectorAll('[data-sex]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sex = b.getAttribute('data-sex');
+          document.querySelectorAll('[data-sex]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.remove('on'); });
+          var want = sex === 'male' ? 'men' : 'women';
+          document.querySelector('[data-tab="' + want + '"]').classList.add('on');
+          document.querySelectorAll('[data-norm]').forEach(function (t) { t.hidden = t.getAttribute('data-norm') !== want; });
+          proto.textContent = sex === 'male'
+            ? 'Men: full push-ups from the toes (ACSM protocol).'
+            : 'Women: modified push-ups from the knees (ACSM protocol).';
+          calc();
+        });
+      });
+      document.querySelectorAll('[data-tab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var tab = b.getAttribute('data-tab');
+          document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          document.querySelectorAll('[data-norm]').forEach(function (t) { t.hidden = t.getAttribute('data-norm') !== tab; });
+        });
+      });
+      [age, reps].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .field-note { font: 500 .8rem var(--fb); color: var(--faint); margin: 0; line-height: 1.5; }
+  .calc-in input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.2rem, 4.6vw, 3.1rem) var(--fd); color: var(--accent); line-height: 1.04; margin-top: 10px; letter-spacing: -.02em; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-bmr { font: 600 .8rem var(--fb); color: var(--sub); margin-top: 10px; }
+  .calc-out .btn { margin-top: 22px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 62ch; margin: 0 0 18px; }
+
+  .norm-tabs { display: inline-flex; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; margin-bottom: 16px; flex-wrap: wrap; }
+  .nt { background: transparent; border: 0; border-radius: 9px; padding: 9px 16px; color: var(--sub); font: 600 .86rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .nt.on { background: var(--accent); color: var(--onAccent); }
+
+  .tbl-wrap { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line2); border-radius: var(--r2); }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .95rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .7rem var(--fb); letter-spacing: .05em; text-transform: uppercase; color: var(--faint); padding: 13px 12px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .tbl td { padding: 13px 12px; border-bottom: 1px solid var(--line); color: var(--sub); font-variant-numeric: tabular-nums; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td b { color: var(--txt); }
+  .ntbl tr.rowhit td { background: var(--card); }
+  .ntbl td.hit { background: var(--wash); color: var(--accent); font-weight: 700; box-shadow: inset 0 0 0 1px rgba(255, 122, 61, .35); border-radius: 6px; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 .96rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-eg { color: var(--faint); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

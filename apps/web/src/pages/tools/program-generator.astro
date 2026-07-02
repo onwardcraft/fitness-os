@@ -1,0 +1,338 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Program generator — build your workout program | Nishaana';
+const description =
+  'Free workout program generator. Pick your goal, days per week, level and equipment and get a full training program with a split, sample week and progression. No signup.';
+
+const breadcrumb = [['Home', '/'], ['Tools', '/tools'], ['Program generator', '/tools/program-generator']];
+
+const related = [
+  { href: '/tools/workout-split-generator', name: 'Workout split generator', blurb: 'Just want the split? Get the best one for your days and goal.', icon: 'M4 4h7v7H4zM13 13h7v7h-7z' },
+  { href: '/tools/ppl-generator', name: 'PPL generator', blurb: 'Build a full push pull legs routine with exercises and sets.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  { href: '/tools/nsuns-generator', name: 'nSuns generator', blurb: 'A percentage-based strength program from your training maxes.', icon: 'M4 18V6l7 5 7-5v12' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Set your working weights from an estimated one rep max.', icon: 'M12 3v6M8 21l4-7 4 7M5 9h14' },
+];
+
+const faqs = [
+  { q: 'How do I choose a workout program?', a: 'Choose a program by matching four things: your goal (muscle, strength or general fitness), the days you can train, your experience level, and the equipment you have. Days per week caps how much frequency and volume you can fit, so start there, then pick the program that fits your goal and gear.' },
+  { q: 'What is the best workout program for beginners?', a: 'Beginners do best on a simple full-body program run three days a week, or a linear-progression strength program like Starting Strength or GZCLP. Training the main lifts often with steadily rising weight drives the fastest early progress and teaches technique before you add the volume of a split.' },
+  { q: 'How many days a week should a workout program be?', a: 'Most people progress well on 3 to 5 days a week. Three full-body days suit beginners; four upper/lower or five to six push pull legs days suit intermediates who recover well. More days help only if you can recover, sleep and eat enough to support the extra volume.' },
+  { q: 'Can I build a workout program with just dumbbells?', a: 'Yes. A full-body or upper/lower dumbbell program can build real muscle and strength — dumbbell presses, rows, goblet squats, Romanian deadlifts, lunges and curls cover every major muscle. You progress the same way: add weight or reps over time and train each muscle at least twice a week.' },
+  { q: 'How long should I follow a program before switching?', a: 'Run a program for at least 8 to 12 weeks before changing it. That gives you enough time to progressively overload the same lifts and actually measure progress. Switch when your goal or schedule changes, or when a program stops progressing after a proper deload — not out of boredom.' },
+  { q: 'What is progressive overload in a program?', a: 'Progressive overload means gradually increasing the demand on your muscles over time — usually by adding weight or reps. Every good program is built around it: you keep the same exercises, log every set, and beat your previous numbers session by session. Without progressive overload, no program keeps producing results.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Workout Program Generator', applicationCategory: 'HealthApplication', operatingSystem: 'Web', url: `${SITE}/tools/program-generator`, description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>)
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free program generator</div>
+      <h1>Program generator — build your <em>workout plan</em>.</h1>
+      <p class="answer">
+        A good program matches your goal, days per week, experience and equipment. Set those four below and this
+        generator recommends a named program and split, shows a sample week, and outlines the progression. Free in
+        your browser, no signup, no gate.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="gen reveal">
+          <div class="gen-block">
+            <span class="seg-lbl">Goal</span>
+            <div class="seg wide" role="tablist" aria-label="Goal">
+              <button type="button" class="seg-b on" data-goal="muscle">Build muscle</button>
+              <button type="button" class="seg-b" data-goal="strength">Get stronger</button>
+              <button type="button" class="seg-b" data-goal="general">General fitness</button>
+            </div>
+          </div>
+          <div class="gen-block">
+            <span class="seg-lbl">Days per week</span>
+            <div class="seg wide" role="tablist" aria-label="Days">
+              <button type="button" class="seg-b" data-days="3">3</button>
+              <button type="button" class="seg-b on" data-days="4">4</button>
+              <button type="button" class="seg-b" data-days="5">5</button>
+              <button type="button" class="seg-b" data-days="6">6</button>
+            </div>
+          </div>
+          <div class="gen-block">
+            <span class="seg-lbl">Level</span>
+            <div class="seg wide" role="tablist" aria-label="Level">
+              <button type="button" class="seg-b on" data-level="beginner">Beginner</button>
+              <button type="button" class="seg-b" data-level="intermediate">Intermediate</button>
+              <button type="button" class="seg-b" data-level="advanced">Advanced</button>
+            </div>
+          </div>
+          <div class="gen-block">
+            <span class="seg-lbl">Equipment</span>
+            <div class="seg wide" role="tablist" aria-label="Equipment">
+              <button type="button" class="seg-b on" data-equip="full">Full gym</button>
+              <button type="button" class="seg-b" data-equip="dumbbell">Dumbbells</button>
+              <button type="button" class="seg-b" data-equip="bodyweight">Bodyweight</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rec" class="rec"></div>
+        <div id="week" class="week"></div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap prose">
+        <h2>How the program generator decides</h2>
+        <p class="cap">This generator picks a program by matching your four inputs in order: days per week caps the split, your goal chooses between strength and hypertrophy templates, your level sets the volume and progression style, and your equipment swaps in the right exercises. The result is a real, named program you can start today.</p>
+        <p>Days per week comes first because it caps everything downstream. On three days, a full-body plan trains every muscle each session; on four, an upper/lower split fits neatly; on five or six, push pull legs spreads high volume across more sessions. Your goal then breaks ties: a strength goal leans toward barbell-focused linear programs like <a href="/programs/starting-strength">Starting Strength</a> or <a href="/tools/nsuns-generator">nSuns</a> that let you practise the big lifts often; a muscle goal favours the higher-frequency, higher-accessory split at your day count.</p>
+        <p>Level sets how the program progresses. Beginners get simple linear progression — add weight every session — because they can recover fast and adapt quickly. Intermediates and advanced lifters get double progression or percentage-based waves, because linear gains slow down and volume has to be managed more carefully. Equipment is the final filter: a bodyweight or dumbbell selection swaps barbell lifts for the best available equivalents so the plan is runnable with what you actually have.</p>
+
+        <h2>What makes a program work</h2>
+        <p class="cap">Any well-designed program builds muscle and strength if it delivers enough weekly volume per muscle, trains each muscle often enough, and applies progressive overload consistently over months. The split label matters far less than those three fundamentals.</p>
+        <p>Aim for roughly 10 to 20 hard sets per muscle group per week, spread across at least two sessions where possible, and keep most working sets one to three reps short of failure. Then progress: keep the same exercises, log every set, and beat your previous numbers over time by adding weight or reps. Deload about every 6 to 10 weeks or whenever performance dips for several sessions. Support it all with enough protein — around 1.6 grams per kilogram of bodyweight daily — and 7 to 9 hours of sleep. When you are ready to run your recommended program, load it into <a href="/workout-tracker">the workout tracker</a> and it handles the progression for you.</p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related program <em>tools</em>.</h2>
+          <p class="sec-sub">Go deeper on a specific split, or run the plan on autopilot.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Run your program on autopilot in the workout tracker</b>
+              <p>Load your recommended program and Nishaana pre-fills every set, tracks every lift, and tells you the exact weight to beat each session.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/programs" class="rl-all">Browse all programs <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Program <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Get your program, <em>then run it</em>.</h2>
+          <p>Free in your browser — Nishaana turns your recommended program into a tracked plan, pre-fills every set, and tells you the exact weight to beat each session.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Join the waitlist
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var goal = 'muscle', days = 4, level = 'beginner', equip = 'full';
+      var recEl = document.getElementById('rec');
+      var weekEl = document.getElementById('week');
+      var dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+      function pick() {
+        // Beginners: prefer simple linear/full-body regardless of split label.
+        if (level === 'beginner') {
+          if (goal === 'strength') return { name: 'Starting Strength', split: 'Full body', href: '/programs/starting-strength', prog: 'Linear — add 2.5 kg upper / 5 kg lower every session', freq: '3× / muscle' };
+          if (days <= 3) return { name: '3-day full body', split: 'Full body', href: '/programs/full-body-workout', prog: 'Linear — add weight or reps each session', freq: '3× / muscle' };
+          return { name: '4-day upper/lower', split: 'Upper / lower', href: '/tools/upper-lower-generator', prog: 'Double progression within rep ranges', freq: '2× / muscle' };
+        }
+        // Intermediate / advanced
+        if (goal === 'strength') {
+          if (level === 'advanced') return { name: 'nSuns 531 LP', split: 'Powerlifting (5-day)', href: '/tools/nsuns-generator', prog: 'Training-max %s with a weekly AMRAP-driven bump', freq: '1–2× / muscle' };
+          return { name: '5/3/1', split: 'Powerlifting (4-day)', href: '/tools/531-calculator', prog: 'Training-max %s over a 3-week wave, +2.5–5 kg / cycle', freq: '1× / muscle' };
+        }
+        // muscle / general
+        if (days <= 3) return { name: '3-day full body', split: 'Full body', href: '/programs/full-body-workout', prog: 'Double progression within rep ranges', freq: '3× / muscle' };
+        if (days === 4) return { name: '4-day upper/lower', split: 'Upper / lower', href: '/tools/upper-lower-generator', prog: 'Double progression within rep ranges', freq: '2× / muscle' };
+        return { name: (days === 6 ? '6-day' : '5-day') + ' push pull legs', split: 'Push pull legs', href: '/tools/ppl-generator', prog: 'Double progression within rep ranges', freq: '1–2× / muscle' };
+      }
+
+      function weekFor(split) {
+        if (split === 'Full body') return days <= 3 ? ['Full body', 'Rest', 'Full body', 'Rest', 'Full body', 'Rest', 'Rest'] : ['Full body', 'Rest', 'Full body', 'Rest', 'Full body', 'Rest', 'Rest'];
+        if (split.indexOf('Upper') === 0) return ['Upper', 'Lower', 'Rest', 'Upper', 'Lower', 'Rest', 'Rest'];
+        if (split.indexOf('Push') === 0) return days === 6 ? ['Push', 'Pull', 'Legs', 'Push', 'Pull', 'Legs', 'Rest'] : ['Push', 'Pull', 'Legs', 'Rest', 'Push', 'Pull', 'Rest'];
+        if (split.indexOf('Powerlifting') === 0) return split.indexOf('5-day') > 0 ? ['Bench', 'Squat', 'OHP', 'Rest', 'Deadlift', 'Bench', 'Rest'] : ['Squat', 'Bench', 'Rest', 'Deadlift', 'OHP', 'Rest', 'Rest'];
+        return ['Full body', 'Rest', 'Full body', 'Rest', 'Full body', 'Rest', 'Rest'];
+      }
+
+      var equipNote = {
+        full: 'Full gym — barbell, dumbbells and machines. The program uses barbell compounds as the main lifts.',
+        dumbbell: 'Dumbbell-only — barbell lifts swap to dumbbell presses, rows, goblet squats and Romanian deadlifts. Progress the same way.',
+        bodyweight: 'Bodyweight — press and pull variations, squats, lunges and dips. Add reps or harder progressions to keep overloading.',
+      };
+
+      function render() {
+        var p = pick();
+        recEl.innerHTML =
+          '<div class="rec-card">' +
+            '<span class="rec-k">Recommended · ' + (goal === 'muscle' ? 'muscle' : goal === 'strength' ? 'strength' : 'general') + ' · ' + days + ' days · ' + level + '</span>' +
+            '<b class="rec-name">' + p.name + '</b>' +
+            '<div class="rec-facts">' +
+              '<div><span>Split</span><b>' + p.split + '</b></div>' +
+              '<div><span>Frequency</span><b>' + p.freq + '</b></div>' +
+              '<div><span>Progression</span><b>' + p.prog + '</b></div>' +
+            '</div>' +
+            '<p class="rec-equip">' + equipNote[equip] + '</p>' +
+            '<a href="' + p.href + '" class="rec-go">Open the full program →</a>' +
+          '</div>';
+
+        var wk = weekFor(p.split);
+        weekEl.innerHTML = '<div class="week-k">Your sample week</div><div class="week-strip">' + wk.map(function (d, i) {
+          return '<div class="wk ' + (d === 'Rest' ? 'wk-rest' : '') + '"><span class="wk-d">' + dow[i] + '</span><b>' + d + '</b></div>';
+        }).join('') + '</div>';
+      }
+
+      ['goal', 'days', 'level', 'equip'].forEach(function (attr) {
+        document.querySelectorAll('[data-' + attr + ']').forEach(function (b) {
+          b.addEventListener('click', function () {
+            document.querySelectorAll('[data-' + attr + ']').forEach(function (x) { x.classList.remove('on'); });
+            b.classList.add('on');
+            var v = b.getAttribute('data-' + attr);
+            if (attr === 'goal') goal = v; else if (attr === 'days') days = parseInt(v, 10); else if (attr === 'level') level = v; else equip = v;
+            render();
+          });
+        });
+      });
+      render();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.9rem); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .rm-hero h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.24rem); line-height: 1.6; max-width: 66ch; }
+
+  .gen { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; box-shadow: var(--shadow); display: grid; grid-template-columns: repeat(2, auto); gap: 22px 40px; justify-content: start; }
+  .gen-block { display: flex; flex-direction: column; gap: 9px; }
+  .seg-lbl { font: 600 .74rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .seg { display: inline-flex; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 3px; gap: 3px; flex-wrap: wrap; }
+  .seg-b { border: none; background: transparent; color: var(--sub); font: 600 .88rem var(--fb); padding: 9px 15px; border-radius: calc(var(--r3) - 3px); cursor: pointer; transition: background .2s, color .2s; min-height: 40px; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+
+  .rec { margin-top: 24px; }
+  .rec-card { background: var(--wash); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r2); padding: 28px 30px; }
+  .rec-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .rec-name { display: block; font: 700 clamp(1.7rem, 3.2vw, 2.4rem) var(--fd); color: var(--txt); letter-spacing: -.025em; margin: 8px 0 18px; }
+  .rec-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .rec-facts div { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .rec-facts span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 5px; }
+  .rec-facts b { font: 600 .94rem var(--fd); color: var(--txt); line-height: 1.35; }
+  .rec-equip { color: var(--sub); font-size: .96rem; line-height: 1.55; margin: 16px 0 0; max-width: 64ch; }
+  .rec-go { display: inline-flex; margin-top: 16px; font: 700 .95rem var(--fd); color: var(--accent); }
+
+  .week { margin-top: 20px; }
+  .week-k { font: 600 .72rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; }
+  .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .wk { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 10px; text-align: center; }
+  .wk-d { display: block; font: 600 .66rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  .wk b { display: block; font: 700 .92rem var(--fd); color: var(--accent); margin-top: 5px; }
+  .wk-rest { background: var(--bg2); }
+  .wk-rest b { color: var(--faint); }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .prose { max-width: 74ch; }
+  .prose h2 { font: 700 clamp(1.4rem, 2.2vw, 1.85rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p { color: var(--sub); font-size: 1.04rem; line-height: 1.68; margin-bottom: 14px; }
+  .prose p.cap { color: var(--txt); font-weight: 500; border-left: 3px solid var(--accent); padding-left: 16px; margin: 4px 0 18px; }
+  .prose a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .prose strong { color: var(--txt); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 68ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 52ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .gen { grid-template-columns: 1fr; }
+    .rec-facts { grid-template-columns: 1fr; }
+    .week-strip { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>

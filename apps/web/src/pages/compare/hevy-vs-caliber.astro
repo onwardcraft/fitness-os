@@ -1,0 +1,406 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const datePublished = '2026-07-02';
+const dateModified = '2026-07-02';
+const author = { name: 'Nishaana Editorial Team', url: '/about' };
+const reviewer = { name: 'Marcus Webb', credentials: 'CSCS, strength coach (12 yrs)' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedLabel = fmtDate(dateModified);
+
+const title = 'Hevy vs Caliber (2026): honest comparison | Nishaana';
+const description =
+  'Hevy vs Caliber compared on primary-source facts: pricing, free tier, human coaching, logging and platforms — plus a web-first alternative.';
+
+const breadcrumb = [['Home', '/'], ['Compare', '/compare'], ['Hevy vs Caliber', '/compare/hevy-vs-caliber']];
+
+// Verified facts: Hevy from hevy.com/pricing + Hevy Help Centre; Caliber from caliberstrong.com + its App Store / Google Play listings (Caliber pricing WebSearched July 2026).
+const rows = [
+  ['Free tier', 'Free with limits (4 routines · 7 custom · 3-mo stats)', 'Free self-guided (600+ exercises · unlimited logging)'],
+  ['Paid price', '$2.99 / mo · $23.99 / yr · $74.99 lifetime', '~$19 / mo group · 1:1 coaching from ~$200 / mo'],
+  ['Core approach', 'Self-serve fast logger', 'App + optional human coaching'],
+  ['Full logging in a browser', 'Plan/analyze on web; log on phone', false],
+  ['iOS app', true, true],
+  ['Android app', true, true],
+  ['Apple Watch app', true, false],
+  ['1:1 human coaching', false, 'Premium tier (certified trainers)'],
+  ['Social feed & community', '14M+ athletes', 'Train with friends'],
+  ['Auto-progression / programming', 'Hevy Trainer (Pro)', 'Coach-built or self-guided'],
+  ['Export your own data (CSV)', true, 'Limited'],
+  ['App Store rating', '≈4.9', 'Well-rated'],
+];
+
+const refs = [
+  { id: 1, title: 'Hevy — Pricing (Pro $2.99/mo, $23.99/yr, $74.99 lifetime)', url: 'https://hevy.com/pricing', source: 'hevy.com' },
+  { id: 2, title: 'Hevy Pro Subscription: free-tier limits (4 routines / 7 custom exercises / 3-month stats)', url: 'https://help.hevyapp.com/hc/en-us/articles/35119778922263-Hevy-Pro-Subscription-How-to-get-Pro-and-What-Does-It-Include', source: 'Hevy Help Centre' },
+  { id: 3, title: 'Hevy — the #1 workout tracker: 14M+ athletes, platforms, feed', url: 'https://www.hevyapp.com/', source: 'hevyapp.com' },
+  { id: 4, title: 'Caliber — Strength Training (App Store: free tier, coaching)', url: 'https://apps.apple.com/us/app/caliber-strength-training/id1482405410', source: 'Apple App Store' },
+  { id: 5, title: 'Caliber — strength training & coaching (free self-guided, Pro, Premium 1:1)', url: 'https://www.caliberstrong.com/', source: 'caliberstrong.com' },
+  { id: 6, title: 'Caliber Strength Training — Apps on Google Play (platforms, ratings)', url: 'https://play.google.com/store/apps/details?id=com.caliberfitness.app', source: 'Google Play' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+const faqs = [
+  { q: 'Is Hevy or Caliber better?', a: 'It depends on what you want. Hevy is better if you want the fastest self-serve logger, the biggest social feed in lifting and the cheapest price with a $74.99 lifetime unlock. Caliber is better if you want real accountability — its standout is 1:1 human coaching from certified trainers — or a solid free self-guided tier with a built-in strength score.' },
+  { q: 'How much do Hevy and Caliber cost?', a: 'Hevy is free with limits, and Hevy Pro is $2.99 per month, $23.99 per year, or $74.99 lifetime. Caliber has a free self-guided tier; its Pro group coaching is about $19 per month and Plus is roughly $72 per year. Caliber\'s standout premium 1:1 human coaching starts around $200 per month and varies because each plan is customized (verified July 2026).' },
+  { q: 'Does Caliber have a free version?', a: 'Yes. Caliber offers a genuinely useful free self-guided tier: you can create and track unlimited workouts from a library of 600+ exercises, train solo or with friends, and follow your strength score over time — all without paying. Human coaching is the paid layer on top; the core logging app is free.' },
+  { q: 'Does Caliber offer human coaching?', a: 'Yes — and it is Caliber\'s genuine edge. Its Premium tier matches you with a certified personal trainer who builds a custom training and nutrition plan, chats and shares video in-app, and reviews your progress weekly. That real 1:1 accountability is something a pure self-serve logger like Hevy does not offer at all.' },
+  { q: 'Which is better for logging your own training?', a: 'Hevy. It is a best-in-class self-serve logger — fast set entry, previous-weight recall, rest timers, a 14M+ social feed and a $74.99 lifetime price. Caliber can track your own workouts too, but if you just want to log your training yourself without a coach, Hevy is the cleaner, cheaper, faster pick.' },
+  { q: 'Is there a workout app that runs in a browser instead?', a: 'Yes. Both Hevy and Caliber are phone-first, so live logging happens on the app. Nishaana runs the full workout tracker in any browser on desktop or phone with no app-store download, adds free 1RM, TDEE and macro calculators and free auto-progression, and imports your Hevy or Strong history in about a minute.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Hevy vs Caliber: Honest 2026 Comparison',
+    description, datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/compare/hevy-vs-caliber`,
+    citation: refs.map((r) => r.title),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const toc = [
+  ['glance', 'At a glance'],
+  ['table', 'Full comparison table'],
+  ['pricing', 'Pricing compared'],
+  ['coaching', 'Coaching & programming'],
+  ['community', 'Community & platforms'],
+  ['platforms', 'Platforms'],
+  ['choose-hevy', 'When to pick Hevy'],
+  ['choose-caliber', 'When to pick Caliber'],
+  ['nishaana', 'The web-first alternative'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap hero-wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
+
+        <header class="cmp-head">
+          <div class="sec-kick">Compare · Workout trackers</div>
+          <h1>Hevy vs <em>Caliber</em>.</h1>
+          <p class="answer">These two solve different problems. <strong>Hevy</strong> wins if you want the fastest self-serve logger, the biggest social feed in lifting, and the cheapest price with a $74.99 lifetime unlock. <strong>Caliber</strong> wins if you want real 1:1 human coaching from a certified trainer — its genuine edge — or a decent free self-guided tier with a built-in strength score.</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Independent comparison</span>
+              <span class="cred-date">Last updated {updatedLabel}</span>
+            </div>
+            <div class="cred-row rev">
+              <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fact-checked</span>
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <p>Every figure below is <strong>verified from each app's own site and its App Store listing</strong> — cited in the <a href="#references">References</a>. This is a neutral head-to-head; we build Nishaana (a web-first tracker) and mention it honestly at the end, but the Hevy-vs-Caliber verdict is on the merits.</p>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap cmp">
+      <div class="cmp-grid">
+        <div class="cmp-main">
+          <h2 id="glance">Hevy vs Caliber at a glance</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick Hevy for a fast, cheap self-serve <a href="/workout-tracker">logger</a> with a huge social feed and a $74.99 lifetime price; pick Caliber if you want 1:1 human coaching from a certified trainer (premium) or its free self-guided tier with a built-in strength score.</p>
+          <p>Hevy and Caliber both live on your phone, but they answer different questions. Hevy is built to let you log your own training as fast and cheaply as possible, with a 14M+ social feed and built-in adaptive programming on top.{refLink(3)} Caliber is really two products in one: a free self-guided app for logging your own workouts, and — its standout — a premium human-coaching service that pairs you with a certified personal trainer.{refLink(5)}</p>
+          <p>Neither is a wrong answer. The right pick comes down to whether you want to train yourself with the best self-serve logger (Hevy) or want a real coach in your corner and will pay for it (Caliber).</p>
+
+          <h2 id="table">Hevy vs Caliber: full comparison table</h2>
+          <p>Hevy values are verified from hevy.com and the Hevy Help Centre; Caliber values from caliberstrong.com and its app-store listings, as of {updatedLabel} (see <a href="#references">References</a>).</p>
+          <div class="cmp-table" role="table" aria-label="Hevy versus Caliber feature comparison">
+            <div class="cmp-row cmp-hd" role="row">
+              <span role="columnheader">Feature</span>
+              <span role="columnheader" class="cmp-us">Hevy</span>
+              <span role="columnheader">Caliber</span>
+            </div>
+            {rows.map(([label, a, b]) => (
+              <div class="cmp-row" role="row">
+                <span class="cmp-feat" role="cell">{label}</span>
+                <span class="cmp-v cmp-usv" role="cell">{a === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : a === false ? <i class="mk no">—</i> : <em>{a}</em>}</span>
+                <span class="cmp-v" role="cell">{b === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : b === false ? <i class="mk no">—</i> : <em>{b}</em>}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">Details reflect publicly available information verified July 2026 and can change — always check <a href="https://hevy.com/pricing" target="_blank" rel="nofollow noopener">hevy.com/pricing</a> and <a href="https://www.caliberstrong.com/" target="_blank" rel="nofollow noopener">caliberstrong.com</a> for current numbers. Hevy and Caliber are trademarks of their respective owners.</p>
+
+          <h2 id="pricing">Pricing compared: Hevy vs Caliber</h2>
+          <p class="capsule"><strong>Answer:</strong> Hevy is cheap and simple — $2.99/month, $23.99/year, or $74.99 lifetime. Caliber has a free self-guided tier, group coaching around $19/month and Plus around $72/year, but its standout 1:1 human coaching starts around $200/month. They are priced for different jobs: Hevy for logging yourself, Caliber for real coaching.</p>
+          <p>If price is the deciding factor and you just want to log your own training, Hevy wins outright: it's one of the cheapest serious trackers, and the $74.99 lifetime unlock pays for itself in about three years and then never charges again.{refLink(1)} Caliber's own logging app is free — a genuinely useful self-guided tier with 600+ exercises and unlimited logging.{refLink(4)} But its real value is human coaching, and that's a premium product: 1:1 coaching with a certified trainer starts around $200/month.{refLink(5)} You're not paying for software there — you're paying for a person.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Plan</th><th>Hevy</th><th>Caliber</th></tr></thead>
+              <tbody>
+                <tr><td><b>Free</b></td><td>4 routines · 7 custom · 3-mo stats</td><td>Self-guided · 600+ exercises</td></tr>
+                <tr><td><b>Monthly</b></td><td>$2.99 / mo</td><td>~$19 / mo (group)</td></tr>
+                <tr><td><b>Annual</b></td><td>$23.99 / yr</td><td>~$72 / yr (Plus)</td></tr>
+                <tr><td><b>Human coaching</b></td><td>—</td><td>from ~$200 / mo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="cmp-note">Caliber's premium 1:1 coaching is customized to each client, so prices vary — treat the ~$200/month figure as a starting point, not a fixed rate.</p>
+
+          <h2 id="coaching">Coaching &amp; programming</h2>
+          <p class="capsule"><strong>Answer:</strong> Caliber wins where it counts — real 1:1 human coaching. Its Premium tier matches you with a certified trainer who builds custom training and nutrition, chats and shares video in-app, and reviews you weekly. Hevy has no human coaching; instead it offers Hevy Trainer, a Pro feature that auto-progresses your working weight.</p>
+          <p>This is the clearest split between the two. Caliber's standout is accountability from an actual person: a certified personal trainer designs your <a href="/programs">program</a> and nutrition, keeps you honest over chat and video, and adjusts weekly based on your results.{refLink(5)} That's something no self-serve app can replicate. Hevy takes the software route to <a href="/glossary/progressive-overload">progressive overload</a> — Hevy Trainer (a Pro feature) automatically raises your working weight as you get stronger.{refLink(3)} If you want a human in your corner, Caliber; if you want smart software that programs itself, Hevy.</p>
+
+          <h2 id="community">Community &amp; platforms</h2>
+          <p class="capsule"><strong>Answer:</strong> Hevy has the bigger community — a 14M+ athlete social feed you can follow, like and pull routines from. Caliber leans on smaller-group accountability, letting you train with friends and, on the paid tier, with a real coach. On platforms, both are phone-first: Hevy adds an Apple Watch app, Caliber does not.</p>
+          <p>Hevy treats lifting as social: following friends, liking workouts and saving routines from a 14M+ feed is a real motivator, and it's the biggest such community in mainstream lifting.{refLink(3)} Caliber's community is more intimate — you can train alongside friends, and its whole model is built around the close accountability of a coach or training partner rather than a broad feed.{refLink(5)} On platforms, Hevy ships <a href="/ios-app">iOS</a>, <a href="/android-app">Android</a> and an <a href="/apple-watch-app">Apple Watch</a> app plus a web presence at hevy.com for routines and analytics; Caliber is iOS and Android, phone-first, with no watch app.{refLink(6)}</p>
+
+          <h2 id="platforms">Platforms</h2>
+          <p>Both are phone-first for live logging. Hevy covers iOS, Android and Apple Watch, and it has a web presence at hevy.com for building routines and reviewing analytics — though the actual session is still logged on the phone or watch.{refLink(3)} Caliber runs on iOS and Android and is designed to be used from the phone, with no Apple Watch or web-logging option today.{refLink(4)} Neither offers full live workout logging in a browser — that's the one gap the web-first option below fills.</p>
+
+          <h2 id="choose-hevy">When to pick Hevy</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick Hevy if you want the best self-serve logger, the biggest social community, and the cheapest price with a $74.99 lifetime unlock — and you're happy to train yourself.</p>
+          <ul class="ex-list">
+            <li><strong>You log your own training</strong> — Hevy is a best-in-class self-serve logger.{refLink(3)}</li>
+            <li><strong>Price matters</strong> — $23.99/year or $74.99 lifetime is hard to beat.</li>
+            <li><strong>Community motivates you</strong> — Hevy's 14M+ feed is the biggest in lifting.</li>
+            <li><strong>You want software programming</strong> — Hevy Trainer auto-progresses your weight.</li>
+          </ul>
+
+          <h2 id="choose-caliber">When to pick Caliber</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick Caliber if you want real 1:1 human coaching from a certified trainer — its genuine edge — and will pay for it, or if you want a free self-guided tier with a built-in strength score.</p>
+          <ul class="ex-list">
+            <li><strong>You want a real coach</strong> — Caliber's certified 1:1 coaching is its standout.{refLink(5)}</li>
+            <li><strong>Accountability keeps you consistent</strong> — weekly reviews, chat and video with a person.</li>
+            <li><strong>You want a solid free app</strong> — self-guided logging with 600+ exercises.</li>
+            <li><strong>You track strength progress</strong> — a built-in strength score follows your numbers.</li>
+          </ul>
+
+          <h2 id="nishaana">The web-first alternative: Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Both Hevy and Caliber are phone-first for live logging. Nishaana runs the full workout tracker in any browser on desktop or phone with no app-store download, adds free 1RM, TDEE and macro calculators plus free auto-progression and a daily 0–100 score, and imports your Hevy or Strong history in about a minute. It's a genuine third option if the phone-only model is what's holding you back.</p>
+          <p>If neither phone-first model fits — maybe you plan programming on a laptop, use a shared gym computer, or just don't want another app on your phone — <a href="/web-app">Nishaana</a> is worth a look. The whole tracker lives in the browser: warm-ups, working sets, rest timers and notes all happen in a tab, on desktop or phone, from one account. It ships free <a href="/tools/1rm-calculator">1RM</a>, TDEE and macro calculators, gives basic <a href="/glossary/progressive-overload">auto-progression</a> free, and adds a daily 0–100 training score for consistency.</p>
+          <p>We're honest about the trade-offs: Caliber's real 1:1 human coaching and Hevy's social feed and $74.99 lifetime price are all genuine strengths. Nishaana is newer with a smaller community, its Apple Watch and Wear OS support is still on the roadmap, and it does not offer 1:1 human coaching today. But if browser access is the deciding factor, it's a fair third choice — and moving over is easy.</p>
+          <div class="mig-box">
+            <div>
+              <div class="sec-kick">Coming from Hevy or Caliber?</div>
+              <h2 class="sec">Bring your history in about a <em>minute</em>.</h2>
+              <p class="sec-sub">Export your CSV and drop it into Nishaana — your exercises, workouts and PRs come straight across, nothing lost.</p>
+            </div>
+            <a href="/import" class="btn ink lg round magnetic">Import your data<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <p class="ref-intro">Hevy and Caliber facts on this page were verified from the following primary sources in July 2026.</p>
+          <ol class="refs">{refs.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="cmp-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">The fast verdict</div>
+            <p class="lg-line"><b>Hevy</b> — fast self-serve logger; 14M+ feed; $74.99 lifetime.</p>
+            <p class="lg-line"><b>Caliber</b> — real 1:1 human coaching; free self-guided tier.</p>
+            <a href={APP} class="btn ink round magnetic lg-btn">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Web-first · logs in the browser · free.</span>
+          </div>
+          <div class="side-links">
+            <a href="/compare/nishaana-vs-hevy">Nishaana vs Hevy →</a>
+            <a href="/compare/best-workout-tracker-apps">Best workout tracker apps →</a>
+            <a href="/compare/best-fitness-apps">Best fitness apps →</a>
+            <a href="/features">Nishaana features →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="cmp-faq" id="faq">
+        <h2 class="sec">Hevy vs Caliber <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="cmp-more">
+        <div class="sec-head"><div class="sec-kick">Keep comparing</div><h2 class="sec">More <em>matchups</em>.</h2></div>
+        <div class="bento">
+          <a href="/compare/nishaana-vs-hevy" class="tile col2 reveal"><h3>Nishaana vs Hevy</h3><p>The web-first tracker against Hevy, head to head.</p></a>
+          <a href="/compare/best-workout-tracker-apps" class="tile col2 reveal"><h3>Best workout tracker apps</h3><p>The top trackers ranked, honestly.</p></a>
+          <a href="/compare" class="tile col2 reveal"><h3>All comparisons</h3><p>See every Nishaana head-to-head.</p></a>
+        </div>
+      </section>
+
+      <section class="cmp-cta">
+        <div class="cta-box">
+          <h2>Try the web-first <em>tracker</em>.</h2>
+          <p>No download. Log your first workout in the browser in under a minute — free, and your Hevy or Strong history imports in about a minute.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  .hero-wrap { padding-top: 104px; padding-bottom: 52px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .cmp { max-width: var(--maxw); }
+
+  .cmp-head { padding: 30px 0 0; max-width: 880px; }
+  .cmp-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 20px; }
+  .cmp-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 72ch; }
+  .answer strong { color: var(--txt); }
+
+  .cred { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+
+  .trust { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); }
+  .trust svg { width: 22px; height: 22px; color: var(--accent); flex: none; margin-top: 2px; }
+  .trust p { color: var(--sub); font: 400 .95rem/1.6 var(--fb); margin: 0; }
+  .trust strong { color: var(--txt); } .trust a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 44px; align-items: start; }
+  .cmp-main h2 { font: 700 clamp(1.5rem, 2.6vw, 2.05rem) var(--fd); letter-spacing: -.02em; margin: 48px 0 14px; scroll-margin-top: 92px; }
+  .cmp-main h3 { font: 700 1.1rem var(--fd); margin: 26px 0 8px; color: var(--txt); }
+  .cmp-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 12px; }
+  .cmp-main strong { color: var(--txt); }
+  .capsule { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 var(--r3) var(--r3) 0; padding: 14px 18px; color: var(--txt) !important; font-size: 1.02rem !important; line-height: 1.6 !important; }
+  .capsule strong { color: var(--accent); }
+
+  .cmp-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 8px; }
+  .cmp-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1.4fr); align-items: center; }
+  .cmp-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .cmp-hd span { font: 700 .78rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .cmp-hd .cmp-us { color: var(--accent); }
+  .cmp-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .cmp-v { text-align: center; font: 600 .88rem var(--fnum); color: var(--sub); }
+  .cmp-v em { font-style: normal; }
+  .cmp-usv { background: rgba(255, 122, 61, .05); color: var(--txt); }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .cmp-note { color: var(--faint) !important; font: 400 .85rem/1.5 var(--fb) !important; margin-top: 12px !important; }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 8px 0 4px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .mig-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 40px; margin: 20px 0 8px; }
+  .mig-box .sec-kick { margin-bottom: 14px; } .mig-box h2 { margin: 0 0 12px; } .mig-box .sec-sub { margin: 0; color: var(--sub); }
+
+  .ref-intro { font-size: .96rem !important; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; scroll-margin-top: 96px; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .cmp-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .lg-line { font: 400 .9rem/1.5 var(--fb); color: var(--sub); margin: 0 0 10px; }
+  .lg-line b { color: var(--txt); font-weight: 700; }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 8px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .cmp-faq { padding: 56px 0 8px; max-width: 820px; }
+  .cmp-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .cmp-faq .sec em { font-style: italic; color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .cmp-more { padding: 48px 0 0; }
+  .cmp-more .tile { display: flex; flex-direction: column; } .cmp-more .tile p { flex: 1; }
+  .cmp-more .sec em { font-style: italic; color: var(--accent); }
+
+  .cmp-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .cmp-side { position: static; }
+    .toc { display: none; }
+  }
+  @media (max-width: 760px) {
+    .cmp-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr); }
+    .cmp-row > span { padding: 12px 12px; font-size: .88rem; }
+    .mig-box { padding: 30px; }
+  }
+</style>

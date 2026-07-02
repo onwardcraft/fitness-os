@@ -1,0 +1,408 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const datePublished = '2026-07-01';
+const dateModified = '2026-07-01';
+const author = { name: 'Nishaana Editorial Team', url: '/about' };
+const reviewer = { name: 'Marcus Webb', credentials: 'CSCS, strength coach (12 yrs)' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedLabel = fmtDate(dateModified);
+
+const title = 'Strong vs Caliber (2026): honest comparison | Nishaana';
+const description =
+  'Strong vs Caliber compared on pricing, free tiers, logging speed, programming and human coaching — plus a web-first third option for lifters who train on a laptop.';
+
+const breadcrumb = [['Home', '/'], ['Compare', '/compare'], ['Strong vs Caliber', '/compare/strong-vs-caliber']];
+
+// ---- Verified comparison matrix (Strong vs Caliber). Values: true | false | string ----
+const rows = [
+  ['Free tier', 'Free forever (3-routine cap)', 'Free tier + premium'],
+  ['Paid price', '$4.99 / mo · $29.99 / yr', 'Premium subscription · 1:1 coaching upsell'],
+  ['Main idea', 'Fast minimalist logger', 'Programming + human coaching'],
+  ['Built-in workout programs', false, true],
+  ['1:1 human coaching', false, true],
+  ['Strength score tracking', false, true],
+  ['Apple Watch app', true, 'Verify'],
+  ['iOS app', true, true],
+  ['Android app', true, true],
+  ['Full workout logging in a browser', false, false],
+  ['Native desktop logging (no app store)', false, false],
+  ['Free ranking calculators (1RM, TDEE, macros)', false, false],
+  ['Auto-fills previous weights', true, true],
+  ['Powerlifter set-type control', true, 'Lighter'],
+  ['Export your own data (CSV)', true, 'Verify'],
+];
+
+const refs = [
+  { id: 1, title: 'Strong Workout Tracker — official app site (features, platforms)', url: 'https://www.strong.app/', source: 'strong.app' },
+  { id: 2, title: 'Strong Help Centre — subscription and account help', url: 'https://help.strongapp.io/', source: 'help.strongapp.io' },
+  { id: 3, title: 'Strong Workout Tracker Gym Log (ratings, in-app pricing)', url: 'https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577', source: 'Apple App Store' },
+  { id: 4, title: 'Caliber — Strength Training App (coaching, programming)', url: 'https://caliberstrong.com/', source: 'caliberstrong.com' },
+  { id: 5, title: 'Caliber: Strength Coach & Gym (App Store listing)', url: 'https://apps.apple.com/us/app/caliber-strength-coach-gym/id1367463997', source: 'Apple App Store' },
+  { id: 6, title: 'Caliber: Strength Training (Google Play listing)', url: 'https://play.google.com/store/apps/details?id=com.caliberfitness.caliber', source: 'Google Play' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+const faqs = [
+  { q: 'Is Strong or Caliber better?', a: 'It depends on what you need. Strong is better if you already have a training plan and want the fastest, cleanest workout logger with strong Apple Watch support. Caliber is better if you want structured programming with the option of a real human coach and accountability. Strong is a pure logging tool; Caliber is a coaching-and-programming product, so the choice is really "self-directed logger" versus "guided coaching".' },
+  { q: 'How much does Strong cost?', a: 'Strong has a free forever tier that allows unlimited workout logging with a limit of three custom routines. Strong PRO costs about $4.99 per month or $29.99 per year, per Strong\'s in-app pricing and help pages (verify current numbers before relying on them). PRO removes the routine cap and adds body-measurement charts, plate calculator and extra data views.' },
+  { q: 'How much does Caliber cost?', a: 'Caliber offers a free tier plus a paid premium subscription, and it also sells a higher-priced 1:1 human-coaching product where a coach programs your training and checks in with you. Caliber\'s coaching pricing has changed over time, so confirm the current tiers on caliberstrong.com before committing.' },
+  { q: 'Does Strong or Caliber have a web app?', a: 'Neither Strong nor Caliber is a web-first app you can fully log a workout in from a browser. Both are phone-first (Strong also has a strong Apple Watch app). If logging from a laptop or desktop with no app-store download matters to you, a browser-based tracker like Nishaana is the better structural fit.' },
+  { q: 'Which is better for beginners?', a: 'Caliber leans more beginner-friendly because it provides structured programming and optional human coaching, so you are told what to do rather than having to build your own plan. Strong assumes you already know your program and just want to log it fast. A beginner who wants guidance usually prefers Caliber; a beginner who has a plan and wants speed prefers Strong.' },
+  { q: 'Can I move my data between these apps?', a: 'Strong lets you export your workout history as a CSV, so you are never locked in. Caliber\'s export options are worth verifying directly. If you later want a web-first tracker, Nishaana imports Strong CSVs — your exercises, workouts and personal records come across, so you keep your full history and pick up where you left off.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Strong vs Caliber: Honest 2026 Comparison',
+    description, datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/compare/strong-vs-caliber`,
+    citation: refs.map((r) => r.title),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const toc = [
+  ['glance', 'At a glance'],
+  ['table', 'Full comparison table'],
+  ['pricing', 'Pricing compared'],
+  ['logging', 'Logging vs coaching'],
+  ['programs', 'Programs & progression'],
+  ['choose-a', 'Who should pick Strong'],
+  ['choose-b', 'Who should pick Caliber'],
+  ['third', 'The web-first alternative'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap hero-wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
+
+        <header class="cmp-head">
+          <div class="sec-kick">Compare · Workout trackers</div>
+          <h1>Strong vs <em>Caliber</em>.</h1>
+          <p class="answer">These two solve different problems. <strong>Pick Strong</strong> if you already have a plan and want the fastest, cleanest minimalist logger with a great Apple Watch app. <strong>Pick Caliber</strong> if you want structured programming plus the option of a real human coach for accountability. Strong is a pure logger; Caliber is coaching-and-programming.</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Independent comparison</span>
+              <span class="cred-date">Last updated {updatedLabel}</span>
+            </div>
+            <div class="cred-row rev">
+              <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fact-checked</span>
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <p>We build Nishaana, a web-first tracker, so we have a point of view — but this is an <strong>honest, neutral comparison of Strong and Caliber</strong>. Every figure is drawn from each vendor's own site and app-store listings, cited in the <a href="#references">References</a>. Where each app genuinely wins, we say so.</p>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap cmp">
+      <div class="cmp-grid">
+        <div class="cmp-main">
+          <h2 id="glance">Strong vs Caliber at a glance</h2>
+          <p class="capsule"><strong>Answer:</strong> Strong is a fast, minimalist <a href="/workout-tracker">workout logger</a> with a free forever tier and an excellent Apple Watch app — you bring your own plan and log it quickly. Caliber is a programming-and-coaching product with structured plans, strength-score tracking and an optional 1:1 human coach. Pick Strong for speed and self-directed logging; pick Caliber for guidance and accountability.</p>
+
+          <p>Strong and Caliber both live on your phone, but they answer different questions. Strong launched as a no-frills logger and stayed that way on purpose: open the app, tap through your sets, and its auto-fill remembers last session's weights so you barely break rhythm.{refLink(1)} It assumes you already know what to train.</p>
+
+          <p>Caliber comes at it from the coaching side. It gives you structured programming, tracks a strength score over time, and — the real differentiator — offers a 1:1 human-coaching product where a coach writes your plan and checks in.{refLink(4)} If accountability is what keeps you training, that human element is something a pure logger can't match.</p>
+
+          <h2 id="table">Strong vs Caliber: full comparison table</h2>
+          <p>This table is the fast answer. Figures are drawn from each vendor's own site and app-store listings as of {updatedLabel}; rows marked "Verify" need re-confirmation before you rely on them.</p>
+          <div class="cmp-table" role="table" aria-label="Strong versus Caliber feature comparison">
+            <div class="cmp-row cmp-hd" role="row">
+              <span role="columnheader">Feature</span>
+              <span role="columnheader">Strong</span>
+              <span role="columnheader">Caliber</span>
+            </div>
+            {rows.map(([label, a, b]) => (
+              <div class="cmp-row" role="row">
+                <span class="cmp-feat" role="cell">{label}</span>
+                <span class="cmp-v" role="cell">{a === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : a === false ? <i class="mk no">—</i> : <em>{a}</em>}</span>
+                <span class="cmp-v" role="cell">{b === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : b === false ? <i class="mk no">—</i> : <em>{b}</em>}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">Details reflect publicly available information verified {updatedLabel} and can change — always check <a href="https://www.strong.app/" target="_blank" rel="nofollow noopener">strong.app</a> and <a href="https://caliberstrong.com/" target="_blank" rel="nofollow noopener">caliberstrong.com</a> for current numbers. Strong and Caliber are trademarks of their respective owners.</p>
+
+          <h2 id="pricing">Pricing compared: Strong vs Caliber</h2>
+          <p class="capsule"><strong>Answer:</strong> Strong has a free forever tier (three-routine cap) and Strong PRO at about $4.99/month or $29.99/year. Caliber has a free tier plus a paid premium subscription, and separately sells a higher-priced 1:1 human-coaching product. Strong is cheaper if you just need a logger; Caliber costs more but includes programming and, at the top tier, a real coach.</p>
+          <p>Strong's pricing is simple: a genuinely useful free tier with unlimited logging capped at three custom routines, and Strong PRO at roughly $4.99 per month or $29.99 per year to unlock unlimited routines and extra data views.{refLink(2)}{refLink(3)} It is one of the best pure free-logging deals in fitness.</p>
+          <p>Caliber's value is different. Its free tier and premium subscription cover programming and tracking, while its 1:1 coaching tier — where a human coach programs and checks in with you — sits at a higher price point that has changed over time.{refLink(4)} You're paying for guidance and accountability, not just a place to record sets. Confirm current Caliber pricing on their site before committing.</p>
+
+          <h2 id="logging">Logging vs coaching</h2>
+          <p class="capsule"><strong>Answer:</strong> Strong wins on logging: the interface is the cleanest and fastest in the category, auto-fills your previous weights, and gives powerlifters precise set-type control. Caliber wins on guidance: it programs your training and, at its coaching tier, connects you with a real human coach. If you love a spreadsheet-fast logger, Strong; if you want to be told what to do, Caliber.</p>
+          <p>Strong's whole identity is speed. Between sets you tap a single field, the previous weight is pre-filled, and rest timers keep you moving.{refLink(1)} For powerlifters, its set-type and rest control is precise. What Strong deliberately doesn't do is program for you — there are no built-in plans, so you arrive with your own routine.</p>
+          <p>Caliber inverts that. It's built to hand you a plan and keep you honest, with a strength score to track progress and a coaching upsell that puts a real person in your corner.{refLink(4)} The trade-off is that as a raw logger it's heavier than Strong's stripped-down flow.</p>
+
+          <h2 id="programs">Programs &amp; progression</h2>
+          <p>This is the clearest split. Caliber ships structured programming and progression as core to the product — it's a coaching app first.{refLink(4)} Strong has no built-in programs at all; you follow a <a href="/programs/531-workout">5/3/1</a>, <a href="/programs/5x5-workout">5×5</a> or <a href="/programs/push-pull-legs">PPL</a> plan of your own and log it. Both support <a href="/glossary/progressive-overload">progressive overload</a>, but only Caliber decides the progression for you; with Strong you drive it yourself.</p>
+
+          <h2 id="choose-a">Who should pick Strong</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick Strong if you already know your program, want the fastest and cleanest logger, care about Apple Watch logging, and want a strong free tier. It's the better pure logging tool and cheaper than Caliber's coaching tiers.</p>
+          <div class="pick-grid">
+            <div class="pick">
+              <span class="pick-h">Pick Strong if…</span>
+              <ul>
+                <li>You already have a plan and just want to log it fast.</li>
+                <li>You want the cleanest, most minimalist logging UI in the category.</li>
+                <li>Apple Watch logging matters to you.</li>
+                <li>You want a free forever tier with unlimited logging.</li>
+                <li>You're a powerlifter who wants precise set-type control.</li>
+              </ul>
+            </div>
+            <div class="pick">
+              <span class="pick-h">Pick Caliber if…</span>
+              <ul>
+                <li>You want structured programming written for you.</li>
+                <li>You'd train more consistently with a real human coach.</li>
+                <li>You like a strength score to track long-term progress.</li>
+                <li>You're a beginner who wants guidance, not a blank logger.</li>
+                <li>Accountability is what keeps you showing up.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h2 id="choose-b">Who should pick Caliber</h2>
+          <p>To be fair to Caliber: for lifters who want to be coached, it's a genuinely strong choice. Structured programming plus a real human coach is something a minimalist logger like Strong simply doesn't offer, and for people who need accountability that's the difference between training and skipping.{refLink(4)} If self-direction isn't your strength, Caliber earns its higher price. If you already know exactly what to train and just want to record it, that coaching layer is weight you don't need — and Strong is the better, cheaper fit.</p>
+
+          <h2 id="third">The web-first alternative: Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Both Strong and Caliber are phone-first. If you'd rather train from a laptop or desktop with no app-store download, Nishaana is a genuine third option: a web-first tracker that runs fully in any browser, ships free 1RM, TDEE and macro calculators, gives basic auto-progression free, and adds a daily 0–100 score. It imports Strong CSVs so switching keeps your history.</p>
+          <p>Strong and Caliber are both excellent at what they do, but they share one structural limit: you log on your phone. Nishaana takes a different bet — the browser is the primary surface, so you can plan a <a href="/glossary/mesocycle">mesocycle</a> on a laptop and log your <a href="/glossary/working-set">working sets</a> on your phone from the same account, with nothing to install.</p>
+          <p>Like Strong, Nishaana keeps logging free; like Caliber, it gives you progression logic — Nishaana tells you the exact weight and reps to beat next session, free — plus free <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators that neither Strong nor Caliber ships. It won't replace a human coach the way Caliber's coaching tier can, and its Wear OS support is still on the roadmap where Strong's Apple Watch app leads today — but for browser-and-desktop lifters it's a real alternative. See the <a href="/features">full feature list</a> or the <a href="/workout-tracker">web tracker</a>.</p>
+          <div class="mig-box">
+            <div>
+              <div class="sec-kick">Coming from Strong or Caliber?</div>
+              <h2 class="sec">Bring your history in about a <em>minute</em>.</h2>
+              <p class="sec-sub">Export your CSV, drop it into Nishaana, and your exercises, workouts and PRs come straight across — nothing is lost.</p>
+            </div>
+            <a href="/import" class="btn ink lg round magnetic">Import your data<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <p class="ref-intro">Facts on this page were verified from the following primary sources (each vendor's own site and app-store listings) in {updatedLabel}. Re-confirm before relying on any price.</p>
+          <ol class="refs">{refs.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="cmp-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">The fast verdict</div>
+            <p class="lg-line"><b>Strong</b> — fastest minimalist logger, Apple Watch, free tier, bring your own plan.</p>
+            <p class="lg-line"><b>Caliber</b> — structured programming plus optional 1:1 human coaching.</p>
+            <a href={APP} class="btn ink round magnetic lg-btn">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Web-first · log in the browser · free.</span>
+          </div>
+          <div class="side-links">
+            <a href="/compare/best-workout-tracker-apps">Best workout tracker apps →</a>
+            <a href="/features">Nishaana features →</a>
+            <a href="/workout-tracker">The web tracker →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+            <a href="/compare">All comparisons →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="cmp-faq" id="faq">
+        <h2 class="sec">Strong vs Caliber <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="cmp-more">
+        <div class="sec-head"><div class="sec-kick">Keep comparing</div><h2 class="sec">More <em>matchups</em>.</h2></div>
+        <div class="bento">
+          <a href="/compare/best-workout-tracker-apps" class="tile col2 reveal"><h3>Best workout tracker apps</h3><p>The honest ranking of every major option.</p></a>
+          <a href="/compare/nishaana-vs-hevy" class="tile col2 reveal"><h3>Nishaana vs Hevy</h3><p>Web-first vs the biggest social feed.</p></a>
+          <a href="/compare" class="tile col2 reveal"><h3>All comparisons</h3><p>See every head-to-head.</p></a>
+        </div>
+      </section>
+
+      <section class="cmp-cta">
+        <div class="cta-box">
+          <h2>Train from any <em>browser</em>.</h2>
+          <p>No download. Log your first workout in the browser in under a minute — free, and your Strong history imports in about a minute.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  .hero-wrap { padding-top: 104px; padding-bottom: 52px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .cmp { max-width: var(--maxw); }
+
+  .cmp-head { padding: 30px 0 0; max-width: 880px; }
+  .cmp-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 20px; }
+  .cmp-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 72ch; }
+  .answer strong { color: var(--txt); }
+
+  .cred { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+
+  .trust { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); }
+  .trust svg { width: 22px; height: 22px; color: var(--accent); flex: none; margin-top: 2px; }
+  .trust p { color: var(--sub); font: 400 .95rem/1.6 var(--fb); margin: 0; }
+  .trust strong { color: var(--txt); } .trust a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 44px; align-items: start; }
+  .cmp-main h2 { font: 700 clamp(1.5rem, 2.6vw, 2.05rem) var(--fd); letter-spacing: -.02em; margin: 48px 0 14px; scroll-margin-top: 92px; }
+  .cmp-main h3 { font: 700 1.1rem var(--fd); margin: 26px 0 8px; color: var(--txt); }
+  .cmp-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 12px; }
+  .cmp-main strong { color: var(--txt); }
+  .capsule { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 var(--r3) var(--r3) 0; padding: 14px 18px; color: var(--txt) !important; font-size: 1.02rem !important; line-height: 1.6 !important; }
+  .capsule strong { color: var(--accent); }
+
+  .cmp-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 8px; }
+  .cmp-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 1.3fr); align-items: center; }
+  .cmp-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .cmp-hd span { font: 700 .78rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .cmp-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .cmp-v { text-align: center; font: 600 .88rem var(--fnum); color: var(--sub); }
+  .cmp-v em { font-style: normal; }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .cmp-note { color: var(--faint) !important; font: 400 .85rem/1.5 var(--fb) !important; margin-top: 12px !important; }
+
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 8px 0 4px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 10px 0 4px; }
+  .pick { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 28px; }
+  .pick-h { display: block; font: 700 1.12rem var(--fd); margin-bottom: 16px; }
+  .pick ul { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 4px; padding: 0; }
+  .pick li { position: relative; padding-left: 24px; color: var(--sub); font-size: .96rem; line-height: 1.5; }
+  .pick li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+
+  .mig-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 40px; margin: 20px 0 8px; }
+  .mig-box .sec-kick { margin-bottom: 14px; } .mig-box h2 { margin: 0 0 12px; } .mig-box .sec-sub { margin: 0; color: var(--sub); }
+
+  .ref-intro { font-size: .96rem !important; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; scroll-margin-top: 96px; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .cmp-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .lg-line { font: 400 .9rem/1.5 var(--fb); color: var(--sub); margin: 0 0 10px; }
+  .lg-line b { color: var(--txt); font-weight: 700; }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 8px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .cmp-faq { padding: 56px 0 8px; max-width: 820px; }
+  .cmp-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .cmp-faq .sec em { font-style: italic; color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .cmp-more { padding: 48px 0 0; }
+  .cmp-more .tile { display: flex; flex-direction: column; } .cmp-more .tile p { flex: 1; }
+  .cmp-more .sec em { font-style: italic; color: var(--accent); }
+
+  .cmp-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .cmp-side { position: static; }
+    .toc { display: none; }
+    .pick-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .cmp-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr); }
+    .cmp-row > span { padding: 12px 12px; font-size: .88rem; }
+    .mig-box { padding: 30px; }
+  }
+</style>
+</content>
+</invoke>

@@ -1,0 +1,406 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const datePublished = '2026-07-01';
+const dateModified = '2026-07-01';
+const author = { name: 'Nishaana Editorial Team', url: '/about' };
+const reviewer = { name: 'Marcus Webb', credentials: 'CSCS, strength coach (12 yrs)' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedLabel = fmtDate(dateModified);
+
+const title = 'Hevy vs Fitbod (2026): honest comparison | Nishaana';
+const description =
+  'Hevy vs Fitbod compared on primary-source facts: pricing, free tier, AI workout generation, logging speed, community and platforms — plus a web-first alternative.';
+
+const breadcrumb = [['Home', '/'], ['Compare', '/compare'], ['Hevy vs Fitbod', '/compare/hevy-vs-fitbod']];
+
+// Verified facts: Hevy from hevy.com/pricing + Hevy Help Centre; Fitbod from fitbod.me (2026 price rise).
+const rows = [
+  ['Free tier', 'Free with limits (4 routines · 7 custom exercises · 3-mo stats)', '7-day trial only (3 workouts), then paid'],
+  ['Paid price', '$2.99 / mo · $23.99 / yr · $74.99 lifetime', '$15.99 / mo · $95.99 / yr (new subscribers)'],
+  ['Core approach', 'You build/log; Pro adds Hevy Trainer', 'Algorithm builds every session for you'],
+  ['AI workout generation', 'Hevy Trainer (Pro) + HevyGPT', 'Best-in-class algorithmic generator'],
+  ['Full logging in a browser', 'Plan/analyze on web; log on phone', false],
+  ['iOS app', true, true],
+  ['Android app', true, true],
+  ['Apple Watch app', true, true],
+  ['Exercise library', '400+', 'Large, with plate-by-plate loading'],
+  ['Social feed & community', '14M+ athletes', 'None (solo-focused)'],
+  ['Cardio / non-strength awareness', 'Manual', 'Strength-only'],
+  ['Export your own data (CSV)', true, true],
+  ['App Store rating', '≈4.9', 'High (well-rated)'],
+];
+
+const refs = [
+  { id: 1, title: 'Hevy — Pricing (Pro $2.99/mo, $23.99/yr, $74.99 lifetime)', url: 'https://hevy.com/pricing', source: 'hevy.com' },
+  { id: 2, title: 'Hevy Pro Subscription: free-tier limits (4 routines / 7 custom exercises / 3-month stats)', url: 'https://help.hevyapp.com/hc/en-us/articles/35119778922263-Hevy-Pro-Subscription-How-to-get-Pro-and-What-Does-It-Include', source: 'Hevy Help Centre' },
+  { id: 3, title: 'Hevy Trainer: adaptive strength programming (Pro feature)', url: 'https://www.hevyapp.com/features/workout-plan-generator/', source: 'hevyapp.com' },
+  { id: 4, title: 'Hevy — the #1 workout tracker: 14M+ athletes, platforms, feed', url: 'https://www.hevyapp.com/', source: 'hevyapp.com' },
+  { id: 5, title: 'Fitbod — membership & pricing (7-day trial; monthly / annual plans)', url: 'https://fitbod.me/', source: 'fitbod.me' },
+  { id: 6, title: 'Fitbod — Workout & Fitness Plans (App Store listing, ratings)', url: 'https://apps.apple.com/us/app/fitbod-workout-fitness-plans/id1041517543', source: 'Apple App Store' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+const faqs = [
+  { q: 'Is Hevy or Fitbod better?', a: 'It depends on how much programming you want to do yourself. Hevy is better if you already know how to train and want a fast, cheap logger with a huge 14M+ social feed and a low $74.99 lifetime price. Fitbod is better if you want an algorithm to build every workout for you from your logged history, equipment and muscle recovery, and you do not mind paying a premium.' },
+  { q: 'How much do Hevy and Fitbod cost?', a: 'Hevy is free with limits, and Hevy Pro is $2.99 per month, $23.99 per year, or $74.99 lifetime. Fitbod has no permanent free tier — after a 7-day, 3-workout trial it costs $15.99 per month or $95.99 per year for new subscribers (verified July 2026). Fitbod is roughly four times Hevy on annual price.' },
+  { q: 'Does Hevy or Fitbod have a free version?', a: 'Only Hevy has a permanent free version, though it is capped at 4 routines, 7 custom exercises and 3 months of stats history. Fitbod offers a 7-day free trial that includes 3 workouts, after which the app requires a paid subscription — there is no ongoing free tier.' },
+  { q: 'Which has better AI workout generation?', a: 'Fitbod. Its rules-based algorithm builds each session from your logged history, available equipment and estimated muscle recovery, picking exercises, sets and plate-by-plate loading — widely considered the best generator in the category. Hevy Trainer, a Pro feature, also auto-progresses and builds plans well, but Fitbod is the more hands-off engine.' },
+  { q: 'Which app is better for logging speed?', a: 'Hevy. It is built around fast set-by-set logging with rest timers, a clean feed and quick previous-weight recall, and it treats Android as a first-class platform. Fitbod logs fine, but its focus is generating the session rather than being the fastest possible logger between sets.' },
+  { q: 'Is there a workout app that runs in a browser instead?', a: 'Yes. Both Hevy and Fitbod are phone-first, so live logging happens on the app. Nishaana runs the full workout tracker in any browser on desktop or phone with no app-store download, adds free 1RM, TDEE and macro calculators and free auto-progression, and imports your Hevy or Strong history in about a minute.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Hevy vs Fitbod: Honest 2026 Comparison',
+    description, datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/compare/hevy-vs-fitbod`,
+    citation: refs.map((r) => r.title),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const toc = [
+  ['glance', 'At a glance'],
+  ['table', 'Full comparison table'],
+  ['pricing', 'Pricing compared'],
+  ['ai', 'AI & programming'],
+  ['logging', 'Logging & community'],
+  ['platforms', 'Platforms'],
+  ['choose-hevy', 'When to pick Hevy'],
+  ['choose-fitbod', 'When to pick Fitbod'],
+  ['nishaana', 'The web-first alternative'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap hero-wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
+
+        <header class="cmp-head">
+          <div class="sec-kick">Compare · Workout trackers</div>
+          <h1>Hevy vs <em>Fitbod</em>.</h1>
+          <p class="answer">Both are strong apps that solve different problems. <strong>Hevy</strong> wins if you already know how to train and want a fast, cheap logger with a huge social feed and a $74.99 lifetime price. <strong>Fitbod</strong> wins if you want an algorithm to build every session for you from your history and recovery — and you'll pay a premium for it.</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Independent comparison</span>
+              <span class="cred-date">Last updated {updatedLabel}</span>
+            </div>
+            <div class="cred-row rev">
+              <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fact-checked</span>
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <p>Every figure below is <strong>verified from each app's own site and its App Store listing</strong> — cited in the <a href="#references">References</a>. This is a neutral head-to-head; we build Nishaana (a web-first tracker) and mention it honestly at the end, but the Hevy-vs-Fitbod verdict is on the merits.</p>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap cmp">
+      <div class="cmp-grid">
+        <div class="cmp-main">
+          <h2 id="glance">Hevy vs Fitbod at a glance</h2>
+          <p class="capsule"><strong>Answer:</strong> Hevy is a fast, low-cost <a href="/workout-tracker">workout logger</a> with a 14M+ social feed and a $74.99 lifetime option — best if you program your own training. Fitbod is a premium AI trainer that builds each session for you from your logged history, equipment and muscle recovery — best if you want the app to decide what to do. Pick Hevy to log cheaply and socially; pick Fitbod to be programmed.</p>
+          <p>Hevy and Fitbod both track your lifts and push <a href="/glossary/progressive-overload">progressive overload</a>, but they start from opposite ends. Hevy is a logger first: you bring a <a href="/programs">program</a>, and it makes recording sets fast, social and cheap.{refLink(4)} Fitbod is a generator first: its algorithm assembles each workout from your history and estimated recovery, so you never plan a session yourself.{refLink(5)}</p>
+          <p>That difference drives everything else — price, free tier, community and who each app is really for. Hevy rewards lifters who already have a plan; Fitbod rewards lifters who want one built automatically.</p>
+
+          <h2 id="table">Hevy vs Fitbod: full comparison table</h2>
+          <p>Hevy values are verified from hevy.com and the Hevy Help Centre; Fitbod values from fitbod.me and its App Store listing, as of {updatedLabel} (see <a href="#references">References</a>).</p>
+          <div class="cmp-table" role="table" aria-label="Hevy versus Fitbod feature comparison">
+            <div class="cmp-row cmp-hd" role="row">
+              <span role="columnheader">Feature</span>
+              <span role="columnheader" class="cmp-us">Hevy</span>
+              <span role="columnheader">Fitbod</span>
+            </div>
+            {rows.map(([label, a, b]) => (
+              <div class="cmp-row" role="row">
+                <span class="cmp-feat" role="cell">{label}</span>
+                <span class="cmp-v cmp-usv" role="cell">{a === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : a === false ? <i class="mk no">—</i> : <em>{a}</em>}</span>
+                <span class="cmp-v" role="cell">{b === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : b === false ? <i class="mk no">—</i> : <em>{b}</em>}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">Details reflect publicly available information verified July 2026 and can change — always check <a href="https://hevy.com/pricing" target="_blank" rel="nofollow noopener">hevy.com/pricing</a> and <a href="https://fitbod.me/" target="_blank" rel="nofollow noopener">fitbod.me</a> for current numbers. Hevy and Fitbod are trademarks of their respective owners.</p>
+
+          <h2 id="pricing">Pricing compared: Hevy vs Fitbod</h2>
+          <p class="capsule"><strong>Answer:</strong> Hevy is far cheaper. Hevy Pro is $2.99/month, $23.99/year, or $74.99 lifetime, and it keeps a free tier. Fitbod has no permanent free tier — after a 7-day, 3-workout trial it costs $15.99/month or $95.99/year for new subscribers, roughly 4× Hevy's annual price.</p>
+          <p>On raw cost this isn't close. Hevy is one of the cheapest serious trackers: $2.99 a month, $23.99 a year, or a one-time $74.99 that pays for itself in about three years.{refLink(1)} Its free tier lets you use the core logger indefinitely, capped at 4 routines, 7 custom exercises and 3 months of stats history.{refLink(2)} Fitbod is a premium subscription with no ongoing free option: the 7-day trial gives you 3 workouts, then it's $15.99/month or $95.99/year for new subscribers.{refLink(5)} You're paying for the algorithm, and it's the most expensive app in this class.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Plan</th><th>Hevy</th><th>Fitbod</th></tr></thead>
+              <tbody>
+                <tr><td><b>Free</b></td><td>Yes (4 routines · 7 custom · 3-mo stats)</td><td>7-day trial only (3 workouts)</td></tr>
+                <tr><td><b>Monthly</b></td><td>$2.99 / mo</td><td>$15.99 / mo</td></tr>
+                <tr><td><b>Annual</b></td><td>$23.99 / yr</td><td>$95.99 / yr</td></tr>
+                <tr><td><b>Lifetime</b></td><td>$74.99 one-time</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="ai">AI &amp; programming</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod owns this axis. Its algorithm builds each session from your logged history, equipment and estimated muscle recovery, down to plate-by-plate loading — the best hands-off generator in the category. Hevy Trainer (a Pro feature) also builds plans and auto-progresses weight, but Fitbod is the more automatic engine.</p>
+          <p>If you want the app to decide what to train today, Fitbod is the clear winner. Its rules-based engine reads your muscle balance and recovery and picks exercises, sets and weights so you never program a session yourself; it needs roughly 10–15 logged workouts to reach full personalization.{refLink(5)} Hevy's answer is Hevy Trainer, a Pro feature that builds an adaptive plan and raises your working weight once you hit the top of the rep range — well-designed, but it sits behind Pro and assumes you're comfortable steering.{refLink(3)} Hevy also ships a HevyGPT integration for drafting routines. Net: Fitbod for full automation, Hevy for a smart assist you control.</p>
+
+          <h2 id="logging">Logging speed &amp; community</h2>
+          <p class="capsule"><strong>Answer:</strong> Hevy wins on both. It's built for fast set-by-set logging with rest timers and quick previous-weight recall, and it has the largest social feed in mainstream lifting at 14M+ athletes. Fitbod is solo by design with no community feed, since its value is the generated plan rather than social accountability.</p>
+          <p>Hevy's logging is best-in-class quick, and its feed of 14M+ athletes — following friends, liking workouts, saving routines — is a real motivator that Fitbod simply doesn't offer.{refLink(4)} Fitbod keeps you focused on your own generated session; there's no social layer, which some lifters prefer and others miss. If accountability from a community keeps you consistent, Hevy is the pick; if you'd rather be handed a plan and left alone, Fitbod fits.</p>
+
+          <h2 id="platforms">Platforms</h2>
+          <p>Both are phone-first. Hevy ships <a href="/ios-app">iOS</a>, <a href="/android-app">Android</a> and an <a href="/apple-watch-app">Apple Watch</a> app, plus a web presence at hevy.com for building routines and reviewing analytics.{refLink(4)} Fitbod covers iOS, Android and Apple Watch too.{refLink(6)} Neither offers full live workout logging in a browser — the actual session happens on the phone or watch. That's the one gap the web-first option below fills.</p>
+
+          <h2 id="choose-hevy">When to pick Hevy</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick Hevy if you already know how to train, want the fastest, cheapest logger, value a big social community, and like the idea of a $74.99 lifetime unlock.</p>
+          <ul class="ex-list">
+            <li><strong>You program your own training</strong> and just want a clean, quick logger.</li>
+            <li><strong>Price matters</strong> — $23.99/year or $74.99 lifetime is hard to beat.</li>
+            <li><strong>Community motivates you</strong> — Hevy's 14M+ feed is the biggest in mainstream lifting.{refLink(4)}</li>
+            <li><strong>You want a real free tier</strong> to start, even with caps.</li>
+          </ul>
+
+          <h2 id="choose-fitbod">When to pick Fitbod</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick Fitbod if you want the app to build every workout for you, you value muscle-recovery-aware programming, and the premium price is worth not having to plan.</p>
+          <ul class="ex-list">
+            <li><strong>You don't want to program</strong> — Fitbod's algorithm is the best hands-off generator in the category.{refLink(5)}</li>
+            <li><strong>Recovery-aware sessions</strong> matter — it balances muscle groups automatically.</li>
+            <li><strong>You'll pay for convenience</strong> — the premium price buys the algorithm.</li>
+            <li><strong>You lift for strength/hypertrophy</strong> — Fitbod is strength-focused, not cardio-aware.</li>
+          </ul>
+
+          <h2 id="nishaana">The web-first alternative: Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Both Hevy and Fitbod are phone apps. Nishaana runs the full workout tracker in any browser on desktop or phone with no app-store download, adds free 1RM, TDEE and macro calculators plus free auto-progression, and imports your Hevy or Strong history in about a minute. It's a genuine third option if the phone-only model is what's holding you back.</p>
+          <p>If you've read this far and neither phone-first model fits — maybe you plan programming on a laptop, use a shared gym computer, or just don't want another app on your phone — <a href="/web-app">Nishaana</a> is worth a look. The whole tracker lives in the browser: warm-ups, working sets, rest timers and notes all happen in a tab, on desktop or phone, from one account. It ships free <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators that neither Hevy nor Fitbod offers on the web, gives basic auto-progression free, and adds a daily 0–100 training score for consistency.</p>
+          <p>We're honest about the trade-offs: Hevy's community and lifetime price and Fitbod's generator are both real strengths Nishaana doesn't try to out-hype. But if browser access is the deciding factor, it's a fair third choice — and moving over is easy.</p>
+          <div class="mig-box">
+            <div>
+              <div class="sec-kick">Coming from Hevy or Fitbod?</div>
+              <h2 class="sec">Bring your history in about a <em>minute</em>.</h2>
+              <p class="sec-sub">Export your CSV and drop it into Nishaana — your exercises, workouts and PRs come straight across, nothing lost.</p>
+            </div>
+            <a href="/import" class="btn ink lg round magnetic">Import your data<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <p class="ref-intro">Hevy and Fitbod facts on this page were verified from the following primary sources in July 2026.</p>
+          <ol class="refs">{refs.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="cmp-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">The fast verdict</div>
+            <p class="lg-line"><b>Hevy</b> — fastest, cheapest logger; 14M+ social feed; $74.99 lifetime.</p>
+            <p class="lg-line"><b>Fitbod</b> — best AI generator; builds every session; premium price, no free tier.</p>
+            <a href={APP} class="btn ink round magnetic lg-btn">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Web-first · logs in the browser · free.</span>
+          </div>
+          <div class="side-links">
+            <a href="/compare/nishaana-vs-hevy">Nishaana vs Hevy →</a>
+            <a href="/compare/best-workout-tracker-apps">Best workout tracker apps →</a>
+            <a href="/features">Nishaana features →</a>
+            <a href="/workout-tracker">The workout tracker →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="cmp-faq" id="faq">
+        <h2 class="sec">Hevy vs Fitbod <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="cmp-more">
+        <div class="sec-head"><div class="sec-kick">Keep comparing</div><h2 class="sec">More <em>matchups</em>.</h2></div>
+        <div class="bento">
+          <a href="/compare/nishaana-vs-hevy" class="tile col2 reveal"><h3>Nishaana vs Hevy</h3><p>The web-first tracker against Hevy, head to head.</p></a>
+          <a href="/compare/best-workout-tracker-apps" class="tile col2 reveal"><h3>Best workout tracker apps</h3><p>The honest ranking of every major option.</p></a>
+          <a href="/compare" class="tile col2 reveal"><h3>All comparisons</h3><p>See every Nishaana head-to-head.</p></a>
+        </div>
+      </section>
+
+      <section class="cmp-cta">
+        <div class="cta-box">
+          <h2>Try the web-first <em>tracker</em>.</h2>
+          <p>No download. Log your first workout in the browser in under a minute — free, and your Hevy or Fitbod history imports in about a minute.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  .hero-wrap { padding-top: 104px; padding-bottom: 52px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .cmp { max-width: var(--maxw); }
+
+  .cmp-head { padding: 30px 0 0; max-width: 880px; }
+  .cmp-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 20px; }
+  .cmp-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 72ch; }
+  .answer strong { color: var(--txt); }
+
+  .cred { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+
+  .trust { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); }
+  .trust svg { width: 22px; height: 22px; color: var(--accent); flex: none; margin-top: 2px; }
+  .trust p { color: var(--sub); font: 400 .95rem/1.6 var(--fb); margin: 0; }
+  .trust strong { color: var(--txt); } .trust a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 44px; align-items: start; }
+  .cmp-main h2 { font: 700 clamp(1.5rem, 2.6vw, 2.05rem) var(--fd); letter-spacing: -.02em; margin: 48px 0 14px; scroll-margin-top: 92px; }
+  .cmp-main h3 { font: 700 1.1rem var(--fd); margin: 26px 0 8px; color: var(--txt); }
+  .cmp-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 12px; }
+  .cmp-main strong { color: var(--txt); }
+  .capsule { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 var(--r3) var(--r3) 0; padding: 14px 18px; color: var(--txt) !important; font-size: 1.02rem !important; line-height: 1.6 !important; }
+  .capsule strong { color: var(--accent); }
+
+  .cmp-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 8px; }
+  .cmp-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1.4fr); align-items: center; }
+  .cmp-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .cmp-hd span { font: 700 .78rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .cmp-hd .cmp-us { color: var(--accent); }
+  .cmp-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .cmp-v { text-align: center; font: 600 .88rem var(--fnum); color: var(--sub); }
+  .cmp-v em { font-style: normal; }
+  .cmp-usv { background: rgba(255, 122, 61, .05); color: var(--txt); }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .cmp-note { color: var(--faint) !important; font: 400 .85rem/1.5 var(--fb) !important; margin-top: 12px !important; }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 8px 0 4px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .mig-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 40px; margin: 20px 0 8px; }
+  .mig-box .sec-kick { margin-bottom: 14px; } .mig-box h2 { margin: 0 0 12px; } .mig-box .sec-sub { margin: 0; color: var(--sub); }
+
+  .ref-intro { font-size: .96rem !important; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; scroll-margin-top: 96px; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .cmp-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .lg-line { font: 400 .9rem/1.5 var(--fb); color: var(--sub); margin: 0 0 10px; }
+  .lg-line b { color: var(--txt); font-weight: 700; }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 8px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .cmp-faq { padding: 56px 0 8px; max-width: 820px; }
+  .cmp-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .cmp-faq .sec em { font-style: italic; color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .cmp-more { padding: 48px 0 0; }
+  .cmp-more .tile { display: flex; flex-direction: column; } .cmp-more .tile p { flex: 1; }
+  .cmp-more .sec em { font-style: italic; color: var(--accent); }
+
+  .cmp-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .cmp-side { position: static; }
+    .toc { display: none; }
+  }
+  @media (max-width: 760px) {
+    .cmp-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr); }
+    .cmp-row > span { padding: 12px 12px; font-size: .88rem; }
+    .mig-box { padding: 30px; }
+  }
+</style>

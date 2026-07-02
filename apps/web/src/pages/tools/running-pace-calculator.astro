@@ -1,0 +1,519 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Running pace calculator — pace, time & splits | Nishaana';
+const description =
+  'Free running pace calculator. Enter any two of pace, time, and distance to solve the third, then see per-km splits and predicted race times. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Running Pace Calculator', '/tools/running-pace-calculator'],
+];
+
+const related = [
+  { href: '/tools/vo2-max-calculator', name: 'VO2 max calculator', blurb: 'Estimate your aerobic ceiling from a 12-minute run test.', icon: 'M4 18l5-6 4 3 7-9' },
+  { href: '/tools/heart-rate-zone-calculator', name: 'Heart rate zone calculator', blurb: 'Build all 5 training zones from your max heart rate.', icon: 'M12 21C7 17 4 14 4 9a4 4 0 018-1 4 4 0 018 1c0 5-3 8-8 12z' },
+  { href: '/tools/calories-burned-calculator', name: 'Calories burned calculator', blurb: 'MET-based calorie burn for your runs and lifting.', icon: 'M12 3c2 4 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4' },
+  { href: '/tools', name: 'All cardio calculators', blurb: 'Every endurance and conditioning tool in one place.', icon: 'M4 6h16M4 12h10M4 18h7' },
+];
+
+// Common race distances (metres) for the prediction table.
+const races = [
+  { name: '5K', m: 5000 },
+  { name: '10K', m: 10000 },
+  { name: 'Half marathon', m: 21097.5 },
+  { name: 'Marathon', m: 42195 },
+];
+
+const faqs = [
+  { q: 'How do you calculate running pace?', a: 'Running pace is total time divided by distance. Run 10 km in 50 minutes and your pace is 50 ÷ 10 = 5 minutes per kilometre. This calculator solves any of the three values — pace, time, or distance — from the other two, and converts between minutes per kilometre and minutes per mile automatically.' },
+  { q: 'What is a good running pace per kilometre?', a: 'A good pace depends on fitness and goal. Recreational runners often cruise easy miles at 6:00 to 7:00 per kilometre, while a sub-4-hour marathon needs roughly 5:41 per kilometre held for the full distance. Rather than chase one number, compare your easy, tempo, and race paces and let them rise together over a training block.' },
+  { q: 'How do I predict my race time from a recent race?', a: 'This calculator uses Pete Riegel\'s formula: predicted time equals your known time multiplied by (new distance ÷ old distance) raised to the power 1.06. A 25-minute 5K predicts a 10K near 51:57. The exponent 1.06 accounts for the fact that longer races are run at a slightly slower pace, so predictions are most reliable for well-trained runners across similar distances.' },
+  { q: 'What pace do I need for a sub-4-hour marathon?', a: 'A 4-hour marathon requires an average pace of about 5:41 per kilometre, or 9:09 per mile, held across all 42.2 km. Enter a 4:00:00 goal time and the marathon distance and this calculator returns that exact pace, plus the per-kilometre splits so you can see the required consistency lap by lap.' },
+  { q: 'How do I convert between min/km and min/mile pace?', a: 'One mile equals 1.609 kilometres, so a per-mile pace is faster in minutes than the same effort per kilometre. To convert min/km to min/mile, multiply by 1.609; to go the other way, divide by 1.609. This calculator does both instantly when you switch the pace unit, so your splits and race predictions update in the unit you race in.' },
+  { q: 'What are running splits?', a: 'Splits are the times for each segment of a run, usually each kilometre or mile. Even splits mean holding a steady pace throughout; negative splits mean running the second half faster than the first, a common strategy for a strong finish. The splits table on this page lists the cumulative time you should hit at each distance marker.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Running Pace Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/running-pace-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Running pace calculator — <em>pace, time & splits</em>.</h1>
+      <p class="answer">
+        Running pace is total time divided by distance. This calculator solves any one of pace, time, or
+        distance from the other two, converts between min/km and min/mile, and builds a full splits table
+        plus predicted race times using Pete Riegel's formula. Fill in what you know below — the third
+        value and your splits update instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Solve for">
+              <button type="button" class="seg-b on" data-solve="pace">Pace</button>
+              <button type="button" class="seg-b" data-solve="time">Time</button>
+              <button type="button" class="seg-b" data-solve="dist">Distance</button>
+            </div>
+
+            <div class="field-block" data-f="dist">
+              <label>Distance
+                <div class="in-unit">
+                  <input id="dist" type="number" inputmode="decimal" min="0" step="0.1" value="10" />
+                  <select id="dunit"><option value="km">km</option><option value="mi">miles</option></select>
+                </div>
+              </label>
+            </div>
+
+            <div class="field-block" data-f="time">
+              <span class="fb-label">Time (h : m : s)</span>
+              <div class="hms">
+                <input id="th" type="number" inputmode="numeric" min="0" max="99" step="1" value="0" aria-label="hours" />
+                <span>:</span>
+                <input id="tm" type="number" inputmode="numeric" min="0" max="59" step="1" value="50" aria-label="minutes" />
+                <span>:</span>
+                <input id="ts" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="seconds" />
+              </div>
+            </div>
+
+            <div class="field-block" data-f="pace">
+              <span class="fb-label">Pace (m : s) per <select id="punit" class="inline-sel"><option value="km">km</option><option value="mi">mile</option></select></span>
+              <div class="hms">
+                <input id="pm" type="number" inputmode="numeric" min="0" max="59" step="1" value="5" aria-label="pace minutes" />
+                <span>:</span>
+                <input id="ps" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="pace seconds" />
+              </div>
+            </div>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k" id="out-k">Your pace</span>
+            <b id="out-v" class="co-v">—</b>
+            <span id="out-sub" class="co-sub">per kilometre</span>
+            <span id="out-alt" class="co-bmr">—</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my splits
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Log your runs against them in Nishaana.</span>
+          </div>
+        </div>
+
+        <div class="two-tables">
+          <div>
+            <h2 class="pct-title">Your <em>splits</em></h2>
+            <p class="pct-lede">Cumulative time to hit at each marker if you hold this pace evenly.</p>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Marker</th><th>Cumulative time</th></tr></thead>
+                <tbody id="splits"><tr><td>—</td><td class="num">—</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h2 class="pct-title">Predicted <em>race times</em></h2>
+            <p class="pct-lede">Estimated finish at common distances, via the Riegel formula.</p>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Distance</th><th>Predicted time</th><th>Pace</th></tr></thead>
+                <tbody id="races">
+                  {races.map((r) => (
+                    <tr data-m={r.m}><td><b>{r.name}</b></td><td class="num rt">—</td><td class="rp">—</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The formulas, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. Pace is simple division; race prediction uses a named endurance model — here they are in full.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Pace</span>
+            <code class="meth-eq">pace = time ÷ distance</code>
+            <p>The core relationship. Rearranged, time = pace × distance and distance = time ÷ pace. <span class="meth-eg">50 min ÷ 10 km → 5:00/km.</span></p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Riegel prediction</span>
+            <code class="meth-eq">t₂ = t₁ × (d₂ ÷ d₁)^1.06</code>
+            <p>Pete Riegel, 1977. The 1.06 exponent reflects the slowdown over longer distances. <span class="meth-eg">25:00 5K → ~51:57 10K.</span></p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Unit conversion</span>
+            <code class="meth-eq">1 mile = 1.609 km</code>
+            <p>Per-mile pace = per-km pace × 1.609. All splits and predictions update in your chosen unit.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Worked example — a goal 4:00:00 marathon over 42.195 km needs 14,400 s ÷ 42.195 km = <b>341 s/km ≈ 5:41/km</b> (9:09/mile). Riegel predictions assume even effort and specific endurance; they read fast if you have not trained the longer distance, so treat them as targets, not guarantees.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related cardio <em>calculators</em>.</h2>
+          <p class="sec-sub">Pace sets the target — these dial in the intensity and aerobic base behind it, plus the tracker that logs it.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your runs against target pace</b>
+              <p>Save your splits and Nishaana logs each run, so you can see whether you actually held the pace you planned — every session.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All cardio calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Running pace <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your pace. <em>Run it.</em></h2>
+          <p>Free in your browser — Nishaana logs every run against your target splits, so you know exactly when you're on pace and when you're not. No download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var MI = 1609.344;
+      var solve = 'pace';
+      var dist = document.getElementById('dist'), dunit = document.getElementById('dunit'),
+        th = document.getElementById('th'), tm = document.getElementById('tm'), ts = document.getElementById('ts'),
+        pm = document.getElementById('pm'), ps = document.getElementById('ps'), punit = document.getElementById('punit'),
+        outK = document.getElementById('out-k'), outV = document.getElementById('out-v'),
+        outSub = document.getElementById('out-sub'), outAlt = document.getElementById('out-alt'),
+        warn = document.getElementById('warn'),
+        splits = document.getElementById('splits'),
+        raceRows = document.querySelectorAll('#races tr');
+
+      function num(el) { var v = parseFloat(el.value); return isNaN(v) ? 0 : v; }
+      function distM() { return num(dist) * (dunit.value === 'mi' ? MI : 1000); }
+      function timeS() { return num(th) * 3600 + num(tm) * 60 + num(ts); }
+      // pace stored as seconds per chosen unit
+      function paceSecPerUnit() { return num(pm) * 60 + num(ps); }
+      function paceSecPerM() { return paceSecPerUnit() / (punit.value === 'mi' ? MI : 1000); }
+
+      function fmtHMS(s) {
+        s = Math.round(s);
+        var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+        var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        return h > 0 ? h + ':' + pad(m) + ':' + pad(sec) : m + ':' + pad(sec);
+      }
+      function fmtPace(secPerM, unit) {
+        var per = secPerM * (unit === 'mi' ? MI : 1000);
+        var m = Math.floor(per / 60), s = Math.round(per % 60);
+        if (s === 60) { m += 1; s = 0; }
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function setFieldsVisible() {
+        document.querySelectorAll('.field-block').forEach(function (b) {
+          b.style.display = b.getAttribute('data-f') === solve ? 'none' : '';
+        });
+      }
+
+      function render(secPerM, totalDistM) {
+        // result card
+        if (solve === 'pace') {
+          outK.textContent = 'Your pace';
+          outV.textContent = fmtPace(secPerM, punit.value);
+          outSub.textContent = 'per ' + (punit.value === 'mi' ? 'mile' : 'kilometre');
+          var other = punit.value === 'mi' ? 'km' : 'mi';
+          outAlt.textContent = fmtPace(secPerM, other) + ' per ' + (other === 'mi' ? 'mile' : 'km');
+        } else if (solve === 'time') {
+          outK.textContent = 'Your finish time';
+          outV.textContent = fmtHMS(secPerM * totalDistM);
+          outSub.textContent = 'for ' + num(dist) + ' ' + (dunit.value === 'mi' ? 'miles' : 'km');
+          outAlt.textContent = 'at ' + fmtPace(secPerM, punit.value) + '/' + (punit.value === 'mi' ? 'mi' : 'km');
+        } else {
+          outK.textContent = 'Your distance';
+          var dM = timeS() / secPerM;
+          outV.textContent = (Math.round((dM / 1000) * 100) / 100) + '';
+          outSub.textContent = 'km  (' + (Math.round((dM / MI) * 100) / 100) + ' miles)';
+          outAlt.textContent = 'at ' + fmtPace(secPerM, punit.value) + '/' + (punit.value === 'mi' ? 'mi' : 'km');
+        }
+
+        // splits table (per unit marker up to distance, cap ~30 rows)
+        var unitM = punit.value === 'mi' ? MI : 1000, unitLbl = punit.value === 'mi' ? 'mi' : 'km';
+        var totalM = solve === 'dist' ? (timeS() / secPerM) : totalDistM;
+        var rows = '';
+        var markers = Math.min(Math.floor(totalM / unitM), 30);
+        for (var i = 1; i <= markers; i++) {
+          rows += '<tr><td>' + i + ' ' + unitLbl + '</td><td class="num">' + fmtHMS(secPerM * unitM * i) + '</td></tr>';
+        }
+        if (totalM % unitM > unitM * 0.02) {
+          rows += '<tr><td>' + (Math.round((totalM / unitM) * 100) / 100) + ' ' + unitLbl + ' (finish)</td><td class="num">' + fmtHMS(secPerM * totalM) + '</td></tr>';
+        }
+        splits.innerHTML = rows || '<tr><td>—</td><td class="num">—</td></tr>';
+
+        // race predictions via Riegel from the current run (distance + time)
+        var t1 = secPerM * totalM, d1 = totalM;
+        raceRows.forEach(function (tr) {
+          var d2 = parseFloat(tr.getAttribute('data-m'));
+          if (d1 > 0 && t1 > 0) {
+            var t2 = t1 * Math.pow(d2 / d1, 1.06);
+            tr.querySelector('.rt').textContent = fmtHMS(t2);
+            tr.querySelector('.rp').textContent = fmtPace(t2 / d2, punit.value) + '/' + (punit.value === 'mi' ? 'mi' : 'km');
+          } else {
+            tr.querySelector('.rt').textContent = '—';
+            tr.querySelector('.rp').textContent = '—';
+          }
+        });
+      }
+
+      function calc() {
+        warn.hidden = true;
+        var secPerM, totalDistM;
+        if (solve === 'pace') {
+          totalDistM = distM();
+          var t = timeS();
+          if (totalDistM <= 0 || t <= 0) { blank(); return; }
+          secPerM = t / totalDistM;
+        } else if (solve === 'time') {
+          totalDistM = distM();
+          secPerM = paceSecPerM();
+          if (totalDistM <= 0 || secPerM <= 0) { blank(); return; }
+        } else { // dist
+          secPerM = paceSecPerM();
+          if (secPerM <= 0 || timeS() <= 0) { blank(); return; }
+          totalDistM = timeS() / secPerM;
+        }
+        render(secPerM, totalDistM);
+      }
+      function blank() {
+        outV.textContent = '—'; outSub.textContent = 'Fill in the fields above'; outAlt.textContent = '—';
+        splits.innerHTML = '<tr><td>—</td><td class="num">—</td></tr>';
+        raceRows.forEach(function (tr) { tr.querySelector('.rt').textContent = '—'; tr.querySelector('.rp').textContent = '—'; });
+      }
+
+      document.querySelectorAll('[data-solve]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          solve = b.getAttribute('data-solve');
+          document.querySelectorAll('[data-solve]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          setFieldsVisible();
+          calc();
+        });
+      });
+      [dist, dunit, th, tm, ts, pm, ps, punit].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      setFieldsVisible();
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .fb-label { display: block; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); margin-bottom: 8px; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .in-unit { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .in-unit select { font: 600 .95rem var(--fb); }
+  .hms { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 8px; }
+  .hms.two { grid-template-columns: 1fr auto 1fr; }
+  .hms span { color: var(--faint); font: 700 1.1rem var(--fnum); text-align: center; }
+  .hms input { text-align: center; }
+  .inline-sel { display: inline-block; padding: 2px 6px !important; font: 700 .8rem var(--fnum) !important; background: var(--card2); border: 1px solid var(--line2); border-radius: 6px; color: var(--accent); text-transform: none; letter-spacing: 0; }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.6rem, 5.4vw, 3.6rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-bmr { font: 600 .8rem var(--fnum); color: var(--sub); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .calc-out .btn { margin-top: 22px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .two-tables { display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; margin-top: 8px; }
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .95rem; line-height: 1.6; margin: 0 0 18px; }
+
+  .tbl-wrap { overflow-x: auto; margin: 0; border: 1px solid var(--line2); border-radius: var(--r2); max-height: 420px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 12px 14px; border-bottom: 1px solid var(--line2); background: var(--card); position: sticky; top: 0; }
+  .tbl td { padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--sub); }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl td.rp { font: 600 .9rem var(--fnum); color: var(--faint); font-variant-numeric: tabular-nums; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-eg { color: var(--faint); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); font-family: var(--fnum); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 900px) {
+    .two-tables { grid-template-columns: 1fr; gap: 8px; }
+  }
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

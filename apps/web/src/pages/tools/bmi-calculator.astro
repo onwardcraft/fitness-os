@@ -1,0 +1,443 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'BMI calculator — body mass index | Nishaana';
+const description =
+  'Free BMI calculator using body mass index (kg/m²). Enter your height and weight, metric or imperial, to find your BMI and WHO weight category. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['BMI Calculator', '/tools/bmi-calculator'],
+];
+
+const cats = [
+  { band: 'Underweight', range: 'below 18.5', note: 'May signal too little mass, energy, or muscle', on: false },
+  { band: 'Normal weight', range: '18.5 – 24.9', note: 'The WHO healthy-weight range for most adults', on: true },
+  { band: 'Overweight', range: '25.0 – 29.9', note: 'Raised risk — but very common for muscular lifters', on: false },
+  { band: 'Obese (class I)', range: '30.0 – 34.9', note: 'Higher metabolic and cardiovascular risk', on: false },
+  { band: 'Obese (class II)', range: '35.0 – 39.9', note: 'Substantially higher health risk', on: false },
+  { band: 'Obese (class III)', range: '40.0 and above', note: 'Severe — clinical support usually warranted', on: false },
+];
+
+const related = [
+  { href: '/tools/body-fat-calculator', name: 'Body-fat calculator', blurb: 'The US Navy method BMI can\'t give you — actual fat percentage.', icon: 'M12 3a9 9 0 109 9h-9z' },
+  { href: '/tools/ffmi-calculator', name: 'FFMI calculator', blurb: 'A muscle-aware index that fixes BMI\'s blind spot for lifters.', icon: 'M6 6h12v12H6zM3 9v6M21 9v6' },
+  { href: '/tools/ideal-weight-calculator', name: 'Ideal weight calculator', blurb: 'Devine, Robinson, Miller, and Hamwi target weights side by side.', icon: 'M12 3v18M4 8h16M4 16h16' },
+  { href: '/nutrition-tracker', name: 'Nutrition tracker', blurb: 'Log food against your numbers, right in the browser.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'What is a healthy BMI?', a: 'The World Health Organization defines a healthy BMI as 18.5 to 24.9 for most adults. Below 18.5 is classed as underweight, 25.0 to 29.9 as overweight, and 30.0 and above as obese. These cut-offs are population screening thresholds, not a diagnosis — a muscular or older person can sit outside the range and still be perfectly healthy.' },
+  { q: 'How is BMI calculated?', a: 'BMI is your weight in kilograms divided by your height in metres squared: BMI = kg ÷ m². For example, an 80 kg person who is 1.78 m tall has a BMI of 80 ÷ (1.78 × 1.78) = 25.2. In imperial units the formula is 703 × pounds ÷ inches². This calculator runs that math for you and maps the result onto the WHO category table.' },
+  { q: 'Is BMI accurate for muscular people or athletes?', a: 'No — this is BMI\'s biggest limitation. BMI only knows your height and weight; it cannot tell muscle from fat. A lean, well-trained lifter can carry enough muscle to land in the "overweight" or even "obese" band while having low body fat. If you strength train, treat BMI as a rough population screen and use body-fat percentage or FFMI for a real read on your composition.' },
+  { q: 'What is the difference between BMI and body-fat percentage?', a: 'BMI is a ratio of total weight to height and does not distinguish tissue types. Body-fat percentage measures how much of your weight is actually fat versus lean mass — muscle, bone, water, and organs. Two people with the same BMI can have very different body-fat percentages. For anyone who trains, body-fat percentage is the more meaningful number.' },
+  { q: 'Does BMI work the same for men and women?', a: 'The BMI formula and the WHO category cut-offs are identical for men and women. Women naturally carry a higher body-fat percentage than men at the same BMI, so the same number can mean different compositions across sexes. BMI also isn\'t designed for children, pregnancy, or the very elderly, who use different reference charts.' },
+  { q: 'Is this BMI calculator free?', a: 'Yes. It runs entirely in your browser, updates instantly as you type, and needs no signup or download. Save your result to Nishaana to track it over time alongside your body-fat percentage, weight trend, and training.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'BMI Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/bmi-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool · No signup</div>
+      <h1>BMI calculator — your <em>body mass index</em>.</h1>
+      <p class="answer">
+        Your body mass index (BMI) is your weight divided by your height squared — a quick
+        population screen for whether your weight sits in a healthy range. This calculator uses
+        the standard formula (kg ÷ m²), maps you onto the WHO category table, and works in metric
+        or imperial. Results update live, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="metric">Metric</button>
+              <button type="button" class="seg-b" data-unit="imperial">Imperial</button>
+            </div>
+            <div class="metric-fields">
+              <label>Height <span class="lu">cm</span>
+                <input id="hcm" type="number" inputmode="decimal" min="120" max="230" step="0.5" value="178" />
+              </label>
+              <label>Weight <span class="lu">kg</span>
+                <input id="wkg" type="number" inputmode="decimal" min="30" max="300" step="0.5" value="80" />
+              </label>
+            </div>
+            <div class="imperial-fields" hidden>
+              <div class="ht-row">
+                <label>Height <span class="lu">ft</span>
+                  <input id="hft" type="number" inputmode="numeric" min="4" max="7" step="1" value="5" />
+                </label>
+                <label>&nbsp;<span class="lu">in</span>
+                  <input id="hin" type="number" inputmode="numeric" min="0" max="11" step="1" value="10" />
+                </label>
+              </div>
+              <label>Weight <span class="lu">lb</span>
+                <input id="wlb" type="number" inputmode="decimal" min="66" max="660" step="1" value="176" />
+              </label>
+            </div>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Your body mass index</span>
+            <b id="bmi" class="co-v">—</b>
+            <span id="bmi-cat" class="co-sub">enter your height and weight</span>
+            <p class="co-tdee">BMI screens weight for height — it can't see muscle. If you train, also
+              <a href="/tools/body-fat-calculator">check body fat</a>.</p>
+            <a href={APP} class="btn pri round magnetic">
+              Save my numbers
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track your weight trend in Nishaana.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">What your number means</div>
+          <h2 class="sec">BMI <em>categories</em>.</h2>
+          <p class="sec-sub">The World Health Organization cut-offs for adults. Your result highlights below — but read the limits before you act on it.</p>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Category</th><th>BMI range</th><th>What it means</th></tr></thead>
+            <tbody>
+              {cats.map((c) => (
+                <tr data-band={c.band}>
+                  <td><b>{c.band}</b></td>
+                  <td class="num">{c.range}</td>
+                  <td>{c.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          BMI is a screening tool, not a diagnosis. It <b>ignores muscle mass entirely</b> — a lean, well-trained lifter can read "overweight" while carrying single-digit body fat. It also can't judge fat distribution, age, or sex. For anyone who trains, pair BMI with <a href="/tools/body-fat-calculator">body fat</a> or <a href="/tools/ffmi-calculator">FFMI</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The BMI formula, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. The exact equation in both unit systems, plus a worked example.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Metric · used here</span>
+            <code class="meth-eq">BMI = kg ÷ m²</code>
+            <p>Weight in kilograms divided by height in metres, squared. Adopted by the WHO as the standard adult weight screen.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Imperial</span>
+            <code class="meth-eq">BMI = 703 × lb ÷ in²</code>
+            <p>The same index in pounds and inches. The 703 constant converts the units so both formulas give the identical BMI.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Worked example</span>
+            <code class="meth-eq">80 ÷ (1.78)² = 25.2</code>
+            <p>An 80 kg person who is 1.78 m tall has a BMI of 25.2 — just into the "overweight" band, though a muscular build could explain it.</p>
+          </div>
+        </div>
+        <p class="cite-note">
+          Adolphe Quetelet devised the index in the 1830s; it was named "body mass index" by Ancel Keys in 1972 and adopted by the World Health Organization for population screening. See the <a href="https://www.who.int/health-topics/obesity" target="_blank" rel="nofollow noopener">WHO obesity classification</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related body <em>calculators</em>.</h2>
+          <p class="sec-sub">BMI is the crude screen. These give the composition picture it can't — then track it in the browser.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/nutrition-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your weight and composition over time</b>
+              <p>Nishaana logs your weight trend, body fat, and food in one place, in the browser — so a single BMI reading becomes a real trajectory you can steer.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All body calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Body mass index <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your numbers. <em>Track them.</em></h2>
+          <p>Free in your browser — Nishaana keeps your BMI, body fat, and weight trend in one place and charts where you're heading, no app store needed.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var unit = 'metric';
+      var hcm = document.getElementById('hcm'),
+        wkg = document.getElementById('wkg'),
+        hft = document.getElementById('hft'),
+        hin = document.getElementById('hin'),
+        wlb = document.getElementById('wlb'),
+        bmiEl = document.getElementById('bmi'),
+        catEl = document.getElementById('bmi-cat'),
+        warn = document.getElementById('warn'),
+        metricF = document.querySelector('.metric-fields'),
+        imperialF = document.querySelector('.imperial-fields');
+
+      function category(b) {
+        if (b < 18.5) return 'Underweight';
+        if (b < 25) return 'Normal weight';
+        if (b < 30) return 'Overweight';
+        if (b < 35) return 'Obese (class I)';
+        if (b < 40) return 'Obese (class II)';
+        return 'Obese (class III)';
+      }
+
+      function calc() {
+        var kg, cm;
+        if (unit === 'metric') {
+          cm = parseFloat(hcm.value);
+          kg = parseFloat(wkg.value);
+        } else {
+          var ft = parseInt(hft.value, 10) || 0;
+          var inch = parseInt(hin.value, 10) || 0;
+          cm = (ft * 12 + inch) * 2.54;
+          kg = parseFloat(wlb.value) * 0.453592;
+        }
+        document.querySelectorAll('tr[data-band]').forEach(function (r) { r.classList.remove('rowon'); });
+        if (!cm || cm <= 0 || !kg || kg <= 0) {
+          bmiEl.textContent = '—';
+          catEl.textContent = 'enter your height and weight';
+          warn.hidden = true;
+          return;
+        }
+        warn.hidden = true;
+        var m = cm / 100;
+        var bmi = kg / (m * m);
+        var cat = category(bmi);
+        bmiEl.textContent = bmi.toFixed(1);
+        catEl.textContent = cat;
+        var row = document.querySelector('tr[data-band="' + cat + '"]');
+        if (row) row.classList.add('rowon');
+      }
+
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          metricF.hidden = unit !== 'metric';
+          imperialF.hidden = unit !== 'imperial';
+          calc();
+        });
+      });
+      [hcm, wkg, hft, hin, wlb].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+  .answer a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus { outline: none; border-color: var(--accent); }
+  .metric-fields, .imperial-fields { display: flex; flex-direction: column; gap: 16px; }
+  .ht-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 600 .95rem var(--fb); color: var(--txt); margin-top: 10px; }
+  .co-tdee { font: 500 .85rem var(--fb); color: var(--sub); margin-top: 12px; line-height: 1.5; max-width: 32ch; }
+  .co-tdee a { color: var(--accent); }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .tbl-wrap { overflow-x: auto; margin: 0 0 22px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl tr.rowon { background: var(--wash); }
+  .tbl tr.rowon td { border-color: rgba(255, 122, 61, .3); }
+  .tbl tr.rowon td b, .tbl tr.rowon td.num { color: var(--accent); }
+
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 6px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+  .meth-note a { color: var(--accent); }
+  .cite-note { font: 500 .95rem var(--fb); color: var(--faint); background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 16px 18px; margin-top: 22px; line-height: 1.6; max-width: 78ch; }
+  .cite-note a { color: var(--accent); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

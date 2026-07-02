@@ -1,0 +1,393 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Workout builder — build a workout session | Nishaana';
+const description =
+  'Free workout builder. Pick your target muscles and equipment and get a full session of exercises with sets and reps, each linked to a how-to. No signup, builds in your browser.';
+
+const breadcrumb = [['Home', '/'], ['Tools', '/tools'], ['Workout builder', '/tools/workout-builder']];
+
+// Exercise pool: every slug verified in exercises.json. equip: full includes barbell/machine/cable;
+// db = dumbbell-friendly; bw = bodyweight. comp = compound (goes first, more sets).
+const POOL = [
+  // chest
+  { ex: 'Barbell bench press', slug: 'barbell-bench-press', m: 'chest', equip: ['full'], comp: true, reps: '5–8' },
+  { ex: 'Incline dumbbell press', slug: 'incline-dumbbell-press', m: 'chest', equip: ['full', 'db'], comp: true, reps: '8–12' },
+  { ex: 'Dumbbell bench press', slug: 'dumbbell-bench-press', m: 'chest', equip: ['full', 'db'], comp: true, reps: '8–12' },
+  { ex: 'Push-up', slug: 'push-up', m: 'chest', equip: ['full', 'db', 'bw'], comp: true, reps: '12–20' },
+  { ex: 'Cable crossover', slug: 'cable-crossover', m: 'chest', equip: ['full'], comp: false, reps: '12–15' },
+  { ex: 'Chest dip', slug: 'chest-dip', m: 'chest', equip: ['full', 'bw'], comp: true, reps: '8–12' },
+  // back
+  { ex: 'Deadlift', slug: 'conventional-deadlift', m: 'back', equip: ['full'], comp: true, reps: '4–6' },
+  { ex: 'Barbell row', slug: 'bent-over-barbell-row', m: 'back', equip: ['full'], comp: true, reps: '8–10' },
+  { ex: 'Pull-up', slug: 'pull-up', m: 'back', equip: ['full', 'bw'], comp: true, reps: '6–12' },
+  { ex: 'Lat pulldown', slug: 'lat-pulldown', m: 'back', equip: ['full'], comp: false, reps: '10–12' },
+  { ex: 'Seated cable row', slug: 'seated-cable-row', m: 'back', equip: ['full'], comp: false, reps: '10–12' },
+  { ex: 'Chin-up', slug: 'chin-up', m: 'back', equip: ['full', 'bw'], comp: true, reps: '6–12' },
+  // shoulders
+  { ex: 'Overhead press', slug: 'overhead-press', m: 'shoulders', equip: ['full'], comp: true, reps: '6–10' },
+  { ex: 'Seated dumbbell shoulder press', slug: 'dumbbell-shoulder-press', m: 'shoulders', equip: ['full', 'db'], comp: true, reps: '8–12' },
+  { ex: 'Arnold press', slug: 'arnold-press', m: 'shoulders', equip: ['full', 'db'], comp: true, reps: '8–12' },
+  { ex: 'Lateral raise', slug: 'lateral-raise', m: 'shoulders', equip: ['full', 'db'], comp: false, reps: '12–20' },
+  { ex: 'Face pull', slug: 'face-pull', m: 'shoulders', equip: ['full'], comp: false, reps: '15–20' },
+  { ex: 'Reverse pec deck', slug: 'reverse-pec-deck', m: 'shoulders', equip: ['full'], comp: false, reps: '12–20' },
+  // arms
+  { ex: 'Barbell curl', slug: 'barbell-curl', m: 'arms', equip: ['full'], comp: false, reps: '10–15' },
+  { ex: 'Hammer curl', slug: 'hammer-curl', m: 'arms', equip: ['full', 'db'], comp: false, reps: '10–15' },
+  { ex: 'Preacher curl', slug: 'preacher-curl', m: 'arms', equip: ['full'], comp: false, reps: '10–15' },
+  { ex: 'Cable triceps pushdown', slug: 'tricep-pushdown', m: 'arms', equip: ['full'], comp: false, reps: '10–15' },
+  { ex: 'Overhead triceps extension', slug: 'overhead-dumbbell-extension', m: 'arms', equip: ['full', 'db'], comp: false, reps: '10–15' },
+  { ex: 'Skull crusher', slug: 'skull-crusher', m: 'arms', equip: ['full', 'db'], comp: false, reps: '8–12' },
+  // legs
+  { ex: 'Barbell back squat', slug: 'barbell-back-squat', m: 'legs', equip: ['full'], comp: true, reps: '5–8' },
+  { ex: 'Romanian deadlift', slug: 'romanian-deadlift', m: 'legs', equip: ['full'], comp: true, reps: '8–10' },
+  { ex: 'Goblet squat', slug: 'goblet-squat', m: 'legs', equip: ['full', 'db'], comp: true, reps: '10–15' },
+  { ex: 'Bulgarian split squat', slug: 'bulgarian-split-squat', m: 'legs', equip: ['full', 'db', 'bw'], comp: true, reps: '8–12' },
+  { ex: 'Leg press', slug: 'leg-press', m: 'legs', equip: ['full'], comp: false, reps: '10–15' },
+  { ex: 'Leg extension', slug: 'leg-extension', m: 'legs', equip: ['full'], comp: false, reps: '12–15' },
+  { ex: 'Lying leg curl', slug: 'lying-leg-curl', m: 'legs', equip: ['full'], comp: false, reps: '10–15' },
+  { ex: 'Walking lunge', slug: 'walking-lunge', m: 'legs', equip: ['full', 'db', 'bw'], comp: false, reps: '12 / leg' },
+  { ex: 'Standing calf raise', slug: 'standing-calf-raise', m: 'legs', equip: ['full', 'db', 'bw'], comp: false, reps: '12–20' },
+  // glutes
+  { ex: 'Barbell hip thrust', slug: 'barbell-hip-thrust', m: 'glutes', equip: ['full'], comp: true, reps: '8–12' },
+  { ex: 'Glute bridge', slug: 'glute-bridge', m: 'glutes', equip: ['full', 'db', 'bw'], comp: true, reps: '12–20' },
+  { ex: 'Dumbbell Romanian deadlift', slug: 'dumbbell-romanian-deadlift', m: 'glutes', equip: ['full', 'db'], comp: true, reps: '10–12' },
+  { ex: 'Walking lunge', slug: 'walking-lunge', m: 'glutes', equip: ['full', 'db', 'bw'], comp: false, reps: '12 / leg' },
+  // core
+  { ex: 'Hanging leg raise', slug: 'hanging-leg-raise', m: 'core', equip: ['full', 'bw'], comp: true, reps: '10–15' },
+  { ex: 'Plank', slug: 'plank', m: 'core', equip: ['full', 'db', 'bw'], comp: false, reps: '30–60 sec' },
+  { ex: 'Cable crunch', slug: 'cable-crunch', m: 'core', equip: ['full'], comp: false, reps: '12–15' },
+  { ex: 'Crunch', slug: 'crunch', m: 'core', equip: ['full', 'db', 'bw'], comp: false, reps: '15–20' },
+  { ex: 'Ab wheel rollout', slug: 'ab-wheel-rollout', m: 'core', equip: ['full', 'bw'], comp: true, reps: '8–12' },
+  { ex: 'Russian twist', slug: 'russian-twist', m: 'core', equip: ['full', 'db', 'bw'], comp: false, reps: '20 / side' },
+];
+
+const muscleList = [
+  ['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['arms', 'Arms'], ['legs', 'Legs'], ['glutes', 'Glutes'], ['core', 'Core'],
+];
+
+const related = [
+  { href: '/tools/ppl-generator', name: 'PPL generator', blurb: 'Build a full week — a push pull legs routine with every session.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  { href: '/tools/program-generator', name: 'Program generator', blurb: 'A full named program from goal, days, level and equipment.', icon: 'M4 4h16v6H4zM4 14h16v6H4z' },
+  { href: '/exercises', name: 'Exercise library', blurb: 'Every exercise with a how-to, cues and alternatives.', icon: 'M4 6h16M4 12h16M4 18h10' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Set your working weights from an estimated one rep max.', icon: 'M12 3v6M8 21l4-7 4 7M5 9h14' },
+];
+
+const faqs = [
+  { q: 'How do I build a workout?', a: 'Build a workout by choosing your target muscles, then picking two to three heavy compound lifts followed by two to four isolation exercises for those muscles. Do compounds first while you are fresh, aim for 12 to 20 hard sets across the session, and rest 2 to 3 minutes on the big lifts.' },
+  { q: 'How many exercises should a workout have?', a: 'A single session usually runs 5 to 8 exercises. Lead with two or three compound lifts that train the most muscle, then add three or four isolation moves for detail and weak points. Fewer than that undertrains the target muscles; many more just adds fatigue without much extra stimulus.' },
+  { q: 'How many sets and reps per exercise?', a: 'For most goals, do 3 to 4 sets of 6 to 12 reps on compounds and 2 to 3 sets of 10 to 20 reps on isolation work. Strength-focused lifters use lower reps (3 to 6) with more rest; muscle-focused lifters use moderate reps (8 to 15). Aim for 10 to 20 hard sets per muscle across the week.' },
+  { q: 'Can I build a workout with just dumbbells?', a: 'Yes. Dumbbell presses, rows, shoulder presses, goblet squats, Romanian deadlifts, lunges and curls cover every major muscle. Select the dumbbell filter in the builder and it assembles a full session from dumbbell-friendly exercises only, with the same sets and reps.' },
+  { q: 'In what order should I do exercises?', a: 'Do the most demanding compound lifts first, while your nervous system is fresh, then move to isolation work as you fatigue. The builder orders your session this way automatically — heavy multi-joint lifts up top, single-joint accessories after — so you get the most out of your strongest sets.' },
+  { q: 'How long should a workout be?', a: 'Most effective sessions run 45 to 75 minutes. Five to eight exercises with proper rest fit that window. If you are short on time, cut an isolation exercise or reduce accessory sets before you shorten rest on the main compound lifts, which need the full rest to keep strength high.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Workout Builder', applicationCategory: 'HealthApplication', operatingSystem: 'Web', url: `${SITE}/tools/workout-builder`, description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>)
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free session builder</div>
+      <h1>Workout builder — build your <em>session</em>.</h1>
+      <p class="answer">
+        Pick the muscles you want to train and the equipment you have, and this builder assembles a full workout —
+        compound lifts first, then isolation work — with sets, reps and a how-to link for every exercise. Free in
+        your browser, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="gen reveal">
+          <div class="gen-block">
+            <span class="seg-lbl">Target muscles</span>
+            <div class="chips" role="group" aria-label="Target muscles">
+              {muscleList.map(([id, label], i) => (
+                <button type="button" class={`chip-b ${i < 3 ? 'on' : ''}`} data-muscle={id}>{label}</button>
+              ))}
+            </div>
+          </div>
+          <div class="gen-block">
+            <span class="seg-lbl">Equipment</span>
+            <div class="seg" role="tablist" aria-label="Equipment">
+              <button type="button" class="seg-b on" data-equip="full">Full gym</button>
+              <button type="button" class="seg-b" data-equip="db">Dumbbells</button>
+              <button type="button" class="seg-b" data-equip="bw">Bodyweight</button>
+            </div>
+          </div>
+          <div class="gen-block">
+            <span class="seg-lbl">Goal</span>
+            <div class="seg" role="tablist" aria-label="Goal">
+              <button type="button" class="seg-b on" data-goal="muscle">Muscle</button>
+              <button type="button" class="seg-b" data-goal="strength">Strength</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="empty" class="empty-note" hidden>Pick at least one target muscle to build a session.</p>
+        <div id="out" class="session"></div>
+        <a href={APP} class="btn pri round magnetic build-cta" id="save-cta">
+          Save this session to Nishaana
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap prose">
+        <h2>How the builder assembles your session</h2>
+        <p class="cap">This workout builder filters its exercise library to the muscles and equipment you selected, then orders the session correctly — the heaviest compound lifts first while you are fresh, followed by isolation work as you fatigue. Sets scale with your goal: more per exercise for strength, moderate volume for muscle.</p>
+        <p>The order is deliberate. Compound lifts like the squat, bench, row and overhead press train the most muscle and demand the most from your nervous system, so the builder always places them first — you want your strongest, most technical sets before fatigue sets in. Isolation exercises such as curls, lateral raises and leg extensions come after, adding targeted volume to muscles the compounds only partly cover.</p>
+        <p>Your equipment choice swaps the pool. Full gym uses barbells, machines and cables; the dumbbell filter keeps only dumbbell-friendly movements; bodyweight keeps push-ups, pull-ups, dips, lunges and core work. Your goal sets the volume: a strength focus prescribes fewer reps and a bit more rest on compounds, while a muscle focus keeps moderate reps and adds accessory sets. Every exercise links to a full how-to so you can check form, cues and alternatives before you load the bar.</p>
+
+        <h2>How to use your built session</h2>
+        <p class="cap">Warm up to your first compound with two to three progressively heavier ramp-up sets, then work top to bottom through the session as printed. Rest 2 to 3 minutes on compounds and 60 to 90 seconds on isolation work, and keep most sets one to three reps short of failure.</p>
+        <p>Treat the session as one training day, not a whole program. To turn it into a full week, run the <a href="/tools/ppl-generator">PPL generator</a> or the <a href="/tools/program-generator">program generator</a>, which build a complete multi-day plan with progression built in. Swap any exercise you cannot perform for a same-pattern alternative from the <a href="/exercises">exercise library</a>. And to actually progress, log every set: keep the same lifts, beat your previous numbers over time, and the muscle follows. Load the session into <a href="/workout-tracker">the workout tracker</a> and Nishaana pre-fills your sets and tells you the weight to beat.</p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related program <em>tools</em>.</h2>
+          <p class="sec-sub">Turn a session into a full week, then run it on autopilot.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Log your session in the workout tracker</b>
+              <p>Save this session and Nishaana pre-fills every set, tracks each lift, and tells you the exact weight to beat next time.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All training tools <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Workout builder <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Build it, <em>then track it</em>.</h2>
+          <p>Free in your browser — Nishaana saves your session, pre-fills every set, and tells you the exact weight to beat each time you train.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Join the waitlist
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline define:vars={{ POOL }}>
+    (function () {
+      var muscles = ['chest', 'back', 'shoulders'], equip = 'full', goal = 'muscle';
+      var out = document.getElementById('out');
+      var empty = document.getElementById('empty');
+      var saveCta = document.getElementById('save-cta');
+
+      function setsFor(item) {
+        if (goal === 'strength') return item.comp ? 4 : 3;
+        return item.comp ? 4 : 3;
+      }
+      function repsFor(item) {
+        // strength lowers compound rep targets
+        if (goal === 'strength' && item.comp) {
+          if (item.reps.indexOf('sec') >= 0 || item.reps.indexOf('/') >= 0) return item.reps;
+          return '3–6';
+        }
+        return item.reps;
+      }
+      function restFor(item) { return item.comp ? (goal === 'strength' ? '3 min' : '2–3 min') : '60–90 sec'; }
+
+      function build() {
+        empty.hidden = muscles.length > 0;
+        saveCta.style.display = muscles.length ? '' : 'none';
+        if (!muscles.length) { out.innerHTML = ''; return; }
+
+        // per muscle: pick up to 2 compounds + up to 2 isolation that match equipment.
+        var chosen = [];
+        muscles.forEach(function (mus) {
+          var avail = POOL.filter(function (e) { return e.m === mus && e.equip.indexOf(equip) >= 0; });
+          var comps = avail.filter(function (e) { return e.comp; });
+          var isos = avail.filter(function (e) { return !e.comp; });
+          var perMuscleComp = muscles.length >= 4 ? 1 : 2;
+          var perMuscleIso = muscles.length >= 4 ? 1 : 2;
+          comps.slice(0, perMuscleComp).forEach(function (e) { chosen.push(e); });
+          isos.slice(0, perMuscleIso).forEach(function (e) { chosen.push(e); });
+        });
+
+        // de-dupe by slug (walking-lunge appears in legs + glutes)
+        var seen = {}, list = [];
+        chosen.forEach(function (e) { if (!seen[e.slug]) { seen[e.slug] = 1; list.push(e); } });
+        // compounds first
+        list.sort(function (a, b) { return (b.comp ? 1 : 0) - (a.comp ? 1 : 0); });
+
+        var muscleNames = { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', arms: 'Arms', legs: 'Legs', glutes: 'Glutes', core: 'Core' };
+        var title = muscles.map(function (m) { return muscleNames[m]; }).join(' · ');
+        var totalSets = list.reduce(function (t, e) { return t + setsFor(e); }, 0);
+
+        var rows = list.map(function (e) {
+          return '<tr><td><a href="/exercises/' + e.slug + '">' + e.ex + '</a>' + (e.comp ? '<span class="badge">compound</span>' : '') + '</td><td>' + setsFor(e) + '</td><td>' + repsFor(e) + '</td><td class="nt">' + restFor(e) + '</td></tr>';
+        }).join('');
+
+        out.innerHTML =
+          '<div class="ses">' +
+            '<div class="ses-hd"><b>' + title + ' session</b><span>' + list.length + ' exercises · ' + totalSets + ' working sets · ' + (goal === 'strength' ? 'strength' : 'muscle') + '</span></div>' +
+            '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '</div>';
+      }
+
+      document.querySelectorAll('[data-muscle]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var id = b.getAttribute('data-muscle');
+          var i = muscles.indexOf(id);
+          if (i >= 0) { muscles.splice(i, 1); b.classList.remove('on'); }
+          else { muscles.push(id); b.classList.add('on'); }
+          build();
+        });
+      });
+      document.querySelectorAll('[data-equip]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-equip]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); equip = b.getAttribute('data-equip'); build();
+        });
+      });
+      document.querySelectorAll('[data-goal]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-goal]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); goal = b.getAttribute('data-goal'); build();
+        });
+      });
+      build();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.9rem); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .rm-hero h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.24rem); line-height: 1.6; max-width: 66ch; }
+
+  .gen { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 20px; }
+  .gen-block { display: flex; flex-direction: column; gap: 10px; }
+  .seg-lbl { font: 600 .74rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-b { border: 1px solid var(--line2); background: var(--card2); color: var(--sub); font: 600 .9rem var(--fb); padding: 9px 16px; border-radius: 99px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; min-height: 40px; }
+  .chip-b.on { background: var(--accent); color: var(--onAccent); border-color: var(--accent); }
+  .seg { display: inline-flex; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 3px; gap: 3px; align-self: flex-start; }
+  .seg-b { border: none; background: transparent; color: var(--sub); font: 600 .88rem var(--fb); padding: 9px 16px; border-radius: calc(var(--r3) - 3px); cursor: pointer; transition: background .2s, color .2s; min-height: 40px; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+
+  .empty-note { margin-top: 22px; color: var(--faint); font: 500 .96rem var(--fb); }
+  .session { margin-top: 24px; }
+  .ses { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; }
+  .ses-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 22px; background: var(--bg2); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .ses-hd b { font: 700 1.08rem var(--fd); color: var(--txt); letter-spacing: -.01em; }
+  .ses-hd span { font: 500 .86rem var(--fb); color: var(--sub); }
+  .tbl-wrap { overflow-x: auto; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .7rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); padding: 11px 22px; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 12px 22px; border-bottom: 1px solid var(--line); color: var(--sub); }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td.nt { font-size: .88rem; color: var(--faint); }
+  .tbl td a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .badge { display: inline-block; margin-left: 9px; font: 600 .64rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--wash); border-radius: 99px; padding: 2px 8px; vertical-align: middle; }
+  .build-cta { margin-top: 22px; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .prose { max-width: 74ch; }
+  .prose h2 { font: 700 clamp(1.4rem, 2.2vw, 1.85rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p { color: var(--sub); font-size: 1.04rem; line-height: 1.68; margin-bottom: 14px; }
+  .prose p.cap { color: var(--txt); font-weight: 500; border-left: 3px solid var(--accent); padding-left: 16px; margin: 4px 0 18px; }
+  .prose a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .prose strong { color: var(--txt); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 68ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 52ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+</style>

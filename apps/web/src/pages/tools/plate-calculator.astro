@@ -1,0 +1,426 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Plate calculator — barbell plates per side | Nishaana';
+const description =
+  'Free barbell plate calculator. Enter a target weight, bar and plate set to see exactly which plates to load per side, using (target − bar) ÷ 2 and a greedy fill. kg or lb.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Plate Calculator', '/tools/plate-calculator'],
+];
+
+const related = [
+  { href: '/tools/warmup-calculator', name: 'Warm-up calculator', blurb: 'A full warm-up ramp to your top set, with plates.', icon: 'M4 18h16M6 14l3-4 3 3 4-6' },
+  { href: '/tools/plate-loading-chart', name: 'Plate loading chart', blurb: 'A reference chart of common loads and their plates.', icon: 'M4 6h16M4 12h16M4 18h16' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate your one rep max and % training weights.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+  { href: '/workout-tracker', name: 'Workout tracker', blurb: 'Log every set and auto-fill your working weights.', icon: 'M4 6h16M4 12h10M4 18h7' },
+];
+
+const faqs = [
+  { q: 'How do I calculate plates for a barbell?', a: 'Subtract the bar weight from your target, then divide by two to get the load per side: (target − bar) ÷ 2. For a 100 kg target on a 20 kg bar, that is (100 − 20) ÷ 2 = 40 kg per side. Then fill that 40 kg with the heaviest plates first — here, one 25 kg, one 15 kg.' },
+  { q: 'How much does a standard barbell weigh?', a: 'A standard Olympic barbell weighs 20 kg, or about 45 lb. A womens Olympic bar weighs 15 kg, or about 35 lb, and is slightly thinner and shorter. Lighter technique and training bars run 5 to 15 kg. This calculator lets you set the exact bar so the per-side math is correct.' },
+  { q: 'What plates do I need for 100 kg?', a: 'On a 20 kg bar, 100 kg means 40 kg per side. The cleanest load is one 25 kg plate plus one 15 kg plate on each side. You could also use two 20 kg plates per side. The calculator always picks the fewest plates by filling heaviest to lightest.' },
+  { q: 'Why cant my target weight be loaded exactly?', a: 'A weight is only loadable if the per-side amount can be built from the plates you have. If a remainder is smaller than your lightest plate, the calculator flags it and shows the nearest weight you can make. Adding smaller plates, like 1.25 kg or 0.5 kg, fixes most gaps.' },
+  { q: 'Does the plate calculator work in pounds?', a: 'Yes. Switch to imperial and it uses a 45 lb bar by default, with a standard plate set of 45, 35, 25, 10, 5 and 2.5 lb. The same (target − bar) ÷ 2 math applies, and it greedily loads the heaviest plates first for each side.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Plate Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/plate-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Plate calculator — plates <em>per side</em>.</h1>
+      <p class="answer">
+        This barbell plate calculator tells you exactly which plates to load on each side to reach a
+        target weight. It works out the per-side load as (target − bar) ÷ 2, then fills it with the
+        heaviest plates first from your set. Enter your target, bar and unit below; it updates
+        instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="kg">kg</button>
+              <button type="button" class="seg-b" data-unit="lb">lb</button>
+            </div>
+            <label>Target weight <span class="lu" id="tlbl">kg total</span>
+              <input id="target" type="number" inputmode="decimal" min="0" step="0.5" value="100" />
+            </label>
+            <label>Bar weight <span class="lu" id="blbl">kg</span>
+              <select id="bar"></select>
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Load per side</span>
+            <b id="perside" class="co-v">—</b>
+            <span id="perside-sub" class="co-sub">kg on each end</span>
+            <div class="stack" id="stack" aria-label="Plates per side"></div>
+            <p id="stacklist" class="stacklist">—</p>
+            <a href={APP} class="btn pri round magnetic">
+              Save to my workout
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Auto-fills at the rack in Nishaana.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The plate math, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. It is one line of arithmetic plus a greedy fill from heaviest to lightest.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Per side</span>
+            <code class="meth-eq">(target − bar) ÷ 2</code>
+            <p>The two ends carry equal load. A <b>100 kg</b> target on a <b>20 kg</b> bar is (100 − 20) ÷ 2 = <b>40 kg</b> per side.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Greedy fill</span>
+            <code class="meth-eq">heaviest → lightest</code>
+            <p>Fill 40 kg with the biggest plates first: one <b>25 kg</b>, then one <b>15 kg</b>. Fewest plates, easiest to load.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Loadable check</span>
+            <code class="meth-eq">remainder &lt; smallest?</code>
+            <p>If a leftover is smaller than your lightest plate, the target is not loadable — the tool flags it and shows the nearest weight you can build.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Default plates are the standard sets: kg <b>25, 20, 15, 10, 5, 2.5, 1.25</b> and lb <b>45, 35, 25, 10, 5, 2.5</b>. Set a womens 15 kg / 35 lb bar or a lighter training bar from the bar dropdown. To ramp up to this weight, use the <a href="/tools/warmup-calculator">warm-up calculator</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related loading <em>calculators</em>.</h2>
+          <p class="sec-sub">Everything you need at the rack — a warm-up ramp, a reference chart, and your working maxes.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Load faster with the workout tracker</b>
+              <p>Nishaana shows the exact plates per side for every set, so you spend less time doing mental math and more time lifting.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All training calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Plate loading <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Stop doing plate math. <em>Just lift.</em></h2>
+          <p>Free in your browser — Nishaana shows the plates per side for every working set, so the bar is loaded right the first time.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var unit = 'kg';
+      var PLATES = { kg: [25, 20, 15, 10, 5, 2.5, 1.25], lb: [45, 35, 25, 10, 5, 2.5] };
+      var BARS = {
+        kg: [[20, 'Olympic bar (20 kg)'], [15, "Women's bar (15 kg)"], [10, 'Training bar (10 kg)'], [7, 'Technique bar (7 kg)']],
+        lb: [[45, 'Olympic bar (45 lb)'], [35, "Women's bar (35 lb)"], [25, 'Training bar (25 lb)'], [15, 'Technique bar (15 lb)']],
+      };
+      // Colour per plate weight (bumper-plate convention where useful, brand-neutral otherwise).
+      var COLOR = {
+        kg: { 25: '#C0453B', 20: '#3B6BC0', 15: '#C99A2E', 10: '#3F9E57', 5: '#D9D5CE', 2.5: '#8A8580', 1.25: '#6E6A64' },
+        lb: { 45: '#C0453B', 35: '#C99A2E', 25: '#3F9E57', 10: '#D9D5CE', 5: '#8A8580', 2.5: '#6E6A64' },
+      };
+
+      var target = document.getElementById('target'),
+        barSel = document.getElementById('bar'),
+        tlbl = document.getElementById('tlbl'),
+        blbl = document.getElementById('blbl'),
+        warn = document.getElementById('warn'),
+        perside = document.getElementById('perside'),
+        persideSub = document.getElementById('perside-sub'),
+        stack = document.getElementById('stack'),
+        stacklist = document.getElementById('stacklist');
+
+      function fillBars() {
+        barSel.innerHTML = '';
+        BARS[unit].forEach(function (b, i) {
+          var o = document.createElement('option');
+          o.value = b[0]; o.textContent = b[1];
+          if (i === 0) o.selected = true;
+          barSel.appendChild(o);
+        });
+      }
+
+      function plates(per) {
+        var out = [], rem = per;
+        PLATES[unit].forEach(function (p) {
+          var n = Math.floor(rem / p + 1e-9);
+          if (n > 0) { out.push([n, p]); rem -= n * p; }
+        });
+        return { stack: out, leftover: Math.round(rem * 1000) / 1000 };
+      }
+
+      function calc() {
+        var t = parseFloat(target.value),
+          bar = parseFloat(barSel.value);
+        stack.innerHTML = '';
+        if (!t || t <= 0 || isNaN(bar)) {
+          perside.textContent = '—';
+          persideSub.textContent = 'Enter a target above';
+          stacklist.textContent = '—';
+          warn.hidden = true;
+          return;
+        }
+        if (t < bar) {
+          perside.textContent = '0';
+          persideSub.textContent = 'Just the bar';
+          stacklist.textContent = 'Target is at or below the bar weight — no plates needed.';
+          warn.hidden = true;
+          return;
+        }
+        var per = (t - bar) / 2;
+        var r = plates(per);
+
+        perside.textContent = (Math.round(per * 100) / 100);
+        persideSub.textContent = unit + ' on each end · ' + bar + ' ' + unit + ' bar';
+
+        // build the visual stack (heaviest inner → lightest outer)
+        r.stack.forEach(function (row) {
+          var n = row[0], p = row[1];
+          for (var i = 0; i < n; i++) {
+            var el = document.createElement('span');
+            el.className = 'plate';
+            var big = unit === 'kg' ? 25 : 45;
+            var h = 40 + (p / big) * 70; // 40–110px by weight
+            el.style.height = h + 'px';
+            el.style.background = (COLOR[unit][p] || 'var(--sub)');
+            el.style.color = (p === (unit === 'kg' ? 5 : 10)) ? '#0B0A0C' : '#F3EFEA';
+            el.textContent = p;
+            stack.appendChild(el);
+          }
+        });
+
+        var list = r.stack.map(function (row) { return row[0] + ' × ' + row[1] + ' ' + unit; }).join('  +  ');
+        if (r.stack.length === 0) list = 'no plates — bar only';
+
+        if (r.leftover > 0.0001) {
+          warn.hidden = false;
+          var made = t - r.leftover * 2;
+          warn.textContent = 'Not exactly loadable — nearest is ' + (Math.round(made * 100) / 100) + ' ' + unit + '. Add smaller plates to hit ' + t + '.';
+          stacklist.textContent = 'Per side: ' + list + ' (+' + r.leftover + ' ' + unit + ' short)';
+        } else {
+          warn.hidden = true;
+          stacklist.textContent = 'Per side: ' + list;
+        }
+      }
+
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          tlbl.textContent = unit + ' total';
+          blbl.textContent = unit;
+          fillBars();
+          calc();
+        });
+      });
+      target.addEventListener('input', calc);
+      target.addEventListener('change', calc);
+      barSel.addEventListener('change', calc);
+
+      fillBars();
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 10px; color: var(--sub); font: 600 .88rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; line-height: 1.5; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+
+  .stack { display: flex; align-items: center; gap: 3px; min-height: 120px; margin-top: 22px; padding: 0 8px; border-left: 3px solid var(--sub); }
+  .plate { width: 20px; border-radius: 3px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; font: 700 .58rem var(--fnum); font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+  .stacklist { font: 600 .9rem var(--fnum); color: var(--txt); margin-top: 16px; font-variant-numeric: tabular-nums; line-height: 1.5; max-width: 34ch; }
+  .calc-out .btn { margin-top: 18px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 72ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+  .meth-note a { color: var(--accent); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

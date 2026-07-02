@@ -1,0 +1,496 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Body-fat calculator — US Navy method | Nishaana';
+const description =
+  'Free body-fat calculator using the US Navy circumference method. Enter your height, neck, and waist (plus hip for women) to estimate body-fat % and lean mass. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Body-Fat Calculator', '/tools/body-fat-calculator'],
+];
+
+const catsM = [
+  { band: 'Essential fat', range: '2 – 5%', note: 'The minimum for organ function' },
+  { band: 'Athletes', range: '6 – 13%', note: 'Visible abs, competitive condition' },
+  { band: 'Fitness', range: '14 – 17%', note: 'Lean and defined' },
+  { band: 'Average', range: '18 – 24%', note: 'Typical healthy range' },
+  { band: 'Obese', range: '25%+', note: 'Elevated health risk' },
+];
+const catsF = [
+  { band: 'Essential fat', range: '10 – 13%', note: 'The minimum for hormonal health' },
+  { band: 'Athletes', range: '14 – 20%', note: 'Competitive condition' },
+  { band: 'Fitness', range: '21 – 24%', note: 'Lean and defined' },
+  { band: 'Average', range: '25 – 31%', note: 'Typical healthy range' },
+  { band: 'Obese', range: '32%+', note: 'Elevated health risk' },
+];
+
+const related = [
+  { href: '/tools/lean-body-mass-calculator', name: 'Lean body mass calculator', blurb: 'The Boer, James, and Hume formulas for your fat-free mass.', icon: 'M6 6h12v12H6zM3 9v6M21 9v6' },
+  { href: '/tools/ffmi-calculator', name: 'FFMI calculator', blurb: 'Turn your lean mass into a muscularity index vs the natural limit.', icon: 'M12 20V10M18 20V4M6 20v-6' },
+  { href: '/tools/bmi-calculator', name: 'BMI calculator', blurb: 'The crude weight-for-height screen this tool improves on.', icon: 'M12 3v18M4 8h16M4 16h16' },
+  { href: '/nutrition-tracker', name: 'Nutrition tracker', blurb: 'Log food against your numbers, right in the browser.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'How accurate is the US Navy body-fat method?', a: 'The US Navy circumference method estimates body fat within roughly 3 to 4 percentage points of a DEXA or hydrostatic reading for most people. It is far more accurate than BMI because it accounts for waist and neck size, but it is still an estimate — it assumes a typical fat-distribution pattern, so very lean or very heavy people can read off by more. Use it to track change over time rather than as an exact truth.' },
+  { q: 'How do I measure my neck, waist, and hips correctly?', a: 'Use a flexible tape and keep it snug but not compressing the skin. Measure the neck just below the larynx, sloping slightly down to the front. Measure the waist at the navel for men and at the narrowest point for women. Women also measure the hips at the widest point of the buttocks. Take each measurement twice, relaxed, and average them for consistency.' },
+  { q: 'What is a healthy body-fat percentage?', a: 'For men, the American Council on Exercise puts the fitness range at 14 to 17 percent and the athletic range at 6 to 13 percent; average is 18 to 24 percent. For women the equivalents run about 7 to 10 points higher because of essential fat needed for hormonal health: fitness 21 to 24 percent, athletic 14 to 20 percent, average 25 to 31 percent. Below the essential-fat floor is unsafe.' },
+  { q: 'Why do men and women use different body-fat formulas?', a: 'Women naturally carry more essential fat and store it differently, so the US Navy method adds hip circumference to the female equation and uses different coefficients. Applying the male formula to a woman would badly underestimate her body fat. This calculator switches formulas automatically based on the sex you select.' },
+  { q: 'Is body-fat percentage better than BMI?', a: 'For anyone who trains, yes. BMI only knows your height and weight and cannot tell muscle from fat, so it labels many lean, muscular lifters as "overweight". Body-fat percentage measures composition directly, so it stays meaningful whether you are muscular, lean, or somewhere between. Pair it with lean body mass and FFMI for the full picture.' },
+  { q: 'Is this body-fat calculator free?', a: 'Yes. It computes entirely in your browser, updates as you type, and needs no signup. Save your result to Nishaana to track your body fat and lean mass alongside your training and nutrition over time.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Body-Fat Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/body-fat-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool · No signup</div>
+      <h1>Body-fat calculator — the <em>US Navy method</em>.</h1>
+      <p class="answer">
+        Your body-fat percentage is how much of your weight is fat versus lean mass. This
+        calculator uses the US Navy circumference method — the log-based Hodgdon-Beckett equations
+        from height, neck, and waist (plus hip for women) — to estimate body fat and lean mass in
+        metric or imperial. No calipers, no signup, results live.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Sex">
+              <button type="button" class="seg-b on" data-sex="male">Male</button>
+              <button type="button" class="seg-b" data-sex="female">Female</button>
+            </div>
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="metric">Metric</button>
+              <button type="button" class="seg-b" data-unit="imperial">Imperial</button>
+            </div>
+            <div class="metric-fields">
+              <label>Height <span class="lu">cm</span>
+                <input id="hcm" type="number" inputmode="decimal" min="120" max="230" step="0.5" value="178" />
+              </label>
+              <label>Weight <span class="lu">kg</span>
+                <input id="wkg" type="number" inputmode="decimal" min="30" max="300" step="0.5" value="80" />
+              </label>
+              <label>Neck <span class="lu">cm</span>
+                <input id="ncm" type="number" inputmode="decimal" min="20" max="70" step="0.5" value="38" />
+              </label>
+              <label>Waist <span class="lu">cm</span>
+                <input id="wacm" type="number" inputmode="decimal" min="40" max="200" step="0.5" value="84" />
+              </label>
+              <label class="hip-field" hidden>Hip <span class="lu">cm</span>
+                <input id="hicm" type="number" inputmode="decimal" min="50" max="200" step="0.5" value="96" />
+              </label>
+            </div>
+            <div class="imperial-fields" hidden>
+              <div class="ht-row">
+                <label>Height <span class="lu">ft</span>
+                  <input id="hft" type="number" inputmode="numeric" min="4" max="7" step="1" value="5" />
+                </label>
+                <label>&nbsp;<span class="lu">in</span>
+                  <input id="hin" type="number" inputmode="numeric" min="0" max="11" step="1" value="10" />
+                </label>
+              </div>
+              <label>Weight <span class="lu">lb</span>
+                <input id="wlb" type="number" inputmode="decimal" min="66" max="660" step="1" value="176" />
+              </label>
+              <label>Neck <span class="lu">in</span>
+                <input id="nin" type="number" inputmode="decimal" min="8" max="28" step="0.25" value="15" />
+              </label>
+              <label>Waist <span class="lu">in</span>
+                <input id="wain" type="number" inputmode="decimal" min="16" max="80" step="0.25" value="33" />
+              </label>
+              <label class="hip-field" hidden>Hip <span class="lu">in</span>
+                <input id="hiin" type="number" inputmode="decimal" min="20" max="80" step="0.25" value="38" />
+              </label>
+            </div>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Estimated body fat</span>
+            <b id="bf" class="co-v">—</b>
+            <span id="bf-cat" class="co-sub">enter your measurements</span>
+            <div class="co-split">
+              <div><span class="cs-k">Fat mass</span><b id="fatm" class="cs-v">—</b></div>
+              <div><span class="cs-k">Lean mass</span><b id="leanm" class="cs-v">—</b></div>
+            </div>
+            <a href={APP} class="btn pri round magnetic">
+              Save my numbers
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track body fat over time in Nishaana.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">What your number means</div>
+          <h2 class="sec">Body-fat <em>categories</em>.</h2>
+          <p class="sec-sub">Ranges differ by sex — women carry more essential fat. The table below matches the sex you selected in the tool.</p>
+        </div>
+        <div class="cat-grid">
+          <div class="cat-col" data-catsex="male">
+            <div class="cat-h">Men</div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Category</th><th>Body fat</th><th>Look</th></tr></thead>
+                <tbody>
+                  {catsM.map((c) => (<tr><td><b>{c.band}</b></td><td class="num">{c.range}</td><td>{c.note}</td></tr>))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="cat-col" data-catsex="female" hidden>
+            <div class="cat-h">Women</div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Category</th><th>Body fat</th><th>Look</th></tr></thead>
+                <tbody>
+                  {catsF.map((c) => (<tr><td><b>{c.band}</b></td><td class="num">{c.range}</td><td>{c.note}</td></tr>))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Category ranges follow the American Council on Exercise. The Navy estimate is accurate to about <b>±3–4 percentage points</b> versus a DEXA scan and assumes a typical fat-distribution pattern, so very lean or very heavy bodies can read off by more. It's best for tracking change, not a single exact truth.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The US Navy formula, <em>explained</em>.</h2>
+          <p class="sec-sub">The real log-based equations, developed by Hodgdon and Beckett at the Naval Health Research Center in 1984. Measurements in centimetres.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Men · used here</span>
+            <code class="meth-eq">495 ÷ (1.0324 − 0.19077 · log₁₀(waist − neck) + 0.15456 · log₁₀(height)) − 450</code>
+            <p>Only neck and waist are needed for men, because male fat sits mostly around the midsection.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Women</span>
+            <code class="meth-eq">495 ÷ (1.29579 − 0.35004 · log₁₀(waist + hip − neck) + 0.22100 · log₁₀(height)) − 450</code>
+            <p>Hip circumference is added for women to capture their different fat distribution.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Then · lean mass</span>
+            <code class="meth-eq">lean = weight × (1 − BF% ÷ 100)</code>
+            <p>Once body-fat percentage is known, fat mass and lean (fat-free) mass follow directly from your bodyweight.</p>
+          </div>
+        </div>
+        <p class="cite-note">
+          Worked example: a man, 178 cm, neck 38 cm, waist 84 cm → 495 ÷ (1.0324 − 0.19077 × log₁₀(46) + 0.15456 × log₁₀(178)) − 450 ≈ <b>16.9% body fat</b>. At 80 kg that's about 13.5 kg of fat and 66.5 kg of lean mass. Source: <a href="https://apps.dtic.mil/sti/citations/ADA143890" target="_blank" rel="nofollow noopener">Hodgdon &amp; Beckett, Naval Health Research Center, 1984</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related body <em>calculators</em>.</h2>
+          <p class="sec-sub">Turn your body fat into lean mass and a muscularity index — then track it in the browser.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/nutrition-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your body fat as you cut or bulk</b>
+              <p>Nishaana logs your body fat, lean mass, and food in one place in the browser — so you can watch composition move, not just the scale.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All body calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Body-fat <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your numbers. <em>Track them.</em></h2>
+          <p>Free in your browser — Nishaana keeps your body fat, lean mass, and weight trend together and charts them as you cut or build, no app store needed.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var sex = 'male', unit = 'metric';
+      var el = function (id) { return document.getElementById(id); };
+      var hcm = el('hcm'), wkg = el('wkg'), ncm = el('ncm'), wacm = el('wacm'), hicm = el('hicm'),
+        hft = el('hft'), hin = el('hin'), wlb = el('wlb'), nin = el('nin'), wain = el('wain'), hiin = el('hiin'),
+        bf = el('bf'), bfCat = el('bf-cat'), fatm = el('fatm'), leanm = el('leanm'), warn = el('warn'),
+        metricF = document.querySelector('.metric-fields'),
+        imperialF = document.querySelector('.imperial-fields');
+
+      function catM(p) {
+        if (p < 6) return 'Essential fat'; if (p < 14) return 'Athletes';
+        if (p < 18) return 'Fitness'; if (p < 25) return 'Average'; return 'Obese';
+      }
+      function catF(p) {
+        if (p < 14) return 'Essential fat'; if (p < 21) return 'Athletes';
+        if (p < 25) return 'Fitness'; if (p < 32) return 'Average'; return 'Obese';
+      }
+      var IN = 2.54;
+
+      function calc() {
+        var kg, cm, neck, waist, hip;
+        if (unit === 'metric') {
+          cm = parseFloat(hcm.value); kg = parseFloat(wkg.value);
+          neck = parseFloat(ncm.value); waist = parseFloat(wacm.value); hip = parseFloat(hicm.value);
+        } else {
+          var ft = parseInt(hft.value, 10) || 0, inch = parseInt(hin.value, 10) || 0;
+          cm = (ft * 12 + inch) * IN; kg = parseFloat(wlb.value) * 0.453592;
+          neck = parseFloat(nin.value) * IN; waist = parseFloat(wain.value) * IN; hip = parseFloat(hiin.value) * IN;
+        }
+        var valid = cm > 0 && kg > 0 && neck > 0 && waist > 0 && (sex === 'male' || hip > 0);
+        var inner = sex === 'male' ? (waist - neck) : (waist + hip - neck);
+        if (!valid || inner <= 0) {
+          bf.textContent = '—'; bfCat.textContent = inner <= 0 && valid ? 'check your measurements' : 'enter your measurements';
+          fatm.textContent = leanm.textContent = '—';
+          warn.hidden = !(inner <= 0 && valid);
+          if (!warn.hidden) warn.textContent = 'Waist minus neck must be positive — recheck the numbers.';
+          return;
+        }
+        warn.hidden = true;
+        var pct = sex === 'male'
+          ? 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(cm)) - 450
+          : 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.22100 * Math.log10(cm)) - 450;
+        if (!isFinite(pct) || pct <= 0 || pct >= 75) {
+          bf.textContent = '—'; bfCat.textContent = 'check your measurements';
+          fatm.textContent = leanm.textContent = '—'; return;
+        }
+        bf.textContent = pct.toFixed(1) + '%';
+        bfCat.textContent = sex === 'male' ? catM(pct) : catF(pct);
+        var fat = kg * pct / 100, lean = kg - fat;
+        var u = unit === 'metric' ? ' kg' : ' lb';
+        var conv = unit === 'metric' ? 1 : 2.20462;
+        fatm.textContent = (fat * conv).toFixed(1) + u;
+        leanm.textContent = (lean * conv).toFixed(1) + u;
+      }
+
+      function syncCat() {
+        document.querySelectorAll('[data-catsex]').forEach(function (c) { c.hidden = c.getAttribute('data-catsex') !== sex; });
+        document.querySelectorAll('.hip-field').forEach(function (f) { f.hidden = sex !== 'female'; });
+      }
+
+      document.querySelectorAll('[data-sex]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sex = b.getAttribute('data-sex');
+          document.querySelectorAll('[data-sex]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); syncCat(); calc();
+        });
+      });
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          metricF.hidden = unit !== 'metric'; imperialF.hidden = unit !== 'imperial'; calc();
+        });
+      });
+      [hcm, wkg, ncm, wacm, hicm, hft, hin, wlb, nin, wain, hiin].forEach(function (i) {
+        i.addEventListener('input', calc); i.addEventListener('change', calc);
+      });
+      syncCat(); calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 14px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 13px 16px; color: var(--txt); font: 700 1.15rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus { outline: none; border-color: var(--accent); }
+  .metric-fields, .imperial-fields { display: flex; flex-direction: column; gap: 14px; }
+  .ht-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 600 .95rem var(--fb); color: var(--txt); margin-top: 10px; }
+  .co-split { display: flex; gap: 26px; margin-top: 18px; }
+  .cs-k { display: block; font: 600 .68rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  .cs-v { display: block; font: 700 1.2rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .cat-grid { display: grid; gap: 18px; }
+  .cat-h { font: 700 .82rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .tbl-wrap { overflow-x: auto; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 24px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 .86rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; line-height: 1.5; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .cite-note { font: 500 .95rem var(--fb); color: var(--faint); background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 16px 18px; margin-top: 22px; line-height: 1.6; max-width: 82ch; }
+  .cite-note b { color: var(--accent); }
+  .cite-note a { color: var(--accent); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

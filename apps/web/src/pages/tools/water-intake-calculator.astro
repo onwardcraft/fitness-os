@@ -1,0 +1,388 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Water intake calculator — daily water target | Nishaana';
+const description =
+  'Free water intake calculator. Enter your weight, activity and climate to get your daily water target — about 30 to 40 ml/kg plus training and heat add-ons, in litres and cups.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Water Intake Calculator', '/tools/water-intake-calculator'],
+];
+
+const related = [
+  { href: '/tools/protein-calculator', name: 'Protein calculator', blurb: 'Your daily protein target in grams by weight and goal.', icon: 'M12 3a9 9 0 109 9h-9z' },
+  { href: '/tools/creatine-calculator', name: 'Creatine calculator', blurb: 'Your loading and daily maintenance creatine dose.', icon: 'M6 3h12l-1 7a5 5 0 01-10 0zM8 21h8' },
+  { href: '/tools/caffeine-calculator', name: 'Caffeine calculator', blurb: 'Your pre-workout caffeine range and daily ceiling.', icon: 'M4 8h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 9h2a2 2 0 010 4h-2' },
+  { href: '/nutrition-tracker', name: 'Nutrition tracker', blurb: 'Log water, protein and macros every day in the browser.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'How much water should I drink a day?', a: 'A practical baseline is about 30 to 40 millilitres of water per kilogram of body weight per day, before training. For an 80 kg adult that is roughly 2.4 to 3.2 litres. That total counts all fluids, and food provides another portion on top, so you rarely need to force water beyond thirst plus this target.' },
+  { q: 'How much water should I drink based on my weight?', a: 'Use about 30 to 40 millilitres per kilogram of body weight. A 60 kg person lands near 1.8 to 2.4 litres, an 80 kg person near 2.4 to 3.2 litres, and a 100 kg person near 3 to 4 litres. Add roughly 500 to 700 millilitres for every hour of hard training or heavy sweating.' },
+  { q: 'Should I drink more water when I work out?', a: 'Yes. Training raises your needs through sweat, so add roughly 500 to 700 millilitres of water per hour of exercise, more in heat. A simple check is body-weight change: if you lose weight during a session, you under-drank, so aim to replace about 1.5 litres per kilogram lost.' },
+  { q: 'Can you drink too much water?', a: 'Yes, though it is uncommon. Drinking far more than you need over a short window can dilute blood sodium, a condition called hyponatraemia, which is a risk mainly for endurance athletes over-drinking during long events. For most people, spreading intake across the day and following thirst keeps you safe.' },
+  { q: 'Does coffee and tea count toward water intake?', a: 'Yes. The mild diuretic effect of everyday coffee and tea is outweighed by their water content, so they count toward your daily total. Water is still the cleanest choice, and if you are chasing a caffeine target, size those drinks with the caffeine calculator so they do not push you past your ceiling.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Water Intake Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/water-intake-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Water intake calculator — your <em>daily target</em>.</h1>
+      <p class="answer">
+        This water intake calculator turns your body weight, training and climate into a daily
+        water target. It starts from about 30 to 40 ml/kg, then adds roughly 500 to 700 ml per hour
+        of exercise and a heat adjustment. Enter your details below; it updates instantly in litres
+        and cups, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="metric">Metric</button>
+              <button type="button" class="seg-b" data-unit="imperial">Imperial</button>
+            </div>
+            <label>Body weight <span class="lu" id="wlbl">kg</span>
+              <input id="wt" type="number" inputmode="decimal" min="35" max="250" step="0.5" value="80" />
+            </label>
+            <label>Training today <span class="lu">hours</span>
+              <select id="ex">
+                <option value="0">Rest day</option>
+                <option value="0.5">~30 min</option>
+                <option value="1" selected>~1 hour</option>
+                <option value="1.5">~1.5 hours</option>
+                <option value="2">2+ hours</option>
+              </select>
+            </label>
+            <div class="seg" role="group" aria-label="Climate">
+              <button type="button" class="seg-b" data-clim="cool">Cool</button>
+              <button type="button" class="seg-b on" data-clim="temperate">Temperate</button>
+              <button type="button" class="seg-b" data-clim="hot">Hot / humid</button>
+            </div>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Daily water target</span>
+            <b id="litres" class="co-v">—</b>
+            <span class="co-sub">litres per day</span>
+            <span id="cups" class="co-bmr">≈ — cups (250 ml)</span>
+            <div class="permeal">
+              <span class="pm-k">Base + activity</span>
+              <b id="breakdown">— L</b>
+              <span id="breakdown-sub" class="pm-s">from weight and training</span>
+            </div>
+            <a href={APP} class="btn pri round magnetic">
+              Save my water goal
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track it daily in Nishaana.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The hydration math, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. It is a practical heuristic, not a hard formula — built from weight, training and heat.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Baseline</span>
+            <code class="meth-eq">~30–40 ml per kg</code>
+            <p>The everyday need before training. An <b>80 kg</b> adult starts at about <b>2.4–3.2 L</b>. This tool uses <b>35 ml/kg</b> as the midpoint.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Training add-on</span>
+            <code class="meth-eq">+500–700 ml per hour</code>
+            <p>To replace sweat. A one-hour session adds roughly <b>+0.6 L</b>; longer or harder sessions add more. Check by weighing before and after.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Climate</span>
+            <code class="meth-eq">hot → +10–15%</code>
+            <p>Heat and humidity raise sweat loss, so a hot day nudges the total up; a cool day nudges it down. Thirst is still your best real-time signal.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          This is a starting point, not a prescription — individual needs vary with sweat rate, diet and health. Food and other drinks count toward the total, so do not force water past comfortable. Endurance athletes should avoid over-drinking in long events. Pair it with your <a href="/tools/protein-calculator">daily protein target</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related nutrition <em>calculators</em>.</h2>
+          <p class="sec-sub">Build the rest of your daily plan around your hydration — protein, creatine, caffeine — and track it all.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/nutrition-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your water in the nutrition tracker</b>
+              <p>Save your goal and Nishaana counts each glass down through the day, nudging you when you fall behind.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All nutrition calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Daily water <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your water goal. <em>Hit it daily.</em></h2>
+          <p>Free in your browser — Nishaana counts each glass toward your target and reminds you when you are behind, no app store needed.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var unit = 'metric', clim = 'temperate';
+      var wt = document.getElementById('wt'),
+        wlbl = document.getElementById('wlbl'),
+        ex = document.getElementById('ex'),
+        litresEl = document.getElementById('litres'),
+        cupsEl = document.getElementById('cups'),
+        bd = document.getElementById('breakdown'),
+        bdSub = document.getElementById('breakdown-sub');
+
+      function calc() {
+        var w = parseFloat(wt.value);
+        if (!w || w <= 0) {
+          litresEl.textContent = '—';
+          cupsEl.textContent = '≈ — cups';
+          bd.textContent = '— L';
+          return;
+        }
+        var kg = unit === 'metric' ? w : w * 0.453592;
+        var hours = parseFloat(ex.value) || 0;
+
+        // Baseline 35 ml/kg midpoint of the 30–40 ml/kg heuristic.
+        var base = kg * 35 / 1000;                 // litres
+        // Training add-on ~600 ml/hour of exercise.
+        var activity = hours * 0.6;                // litres
+        var subtotal = base + activity;
+        // Climate multiplier: cool 0.9, temperate 1.0, hot 1.15.
+        var mult = clim === 'cool' ? 0.9 : clim === 'hot' ? 1.15 : 1.0;
+        var total = subtotal * mult;
+
+        var totalR = Math.round(total * 10) / 10;
+        litresEl.textContent = totalR;
+        var cups = Math.round(total * 1000 / 250);
+        cupsEl.textContent = '≈ ' + cups + ' cups (250 ml)';
+
+        bd.textContent = (Math.round(base * 10) / 10) + ' + ' + (Math.round(activity * 10) / 10) + ' L';
+        bdSub.textContent = Math.round(kg) + ' kg × 35 ml + ' + hours + ' h training';
+      }
+
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          wlbl.textContent = unit === 'metric' ? 'kg' : 'lb';
+          calc();
+        });
+      });
+      document.querySelectorAll('[data-clim]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          clim = b.getAttribute('data-clim');
+          document.querySelectorAll('[data-clim]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          calc();
+        });
+      });
+      [wt, ex].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 10px; color: var(--sub); font: 600 .84rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-bmr { font: 600 .8rem var(--fnum); color: var(--sub); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .permeal { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 16px; padding: 14px 22px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); }
+  .pm-k { font: 600 .7rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); }
+  .permeal b { font: 800 1.5rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; }
+  .pm-s { font: 500 .76rem var(--fb); color: var(--faint); }
+  .calc-out .btn { margin-top: 18px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 72ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+  .meth-note a { color: var(--accent); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

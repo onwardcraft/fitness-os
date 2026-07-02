@@ -1,0 +1,501 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+// ---- E-E-A-T meta ----
+const datePublished = '2026-07-01';
+const dateModified = '2026-07-01';
+const author = { name: 'Nishaana Editorial Team', url: '/about' };
+const reviewer = { name: 'Marcus Webb', credentials: 'CSCS, strength coach (12 yrs)' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedLabel = fmtDate(dateModified);
+
+const title = 'Nishaana vs Fitbod (2026): honest comparison | Nishaana';
+const description =
+  'Nishaana vs Fitbod compared on primary-source facts: pricing, free tier, web vs phone logging, the AI workout generator, data export, calculators and scope.';
+
+const breadcrumb = [['Home', '/'], ['Compare', '/compare'], ['Nishaana vs Fitbod', '/compare/nishaana-vs-fitbod']];
+
+// ---- Verified comparison matrix ----
+// Fitbod facts verified from fitbod.me, fitbod.me/pricing and the
+// App Store / Google Play listings (see References). Values: true | false | string.
+const rows = [
+  ['Free price', 'Free forever', 'No free tier — 7-day trial (3 workouts)'],
+  ['Paid price', '$39.99 / yr', '$15.99 / mo · $95.99 / yr'],
+  ['Permanent free tier', true, false],
+  ['Full browser logging (no app store)', true, false],
+  ['Native desktop (no app store)', true, false],
+  ['iOS app', true, true],
+  ['Android app', true, true],
+  ['Apple Watch app', 'Planned', true],
+  ['Algorithmic session generator', 'Auto-progression (free) + AI coach (Pro)', 'Best-in-class (core feature)'],
+  ['Free ranking calculators (1RM, TDEE, macros)', true, false],
+  ['Daily 0–100 training score', true, false],
+  ['Nutrition / cardio scope', 'Nutrition + strength', 'Strength only'],
+  ['Export your own data (CSV)', true, 'Limited (CSV via support)'],
+  ['App Store rating', 'New', '≈4.8 (established)'],
+];
+
+// ---- References (primary sources) ----
+const refs = [
+  { id: 1, title: 'Fitbod — Pricing ($15.99/mo, $95.99/yr; 7-day free trial)', url: 'https://fitbod.me/pricing', source: 'fitbod.me' },
+  { id: 2, title: 'Fitbod — Personalized strength training, workouts generated from your logged history, equipment and recovery', url: 'https://fitbod.me', source: 'fitbod.me' },
+  { id: 3, title: 'Fitbod: Workout & Fitness Plans (ratings & reviews, Apple Watch)', url: 'https://apps.apple.com/us/app/fitbod-workout-fitness-plans/id1041517543', source: 'Apple App Store' },
+  { id: 4, title: 'Fitbod Workout & Gym Planner (listing)', url: 'https://play.google.com/store/apps/details?id=com.fitbod.fitbod', source: 'Google Play' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+const faqs = [
+  { q: 'Is Nishaana or Fitbod better?', a: 'It depends on what you want the app to do for you. Nishaana is better if you want a web-first tracker you can fully use in a browser and on desktop with no download, a real free tier with no caps, free 1RM/TDEE/macro calculators, nutrition tracking and a daily training score. Fitbod is better if you want the app to program every session for you — its algorithmic workout generator is the best in the category — and you train mostly on your phone or Apple Watch. Every Fitbod figure here is verified from fitbod.me and its App Store / Google Play listings.' },
+  { q: 'How much does Fitbod cost?', a: 'For new subscribers Fitbod costs $15.99 per month or $95.99 per year, per its own pricing page (verified July 2026); legacy users are grandfathered at $12.99/mo or $79.99/yr. There is a 7-day free trial that includes only three workouts — after that you must pay or the app stops, because Fitbod has no permanent free tier. That makes it the most expensive of the mainstream trackers, roughly four times Hevy\'s annual price. Nishaana keeps logging, programs and calculators free forever, with Pro at $39.99 per year.' },
+  { q: 'Is Fitbod free?', a: 'No. Fitbod has no permanent free tier. You get a 7-day free trial that unlocks only three workouts, and once those are used or the trial ends you have to subscribe to keep using the app — there is no capped or ad-supported free version to fall back on. Nishaana, by contrast, keeps full workout logging, programs and calculators free forever with no routine or history caps.' },
+  { q: 'Does Fitbod have a web app?', a: 'No. Fitbod is phone-first — iOS, Android and a mature Apple Watch app — with no full-featured web app for logging in a browser. If you want to plan or log a workout on a laptop, a Chromebook or a shared gym desktop, you can\'t do that in Fitbod. Nishaana is web-first: you can plan and log a full workout entirely in a browser on any device, with no app-store download required.' },
+  { q: 'Is Fitbod\'s AI worth it?', a: 'For hands-off programming, genuinely yes. Fitbod\'s workout generator is the best in the category: a rules-based machine-learning engine (not an LLM) that builds each session from your logged history, available equipment and muscle-recovery estimates, picking the exercises, sets and plate-by-plate loading and balancing muscle groups. It needs about 10–15 logged sessions to reach full personalization. If you never want to program a session yourself, Fitbod leads. Nishaana gives free auto-progression and a Pro AI coach, but on pure hands-off programming Fitbod is ahead.' },
+  { q: 'Can I move my Fitbod data to Nishaana?', a: 'Yes, though Fitbod\'s export is limited — you request a CSV of your workout history through Fitbod support rather than a one-click export. Once you have that file, Nishaana imports it so your exercises, workouts and personal records come across and you keep your history. If Fitbod won\'t release a clean file, you can start fresh in Nishaana and its auto-progression will re-learn from your first few logged sessions.' },
+];
+
+// ---- Schema: BreadcrumbList + Article (author/reviewedBy/dates) + FAQ ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Nishaana vs Fitbod: Honest 2026 Comparison',
+    description,
+    datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/compare/nishaana-vs-fitbod`,
+    citation: refs.map((r) => r.title),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const toc = [
+  ['glance', 'At a glance'],
+  ['table', 'Full comparison table'],
+  ['pricing', 'Pricing compared'],
+  ['features', 'Feature-by-feature'],
+  ['web', 'Web app & accessibility'],
+  ['data', 'Data export & portability'],
+  ['platforms', 'Platforms, watch & offline'],
+  ['analytics', 'Analytics & training score'],
+  ['programs', 'Programs & auto-progression'],
+  ['ai', 'AI features'],
+  ['scope', 'Scope: nutrition & cardio'],
+  ['privacy', 'Privacy & support'],
+  ['choose-fos', 'Who should choose Nishaana'],
+  ['choose-fitbod', 'Who should choose Fitbod'],
+  ['switch', 'How to switch from Fitbod'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap hero-wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
+
+        <header class="cmp-head">
+          <div class="sec-kick">Compare · Workout trackers</div>
+          <h1>Nishaana vs <em>Fitbod</em>.</h1>
+          <p class="answer">Both are strong training apps, and the right pick depends on how much you want to do yourself. <strong>Nishaana</strong> wins if you want a web-first app that runs fully in your browser and on desktop, a real free tier, free ranking calculators, nutrition tracking and a daily 0–100 score. <strong>Fitbod</strong> wins if you want the app to program every session for you — its algorithmic workout generator is the best in the category — and you train mostly on your phone and Apple Watch.</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Independent comparison</span>
+              <span class="cred-date">Last updated {updatedLabel}</span>
+            </div>
+            <div class="cred-row rev">
+              <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fact-checked</span>
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <p>Every Fitbod figure below is <strong>verified from Fitbod's own site and its App Store / Google Play listings</strong> — cited in the <a href="#references">References</a>. We're a Nishaana page, so we have a point of view, but we won't misstate a competitor's facts. Where Fitbod is genuinely stronger — and its AI workout generator genuinely is — we say so.</p>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap cmp">
+      <div class="cmp-grid">
+        <div class="cmp-main">
+          <h2 id="glance">Nishaana vs Fitbod at a glance</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod is a phone-first app built around the best algorithmic <a href="/workout-tracker">workout generator</a> in the category — it programs each session for you from your logged history, equipment and muscle recovery. Nishaana is a web-first training operating system that runs in any browser, keeps logging free forever with no caps, and ships free calculators, nutrition tracking and a daily training score. Pick Fitbod if you want the app to decide your session; pick Nishaana for browser/desktop access, a real free tier and broader scope.</p>
+
+          <p>Fitbod and Nishaana solve overlapping problems — track your lifts, follow a plan, and get stronger through <a href="/glossary/progressive-overload">progressive overload</a> — but they make very different bets. Fitbod's whole identity is automated programming: a rules-based machine-learning engine picks your exercises, sets and plate-by-plate loading each session and adjusts by muscle balance, learning your patterns over roughly 10–15 logged workouts.{refLink(2)} If you never want to think about what to train, it's the leader.</p>
+
+          <p>Nishaana bets on the browser and on breadth. The <a href="/web-app">web app</a> runs entirely online, so you can plan a <a href="/glossary/mesocycle">mesocycle</a> on a laptop and log your <a href="/glossary/working-set">working sets</a> on your phone from the same account, with no app-store download. It treats the free tier as a place to actually live — no caps, unlike Fitbod, which has no free tier at all — and it covers <a href="/nutrition">nutrition</a> as well as strength while giving every training day a 0–100 score.</p>
+
+          <h2 id="table">Nishaana vs Fitbod: full comparison table</h2>
+          <p>This table is the fast answer. Nishaana values describe the shipped product; Fitbod values are verified from the sources in the <a href="#references">References</a> as of {updatedLabel}.</p>
+          <div class="cmp-table" role="table" aria-label="Nishaana versus Fitbod feature comparison">
+            <div class="cmp-row cmp-hd" role="row">
+              <span role="columnheader">Feature</span>
+              <span role="columnheader" class="cmp-us">Nishaana</span>
+              <span role="columnheader">Fitbod</span>
+            </div>
+            {rows.map(([label, a, b]) => (
+              <div class="cmp-row" role="row">
+                <span class="cmp-feat" role="cell">{label}</span>
+                <span class="cmp-v cmp-usv" role="cell">{a === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : a === false ? <i class="mk no">—</i> : <em>{a}</em>}</span>
+                <span class="cmp-v" role="cell">{b === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : b === false ? <i class="mk no">—</i> : <em>{b}</em>}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">Fitbod details reflect publicly available information verified in July 2026 and can change — always check <a href="https://fitbod.me/pricing" target="_blank" rel="nofollow noopener">fitbod.me/pricing</a> for current numbers.{refLink(1)} Competitor names are trademarks of their respective owners.</p>
+
+          <h2 id="pricing">Pricing compared: Nishaana vs Fitbod</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod is the most expensive of the mainstream trackers — $15.99/month or $95.99/year for new subscribers, with a 7-day trial that includes only three workouts and no permanent free tier. Nishaana Pro is $39.99/year and its free tier is genuinely free forever. On raw cost, Nishaana is far cheaper and Fitbod is roughly four times Hevy's annual price.</p>
+          <p>The honest pricing story is that Fitbod is a premium product with a premium price. New subscribers pay <strong>$15.99 per month or $95.99 per year</strong>, per Fitbod's own pricing page (legacy users are grandfathered at $12.99/mo or $79.99/yr).{refLink(1)} That makes it the priciest of the group by a wide margin — roughly four times Hevy's annual cost. You're paying for the AI programming engine, and for the right user it's worth it, but nobody should call Fitbod cheap.</p>
+          <p>The bigger difference is the free tier — or Fitbod's lack of one. Fitbod offers only a <strong>7-day free trial that unlocks three workouts</strong>; after that you pay or the app stops, because there is no capped or ad-supported free version.{refLink(1)} Nishaana keeps full logging, programs and its <a href="/tools/1rm-calculator">free calculators</a> and daily score free forever, with no routine, exercise or history caps. Nishaana Pro ($39.99/year) adds the AI coach, adaptive programming and deeper <a href="/analytics">analytics</a> — still less than half Fitbod's annual price.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Plan</th><th>Nishaana</th><th>Fitbod</th></tr></thead>
+              <tbody>
+                <tr><td><b>Free</b></td><td>Unlimited logging, programs, calculators, nutrition &amp; daily score</td><td>None — 7-day trial (3 workouts only)</td></tr>
+                <tr><td><b>Monthly</b></td><td>—</td><td>$15.99 / mo</td></tr>
+                <tr><td><b>Annual</b></td><td>$39.99 / yr</td><td>$95.99 / yr</td></tr>
+                <tr><td><b>Lifetime</b></td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="cmp-note">See full <a href="/pricing">Nishaana pricing</a> for what each tier includes.</p>
+
+          <h2 id="features">Feature-by-feature: Nishaana vs Fitbod</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod is stronger on hands-off AI programming, its mature Apple Watch app and its established track record. Nishaana is stronger on web/desktop access, a real free tier, free calculators, a daily training score and broader scope including nutrition. Both log sets and reps, track PRs and draw progress charts well.</p>
+          <p>On the fundamentals the two apps both do the job — set/rep/weight logging, rest timers, personal records, progress charts and <a href="/glossary/one-rep-max">one-rep-max</a> estimates.{refLink(2)} Where they diverge is philosophy: Fitbod is strength-only and built to decide your session for you, while Nishaana is broader (strength plus <a href="/nutrition">nutrition</a>) and built to run anywhere a browser does. Below is the honest split.</p>
+          <h3>Where Fitbod is genuinely better</h3>
+          <ul class="ex-list">
+            <li><strong>Hands-off AI programming.</strong> Fitbod's algorithmic generator is the best in the category — a rules-based ML engine that builds each session from your logged history, equipment and muscle-recovery estimates, right down to the plates.{refLink(2)} If you never want to program a workout yourself, Fitbod leads, and honestly it's ahead of Nishaana's free auto-progression here.</li>
+            <li><strong>Apple Watch.</strong> Fitbod ships a mature native <a href="/apple-watch-app">Apple Watch</a> app for wrist logging — a real edge over Nishaana, whose watch support is still on the roadmap.{refLink(3)}</li>
+            <li><strong>Track record &amp; ratings.</strong> Fitbod has years of reviews and roughly a 4.8 App Store rating — a maturity a newer product can't claim yet.{refLink(3)}</li>
+          </ul>
+          <h3>Where Nishaana pulls ahead</h3>
+          <ul class="ex-list">
+            <li><strong>A real free tier.</strong> Nishaana keeps logging, programs and calculators free forever with no caps. Fitbod has no free tier — just a 7-day trial capped at three workouts.{refLink(1)}</li>
+            <li><strong>Web &amp; desktop logging.</strong> Nishaana runs a full workout in any browser on phone or desktop; Fitbod is phone-first with no web app.</li>
+            <li><strong>Free ranking calculators.</strong> Nishaana ships <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators free; Fitbod has no standalone <a href="/glossary/tdee">TDEE</a>/macro tools.</li>
+            <li><strong>Broader scope.</strong> Nishaana covers <a href="/nutrition">nutrition</a> alongside strength; Fitbod is strength-only with no cardio-load awareness.</li>
+            <li><strong>Daily 0–100 score &amp; price.</strong> A single consistency number Fitbod has no equivalent for — at less than half Fitbod's annual price.</li>
+          </ul>
+
+          <h2 id="web">Web app &amp; accessibility: the Nishaana wedge</h2>
+          <p class="capsule"><strong>Answer:</strong> Nishaana is web-first — you can plan and log a full workout in any browser, on phone or desktop, with no app-store download. Fitbod is phone-first (iOS, Android, Apple Watch) with no full-featured web app for logging. If you want to train from a laptop or a gym kiosk, Nishaana is the more flexible choice.</p>
+          <p>This is the clearest line between the two products. Fitbod is built entirely around the phone and the Apple Watch — there's no web app where you can plan or log a full workout in a browser.{refLink(2)} That's fine if your phone is always in your pocket at the rack, but it locks out the laptop, the Chromebook and the shared gym desktop entirely.</p>
+          <p>Nishaana inverts that. The browser is the primary surface, so a full workout — warm-up, working sets, rest timers, notes, the lot — happens in a tab. There's nothing to install, nothing to update, and no platform you're locked out of: a Chromebook, a shared gym desktop, a work laptop and your phone all hit the same account. For lifters who plan programming on a computer, or who simply don't want another app on their phone, that accessibility is the deciding factor. The honest trade-off is that Fitbod's wrist-based logging on Apple Watch is something the browser can't match yet.</p>
+
+          <h2 id="data">Data export &amp; portability</h2>
+          <p class="capsule"><strong>Answer:</strong> Nishaana lets you export your full history as a CSV at any time, so you're never locked in. Fitbod's export is more limited — you generally request a CSV of your workout data through Fitbod support rather than a one-click export. Nishaana can then import that file so switching keeps your history.</p>
+          <p>Portability matters because your training log is years of work. Nishaana exports your full history as CSV directly from settings, no questions asked. Fitbod's export is thinner: getting your workout data out typically means contacting Fitbod support for a CSV rather than a clean in-app one-click download.{refLink(2)} That's a meaningful difference if you ever want to leave — the easier it is to walk away with your data, the more the app has to earn your subscription.</p>
+          <p>On import, Nishaana accepts a Fitbod CSV where you can get one, mapping exercises, workouts and personal records automatically. If Fitbod won't release a clean file, you can start fresh in Nishaana and its auto-progression will re-learn from your first few logged sessions — you're up and running either way. That's a deliberate choice: we'd rather make it trivial to try us than trap your history elsewhere.</p>
+
+          <h2 id="platforms">Platforms, Apple Watch &amp; offline</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod covers iOS, Android and a mature Apple Watch app, and works offline as a downloaded app. Nishaana runs anywhere a browser does (including desktop and Chromebooks) and works offline as an installable PWA, but its watch app is still planned. If wrist logging is essential, Fitbod leads; if cross-device browser access is essential, Nishaana leads.</p>
+          <p>Fitbod ships native apps for <a href="/ios-app">iOS</a> and <a href="/android-app">Android</a>, plus a well-regarded <a href="/apple-watch-app">Apple Watch</a> app, all syncing to the cloud.{refLink(3)} As downloaded apps, they keep logging when the gym Wi-Fi drops and sync later — important for basement and parking-garage gyms. Nishaana takes the PWA route: install the web app to your home screen and it caches your routines so a flaky connection mid-set isn't a problem, then syncs when you're back online. Where Nishaana doesn't compete yet is the watch — Fitbod's Apple Watch app is genuinely mature and Nishaana's watch support is still on the roadmap. The flip side is reach: Nishaana runs on any device with a browser, including the desktops and Chromebooks Fitbod's native apps don't target.</p>
+
+          <h2 id="analytics">Analytics &amp; the training score</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod's analytics center on muscle-recovery and volume tracking that feed its generator. Nishaana adds a daily 0–100 training score that rolls effort, consistency and recovery into one number, plus uncapped history on a free plan. Fitbod's recovery view is smart; Nishaana's is broader and gamified — and free.</p>
+          <p>Fitbod's stats are built to serve the algorithm: it tracks per-muscle recovery, <a href="/glossary/training-volume">training volume</a> and progress so it can decide what to program next.{refLink(2)} That muscle-recovery heatmap is genuinely useful and one of Fitbod's nicer touches. But it's strength-only — there's no cardio-load awareness — and everything sits behind the subscription because there's no free tier.</p>
+          <p>Nishaana keeps the full timeline visible on free and adds a layer Fitbod doesn't have: a daily 0–100 score that blends whether you trained, whether you progressed, and how your <a href="/recovery-tracker">recovery</a> looks, so consistency reads as a streak rather than a spreadsheet. Both apps think about recovery; the difference is that Nishaana turns it into a single daily number, covers nutrition too, and charges nothing to see it.</p>
+
+          <h2 id="programs">Programs &amp; auto-progression</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod generates entire sessions for you automatically — this is its core strength. Nishaana ships ready-made programs plus free auto-progression that tells you the weight and reps to beat next session, with a Pro AI coach on top. On fully hands-off programming, Fitbod is ahead; on free structured programs and progression, Nishaana leads.</p>
+          <p>Programming is Fitbod's whole reason to exist, and it's honestly excellent. Its generator builds each session from your logged history, available equipment and muscle-recovery estimates — choosing the exercises, sets and plate-by-plate loading and balancing muscle groups so you don't have to.{refLink(2)} It needs roughly 10–15 logged sessions to reach full personalization, and once it does, you can genuinely open the app and just lift. If you never want to design a workout, Fitbod is the leader, and it's ahead of Nishaana's free auto-progression on that specific axis.</p>
+          <p>Nishaana takes a different path: structured templates you can start in a click — <a href="/programs/push-pull-legs">Push Pull Legs</a>, <a href="/programs/upper-lower">Upper/Lower</a>, <a href="/programs/full-body-workout">full body</a>, <a href="/programs/5x5-workout">StrongLifts 5×5</a>, <a href="/programs/starting-strength">Starting Strength</a> and <a href="/programs/531-workout">5/3/1</a> among them — plus free auto-progression that tells you the exact weight and reps to beat next session, and a Pro <a href="/coaching">AI coach</a> that adapts to your real numbers. It's more of a guided-choice model than Fitbod's fully-automated one; which you prefer comes down to how much control you want.</p>
+
+          <h2 id="ai">AI features</h2>
+          <p>AI is the heart of the comparison. Fitbod's <strong>algorithmic workout generator</strong> is the best in the category — a rules-based machine-learning engine (not an LLM) that reads your logged history, equipment and muscle-recovery estimates to build each session down to the plates, adjusting by muscle balance and improving over about 10–15 workouts.{refLink(2)} Nishaana pairs free-tier auto-progression with a Pro AI <a href="/coaching">coach</a> that reads your real numbers and adjusts your plan, and adds nutrition guidance Fitbod doesn't cover. Net: on pure hands-off session generation Fitbod is genuinely ahead — we won't pretend otherwise — while Nishaana wins on giving progression away for free and on breadth beyond strength.</p>
+
+          <h2 id="scope">Scope: nutrition &amp; cardio</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod is strength-only — it programs and tracks lifting, with no nutrition tracking and no cardio-load awareness. Nishaana covers nutrition alongside strength, with free macro and TDEE tools, so it works as a single home for training and eating rather than lifting alone.</p>
+          <p>This is a scope difference many comparisons miss. Fitbod is deliberately focused: it does strength programming brilliantly and nothing else — no nutrition tracking, no calorie or macro logging, and no awareness of cardio load in its recovery math.{refLink(2)} If lifting is genuinely all you do, that focus is a feature. Nishaana is broader: it pairs strength tracking with <a href="/nutrition">nutrition</a> and free <a href="/tools/macro-calculator">macro</a> and <a href="/tools/tdee-calculator">TDEE</a> calculators, so your training and your eating live in one place. For anyone managing a cut or a bulk, that single-app scope is a real advantage over a strength-only tool.</p>
+
+          <h2 id="privacy">Privacy &amp; support</h2>
+          <p>Both are subscription products, not ad networks, so your training data isn't the business model. Fitbod is a mature company with a staffed support team and years of operation behind it, and it publishes its own privacy policy.{refLink(2)} Nishaana keeps your data exportable at any time (see <a href="#data">portability</a> above), runs community as opt-in rather than default-public, and publishes a plain-English <a href="/privacy">privacy policy</a>. For a newer product, the honest note is that Fitbod has the longer support track record; for data ownership, Nishaana's one-click CSV export is easier to walk away with than Fitbod's support-request export.</p>
+
+          <h2 id="choose-fos">Who should choose Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Choose Nishaana if you want to train from a browser or desktop, want a real free tier with no caps, want free calculators and nutrition tracking, like a daily score for consistency, and don't want to pay a premium subscription just to log workouts.</p>
+          <div class="pick-grid">
+            <div class="pick pick-us">
+              <span class="pick-h">Pick Nishaana if…</span>
+              <ul>
+                <li>You want to plan on a laptop and log a full workout in the browser — no app store, no install.</li>
+                <li>You want a genuinely free tier, not a 7-day trial capped at three workouts.</li>
+                <li>You value free tools that actually rank: <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators.</li>
+                <li>You want <a href="/nutrition">nutrition</a> and strength in one app, not strength alone.</li>
+                <li>A daily 0–100 score keeps you consistent — and you'd rather not pay Fitbod's premium price.</li>
+              </ul>
+              <a href={APP} class="btn ink round magnetic">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            </div>
+            <div class="pick">
+              <span class="pick-h">Pick Fitbod if…</span>
+              <ul>
+                <li>You want the app to program every session for you — its AI generator is the best there is.</li>
+                <li>You never want to design a workout yourself and just want to show up and lift.</li>
+                <li>You train mostly on your phone and Apple Watch, and rarely touch a desktop.</li>
+                <li>You lift only — nutrition and cardio aren't part of your tracking.</li>
+                <li>You want a long, established track record and a top App Store rating, and price isn't the issue.</li>
+              </ul>
+              <span class="pick-foot">Fitbod's AI programming is genuinely class-leading — we just think web-first and a real free tier win for most lifters.</span>
+            </div>
+          </div>
+
+          <h2 id="choose-fitbod">Who should choose Fitbod</h2>
+          <p class="capsule"><strong>Answer:</strong> Choose Fitbod if you want the app to make every programming decision for you, you train on your phone and Apple Watch, you lift only, and a premium price for class-leading AI is worth it. On pure hands-off programming, Fitbod is the best in the category.</p>
+          <p>We'll be straight: Fitbod is the right answer for a specific, common person — someone who wants to open an app and be told exactly what to do. Its generator is genuinely the best hands-off programming engine in mainstream fitness apps, building smart, recovery-aware sessions down to the plates.{refLink(2)} If you don't want to learn programming, don't want to pick exercises, and just want to walk in and lift — and you train on your phone and Apple Watch — Fitbod is an easy recommendation, and it's ahead of Nishaana's free auto-progression on that one axis. The trade-offs are the price (the highest in the group), the lack of any free tier, no web app and strength-only scope. You can also weigh it against the field on our <a href="/compare/best-workout-tracker-apps">best workout tracker apps</a> roundup, or read the <a href="/compare/fitbod-alternative">Fitbod alternative</a> breakdown.</p>
+
+          <h2 id="switch">How to switch from Fitbod to Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Request a CSV export of your Fitbod history from Fitbod support, then import that file into Nishaana. Your exercises, workouts and personal records come across. If Fitbod won't release a clean file, start fresh — Nishaana's auto-progression re-learns from your first few sessions. The whole move takes about a minute.</p>
+          <ol class="ex-steps">
+            <li>In Fitbod, request a CSV export of your workout data (Fitbod's export runs through support rather than a one-click download).{refLink(2)}</li>
+            <li>Create a free Nishaana account in your browser — no download needed.</li>
+            <li>Open the <a href="/import-from-fitbod">Fitbod importer</a> and upload your CSV. Your exercises, workouts and PRs are mapped across automatically.</li>
+            <li>Pick up training — your history is intact, or if you started fresh, auto-progression learns from your first few logged sessions.</li>
+          </ol>
+          <div class="mig-box">
+            <div>
+              <div class="sec-kick">Switching from Fitbod?</div>
+              <h2 class="sec">Bring your history in about a <em>minute</em>.</h2>
+              <p class="sec-sub">Get your CSV from Fitbod, drop it into Nishaana, and your exercises, workouts and PRs come straight across — or start fresh and let auto-progression catch up fast.</p>
+            </div>
+            <a href="/import-from-fitbod" class="btn ink lg round magnetic">Import from Fitbod<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <p class="ref-intro">Fitbod facts on this page were verified from the following primary sources (fitbod.me, its pricing page and the app-store listings) in July 2026.</p>
+          <ol class="refs">{refs.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="cmp-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">The fast verdict</div>
+            <p class="lg-line"><b>Nishaana</b> — web-first, real free tier, free calculators, nutrition + strength, cheaper.</p>
+            <p class="lg-line"><b>Fitbod</b> — best AI workout generator, mature Apple Watch, phone-first, premium price.</p>
+            <a href={APP} class="btn ink round magnetic lg-btn">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">No download. Log your first workout in the browser. Free.</span>
+          </div>
+          <div class="side-links">
+            <a href="/compare/fitbod-alternative">Fitbod alternative →</a>
+            <a href="/compare/best-workout-tracker-apps">Best workout tracker apps →</a>
+            <a href="/pricing">Nishaana pricing →</a>
+            <a href="/web-app">The web app →</a>
+            <a href="/exercises">Exercise library →</a>
+            <a href="/programs">Training programs →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="cmp-faq" id="faq">
+        <h2 class="sec">Nishaana vs Fitbod <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="cmp-more">
+        <div class="sec-head"><div class="sec-kick">Keep comparing</div><h2 class="sec">More <em>matchups</em>.</h2></div>
+        <div class="bento">
+          <a href="/compare/fitbod-alternative" class="tile col2 reveal"><h3>Fitbod alternative</h3><p>Why lifters switch — and what to expect.</p></a>
+          <a href="/compare/best-workout-tracker-apps" class="tile col2 reveal"><h3>Best workout tracker apps</h3><p>The honest ranking of every major option.</p></a>
+          <a href="/compare" class="tile col2 reveal"><h3>All comparisons</h3><p>See every Nishaana head-to-head.</p></a>
+        </div>
+      </section>
+
+      <section class="cmp-cta">
+        <div class="cta-box">
+          <h2>Try the web-first <em>tracker</em>.</h2>
+          <p>No download. Log your first workout in the browser in under a minute — free, and far less than Fitbod's premium subscription.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero band: full-bleed dark, nav clearance via padding inside .wrap */
+  .hero-wrap { padding-top: 104px; padding-bottom: 52px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .cmp { max-width: var(--maxw); }
+
+  .cmp-head { padding: 30px 0 0; max-width: 880px; }
+  .cmp-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 20px; }
+  .cmp-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 72ch; }
+  .answer strong { color: var(--txt); }
+
+  .cred { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+
+  .trust { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); }
+  .trust svg { width: 22px; height: 22px; color: var(--accent); flex: none; margin-top: 2px; }
+  .trust p { color: var(--sub); font: 400 .95rem/1.6 var(--fb); margin: 0; }
+  .trust strong { color: var(--txt); } .trust a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 44px; align-items: start; }
+  .cmp-main h2 { font: 700 clamp(1.5rem, 2.6vw, 2.05rem) var(--fd); letter-spacing: -.02em; margin: 48px 0 14px; scroll-margin-top: 92px; }
+  .cmp-main h3 { font: 700 1.1rem var(--fd); margin: 26px 0 8px; color: var(--txt); }
+  .cmp-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 12px; }
+  .cmp-main strong { color: var(--txt); }
+  .capsule { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 var(--r3) var(--r3) 0; padding: 14px 18px; color: var(--txt) !important; font-size: 1.02rem !important; line-height: 1.6 !important; }
+  .capsule strong { color: var(--accent); }
+  .ref { font-size: .7em; } .ref a { text-decoration: none; }
+
+  .cmp-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 8px; }
+  .cmp-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; }
+  .cmp-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .cmp-hd span { font: 700 .78rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .cmp-hd .cmp-us { color: var(--accent); }
+  .cmp-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .cmp-v { text-align: center; font: 600 .88rem var(--fnum); color: var(--sub); }
+  .cmp-v em { font-style: normal; }
+  .cmp-usv { background: rgba(255, 122, 61, .05); color: var(--txt); }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .cmp-note { color: var(--faint) !important; font: 400 .85rem/1.5 var(--fb) !important; margin-top: 12px !important; }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 8px 0 4px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .ex-steps { margin: 8px 0; padding-left: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 12px; }
+  .ex-steps li { position: relative; padding-left: 42px; color: var(--sub); font-size: 1.04rem; line-height: 1.6; counter-increment: s; }
+  .ex-steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 8px; background: var(--wash); color: var(--accent); font: 800 .9rem var(--fnum); display: grid; place-items: center; }
+  .ex-steps strong { color: var(--txt); }
+
+  .pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 10px 0 4px; }
+  .pick { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 28px; }
+  .pick-us { border-color: rgba(255, 122, 61, .45); background: linear-gradient(165deg, rgba(255, 122, 61, .08), var(--card) 55%); }
+  .pick-h { display: block; font: 700 1.12rem var(--fd); margin-bottom: 16px; }
+  .pick-us .pick-h { color: var(--accent); }
+  .pick ul { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 20px; padding: 0; }
+  .pick li { position: relative; padding-left: 24px; color: var(--sub); font-size: .96rem; line-height: 1.5; }
+  .pick li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .pick-foot { color: var(--faint); font-size: .9rem; font-style: italic; }
+
+  .mig-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 40px; margin: 20px 0 8px; }
+  .mig-box .sec-kick { margin-bottom: 14px; } .mig-box h2 { margin: 0 0 12px; } .mig-box .sec-sub { margin: 0; color: var(--sub); }
+
+  .ref-intro { font-size: .96rem !important; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; scroll-margin-top: 96px; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .cmp-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .lg-line { font: 400 .9rem/1.5 var(--fb); color: var(--sub); margin: 0 0 10px; }
+  .lg-line b { color: var(--txt); font-weight: 700; }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 8px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .cmp-faq { padding: 56px 0 8px; max-width: 820px; }
+  .cmp-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .cmp-faq .sec em { font-style: italic; color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .cmp-more { padding: 48px 0 0; }
+  .cmp-more .tile { display: flex; flex-direction: column; } .cmp-more .tile p { flex: 1; }
+  .cmp-more .sec em { font-style: italic; color: var(--accent); }
+
+  .cmp-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .cmp-side { position: static; }
+    .toc { display: none; }
+    .pick-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .cmp-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+    .cmp-row > span { padding: 12px 12px; font-size: .88rem; }
+    .mig-box { padding: 30px; }
+  }
+</style>

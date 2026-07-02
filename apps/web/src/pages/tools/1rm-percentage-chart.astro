@@ -1,0 +1,478 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = '1RM percentage chart — % of 1RM by reps | Nishaana';
+const description =
+  'Free 1RM percentage chart. Enter your one rep max to get the exact weight at every % of 1RM, with the reps each percentage supports. Epley/Brzycki-based, no signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['1RM Percentage Chart', '/tools/1rm-percentage-chart'],
+];
+
+const related = [
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate your one rep max from any set.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+  { href: '/tools/rep-max-calculator', name: 'Rep max calculator', blurb: 'Your full 1RM through 12RM table.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  { href: '/tools/531-calculator', name: '5/3/1 calculator', blurb: 'Wendler training max, wave %s and plate math.', icon: 'M4 18h4V6H4zM10 18h4V10h-4zM16 18h4v-4h-4z' },
+  { href: '/tools/e1rm-calculator', name: 'e1RM calculator', blurb: 'Estimated 1RM with an RPE-based option.', icon: 'M4 18h4V8H4zM10 18h4V4h-4zM16 18h4v-6h-4z' },
+];
+
+// Chart rows: % of 1RM 100 → 40, with the typical rep count each supports.
+const chart = [
+  { p: 100, reps: '1' },
+  { p: 95, reps: '2' },
+  { p: 92, reps: '3' },
+  { p: 90, reps: '4' },
+  { p: 87, reps: '5' },
+  { p: 85, reps: '6' },
+  { p: 82, reps: '7' },
+  { p: 80, reps: '8' },
+  { p: 77, reps: '9' },
+  { p: 75, reps: '10' },
+  { p: 70, reps: '12' },
+  { p: 67, reps: '14' },
+  { p: 65, reps: '15' },
+  { p: 60, reps: '18' },
+  { p: 55, reps: '22' },
+  { p: 50, reps: '26' },
+];
+
+const zones = [
+  { band: 'Max strength', pct: '85–100%', reps: '1–5', use: 'Peaking, testing, top singles and heavy triples' },
+  { band: 'Strength', pct: '80–90%', reps: '4–6', use: 'Main compound work on a strength block' },
+  { band: 'Hypertrophy', pct: '65–80%', reps: '8–12', use: 'Muscle-building volume, the bread-and-butter range' },
+  { band: 'Endurance', pct: '50–65%', reps: '15+', use: 'Technique, conditioning, back-off and pump work' },
+];
+
+const faqs = [
+  { q: 'How do I read a 1RM percentage chart?', a: 'A 1RM percentage chart lists each percentage of your one rep max alongside the reps that percentage typically supports. Find the percentage that matches your goal, read across to the weight, and that is your working load. For example, 80 percent of a 100 kg max is 80 kg for about 8 reps.' },
+  { q: 'What percentage of 1RM should I lift?', a: 'The percentage of 1RM depends on your goal. Use 85 to 100 percent for max strength at 1 to 5 reps, 65 to 80 percent for hypertrophy at 8 to 12 reps, and 50 to 65 percent for endurance and technique at 15-plus reps. The training-zone table on this page maps every band to reps and use.' },
+  { q: 'How many reps is 70% of 1RM?', a: 'Roughly 70 percent of your one rep max supports about 12 reps for most lifters, using the Epley relationship. As a guide, 80 percent is around 8 reps, 75 percent around 10, 70 percent around 12, and 65 percent around 15. Strength endurance shifts these by a rep or two per person.' },
+  { q: 'How accurate is a 1RM percentage chart?', a: 'A 1RM percentage chart is most accurate within 1 to 10 reps, usually within about 5 to 10 percent of tested loads. Beyond 12 reps the rep estimates become approximate, because muscular endurance and conditioning start to matter more than raw strength for higher-rep sets.' },
+  { q: 'Is this 1RM percentage chart free?', a: 'Yes, completely free with no signup. Save your one rep max to your Nishaana account and it auto-applies these percentages to your next workout, so the exact weight for every set is filled in for you at the rack.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: '1RM Percentage Chart',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/1rm-percentage-chart`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>1RM percentage chart — <em>% of 1RM</em> by reps.</h1>
+      <p class="answer">
+        The 1RM percentage chart turns your one rep max into the exact weight at every percentage, with
+        the reps each percentage supports. Enter a known 1RM or a set below — it uses the Epley and
+        Brzycki relationships to fill the full chart instantly, so you can program any block. No signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Input mode">
+              <button type="button" class="seg-b on" data-mode="orm">Enter 1RM</button>
+              <button type="button" class="seg-b" data-mode="set">From a set</button>
+            </div>
+            <div class="orm-fields">
+              <label>Your 1RM
+                <input id="orm-in" type="number" inputmode="decimal" min="0" step="0.5" value="140" />
+              </label>
+            </div>
+            <div class="set-fields" hidden>
+              <label>Weight lifted
+                <input id="w" type="number" inputmode="decimal" min="0" step="0.5" value="120" />
+              </label>
+              <label>Reps performed
+                <input id="r" type="number" inputmode="numeric" min="1" max="36" step="1" value="5" />
+              </label>
+            </div>
+            <label>Unit
+              <select id="u"><option value="kg">kg</option><option value="lb">lb</option></select>
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">One rep max in use</span>
+            <b id="orm" class="co-v">—</b>
+            <span id="orm-sub" class="co-sub">the chart below scales to this</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save this chart
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">It auto-applies these percentages to your next workout in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">Your <em>percentage chart</em></h2>
+        <p class="pct-lede">Every percentage of your one rep max, the weight it loads to, and the reps it typically supports.</p>
+        <div class="tbl-wrap">
+          <table class="tbl chart-tbl">
+            <thead><tr><th>% of 1RM</th><th>Weight</th><th>Typical reps</th></tr></thead>
+            <tbody>
+              {chart.map((row) => (
+                <tr class={row.p === 100 ? 'on' : ''}>
+                  <td><b>{row.p}%</b></td>
+                  <td class="num ch-w" data-p={row.p}>—</td>
+                  <td class="ch-r">{row.reps} {row.reps === '1' ? 'rep' : 'reps'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- training zones -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How to use it</div>
+          <h2 class="sec">The four training <em>zones</em>.</h2>
+          <p class="sec-sub">Pick the band that matches your goal, then read the weight for that percentage off the chart above.</p>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Zone</th><th>% of 1RM</th><th>Reps</th><th>What it's for</th></tr></thead>
+            <tbody>
+              {zones.map((z) => (
+                <tr>
+                  <td><b>{z.band}</b></td>
+                  <td class="num">{z.pct}</td>
+                  <td class="num">{z.reps}</td>
+                  <td>{z.use}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="std-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          To use the chart: decide your goal, pick the matching zone, then load the weight shown next to that percentage. A hypertrophy day might mean 3 sets at 75% for 10 reps; a strength day, 5 sets at 85% for 5.
+        </p>
+      </div>
+    </section>
+
+    <!-- methodology -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The math, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. The chart scales your one rep max by each percentage, and the rep estimates come from the Epley relationship.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card reveal">
+            <span class="meth-tag">1RM from a set</span>
+            <code class="meth-eq">1RM = (Epley + Brzycki) ÷ 2</code>
+            <p>Epley <code>W×(1+R/30)</code> and Brzycki <code>W×36/(37−R)</code>, averaged.</p>
+          </div>
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Weight at each %</span>
+            <code class="meth-eq">weight = 1RM × % ÷ 100</code>
+            <p>The core of the chart — 80% of a 140 kg max is <b>112 kg</b>.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Reps at each %</span>
+            <code class="meth-eq">reps ≈ (100 ÷ % − 1) × 30</code>
+            <p>The Epley inverse — 75% supports about 10 reps.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          The rep counts are most accurate from <b>1 to 10 reps</b>. Beyond 12 reps they are approximate, since endurance starts to outweigh strength. Source: the Epley and Brzycki one rep max relationships, the same equations used by ExRx.net and the NSCA.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related strength <em>calculators</em>.</h2>
+          <p class="sec-sub">Same math, dialled in per goal — plus the tracker that puts your numbers to work.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Auto-load these percentages in the workout tracker</b>
+              <p>Save your max and Nishaana fills in the exact weight for every set from this chart, then progresses it for you each session.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All training calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Percentage chart <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your chart. <em>Auto-load it.</em></h2>
+          <p>Free in your browser — Nishaana saves your max and fills the exact weight for every set, so you never do the percentage math at the rack again.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var mode = 'orm';
+      var ormIn = document.getElementById('orm-in'),
+        w = document.getElementById('w'),
+        r = document.getElementById('r'),
+        u = document.getElementById('u'),
+        orm = document.getElementById('orm'),
+        ormSub = document.getElementById('orm-sub'),
+        warn = document.getElementById('warn'),
+        ormF = document.querySelector('.orm-fields'),
+        setF = document.querySelector('.set-fields'),
+        cells = document.querySelectorAll('.chart-tbl .ch-w');
+
+      function roundW(val, unit) {
+        return unit === 'kg' ? Math.round(val * 2) / 2 : Math.round(val);
+      }
+
+      function calc() {
+        var unit = u.value, e1rm = 0, sub = 'the chart below scales to this';
+
+        if (mode === 'orm') {
+          var O = parseFloat(ormIn.value);
+          if (!O || O <= 0) { reset('Enter your 1RM'); return; }
+          warn.hidden = true;
+          e1rm = O;
+        } else {
+          var W = parseFloat(w.value), R = parseInt(r.value, 10);
+          if (!W || W <= 0 || !R || R < 1) { reset('Enter a weight and reps'); return; }
+          if (R >= 37) {
+            warn.hidden = false;
+            warn.textContent = 'Enter 36 reps or fewer — the formula is undefined at 37+.';
+            R = 36; r.value = 36;
+          } else { warn.hidden = true; }
+          var epley = W * (1 + R / 30), brzycki = (W * 36) / (37 - R);
+          e1rm = (epley + brzycki) / 2;
+          sub = 'from ' + W + ' ' + unit + ' × ' + R + (R === 1 ? ' rep' : ' reps');
+        }
+
+        orm.textContent = roundW(e1rm, unit) + ' ' + unit;
+        ormSub.textContent = sub;
+
+        cells.forEach(function (c) {
+          var p = parseFloat(c.getAttribute('data-p'));
+          c.textContent = roundW((e1rm * p) / 100, unit) + ' ' + unit;
+        });
+      }
+
+      function reset(msg) {
+        orm.textContent = '—';
+        ormSub.textContent = msg;
+        warn.hidden = true;
+        cells.forEach(function (c) { c.textContent = '—'; });
+      }
+
+      document.querySelectorAll('[data-mode]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          mode = b.getAttribute('data-mode');
+          document.querySelectorAll('[data-mode]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          ormF.hidden = mode !== 'orm';
+          setF.hidden = mode !== 'set';
+          calc();
+        });
+      });
+      [ormIn, w, r, u].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .orm-fields, .set-fields { display: flex; flex-direction: column; gap: 16px; }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 60ch; margin: 0 0 22px; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .tbl-wrap { overflow-x: auto; margin: 4px 0 18px; border: 1px solid var(--line2); border-radius: var(--r2); }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 13px 18px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .tbl td { padding: 12px 18px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: middle; background: var(--card); }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl tr.on td { background: var(--wash); }
+  .tbl td b { color: var(--txt); font: 700 1rem var(--fd); }
+  .tbl td.num { font: 700 1rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chart-tbl td.ch-w { font-weight: 800; font-size: 1.05rem; }
+  .chart-tbl tr.on td.ch-w, .chart-tbl tr.on td b { color: var(--accent); }
+  .ch-r { color: var(--sub); }
+
+  .std-note, .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 6px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .std-note svg, .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .std-note b, .meth-note b { color: var(--txt); }
+  .meth-note { margin-top: 26px; }
+
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-avg p b { color: var(--accent); font-family: var(--fnum); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

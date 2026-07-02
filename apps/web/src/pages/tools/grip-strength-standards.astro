@@ -1,0 +1,446 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Grip strength standards — dynamometer norms by age | Nishaana';
+const description =
+  'Free grip strength standards. Enter age, sex and your dynamometer reading to see if your grip is weak, normal or strong for your age. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Grip Strength Standards', '/tools/grip-strength-standards'],
+];
+
+const related = [
+  { href: '/tools/strength-standards', name: 'Strength standards', blurb: 'Squat, bench, deadlift and OHP by bodyweight and level.', icon: 'M4 6h16M4 12h16M4 18h16' },
+  { href: '/tools/strength-level-calculator', name: 'Strength level calculator', blurb: 'Place a single lift — untrained to elite.', icon: 'M4 20h16M7 20V9m5 11V4m5 16v-7' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate your one rep max from a working set.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+  { href: '/tools/wilks-calculator', name: 'Wilks calculator', blurb: 'Score a full powerlifting total for bodyweight.', icon: 'M4 18V6l8 6 8-6v12' },
+];
+
+// Camry dynamometer norms via Topend Sports [ageLabel, maleWeakMax, maleStrongMin, femaleWeakMax, femaleStrongMin]
+// "Normal" is between weakMax and strongMin.
+const norms = [
+  { age: '18–19', mWeak: 35.7, mStrong: 55.5, fWeak: 19.2, fStrong: 31.0 },
+  { age: '20–24', mWeak: 36.8, mStrong: 56.6, fWeak: 21.5, fStrong: 35.3 },
+  { age: '25–29', mWeak: 37.7, mStrong: 57.5, fWeak: 25.6, fStrong: 41.4 },
+  { age: '30–34', mWeak: 36.0, mStrong: 55.8, fWeak: 21.5, fStrong: 35.3 },
+  { age: '35–39', mWeak: 35.8, mStrong: 55.6, fWeak: 20.3, fStrong: 34.1 },
+  { age: '40–44', mWeak: 35.5, mStrong: 55.3, fWeak: 18.9, fStrong: 32.7 },
+  { age: '45–49', mWeak: 34.7, mStrong: 54.5, fWeak: 18.6, fStrong: 32.4 },
+  { age: '50–54', mWeak: 32.9, mStrong: 50.7, fWeak: 18.1, fStrong: 31.9 },
+  { age: '55–59', mWeak: 30.7, mStrong: 48.5, fWeak: 17.7, fStrong: 31.5 },
+  { age: '60–64', mWeak: 30.2, mStrong: 48.0, fWeak: 17.2, fStrong: 31.0 },
+  { age: '65–69', mWeak: 28.2, mStrong: 44.0, fWeak: 15.4, fStrong: 27.2 },
+  { age: '70+', mWeak: 21.3, mStrong: 35.1, fWeak: 14.7, fStrong: 24.5 },
+];
+
+const faqs = [
+  { q: 'What is a good grip strength for my age?', a: 'For men aged 20 to 29, a grip above roughly 57 kg on a hand dynamometer is strong, 37 to 57 kg is normal, and below 37 kg is weak. For women that age, above about 35 to 41 kg is strong. Grip strength peaks at 25 to 29 for both sexes, then declines slowly with age.' },
+  { q: 'How is grip strength measured?', a: 'Grip strength is measured with a hand dynamometer, a device you squeeze as hard as possible while standing with the arm at your side. The best of two or three attempts on the dominant hand, in kilograms, is compared to age and sex norms. The Jamar hydraulic dynamometer is the clinical gold standard; the Camry model underpins the norms used here.' },
+  { q: 'Why does grip strength matter?', a: 'Grip strength is a reliable proxy for total-body strength and a well-studied marker of general health and longevity, correlating with muscle mass, function and mortality risk in large population studies. For lifters it also caps how much you can hold in deadlifts, rows and carries, so building it directly improves pulling performance.' },
+  { q: 'What is the average grip strength in kg?', a: 'Average adult grip strength is roughly 45 to 55 kg for men and 25 to 35 kg for women at peak age, measured on the dominant hand. The exact average depends on age: it climbs through the twenties, peaks around 25 to 29, and then declines gradually, dropping most sharply after age 65.' },
+  { q: 'How can I improve my grip strength?', a: 'Improve grip strength by training it directly and often: heavy deadlifts and rows held without straps, farmer carries, dead hangs, and dedicated work with a hand gripper or thick bar. Grip responds well to frequent, high-effort sets, so two or three short sessions a week alongside your main lifts move the number quickly.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Grip Strength Standards',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/grip-strength-standards`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Grip strength standards — <em>dynamometer norms by age</em>.</h1>
+      <p class="answer">
+        Grip strength standards rate a hand-dynamometer reading as weak, normal or strong for your
+        age and sex. Enter your age, sex and best squeeze in kilograms and this tool places you
+        against published Camry dynamometer norms, where grip peaks at 25 to 29 and declines with age.
+        It looks up your band live in the browser, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Sex">
+              <button type="button" class="seg-b on" data-sex="m">Male</button>
+              <button type="button" class="seg-b" data-sex="f">Female</button>
+            </div>
+            <label>Age
+              <input id="age" type="number" inputmode="numeric" min="18" max="99" step="1" value="30" />
+            </label>
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="kg">kg</button>
+              <button type="button" class="seg-b" data-unit="lb">lb</button>
+            </div>
+            <label>Your grip reading <span class="lu" id="gU">kg</span>
+              <input id="grip" type="number" inputmode="decimal" min="0" max="120" step="0.5" value="45" />
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Your grip rating</span>
+            <b id="rating" class="co-v small">—</b>
+            <span id="rating-sub" class="co-sub">enter your reading</span>
+            <span id="range" class="co-band">—</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my grip
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track grip and pulling PRs in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">Full <em>norms table</em></h2>
+        <p class="pct-lede">Weak, normal and strong thresholds in kilograms by age and sex. Your age row is highlighted once you enter an age.</p>
+        <div class="tbl-wrap std">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th rowspan="2">Age</th>
+                <th colspan="3" class="grp">Men (kg)</th>
+                <th colspan="3" class="grp">Women (kg)</th>
+              </tr>
+              <tr>
+                <th class="sub">Weak</th><th class="sub">Normal</th><th class="sub">Strong</th>
+                <th class="sub">Weak</th><th class="sub">Normal</th><th class="sub">Strong</th>
+              </tr>
+            </thead>
+            <tbody id="norm-body">
+              {norms.map((n) => (
+                <tr data-age={n.age}>
+                  <td class="agecell"><b>{n.age}</b></td>
+                  <td class="num">&lt; {n.mWeak}</td>
+                  <td class="num">{n.mWeak}–{n.mStrong}</td>
+                  <td class="num hi">&gt; {n.mStrong}</td>
+                  <td class="num">&lt; {n.fWeak}</td>
+                  <td class="num">{n.fWeak}–{n.fStrong}</td>
+                  <td class="num hi">&gt; {n.fStrong}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-foot">Readings are the best of two or three squeezes on the dominant hand.</p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">The norms <em>method</em>.</h2>
+          <p class="sec-sub">No black box — your reading compared to the weak and strong cut-offs for your exact age band and sex.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card reveal">
+            <span class="meth-tag">Weak</span>
+            <code class="meth-eq">reading &lt; weak cut-off</code>
+            <p>Below the age-and-sex threshold — a clear target to train up.</p>
+          </div>
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Normal</span>
+            <code class="meth-eq">weak ≤ reading ≤ strong</code>
+            <p>Within the typical band for your age. Most healthy adults land here.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Strong</span>
+            <code class="meth-eq">reading &gt; strong cut-off</code>
+            <p>Above the age-and-sex band — grip well ahead of the norm.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Source: <b>Camry electronic hand-dynamometer norms</b> as compiled by Topend Sports, by age band and sex. Peak grip occurs at ages 25–29 for both sexes. Readings vary by device and protocol, so use one dynamometer consistently to track change.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related strength <em>calculators</em>.</h2>
+          <p class="sec-sub">Place your big lifts too, then let the tracker build the grip that holds them.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Build your grip in the workout tracker</b>
+              <p>Log farmer carries, dead hangs and strapless pulls — Nishaana tracks grip work alongside your deadlift so a weak link never caps your total.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All strength calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Grip strength <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Know your grip. <em>Grow it.</em></h2>
+          <p>Free in your browser — Nishaana tracks grip work alongside your main lifts so your hands never cap your deadlift.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      // Camry dynamometer norms (kg). age lower bound -> [maleWeakMax, maleStrongMin, femaleWeakMax, femaleStrongMin].
+      // Source: Topend Sports (Camry electronic hand dynamometer).
+      var NORMS = [
+        { lo: 18, hi: 19, label: '18–19', m: [35.7, 55.5], f: [19.2, 31.0] },
+        { lo: 20, hi: 24, label: '20–24', m: [36.8, 56.6], f: [21.5, 35.3] },
+        { lo: 25, hi: 29, label: '25–29', m: [37.7, 57.5], f: [25.6, 41.4] },
+        { lo: 30, hi: 34, label: '30–34', m: [36.0, 55.8], f: [21.5, 35.3] },
+        { lo: 35, hi: 39, label: '35–39', m: [35.8, 55.6], f: [20.3, 34.1] },
+        { lo: 40, hi: 44, label: '40–44', m: [35.5, 55.3], f: [18.9, 32.7] },
+        { lo: 45, hi: 49, label: '45–49', m: [34.7, 54.5], f: [18.6, 32.4] },
+        { lo: 50, hi: 54, label: '50–54', m: [32.9, 50.7], f: [18.1, 31.9] },
+        { lo: 55, hi: 59, label: '55–59', m: [30.7, 48.5], f: [17.7, 31.5] },
+        { lo: 60, hi: 64, label: '60–64', m: [30.2, 48.0], f: [17.2, 31.0] },
+        { lo: 65, hi: 69, label: '65–69', m: [28.2, 44.0], f: [15.4, 27.2] },
+        { lo: 70, hi: 200, label: '70+', m: [21.3, 35.1], f: [14.7, 24.5] },
+      ];
+      var sex = 'm', unit = 'kg';
+      var age = document.getElementById('age'),
+        grip = document.getElementById('grip'),
+        ratingEl = document.getElementById('rating'),
+        sub = document.getElementById('rating-sub'),
+        rangeEl = document.getElementById('range'),
+        warn = document.getElementById('warn'),
+        gU = document.getElementById('gU'),
+        rows = document.querySelectorAll('#norm-body tr');
+
+      function bandFor(a) {
+        for (var i = 0; i < NORMS.length; i++) { if (a >= NORMS[i].lo && a <= NORMS[i].hi) return NORMS[i]; }
+        return null;
+      }
+
+      function calc() {
+        var a = parseInt(age.value, 10), g = parseFloat(grip.value);
+        rows.forEach(function (tr) { tr.classList.remove('on'); });
+        var band = bandFor(a);
+        if (band) {
+          rows.forEach(function (tr) { if (tr.getAttribute('data-age') === band.label) tr.classList.add('on'); });
+        }
+        if (!a || a < 10 || !g || g <= 0 || !band) {
+          ratingEl.textContent = '—';
+          sub.textContent = 'Enter age and grip reading';
+          rangeEl.textContent = '—';
+          warn.hidden = !a || a >= 10 ? true : false;
+          if (a && a < 18) { warn.hidden = false; warn.textContent = 'These norms cover adults 18+; youth grip differs by growth stage.'; }
+          return;
+        }
+        warn.hidden = true;
+        var gKg = unit === 'kg' ? g : g * 0.45359237;
+        var t = sex === 'm' ? band.m : band.f;
+        var label = gKg < t[0] ? 'Weak' : (gKg > t[1] ? 'Strong' : 'Normal');
+        ratingEl.textContent = label;
+        var gDisp = unit === 'kg' ? (Math.round(gKg * 2) / 2) : g;
+        sub.textContent = gDisp + ' ' + unit + ' at age ' + a + ' (' + band.label + ')';
+        function disp(v) { return unit === 'kg' ? v : Math.round(v / 0.45359237); }
+        rangeEl.textContent = 'Normal band: ' + disp(t[0]) + '–' + disp(t[1]) + ' ' + unit;
+      }
+
+      document.querySelectorAll('[data-sex]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sex = b.getAttribute('data-sex');
+          document.querySelectorAll('[data-sex]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); calc();
+        });
+      });
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          gU.textContent = unit; calc();
+        });
+      });
+      [age, grip].forEach(function (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-v.small { font-size: clamp(2rem, 4.4vw, 2.8rem); font-family: var(--fd); letter-spacing: -.02em; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-band { font: 700 .82rem var(--fb); color: var(--sub); margin-top: 12px; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 62ch; margin: 0 0 22px; }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line2); border-radius: var(--r2); }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .94rem var(--fb); min-width: 640px; }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .05em; text-transform: uppercase; color: var(--faint); padding: 11px 16px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .tbl th.grp { text-align: center; border-left: 1px solid var(--line2); }
+  .tbl th.sub { text-align: right; }
+  .tbl td { padding: 11px 16px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: middle; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl tr.on td { background: var(--wash); }
+  .tbl td.agecell b { color: var(--txt); font: 700 .96rem var(--fnum); font-variant-numeric: tabular-nums; }
+  .tbl td.num { text-align: right; font: 600 .94rem var(--fnum); color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl td.num.hi { color: var(--accent); }
+  .tbl-foot { font: 500 .84rem var(--fb); color: var(--faint); margin: 12px 0 0; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 .98rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 80ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+  .meth-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

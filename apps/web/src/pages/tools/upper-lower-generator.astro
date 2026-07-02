@@ -1,0 +1,374 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Upper lower generator — build an upper/lower split | Nishaana';
+const description =
+  'Free upper/lower split generator. Pick your days per week and level to get a full upper and lower body weekly schedule with exercises, sets and reps. No signup.';
+
+const breadcrumb = [['Home', '/'], ['Tools', '/tools'], ['Upper/lower generator', '/tools/upper-lower-generator']];
+
+// Two upper and two lower templates so 4-6 day plans don't repeat identical sessions.
+const workouts = {
+  upperA: [
+    { ex: 'Barbell bench press', slug: 'barbell-bench-press', reps: '5–8', core: true },
+    { ex: 'Barbell row', slug: 'bent-over-barbell-row', reps: '6–10', core: true },
+    { ex: 'Overhead press', slug: 'overhead-press', reps: '8–10', core: true },
+    { ex: 'Lat pulldown', slug: 'lat-pulldown', reps: '10–12' },
+    { ex: 'Lateral raise', slug: 'lateral-raise', reps: '12–20' },
+    { ex: 'Barbell curl', slug: 'barbell-curl', reps: '10–15' },
+    { ex: 'Cable triceps pushdown', slug: 'tricep-pushdown', reps: '10–15' },
+  ],
+  lowerA: [
+    { ex: 'Barbell back squat', slug: 'barbell-back-squat', reps: '5–8', core: true },
+    { ex: 'Romanian deadlift', slug: 'romanian-deadlift', reps: '8–10', core: true },
+    { ex: 'Leg press', slug: 'leg-press', reps: '10–15', core: true },
+    { ex: 'Lying leg curl', slug: 'lying-leg-curl', reps: '10–15' },
+    { ex: 'Walking lunge', slug: 'walking-lunge', reps: '12 / leg' },
+    { ex: 'Standing calf raise', slug: 'standing-calf-raise', reps: '12–20' },
+  ],
+  upperB: [
+    { ex: 'Incline dumbbell press', slug: 'incline-dumbbell-press', reps: '8–12', core: true },
+    { ex: 'Pull-up', slug: 'pull-up', reps: '6–12', core: true },
+    { ex: 'Seated dumbbell shoulder press', slug: 'dumbbell-shoulder-press', reps: '8–12', core: true },
+    { ex: 'Seated cable row', slug: 'seated-cable-row', reps: '10–12' },
+    { ex: 'Face pull', slug: 'face-pull', reps: '15–20' },
+    { ex: 'Hammer curl', slug: 'hammer-curl', reps: '10–15' },
+    { ex: 'Overhead triceps extension', slug: 'overhead-dumbbell-extension', reps: '10–15' },
+  ],
+  lowerB: [
+    { ex: 'Deadlift', slug: 'conventional-deadlift', reps: '4–6', core: true },
+    { ex: 'Front squat', slug: 'front-squat', reps: '6–10', core: true },
+    { ex: 'Bulgarian split squat', slug: 'bulgarian-split-squat', reps: '8–12', core: true },
+    { ex: 'Leg extension', slug: 'leg-extension', reps: '12–15' },
+    { ex: 'Seated leg curl', slug: 'seated-leg-curl', reps: '10–15' },
+    { ex: 'Seated calf raise', slug: 'seated-calf-raise', reps: '12–20' },
+  ],
+};
+
+const related = [
+  { href: '/tools/ppl-generator', name: 'PPL generator', blurb: 'Want five or six sessions? Build a push pull legs routine.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  { href: '/tools/workout-split-generator', name: 'Workout split generator', blurb: 'Unsure which split fits? Get the best one for your days and goal.', icon: 'M4 4h7v7H4zM13 13h7v7h-7z' },
+  { href: '/tools/program-generator', name: 'Program generator', blurb: 'A full program recommendation from goal, days, level and gear.', icon: 'M4 4h16v6H4zM4 14h16v6H4z' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Set your working weights from an estimated one rep max.', icon: 'M12 3v6M8 21l4-7 4 7M5 9h14' },
+];
+
+const faqs = [
+  { q: 'What is an upper/lower split?', a: 'An upper/lower split divides training into upper-body days (chest, back, shoulders, arms) and lower-body days (quads, hamstrings, glutes, calves). Most run it four days a week — two upper, two lower — so every muscle is trained twice, which balances volume, frequency and recovery for size and strength.' },
+  { q: 'How many days a week is upper/lower?', a: 'The standard upper/lower split runs four days a week: two upper sessions and two lower. It also scales to three days (alternating over a rolling two-week block), five days (adding an extra upper or lower) or six days for advanced lifters who can recover from the volume.' },
+  { q: 'Is upper/lower better than push pull legs?', a: 'Neither is strictly better. Upper/lower fits a four-day week and trains each muscle twice with two big sessions; push pull legs suits five or six days and spreads volume across more, shorter sessions. Pick upper/lower for fewer days and PPL when you can train five or six times a week.' },
+  { q: 'Is an upper/lower split good for beginners?', a: 'Yes. A four-day upper/lower is a strong intermediate program and works for late beginners who can train four times a week. True novices often start faster on a three-day full-body plan, then move to upper/lower once linear progress on full body slows.' },
+  { q: 'How many exercises per upper/lower workout?', a: 'Plan 6 to 8 exercises on upper days and 5 to 6 on lower days, since the upper body covers more muscle groups. Lead with two or three heavy compounds, then add accessories. That delivers roughly 12 to 18 hard sets per muscle across the week when each is trained twice.' },
+  { q: 'How do you progress on an upper/lower split?', a: 'Use double progression: work within a rep range, and once you hit the top of every set with clean form, add the smallest load and reset to the bottom of the range. Log every set, keep most sets 1 to 3 reps short of failure, and deload about 10 percent when a lift stalls twice.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Upper/Lower Split Generator', applicationCategory: 'HealthApplication', operatingSystem: 'Web', url: `${SITE}/tools/upper-lower-generator`, description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>)
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free program generator</div>
+      <h1>Upper lower generator — build your <em>split</em>.</h1>
+      <p class="answer">
+        An upper/lower split trains the upper body (chest, back, shoulders, arms) and lower body (quads, hamstrings,
+        glutes, calves) on separate days. Pick your days per week and level below and this generator lays out the full
+        week with every exercise, sets and reps. Free in your browser, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="gen reveal">
+          <div class="gen-block">
+            <span class="seg-lbl">Days per week</span>
+            <div class="seg wide" role="tablist" aria-label="Days per week">
+              <button type="button" class="seg-b" data-days="3">3</button>
+              <button type="button" class="seg-b on" data-days="4">4</button>
+              <button type="button" class="seg-b" data-days="5">5</button>
+              <button type="button" class="seg-b" data-days="6">6</button>
+            </div>
+          </div>
+          <div class="gen-block">
+            <span class="seg-lbl">Level</span>
+            <div class="seg wide" role="tablist" aria-label="Level">
+              <button type="button" class="seg-b" data-level="beginner">Beginner</button>
+              <button type="button" class="seg-b on" data-level="intermediate">Intermediate</button>
+              <button type="button" class="seg-b" data-level="advanced">Advanced</button>
+            </div>
+          </div>
+          <a href={APP} class="btn pri round magnetic gen-cta">
+            Open this split in Nishaana
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+
+        <div id="week" class="week"></div>
+        <div id="out" class="days"></div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap prose">
+        <h2>How this upper/lower plan works</h2>
+        <p class="cap">This generator builds an upper/lower split by alternating upper-body and lower-body sessions across the week, using two upper and two lower templates so a four-plus-day plan never repeats an identical workout. More days raise each muscle's weekly frequency; higher levels add sets per exercise.</p>
+        <p>The split's advantage is balance. Grouping the whole upper body on one day and the whole lower body on the next means each muscle is hit hard and then gets at least 48 hours before it is trained again — enough recovery to train it twice a week, which research favours over once-weekly frequency for muscle growth. Because there are only two session types, the volume per workout is higher than push pull legs, which is exactly why upper/lower fits a four-day week so well.</p>
+        <p>Days per week decides the layout. Four days runs upper, lower, upper, lower with the two templates (upper A / lower A / upper B / lower B). Three days alternates the four sessions over a rolling two-week block. Five and six days add extra upper or lower sessions for lifters who can recover from them. Your level scales volume: the generator prescribes fewer accessory sets for beginners and more working sets on the core compounds for advanced lifters.</p>
+
+        <h2>The progression model</h2>
+        <p class="cap">Progress on an upper/lower split with double progression: work within a rep range, and once you hit the top of every set with clean form, add the smallest load and start again at the bottom of the range. Track every set so you always know the number to beat next time.</p>
+        <ul class="ex-list">
+          <li><strong>Compounds:</strong> add weight first. Beat last session's load or reps on the bench, row, squat, deadlift and press.</li>
+          <li><strong>Isolation work:</strong> add reps first, then weight. Curls, raises and leg curls respond well to creeping the rep count up before loading.</li>
+          <li><strong>Effort target:</strong> keep most working sets 1 to 3 reps short of failure. That drives growth without the recovery cost of grinding every set to failure.</li>
+          <li><strong>When you stall:</strong> if a lift fails to progress for two sessions, deload it by about 10 percent and rebuild over 2 to 3 weeks.</li>
+        </ul>
+
+        <h2>How to use the generated plan</h2>
+        <p class="cap">Read the weekly strip to see which session lands on each day, then work top to bottom through each day's table. Warm up to your first compound with two to three ramp-up sets, then follow the sets and reps as printed.</p>
+        <p>Rest 2 to 3 minutes on the heavy compounds and 60 to 90 seconds on the accessories. Swap any lift you cannot perform for a same-pattern alternative — a press for a press, a hinge for a hinge — from the <a href="/exercises">exercise library</a> so weekly volume per muscle stays intact. When you are ready to run it for real, load the split into <a href="/workout-tracker">the workout tracker</a> and it auto-progresses every week for you.</p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related program <em>tools</em>.</h2>
+          <p class="sec-sub">Other splits, a full recommendation engine, and the tracker that runs it all.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Run your split on autopilot in the workout tracker</b>
+              <p>Load this upper/lower plan and Nishaana pre-fills every set, tracks every lift, and tells you the exact weight to beat each session.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/programs/upper-lower" class="rl-all">Full upper/lower guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Upper/lower <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Run your split on <em>autopilot</em>.</h2>
+          <p>Free in your browser — Nishaana pre-fills every set, tracks your lifts, and tells you the exact weight to beat each session so your upper/lower keeps progressing.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Join the waitlist
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline define:vars={{ workouts }}>
+    (function () {
+      var days = 4, level = 'intermediate';
+      var weekEl = document.getElementById('week');
+      var out = document.getElementById('out');
+
+      // session codes: UA/UB = upper A/B, LA/LB = lower A/B, R = rest
+      var schedules = {
+        3: ['UA', 'Rest', 'LA', 'Rest', 'UB', 'Rest', 'Rest'],
+        4: ['UA', 'LA', 'Rest', 'UB', 'LB', 'Rest', 'Rest'],
+        5: ['UA', 'LA', 'UB', 'Rest', 'LB', 'UA', 'Rest'],
+        6: ['UA', 'LA', 'UB', 'LB', 'UA', 'LA', 'Rest'],
+      };
+      var dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      var label = { UA: 'Upper A', UB: 'Upper B', LA: 'Lower A', LB: 'Lower B', Rest: 'Rest' };
+      var poolKey = { UA: 'upperA', UB: 'upperB', LA: 'lowerA', LB: 'lowerB' };
+      var muscle = { UA: 'Chest · back · shoulders · arms', UB: 'Chest · back · shoulders · arms', LA: 'Quads · hams · glutes · calves', LB: 'Quads · hams · glutes · calves', Rest: 'Recovery' };
+
+      function setsFor(item) {
+        if (level === 'beginner') return item.core ? 3 : 2;
+        if (level === 'advanced') return item.core ? 4 : 3;
+        return item.core ? 4 : 3;
+      }
+      function trim(pool) {
+        // beginners drop the last accessory to keep sessions shorter
+        return level === 'beginner' ? pool.slice(0, pool.length - 1) : pool;
+      }
+
+      function renderWeek() {
+        var sch = schedules[days];
+        weekEl.innerHTML = sch.map(function (s, i) {
+          return '<div class="wk ' + (s === 'Rest' ? 'wk-rest' : '') + '"><span class="wk-d">' + dow[i] + '</span><b>' + label[s] + '</b><span class="wk-m">' + muscle[s] + '</span></div>';
+        }).join('');
+      }
+
+      function renderDays() {
+        // show each distinct session used this week, in first-seen order
+        var sch = schedules[days], seen = [], ordered = [];
+        sch.forEach(function (s) { if (s !== 'Rest' && seen.indexOf(s) < 0) { seen.push(s); ordered.push(s); } });
+        out.innerHTML = ordered.map(function (code) {
+          var pool = trim(workouts[poolKey[code]]);
+          var rows = pool.map(function (item) {
+            var sets = setsFor(item);
+            var rest = item.core ? '2–3 min' : '60–90 sec';
+            return '<tr><td><a href="/exercises/' + item.slug + '">' + item.ex + '</a></td><td>' + sets + '</td><td>' + item.reps + '</td><td class="nt">' + rest + '</td></tr>';
+          }).join('');
+          return '<div class="day">' +
+            '<div class="day-hd"><b>' + label[code] + ' day</b><span>' + muscle[code] + '</span></div>' +
+            '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function render() { renderWeek(); renderDays(); }
+
+      document.querySelectorAll('[data-days]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-days]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); days = parseInt(b.getAttribute('data-days'), 10); render();
+        });
+      });
+      document.querySelectorAll('[data-level]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-level]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); level = b.getAttribute('data-level'); render();
+        });
+      });
+      render();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.9rem); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .rm-hero h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.24rem); line-height: 1.6; max-width: 66ch; }
+
+  .gen { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; box-shadow: var(--shadow); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 26px; }
+  .gen-block { display: flex; flex-direction: column; gap: 9px; }
+  .seg-lbl { font: 600 .74rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .seg { display: inline-flex; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 3px; gap: 3px; }
+  .seg-b { border: none; background: transparent; color: var(--sub); font: 600 .9rem var(--fb); padding: 9px 18px; border-radius: calc(var(--r3) - 3px); cursor: pointer; transition: background .2s, color .2s; min-height: 40px; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .gen-cta { margin-left: auto; }
+
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 28px; }
+  .wk { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 12px 10px; text-align: center; }
+  .wk-d { display: block; font: 600 .66rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  .wk b { display: block; font: 700 .92rem var(--fd); color: var(--accent); margin: 5px 0 3px; }
+  .wk-m { display: block; font: 500 .66rem var(--fb); color: var(--sub); line-height: 1.35; }
+  .wk-rest { background: var(--bg2); }
+  .wk-rest b { color: var(--faint); }
+
+  .days { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; }
+  .day-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 22px; background: var(--bg2); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .day-hd b { font: 700 1.05rem var(--fd); color: var(--txt); letter-spacing: -.01em; }
+  .day-hd span { font: 500 .86rem var(--fb); color: var(--sub); }
+  .tbl-wrap { overflow-x: auto; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .7rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); padding: 11px 22px; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 12px 22px; border-bottom: 1px solid var(--line); color: var(--sub); }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td.nt { font-size: .88rem; color: var(--faint); }
+  .tbl td a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .prose { max-width: 74ch; }
+  .prose h2 { font: 700 clamp(1.4rem, 2.2vw, 1.85rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p { color: var(--sub); font-size: 1.04rem; line-height: 1.68; margin-bottom: 14px; }
+  .prose p.cap { color: var(--txt); font-weight: 500; border-left: 3px solid var(--accent); padding-left: 16px; margin: 4px 0 18px; }
+  .prose a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .prose strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 11px; margin: 6px 0 16px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.58; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 68ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 52ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .gen-cta { margin-left: 0; width: 100%; justify-content: center; }
+    .week { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>

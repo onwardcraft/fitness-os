@@ -1,0 +1,435 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'IPF GL points calculator — Goodlift score | Nishaana';
+const description =
+  'Free IPF GL points calculator using the official 2020 Goodlift coefficients. Pick sex and event, enter bodyweight and total, get your GL points. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['IPF GL Points Calculator', '/tools/ipf-gl-points-calculator'],
+];
+
+const related = [
+  { href: '/tools/dots-calculator', name: 'DOTS calculator', blurb: "OpenPowerlifting's default bodyweight-adjusted score.", icon: 'M4 18V6l8 6 8-6v12' },
+  { href: '/tools/wilks-calculator', name: 'Wilks calculator', blurb: 'The classic strength score, updated for 2020.', icon: 'M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5' },
+  { href: '/tools/strength-level-calculator', name: 'Strength level calculator', blurb: 'Where a single lift lands — untrained to elite.', icon: 'M4 20h16M7 20V9m5 11V4m5 16v-7' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate your one rep max from any working set.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+];
+
+const bands = [
+  { s: '< 50', level: 'Beginner', who: 'New competitor; early total' },
+  { s: '50–70', level: 'Novice', who: 'A year or two on the platform' },
+  { s: '70–85', level: 'Intermediate', who: 'A competitive local total' },
+  { s: '85–100', level: 'Advanced', who: 'National-level lifter' },
+  { s: '100+', level: 'Elite', who: 'Roughly on par with the elite reference sample' },
+];
+
+const faqs = [
+  { q: 'What is a good IPF GL score?', a: 'On the IPF GL scale, elite lifters score around 100, because the formula is normalised so that a Golden Standard elite performance equals about 100 points. A GL score of 70 to 85 is a strong intermediate to advanced total, and 85 to 100 is national to international level. Beginners typically score below 50.' },
+  { q: 'What is the difference between IPF points and IPF GL?', a: 'The old IPF points formula, used through 2019, gave separate scores per event and could not be compared across raw and equipped lifting cleanly. The IPF GL (Goodlift) formula replaced it on 1 May 2020. GL uses an exponential equation with sex, raw/equipped and event-specific constants, and normalises elite performance to about 100 points.' },
+  { q: 'How is the IPF GL score calculated?', a: 'IPF GL points equal your total in kilograms times 100, divided by A minus B times e to the power of minus C times bodyweight. A, B and C are official constants that differ by sex, by classic versus equipped lifting, and by full powerlifting versus bench-only. This calculator uses the IPF 2020 coefficient table verbatim.' },
+  { q: 'Is IPF GL better than DOTS or Wilks?', a: 'IPF GL is the official scoring formula the International Powerlifting Federation uses at its meets, and it uniquely separates raw, equipped, full-power and bench-only events. DOTS and Wilks are simpler single-polynomial scores popular for cross-federation comparison. Which is best depends on context; for IPF competition, GL is the standard.' },
+  { q: 'Does IPF GL work for bench-only meets?', a: 'Yes. The IPF GL 2020 table includes dedicated bench-press coefficients for men and women, in both classic and equipped divisions. Select the bench-press event in this calculator and enter your best bench in kilograms as the total to get a GL score built for bench-only comparison.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'IPF GL Points Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/ipf-gl-points-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>IPF GL points calculator — your <em>Goodlift score</em>.</h1>
+      <p class="answer">
+        IPF GL (Goodlift) points are the official IPF score that adjusts a total for bodyweight,
+        sex and event. This calculator uses the IPF 2020 coefficients: points equal total × 100 ÷
+        (A − B·e^(−C·bw)), with A, B and C set per sex, classic or equipped, and full-power or bench.
+        Pick your event, enter bodyweight and total; it computes instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Sex">
+              <button type="button" class="seg-b on" data-sex="male">Male</button>
+              <button type="button" class="seg-b" data-sex="female">Female</button>
+            </div>
+            <div class="seg" role="group" aria-label="Equipment">
+              <button type="button" class="seg-b on" data-equip="classic">Classic (raw)</button>
+              <button type="button" class="seg-b" data-equip="equipped">Equipped</button>
+            </div>
+            <label>Event
+              <select id="event">
+                <option value="powerlifting" selected>Full powerlifting (SBD total)</option>
+                <option value="bench">Bench press only</option>
+              </select>
+            </label>
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="kg">kg</button>
+              <button type="button" class="seg-b" data-unit="lb">lb</button>
+            </div>
+            <label>Bodyweight <span class="lu" id="bwU">kg</span>
+              <input id="bw" type="number" inputmode="decimal" min="30" max="450" step="0.5" value="90" />
+            </label>
+            <label>Total lifted <span class="lu" id="tU">kg</span>
+              <input id="tot" type="number" inputmode="decimal" min="0" max="1500" step="0.5" value="600" />
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">IPF GL points</span>
+            <b id="score" class="co-v">—</b>
+            <span id="score-sub" class="co-sub">from a 600 kg total at 90 kg</span>
+            <span id="band" class="co-band">—</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my score
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track every meet total in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">What your GL <em>score means</em></h2>
+        <p class="pct-lede">Approximate bands for the classic full-power event. The formula is normalised so an elite Golden Standard performance scores about 100 points.</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>GL points</th><th>Level</th><th>Who it fits</th></tr></thead>
+            <tbody>
+              {bands.map((b) => (
+                <tr><td class="num">{b.s}</td><td><b>{b.level}</b></td><td>{b.who}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The IPF GL 2020 <em>formula</em>.</h2>
+          <p class="sec-sub">No black box — the official coefficients from the IPF GL 2020 evaluation, straight from the source table.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">The equation</span>
+            <code class="meth-eq">GL = total × 100 ÷ (A − B·e^(−C·bw))</code>
+            <p>Where <b>bw</b> is bodyweight in kg and <b>e</b> is Euler's number. A 600 kg classic total at 90 kg male ≈ <b>80</b> points.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Men · classic</span>
+            <code class="meth-eq mono">Powerlifting: A 1199.72839 · B 1025.18162 · C 0.00921<br />Bench: A 320.98041 · B 281.40258 · C 0.01008</code>
+            <p>Equipped powerlifting uses A 1236.25115, B 1449.21864, C 0.01644.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Women · classic</span>
+            <code class="meth-eq mono">Powerlifting: A 610.32796 · B 1045.59282 · C 0.03048<br />Bench: A 142.40398 · B 442.52671 · C 0.04724</code>
+            <p>Equipped powerlifting uses A 758.63878, B 949.31382, C 0.02435.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Source: <b>The IPF GL Coefficients for Relative Scoring, actual from May 01, 2020</b> (International Powerlifting Federation), Table 1. GL replaced the pre-2020 IPF points formula. Compare against <a href="/tools/dots-calculator">DOTS</a> and <a href="/tools/wilks-calculator">Wilks</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related powerlifting <em>calculators</em>.</h2>
+          <p class="sec-sub">Score your total three ways, then put the number to work in the tracker.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your total in the workout tracker</b>
+              <p>Log every squat, bench and deadlift PR and Nishaana keeps your GL points climbing — progressive overload, done for you.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All strength calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">IPF GL <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your GL points. <em>Chase it.</em></h2>
+          <p>Free in your browser — Nishaana logs your total and tracks your Goodlift score meet over meet, so you always know if you're gaining ground.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      // IPF GL 2020 coefficients [A, B, C]. GL = total*100 / (A - B*exp(-C*bw)).
+      // Source: IPF "The IPF GL Coefficients for Relative Scoring, actual from May 01 2020", Table 1.
+      var GL = {
+        male: {
+          classic: { powerlifting: [1199.72839, 1025.18162, 0.00921], bench: [320.98041, 281.40258, 0.01008] },
+          equipped: { powerlifting: [1236.25115, 1449.21864, 0.01644], bench: [381.22073, 733.79378, 0.02398] },
+        },
+        female: {
+          classic: { powerlifting: [610.32796, 1045.59282, 0.03048], bench: [142.40398, 442.52671, 0.04724] },
+          equipped: { powerlifting: [758.63878, 949.31382, 0.02435], bench: [221.82209, 357.00377, 0.02937] },
+        },
+      };
+      var sex = 'male', equip = 'classic', unit = 'kg';
+      var bw = document.getElementById('bw'),
+        tot = document.getElementById('tot'),
+        eventSel = document.getElementById('event'),
+        scoreEl = document.getElementById('score'),
+        sub = document.getElementById('score-sub'),
+        bandEl = document.getElementById('band'),
+        warn = document.getElementById('warn'),
+        bwU = document.getElementById('bwU'),
+        tU = document.getElementById('tU');
+
+      function bandFor(v) {
+        if (v < 50) return 'Beginner';
+        if (v < 70) return 'Novice';
+        if (v < 85) return 'Intermediate';
+        if (v < 100) return 'Advanced';
+        return 'Elite';
+      }
+
+      function calc() {
+        var bwv = parseFloat(bw.value), totv = parseFloat(tot.value), ev = eventSel.value;
+        if (!bwv || bwv <= 0 || totv == null || isNaN(totv) || totv < 0) {
+          scoreEl.textContent = '—';
+          sub.textContent = 'Enter bodyweight and total';
+          bandEl.textContent = '—';
+          warn.hidden = true;
+          return;
+        }
+        var bwKg = unit === 'kg' ? bwv : bwv * 0.45359237;
+        var totKg = unit === 'kg' ? totv : totv * 0.45359237;
+        var c = GL[sex][equip][ev];
+        var denom = c[0] - c[1] * Math.exp(-c[2] * bwKg);
+        if (bwKg < 40) {
+          warn.hidden = false;
+          warn.textContent = 'The GL coefficients are fit for elite competitive bodyweights; scores below ~40 kg are extrapolated.';
+        } else {
+          warn.hidden = true;
+        }
+        var score = denom > 0 ? (totKg * 100) / denom : 0;
+        if (score < 0) score = 0;
+        scoreEl.textContent = (Math.round(score * 100) / 100).toFixed(2);
+        var evLabel = ev === 'bench' ? 'bench' : 'total';
+        sub.textContent = 'from a ' + totv + ' ' + unit + ' ' + evLabel + ' at ' + bwv + ' ' + unit + ' ' + sex;
+        bandEl.textContent = bandFor(score) + ' · ' + equip + ' ' + ev;
+      }
+
+      document.querySelectorAll('[data-sex]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sex = b.getAttribute('data-sex');
+          document.querySelectorAll('[data-sex]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); calc();
+        });
+      });
+      document.querySelectorAll('[data-equip]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          equip = b.getAttribute('data-equip');
+          document.querySelectorAll('[data-equip]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); calc();
+        });
+      });
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          bwU.textContent = unit; tU.textContent = unit; calc();
+        });
+      });
+      [bw, tot].forEach(function (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); });
+      eventSel.addEventListener('change', calc);
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-band { font: 700 .82rem var(--fb); color: var(--sub); margin-top: 12px; text-transform: capitalize; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 62ch; margin: 0 0 22px; }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line2); border-radius: var(--r2); }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 14px 18px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .tbl td { padding: 14px 18px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-eq.mono { font-size: .74rem; line-height: 1.6; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p b { color: var(--txt); font-family: var(--fnum); }
+  .meth-avg p b { color: var(--accent); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 80ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+  .meth-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

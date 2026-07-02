@@ -1,0 +1,384 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'GZCLP generator — build your GZCLP program | Nishaana';
+const description =
+  'Free GZCLP generator. Enter your starting weights and get the full 4-day T1/T2/T3 program with the exact stage-based progression rules. No signup, computes in your browser.';
+
+const breadcrumb = [['Home', '/'], ['Tools', '/tools'], ['GZCLP generator', '/tools/gzclp-generator']];
+
+// GZCLP 4-day A1/B1/A2/B2 rotation. T1 = 5×3+ (AMRAP last), T2 = 3×10, T3 = 3×15+.
+const days = [
+  { d: 'Day A1', t1: 'Squat', t1slug: 'barbell-back-squat', t2: 'Bench press', t2slug: 'barbell-bench-press',
+    t3: [{ n: 'Lat pulldown', s: 'lat-pulldown' }, { n: 'Dumbbell row', s: 'seated-cable-row' }] },
+  { d: 'Day B1', t1: 'Overhead press', t1slug: 'overhead-press', t2: 'Deadlift', t2slug: 'conventional-deadlift',
+    t3: [{ n: 'Lat pulldown', s: 'lat-pulldown' }, { n: 'Dumbbell curl', s: 'dumbbell-curl' }] },
+  { d: 'Day A2', t1: 'Bench press', t1slug: 'barbell-bench-press', t2: 'Squat', t2slug: 'barbell-back-squat',
+    t3: [{ n: 'Lat pulldown', s: 'lat-pulldown' }, { n: 'Triceps pushdown', s: 'tricep-pushdown' }] },
+  { d: 'Day B2', t1: 'Deadlift', t1slug: 'conventional-deadlift', t2: 'Overhead press', t2slug: 'overhead-press',
+    t3: [{ n: 'Lat pulldown', s: 'lat-pulldown' }, { n: 'Hanging leg raise', s: 'hanging-leg-raise' }] },
+];
+
+const t1stages = [
+  { stage: 'Stage 1', scheme: '5×3+', note: 'Five sets of 3, last set AMRAP (cap 10). Start here.' },
+  { stage: 'Stage 2', scheme: '6×2', note: 'Same weight after failing stage 1.' },
+  { stage: 'Stage 3', scheme: '10×1', note: 'Same weight after failing stage 2. Then reset.' },
+];
+const t2stages = [
+  { stage: 'Stage 1', scheme: '3×10', note: 'Three sets of 10. Start here.' },
+  { stage: 'Stage 2', scheme: '3×8', note: 'After failing stage 1.' },
+  { stage: 'Stage 3', scheme: '3×6', note: 'After failing stage 2. Then reset.' },
+];
+
+const related = [
+  { href: '/tools/nsuns-generator', name: 'nSuns generator', blurb: 'The high-volume 5/3/1 LP you graduate to when GZCLP stalls.', icon: 'M4 18V6l7 5 7-5v12' },
+  { href: '/tools/531-calculator', name: '5/3/1 calculator', blurb: 'Wendler\'s classic 3-week percentage wave for intermediates.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate your maxes to pick a sensible starting weight.', icon: 'M12 3v6M8 21l4-7 4 7M5 9h14' },
+  { href: '/tools/program-generator', name: 'Program generator', blurb: 'Want size over a barbell total? Get a hypertrophy split instead.', icon: 'M4 4h16v6H4zM4 14h16v6H4z' },
+];
+
+const faqs = [
+  { q: 'What is GZCLP?', a: 'GZCLP is a beginner strength program by Cody Lefever, a linear-progression version of his GZCL method. It runs four days a week and sorts every exercise into three tiers — T1 heavy compounds, T2 secondary compounds and T3 accessories — each with its own rep scheme and its own progression and failure rules.' },
+  { q: 'How does GZCLP progression work?', a: 'You add weight every session you succeed: 2.5 kg (5 lb) to bench and overhead press, 5 kg (10 lb) to squat and deadlift. When you fail a tier, you drop to the next stage at the same weight — T1 goes 5×3 to 6×2 to 10×1 — and only reset the weight after failing the final stage.' },
+  { q: 'What are the T1, T2 and T3 rep schemes?', a: 'T1 (heavy compounds) starts at 5×3 with an AMRAP on the last set, capped at around 10 reps. T2 (secondary compounds) starts at 3×10 with no AMRAP. T3 (accessories) starts at 3×15 with an AMRAP last set; add weight to a T3 lift once you hit 25 reps on that AMRAP set.' },
+  { q: 'How do I set my starting weights for GZCLP?', a: 'Start light — the program is designed to add weight fast, so a conservative start buys you weeks of easy progress. A common rule is to begin your T1 lifts around 80 to 85 percent of a weight you could hit for a hard set of 5, or estimate your 1RM and take a fraction of it. Enter those numbers in the generator.' },
+  { q: 'How many days a week is GZCLP?', a: 'GZCLP runs four days a week, rotating two workout templates (A and B) so each main lift is trained as a T1 and again as a T2 across the week. A typical layout is A1, B1, A2, B2 with rest days between as your schedule allows.' },
+  { q: 'GZCLP vs StrongLifts 5x5 — which is better for a beginner?', a: 'Both are solid novice linear programs. StrongLifts 5x5 is simpler with three sessions and three lifts; GZCLP adds a fourth day, higher total volume and a tiered structure that keeps you progressing longer through its stage-based deloads. Pick GZCLP if you want more volume and a smoother stall-recovery path.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'GZCLP Generator', applicationCategory: 'HealthApplication', operatingSystem: 'Web', url: `${SITE}/tools/gzclp-generator`, description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>)
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free program generator</div>
+      <h1>GZCLP generator — build your <em>4-day plan</em>.</h1>
+      <p class="answer">
+        GZCLP is a beginner strength program that sorts every lift into three tiers — heavy T1, secondary T2 and
+        accessory T3 — each with its own rep scheme and progression rule. Enter your starting weights and this
+        generator lays out all four days with sets, reps and the exact stage rules. Free, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="gen reveal">
+          <div class="gen-in">
+            <div class="seg-row">
+              <span class="seg-lbl">Enter starting T1 weights · Unit</span>
+              <div class="seg" role="tablist" aria-label="Unit">
+                <button type="button" class="seg-b on" data-unit="kg">kg</button>
+                <button type="button" class="seg-b" data-unit="lb">lb</button>
+              </div>
+            </div>
+            <div class="lift-grid">
+              <label>Squat<input id="squat" type="number" inputmode="decimal" min="0" step="1" value="60" /></label>
+              <label>Bench press<input id="bench" type="number" inputmode="decimal" min="0" step="1" value="40" /></label>
+              <label>Deadlift<input id="dead" type="number" inputmode="decimal" min="0" step="1" value="70" /></label>
+              <label>Overhead press<input id="ohp" type="number" inputmode="decimal" min="0" step="1" value="30" /></label>
+            </div>
+            <p class="gen-note" id="t2-note">T2 weights start at roughly 60–70% of the T1 weight for the same lift — the generator applies 65% as a sensible default.</p>
+          </div>
+          <a href={APP} class="btn pri round magnetic gen-cta">
+            Open this program in Nishaana
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+
+        <div id="out" class="days"></div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">The progression rules</div>
+          <h2 class="sec">How GZCLP <em>progresses</em>.</h2>
+          <p class="sec-sub">GZCLP does not just add weight — when you fail a tier it drops you to a harder-per-set, lower-rep stage before it ever lowers the load. Here are the exact rules.</p>
+        </div>
+        <div class="scheme-grid">
+          <div class="scheme-card reveal">
+            <span class="scheme-tag t1">T1 — heavy compound</span>
+            <div class="mini-tbl">
+              <div class="mini-hd"><span>Stage</span><span>Scheme</span></div>
+              {t1stages.map((s) => (<div class="mini-row"><span>{s.stage}</span><span>{s.scheme}</span></div>))}
+            </div>
+            <p>Add <b>+2.5 kg</b> upper / <b>+5 kg</b> lower each success. Fail 5×3 → try 6×2 same weight; fail that → 10×1; fail that → reset to ~85–90% and restart at 5×3.</p>
+          </div>
+          <div class="scheme-card reveal">
+            <span class="scheme-tag t2">T2 — secondary compound</span>
+            <div class="mini-tbl">
+              <div class="mini-hd"><span>Stage</span><span>Scheme</span></div>
+              {t2stages.map((s) => (<div class="mini-row"><span>{s.stage}</span><span>{s.scheme}</span></div>))}
+            </div>
+            <p>No AMRAP. Complete all sets → add the same increments as T1. Fail 3×10 → 3×8 → 3×6, then reset the weight and restart at 3×10.</p>
+          </div>
+          <div class="scheme-card scheme-avg reveal">
+            <span class="scheme-tag">T3 — accessory</span>
+            <code class="scheme-eq">3 × 15+</code>
+            <p>Three sets of 15 with an AMRAP last set. Keep the weight until you hit <b>25 reps</b> on the AMRAP set, then add a small increment and start again. Choose T3 work — rows, pulldowns, curls, ab work — to cover what the compounds miss.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          The staged deload is what makes GZCLP outlast a simple 5x5: instead of resetting weight the moment you miss, you squeeze more sessions out of each load by lowering reps-per-set first (<b>5×3 → 6×2 → 10×1</b>), so total volume stays high while the bar keeps climbing.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap prose">
+        <h2>How to run GZCLP</h2>
+        <p class="cap">Run GZCLP four days a week over two rotating templates (A and B). Every session opens with one heavy T1 lift, follows with a lighter T2 compound, then finishes with two T3 accessories. Each main lift is trained twice a week — once as a T1, once as a T2.</p>
+        <p>The four-day rotation — A1, B1, A2, B2 — means the squat is a heavy triple on one day and a set of tens two days later, and the same is true of the bench, deadlift and press. That double exposure at two intensities is the whole point: the T1 builds strength through low reps and heavy load, while the T2 adds the volume that drives muscle growth and reinforces technique. Rest 3 to 5 minutes on T1 sets, 2 to 3 minutes on T2, and 60 to 90 seconds on the T3 accessories.</p>
+        <p>Warm up to each T1 with several ramp-up sets, then perform the working sets at the printed weight. The last T1 set is an AMRAP — push it, but stop a rep or two before form breaks, and cap it around 10 reps as the program prescribes. Log every set: GZCLP lives or dies on whether you actually beat last session, and the stage rules only work if you know exactly what you did.</p>
+
+        <h2>Who GZCLP is for</h2>
+        <p class="cap">GZCLP suits beginners and returning lifters who want a structured, four-day strength program with a bit more volume than the classic 5x5 templates. If you can recover from four sessions a week and want to build the squat, bench, deadlift and press together, it is an excellent first or second program.</p>
+        <p>If three days is your ceiling, <a href="/programs/starting-strength">Starting Strength</a> or a simpler 5x5 will fit better. When GZCLP finally stops progressing — you have cycled through the stages and reset a few times — that is your cue to graduate to an intermediate percentage program like <a href="/tools/nsuns-generator">nSuns 531 LP</a> or the classic <a href="/tools/531-calculator">5/3/1</a>. And if pure strength is not your goal, the <a href="/tools/program-generator">program generator</a> will recommend a hypertrophy-focused split matched to your days and equipment.</p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related program <em>generators</em>.</h2>
+          <p class="sec-sub">The next programs to run — and the tracker that runs them for you.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Run GZCLP on autopilot in the workout tracker</b>
+              <p>Load this program and Nishaana pre-fills every T1, T2 and T3 set, tracks your AMRAP, and moves you through the stages automatically when you stall.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/programs/gzclp" class="rl-all">GZCLP program guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">GZCLP <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Run GZCLP on <em>autopilot</em>.</h2>
+          <p>Free in your browser — Nishaana pre-fills every set, tracks your AMRAPs, and walks you through the stage deloads so you always know the exact weight to load next.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Join the waitlist
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline define:vars={{ days }}>
+    (function () {
+      var unit = 'kg';
+      var ids = { squat: 'squat', bench: 'bench', dead: 'dead', ohp: 'ohp' };
+      var out = document.getElementById('out');
+
+      function roundW(w) { return unit === 'kg' ? Math.round(w * 2) / 2 : Math.round(w); }
+      function keyFor(name) {
+        var m = { 'Squat': 'squat', 'Bench press': 'bench', 'Deadlift': 'dead', 'Overhead press': 'ohp' };
+        return m[name];
+      }
+      function wOf(name) {
+        var v = parseFloat(document.getElementById(ids[keyFor(name)]).value);
+        return (!v || v <= 0) ? 0 : v;
+      }
+
+      function render() {
+        out.innerHTML = days.map(function (day) {
+          var t1w = wOf(day.t1);
+          var t2w = wOf(day.t2) * 0.65;
+          if (!t1w || !t2w) {
+            return '<div class="day"><div class="day-hd"><b>' + day.d + '</b><span>Enter a weight for every lift</span></div></div>';
+          }
+          var t3rows = day.t3.map(function (a) {
+            return '<div class="ex-row t3-row"><span class="ex-tag t3">T3</span><a href="/exercises/' + a.s + '">' + a.n + '</a><span class="ex-scheme">3 × 15+</span></div>';
+          }).join('');
+          return '<div class="day">' +
+            '<div class="day-hd"><b>' + day.d + '</b><span>' + day.t1 + ' + ' + day.t2 + '</span></div>' +
+            '<div class="day-body">' +
+              '<div class="ex-row"><span class="ex-tag t1">T1</span><a href="/exercises/' + day.t1slug + '">' + day.t1 + '</a><span class="ex-w">' + roundW(t1w) + ' ' + unit + '</span><span class="ex-scheme">5 × 3<i>+</i></span></div>' +
+              '<div class="ex-row"><span class="ex-tag t2">T2</span><a href="/exercises/' + day.t2slug + '">' + day.t2 + '</a><span class="ex-w">' + roundW(t2w) + ' ' + unit + '</span><span class="ex-scheme">3 × 10</span></div>' +
+              t3rows +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); unit = b.getAttribute('data-unit'); render();
+        });
+      });
+      Object.keys(ids).forEach(function (k) {
+        var el = document.getElementById(ids[k]);
+        el.addEventListener('input', render);
+        el.addEventListener('change', render);
+      });
+      render();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.9rem); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .rm-hero h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.24rem); line-height: 1.6; max-width: 66ch; }
+
+  .gen { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 28px 30px; box-shadow: var(--shadow); }
+  .gen-in { display: flex; flex-direction: column; gap: 18px; }
+  .seg-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .seg-lbl { font: 600 .74rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .seg { display: inline-flex; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 3px; gap: 3px; }
+  .seg-b { border: none; background: transparent; color: var(--sub); font: 600 .88rem var(--fb); padding: 8px 16px; border-radius: calc(var(--r3) - 3px); cursor: pointer; transition: background .2s, color .2s; min-height: 40px; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .lift-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .lift-grid label { display: flex; flex-direction: column; gap: 8px; font: 600 .78rem var(--fb); letter-spacing: .04em; text-transform: uppercase; color: var(--sub); }
+  .lift-grid input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 13px 14px; color: var(--txt); font: 700 1.15rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .lift-grid input:focus { outline: none; border-color: var(--accent); }
+  .gen-note { font: 500 .86rem var(--fb); color: var(--faint); margin: 0; }
+  .gen-cta { margin-top: 22px; }
+
+  .days { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 28px; }
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; }
+  .day-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 22px; background: var(--bg2); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .day-hd b { font: 700 1.05rem var(--fd); color: var(--txt); letter-spacing: -.01em; }
+  .day-hd span { font: 500 .86rem var(--fb); color: var(--sub); }
+  .day-body { padding: 12px 22px 18px; display: flex; flex-direction: column; }
+  .ex-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .ex-row:last-child { border-bottom: 0; }
+  .ex-tag { font: 700 .66rem var(--fb); letter-spacing: .06em; padding: 3px 7px; border-radius: 99px; }
+  .ex-tag.t1 { background: var(--wash); color: var(--accent); }
+  .ex-tag.t2 { background: var(--card2); color: var(--sub); }
+  .ex-tag.t3 { background: transparent; border: 1px solid var(--line2); color: var(--faint); }
+  .ex-row a { font: 700 .96rem var(--fd); color: var(--txt); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-row a:hover { color: var(--accent); }
+  .ex-w { font: 700 1rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; }
+  .ex-scheme { font: 700 .9rem var(--fnum); color: var(--sub); font-variant-numeric: tabular-nums; }
+  .ex-scheme i { color: var(--accent); font-style: normal; }
+  .t3-row a { font-weight: 600; color: var(--sub); }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .scheme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .scheme-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 24px; }
+  .scheme-card.scheme-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .scheme-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .scheme-tag.t1 { color: var(--accent); }
+  .mini-tbl { border: 1px solid var(--line); border-radius: var(--r3); overflow: hidden; }
+  .mini-hd, .mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 12px; }
+  .mini-hd { background: var(--card2); font: 600 .66rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  .mini-row { border-top: 1px solid var(--line); font: 600 .88rem var(--fnum); color: var(--sub); font-variant-numeric: tabular-nums; }
+  .scheme-card p { color: var(--sub); font-size: .9rem; line-height: 1.55; margin-top: 14px; }
+  .scheme-card p b { color: var(--txt); }
+  .scheme-avg p b { color: var(--accent); }
+  .scheme-eq { display: block; font: 700 1.3rem var(--fnum); color: var(--txt); background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; text-align: center; }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 76ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  .prose { max-width: 74ch; }
+  .prose h2 { font: 700 clamp(1.4rem, 2.2vw, 1.85rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p { color: var(--sub); font-size: 1.04rem; line-height: 1.68; margin-bottom: 14px; }
+  .prose p.cap { color: var(--txt); font-weight: 500; border-left: 3px solid var(--accent); padding-left: 16px; margin: 4px 0 18px; }
+  .prose a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .prose strong { color: var(--txt); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 68ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 52ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 860px) {
+    .lift-grid { grid-template-columns: repeat(2, 1fr); }
+    .days { grid-template-columns: 1fr; }
+    .scheme-grid { grid-template-columns: 1fr; }
+  }
+</style>
