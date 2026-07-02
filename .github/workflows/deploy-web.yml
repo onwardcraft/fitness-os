@@ -1,0 +1,42 @@
+name: Deploy web (marketing site)
+
+# Builds the Astro marketing site (apps/web) and deploys it to Cloudflare as a
+# static-assets Worker (apps/web/wrangler.jsonc). Scoped to the web app only —
+# it does NOT touch the API or run D1 migrations.
+#
+# Requires repo secrets (already used by deploy.yml):
+#   CLOUDFLARE_API_TOKEN   - token with Workers edit permission
+#   CLOUDFLARE_ACCOUNT_ID  - your Cloudflare account id
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'apps/web/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy-web:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build Astro site
+        run: npm run build            # -> apps/web/dist (npm run build -w @fitness-os/web)
+      - name: Deploy to Cloudflare
+        run: npx wrangler deploy -c apps/web/wrangler.jsonc
