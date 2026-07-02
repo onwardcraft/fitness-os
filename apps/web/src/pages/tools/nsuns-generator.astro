@@ -1,0 +1,467 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'nSuns generator — nSuns 531 LP calculator | Nishaana';
+const description =
+  'Free nSuns 531 LP generator. Enter your training maxes and get the exact weekly percentage and rep scheme for every T1 and T2 lift. No signup, computes in your browser.';
+
+const breadcrumb = [['Home', '/'], ['Tools', '/tools'], ['nSuns generator', '/tools/nsuns-generator']];
+
+// The canonical nSuns T1 9-set scheme (widely published). AMRAP marked with +.
+const T1 = [
+  { pct: 75, reps: '5' },
+  { pct: 85, reps: '3' },
+  { pct: 95, reps: '1+' },
+  { pct: 90, reps: '3' },
+  { pct: 85, reps: '3' },
+  { pct: 80, reps: '3' },
+  { pct: 75, reps: '5' },
+  { pct: 70, reps: '5' },
+  { pct: 65, reps: '1+' },
+];
+
+// The upper-body T2 8-set scheme (6/5/3/5/7/4/6/8), peaking at 70% TM.
+const T2 = [
+  { pct: 50, reps: '6' },
+  { pct: 60, reps: '5' },
+  { pct: 70, reps: '3' },
+  { pct: 70, reps: '5' },
+  { pct: 70, reps: '7' },
+  { pct: 70, reps: '4' },
+  { pct: 70, reps: '6' },
+  { pct: 70, reps: '8' },
+];
+
+// The 5-day split: each day is a T1 primary + a T2 variation + accessories.
+const days = [
+  { d: 'Day 1', t1: 'Bench press', t1slug: 'barbell-bench-press', t2: 'Overhead press', t2slug: 'overhead-press' },
+  { d: 'Day 2', t1: 'Squat', t1slug: 'barbell-back-squat', t2: 'Sumo deadlift', t2slug: 'sumo-deadlift' },
+  { d: 'Day 3', t1: 'Overhead press', t1slug: 'overhead-press', t2: 'Incline bench press', t2slug: 'incline-barbell-bench-press' },
+  { d: 'Day 4', t1: 'Deadlift', t1slug: 'conventional-deadlift', t2: 'Front squat', t2slug: 'front-squat' },
+  { d: 'Day 5', t1: 'Bench press', t1slug: 'barbell-bench-press', t2: 'Close-grip bench press', t2slug: 'close-grip-bench-press' },
+];
+
+const related = [
+  { href: '/tools/gzclp-generator', name: 'GZCLP generator', blurb: 'Linear T1/T2/T3 progression for beginners moving off starting strength.', icon: 'M4 18V6l7 5 7-5v12' },
+  { href: '/tools/531-calculator', name: '5/3/1 calculator', blurb: 'The classic Wendler 3-week wave with a monthly training-max bump.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate the one rep max you need to set each training max.', icon: 'M12 3v6M8 21l4-7 4 7M5 9h14' },
+  { href: '/tools/program-generator', name: 'Program generator', blurb: 'Not a powerlifter? Get a split matched to your days, goal and level.', icon: 'M4 4h16v6H4zM4 14h16v6H4z' },
+];
+
+const faqs = [
+  { q: 'What is the nSuns 531 LP program?', a: 'nSuns 531 LP is a high-volume linear-progression powerlifting program built on Jim Wendler\'s 5/3/1 percentages. Each of the five weekly days pairs a main lift (T1, nine sets) with a variation (T2, eight sets) plus accessories, and the training max climbs every week based on your AMRAP top-set performance.' },
+  { q: 'How do I set my training max for nSuns?', a: 'Your training max (TM) is 90 percent of your true or estimated one rep max for each lift, exactly as in 5/3/1. Enter your 1RM in the generator and it applies the 90 percent factor for you. If you are new to the program, start conservative — a slightly low TM leaves room to progress every week.' },
+  { q: 'How does progression work on nSuns?', a: 'nSuns progresses the training max weekly, not monthly. The reps you hit on the 95 percent T1 AMRAP decide the jump: usually 1 or fewer reps means hold, 2 to 3 reps adds a small increment, and 4 or more reps adds a larger one — roughly 2.5 to 5 kg on upper-body lifts and 5 kg on lower-body lifts.' },
+  { q: 'How many days a week is nSuns?', a: 'The original nSuns LP runs five days a week, with 4-day and 6-day variants also common. Each session takes 60 to 90 minutes because of the high T1 and T2 volume, so it suits intermediate lifters with time to recover, not raw beginners.' },
+  { q: 'Is nSuns good for beginners?', a: 'nSuns suits late-beginner and intermediate lifters who have stalled on a simpler linear program like StrongLifts or GZCLP. True novices grow faster and recover more easily on a lower-volume plan first; the nine T1 sets and eight T2 sets per lift are a lot of work to recover from early on.' },
+  { q: 'nSuns vs 5/3/1 — what is the difference?', a: 'Standard 5/3/1 uses three working sets per lift and progresses the training max monthly. nSuns keeps the same percentages but adds volume — nine T1 sets and eight T2 sets — and progresses weekly off the AMRAP, so strength climbs faster at the cost of higher fatigue and longer sessions.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'nSuns 531 LP Generator', applicationCategory: 'HealthApplication', operatingSystem: 'Web', url: `${SITE}/tools/nsuns-generator`, description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>)
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free program generator</div>
+      <h1>nSuns generator — build your <em>531 LP</em>.</h1>
+      <p class="answer">
+        nSuns 531 LP is a high-volume linear-progression program built on 5/3/1 percentages. Enter your training
+        maxes and this generator outputs the exact nine-set T1 and eight-set T2 scheme for every lift, with the
+        weight to load on each set. Free in your browser, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="gen reveal">
+          <div class="gen-in">
+            <div class="seg-row">
+              <span class="seg-lbl">Enter as</span>
+              <div class="seg" role="tablist" aria-label="Input basis">
+                <button type="button" class="seg-b on" data-basis="1rm">1RM</button>
+                <button type="button" class="seg-b" data-basis="tm">Training max</button>
+              </div>
+              <span class="seg-lbl">Unit</span>
+              <div class="seg" role="tablist" aria-label="Unit">
+                <button type="button" class="seg-b on" data-unit="kg">kg</button>
+                <button type="button" class="seg-b" data-unit="lb">lb</button>
+              </div>
+            </div>
+            <div class="lift-grid">
+              <label>Bench press<input id="bench" type="number" inputmode="decimal" min="0" step="1" value="100" /></label>
+              <label>Squat<input id="squat" type="number" inputmode="decimal" min="0" step="1" value="140" /></label>
+              <label>Overhead press<input id="ohp" type="number" inputmode="decimal" min="0" step="1" value="60" /></label>
+              <label>Deadlift<input id="dead" type="number" inputmode="decimal" min="0" step="1" value="180" /></label>
+            </div>
+            <p class="gen-note" id="tm-note">Training max = 90% of your 1RM. Round to the nearest loadable weight below.</p>
+          </div>
+          <a href={APP} class="btn pri round magnetic gen-cta">
+            Open this cycle in Nishaana
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+
+        <div id="out" class="days"></div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How the scheme works</div>
+          <h2 class="sec">The nSuns <em>percentages</em>, in full.</h2>
+          <p class="sec-sub">No black box. Every set is a fixed percentage of your training max — here is the exact T1 and T2 wave the generator applies.</p>
+        </div>
+        <div class="scheme-grid">
+          <div class="scheme-card reveal">
+            <span class="scheme-tag">T1 — main lift · 9 sets</span>
+            <div class="mini-tbl">
+              <div class="mini-hd"><span>Set</span><span>% TM</span><span>Reps</span></div>
+              {T1.map((s, i) => (
+                <div class={`mini-row ${s.reps.includes('+') ? 'amrap' : ''}`}><span>{i + 1}</span><span>{s.pct}%</span><span>{s.reps}</span></div>
+              ))}
+            </div>
+            <p>The 95% AMRAP (set 3) is the money set — the reps you hit there set next week's training max.</p>
+          </div>
+          <div class="scheme-card reveal">
+            <span class="scheme-tag">T2 — variation · 8 sets</span>
+            <div class="mini-tbl">
+              <div class="mini-hd"><span>Set</span><span>% TM</span><span>Reps</span></div>
+              {T2.map((s, i) => (
+                <div class="mini-row"><span>{i + 1}</span><span>{s.pct}%</span><span>{s.reps}</span></div>
+              ))}
+            </div>
+            <p>The upper-body T2 pattern (6/5/3/5/7/4/6/8) peaks at 70% TM. Lower-body T2 lifts open with 5 instead of 6.</p>
+          </div>
+          <div class="scheme-card scheme-avg reveal">
+            <span class="scheme-tag">Training max</span>
+            <code class="scheme-eq">TM = 0.90 × 1RM</code>
+            <p>Every percentage above is a fraction of this training max, not your true max — the same 90% base Jim Wendler uses in 5/3/1. A 100 kg bench 1RM gives a <b>90 kg</b> training max, so the 95% T1 top set is about <b>85.5 kg</b>.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Progress the training max <b>weekly</b>, off the T1 AMRAP: 0–1 reps hold, 2–3 reps add a small bump, 4+ reps add a larger one — roughly <b>+2.5 kg</b> upper-body and <b>+5 kg</b> lower-body per week. This weekly bump is what makes nSuns faster than the monthly 5/3/1 cycle.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap prose">
+        <h2>How to run the nSuns 531 LP</h2>
+        <p class="cap">Run nSuns five days a week, each session opening with a main lift (T1) for nine sets, then its variation (T2) for eight sets, then two to four accessories. The generator fills in every T1 and T2 weight; you add the accessory work that fits your weak points.</p>
+        <p>The five-day split rotates the four competition lifts and their variations: bench, squat, overhead press and deadlift each get a dedicated T1 day, and the two bench days differ (a heavy T1 bench on day 1, an AMRAP-style bench on day 5). Because you press four times a week and pull or squat heavy on three of the five days, nSuns builds the powerlifting total quickly — but the volume is real, so treat the accessory slots as adjustable rather than fixed.</p>
+        <p>Warm up to your first working set with two to three ramp-up sets, then follow the printed percentages exactly. Rest 2 to 3 minutes on the heavy T1 sets and 90 seconds to 2 minutes on the T2 back-offs. The single most important set each day is the T1 top set — the 95 percent AMRAP — because your rep count there decides how much weight you add next week.</p>
+
+        <h2>The progression model, explained</h2>
+        <p class="cap">nSuns uses weekly linear progression tied to the T1 AMRAP: the more reps you grind out at 95 percent of your training max, the more weight you add for the next week. This replaces 5/3/1's slower monthly cycle with a faster, autoregulated jump.</p>
+        <p>The standard rule set most lifters use:</p>
+        <ul class="ex-list">
+          <li><strong>0–1 reps on the AMRAP:</strong> keep the training max the same next week — you have not banked enough headroom to add load.</li>
+          <li><strong>2–3 reps:</strong> add the small increment — about <strong>+2.5 kg</strong> on overhead press and bench, <strong>+5 kg</strong> on squat and deadlift.</li>
+          <li><strong>4+ reps:</strong> add the larger increment — roughly <strong>+5 kg</strong> upper and <strong>+5 to 10 kg</strong> lower, since you clearly had more in the tank.</li>
+        </ul>
+        <p>Because progression is autoregulated by how you actually performed, nSuns is self-correcting: strong weeks add weight fast, hard weeks hold. When you finally stall — the AMRAP drops to 0–1 reps for two weeks running — reset that lift's training max to about 90 percent of its current value and build back up. This is the same reset logic as 5/3/1, just applied weekly.</p>
+
+        <h2>Who nSuns is for</h2>
+        <p class="cap">nSuns suits late-beginner to intermediate lifters who have stalled on a simple linear program and want a structured, high-volume push toward a bigger squat, bench, deadlift and press. It is not a first program — the nine T1 sets and eight T2 sets per lift demand real recovery capacity.</p>
+        <p>If you are still adding weight to the bar every session on <a href="/programs/starting-strength">Starting Strength</a> or <a href="/tools/gzclp-generator">GZCLP</a>, keep riding that — nSuns is what you switch to once those simpler linear plans stop working. If you want a gentler intermediate program, the classic <a href="/tools/531-calculator">5/3/1</a> uses the same percentages with a third of the volume. And if strength is not your main goal, the <a href="/tools/program-generator">program generator</a> will point you at a hypertrophy-focused split instead.</p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related program <em>generators</em>.</h2>
+          <p class="sec-sub">More percentage schemes and the tracker that runs them for you.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Run nSuns on autopilot in the workout tracker</b>
+              <p>Load this cycle and Nishaana pre-fills every T1 and T2 set, logs your AMRAP, and bumps your training max the following week for you.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/programs/nsuns-531" class="rl-all">nSuns program guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">nSuns <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Run nSuns on <em>autopilot</em>.</h2>
+          <p>Free in your browser — Nishaana pre-fills every set, logs your AMRAP, and progresses your training max each week so you just show up and lift.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Join the waitlist
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline define:vars={{ T1, T2, days }}>
+    (function () {
+      var basis = '1rm', unit = 'kg';
+      var ids = { bench: 'bench', squat: 'squat', ohp: 'ohp', dead: 'dead' };
+      var out = document.getElementById('out');
+      var tmNote = document.getElementById('tm-note');
+
+      function roundW(w) { return unit === 'kg' ? Math.round(w * 2) / 2 : Math.round(w); }
+
+      function schemeRows(scheme, tm) {
+        return scheme.map(function (s, i) {
+          var w = roundW(tm * s.pct / 100);
+          var amrap = s.reps.indexOf('+') >= 0;
+          return '<div class="set-row' + (amrap ? ' amrap' : '') + '">' +
+            '<span class="set-n">' + (i + 1) + '</span>' +
+            '<span class="set-w">' + w + ' ' + unit + '</span>' +
+            '<span class="set-p">' + s.pct + '%</span>' +
+            '<span class="set-r">' + s.reps.replace('+', '') + (amrap ? '<i>+</i>' : '') + '</span>' +
+            '</div>';
+        }).join('');
+      }
+
+      function tmFor(key) {
+        var v = parseFloat(document.getElementById(ids[key]).value);
+        if (!v || v <= 0) return 0;
+        return basis === '1rm' ? v * 0.9 : v;
+      }
+
+      function render() {
+        var tms = { bench: tmFor('bench'), squat: tmFor('squat'), ohp: tmFor('ohp'), dead: tmFor('dead') };
+        var t1map = { 'Bench press': 'bench', 'Squat': 'squat', 'Overhead press': 'ohp', 'Deadlift': 'dead' };
+        // T2 variations derive their TM from the parent lift they are a variation of.
+        var t2parent = { 'Overhead press': 'ohp', 'Sumo deadlift': 'dead', 'Incline bench press': 'bench', 'Front squat': 'squat', 'Close-grip bench press': 'bench' };
+
+        out.innerHTML = days.map(function (day) {
+          var t1key = t1map[day.t1];
+          var t1tm = tms[t1key];
+          var t2key = t2parent[day.t2];
+          var t2tm = tms[t2key];
+          if (!t1tm || !t2tm) {
+            return '<div class="day"><div class="day-hd"><b>' + day.d + '</b><span>Enter a max for every lift</span></div></div>';
+          }
+          return '<div class="day">' +
+            '<div class="day-hd"><b>' + day.d + '</b><span>' + day.t1 + ' + ' + day.t2 + '</span></div>' +
+            '<div class="day-body">' +
+              '<div class="lift-block">' +
+                '<div class="lift-hd"><span class="lift-tag t1">T1</span><a href="/exercises/' + day.t1slug + '">' + day.t1 + '</a><em>TM ' + roundW(t1tm) + ' ' + unit + '</em></div>' +
+                '<div class="set-tbl">' + schemeRows(T1, t1tm) + '</div>' +
+              '</div>' +
+              '<div class="lift-block">' +
+                '<div class="lift-hd"><span class="lift-tag t2">T2</span><a href="/exercises/' + day.t2slug + '">' + day.t2 + '</a><em>TM ' + roundW(t2tm) + ' ' + unit + '</em></div>' +
+                '<div class="set-tbl">' + schemeRows(T2, t2tm) + '</div>' +
+              '</div>' +
+              '<p class="acc-note">Add 2–4 accessories after T2 — chest, back, arms or legs based on the day and your weak points.</p>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-basis]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-basis]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); basis = b.getAttribute('data-basis');
+          tmNote.textContent = basis === '1rm'
+            ? 'Training max = 90% of your 1RM. Round to the nearest loadable weight below.'
+            : 'Using the values as your training maxes directly (already 90% of 1RM).';
+          render();
+        });
+      });
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); unit = b.getAttribute('data-unit'); render();
+        });
+      });
+      Object.keys(ids).forEach(function (k) {
+        var el = document.getElementById(ids[k]);
+        el.addEventListener('input', render);
+        el.addEventListener('change', render);
+      });
+      render();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.9rem); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .rm-hero h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.24rem); line-height: 1.6; max-width: 66ch; }
+
+  /* generator control panel */
+  .gen { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 28px 30px; box-shadow: var(--shadow); }
+  .gen-in { display: flex; flex-direction: column; gap: 18px; }
+  .seg-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .seg-lbl { font: 600 .74rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .seg { display: inline-flex; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 3px; gap: 3px; }
+  .seg-b { border: none; background: transparent; color: var(--sub); font: 600 .88rem var(--fb); padding: 8px 16px; border-radius: calc(var(--r3) - 3px); cursor: pointer; transition: background .2s, color .2s; min-height: 40px; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .lift-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .lift-grid label { display: flex; flex-direction: column; gap: 8px; font: 600 .78rem var(--fb); letter-spacing: .04em; text-transform: uppercase; color: var(--sub); }
+  .lift-grid input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 13px 14px; color: var(--txt); font: 700 1.15rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .lift-grid input:focus { outline: none; border-color: var(--accent); }
+  .gen-note { font: 500 .86rem var(--fb); color: var(--faint); margin: 0; }
+  .gen-cta { margin-top: 22px; }
+
+  /* generated days */
+  .days { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 28px; }
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; }
+  .day-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 22px; background: var(--bg2); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .day-hd b { font: 700 1.05rem var(--fd); color: var(--txt); letter-spacing: -.01em; }
+  .day-hd span { font: 500 .88rem var(--fb); color: var(--sub); }
+  .day-body { padding: 20px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .lift-block { min-width: 0; }
+  .lift-hd { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; flex-wrap: wrap; }
+  .lift-tag { font: 700 .68rem var(--fb); letter-spacing: .08em; padding: 3px 8px; border-radius: 99px; }
+  .lift-tag.t1 { background: var(--wash); color: var(--accent); }
+  .lift-tag.t2 { background: var(--card2); color: var(--sub); }
+  .lift-hd a { font: 700 .98rem var(--fd); color: var(--txt); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .lift-hd a:hover { color: var(--accent); }
+  .lift-hd em { margin-left: auto; font: 600 .8rem var(--fnum); color: var(--faint); font-style: normal; font-variant-numeric: tabular-nums; }
+  .set-tbl { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r3); overflow: hidden; }
+  .set-row { display: grid; grid-template-columns: 28px 1fr auto auto; gap: 10px; align-items: center; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  .set-row:last-child { border-bottom: 0; }
+  .set-row.amrap { background: var(--wash); }
+  .set-n { font: 700 .78rem var(--fnum); color: var(--faint); }
+  .set-w { font: 700 1rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; }
+  .set-p { font: 500 .8rem var(--fb); color: var(--faint); }
+  .set-r { font: 700 .92rem var(--fnum); color: var(--sub); font-variant-numeric: tabular-nums; }
+  .set-r i { color: var(--accent); font-style: normal; }
+  .set-row.amrap .set-w { color: var(--accent); }
+  .acc-note { grid-column: 1 / -1; font: 500 .84rem var(--fb); color: var(--faint); margin: 4px 0 0; }
+
+  /* scheme methodology */
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .scheme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .scheme-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 24px; }
+  .scheme-card.scheme-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .scheme-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .scheme-avg .scheme-tag { color: var(--accent); }
+  .mini-tbl { border: 1px solid var(--line); border-radius: var(--r3); overflow: hidden; }
+  .mini-hd, .mini-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 7px 12px; }
+  .mini-hd { background: var(--card2); font: 600 .66rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  .mini-row { border-top: 1px solid var(--line); font: 600 .86rem var(--fnum); color: var(--sub); font-variant-numeric: tabular-nums; }
+  .mini-row.amrap { background: var(--wash); color: var(--accent); }
+  .scheme-card p { color: var(--sub); font-size: .9rem; line-height: 1.55; margin-top: 14px; }
+  .scheme-card p b { color: var(--txt); }
+  .scheme-avg p b { color: var(--accent); font-family: var(--fnum); }
+  .scheme-eq { display: block; font: 700 1.1rem var(--fnum); color: var(--txt); background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 76ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  /* prose */
+  .prose { max-width: 74ch; }
+  .prose h2 { font: 700 clamp(1.4rem, 2.2vw, 1.85rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p { color: var(--sub); font-size: 1.04rem; line-height: 1.68; margin-bottom: 14px; }
+  .prose p.cap { color: var(--txt); font-weight: 500; border-left: 3px solid var(--accent); padding-left: 16px; margin: 4px 0 18px; }
+  .prose a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .prose strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 11px; margin: 6px 0 16px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.58; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  /* related */
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  /* faq */
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 68ch; }
+
+  /* cta */
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 52ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 860px) {
+    .lift-grid { grid-template-columns: repeat(2, 1fr); }
+    .day-body { grid-template-columns: 1fr; }
+    .scheme-grid { grid-template-columns: 1fr; }
+  }
+</style>

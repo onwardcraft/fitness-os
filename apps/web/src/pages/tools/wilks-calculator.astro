@@ -1,0 +1,416 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Wilks calculator — Wilks 2020 score | Nishaana';
+const description =
+  'Free Wilks calculator using the official Wilks-2020 coefficients. Enter sex, bodyweight and total to get your Wilks score and see how you rank. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Wilks Calculator', '/tools/wilks-calculator'],
+];
+
+const related = [
+  { href: '/tools/dots-calculator', name: 'DOTS calculator', blurb: 'The newer bodyweight-adjusted score most feds now use.', icon: 'M4 18V6l8 6 8-6v12' },
+  { href: '/tools/ipf-gl-points-calculator', name: 'IPF GL points calculator', blurb: 'The official IPF Goodlift score by sex and event.', icon: 'M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5' },
+  { href: '/tools/strength-level-calculator', name: 'Strength level calculator', blurb: 'Where a single lift lands — untrained to elite.', icon: 'M4 20h16M7 20V9m5 11V4m5 16v-7' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate your one rep max from any working set.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+];
+
+// Wilks score bands (raw). Widely used interpretation from the powerlifting community.
+const bands = [
+  { s: '< 200', level: 'Beginner', who: 'New to the platform; early-stage totals' },
+  { s: '200–300', level: 'Novice', who: 'A year or two of consistent training' },
+  { s: '300–400', level: 'Intermediate', who: 'A solid competitive local total' },
+  { s: '400–500', level: 'Advanced', who: 'Strong regional / national-level lifter' },
+  { s: '500+', level: 'Elite', who: 'World-class; near the top of the sport' },
+];
+
+const faqs = [
+  { q: 'What is a good Wilks score?', a: 'A Wilks score around 300 is a solid intermediate mark, 400 is advanced, and 500 or more is elite, world-class territory reached by very few lifters. Beginners typically score under 200. The score is unisex, so a 350 for a woman and a 350 for a man represent comparable strength relative to bodyweight.' },
+  { q: 'Is Wilks or DOTS better?', a: 'DOTS is generally considered more current: it was fit to a larger, more recent dataset and does not rely on separate men and women equations tuned years apart. Wilks-2020 rebalanced the old formula and is still widely quoted, but many federations and lifters have moved to DOTS or the official IPF GL points for ranking.' },
+  { q: 'What is the difference between old Wilks and Wilks 2020?', a: 'The original Wilks formula dated from 1994 and used a 500 numerator. In March 2020 the coefficients were re-derived (Wilks-2020) with a 600 numerator to rebalance men versus women and to pull the extreme bodyweight classes back in line with the middle classes. This calculator uses the Wilks-2020 coefficient set.' },
+  { q: 'How is the Wilks coefficient calculated?', a: 'The Wilks coefficient is 600 divided by a fifth-degree polynomial of bodyweight in kilograms, using sex-specific constants a through f. Your Wilks score is that coefficient multiplied by your total in kilograms. Because the polynomial shrinks the advantage of heavier lifters, the score lets athletes of different bodyweights be compared fairly.' },
+  { q: 'Does Wilks work for a single lift?', a: 'Wilks was designed for a full powerlifting total (squat plus bench plus deadlift), so a single-lift Wilks is unofficial. You can enter one lift as your total to get a rough coefficient-adjusted number, but for bench-only comparison the IPF GL bench coefficients are the sport-standard choice.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Wilks Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/wilks-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Wilks calculator — your <em>Wilks 2020 score</em>.</h1>
+      <p class="answer">
+        The Wilks score adjusts a powerlifting total for bodyweight so lifters of any size can be
+        compared fairly. This calculator uses the official Wilks-2020 coefficients — a sex-specific
+        fifth-degree polynomial with a 600 numerator — and multiplies the coefficient by your total.
+        Enter sex, bodyweight and total below; the score updates instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Sex">
+              <button type="button" class="seg-b on" data-sex="male">Male</button>
+              <button type="button" class="seg-b" data-sex="female">Female</button>
+            </div>
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="kg">kg</button>
+              <button type="button" class="seg-b" data-unit="lb">lb</button>
+            </div>
+            <label>Bodyweight <span class="lu" id="bwU">kg</span>
+              <input id="bw" type="number" inputmode="decimal" min="30" max="450" step="0.5" value="90" />
+            </label>
+            <label>Total lifted <span class="lu" id="tU">kg</span>
+              <input id="tot" type="number" inputmode="decimal" min="0" max="1500" step="0.5" value="500" />
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Wilks 2020 score</span>
+            <b id="score" class="co-v">—</b>
+            <span id="score-sub" class="co-sub">from a 500 kg total at 90 kg</span>
+            <span id="band" class="co-band">—</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my score
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track every meet total in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">What your Wilks <em>score means</em></h2>
+        <p class="pct-lede">Approximate strength bands for a raw powerlifting total. The score is unisex, so a woman and a man with the same Wilks are comparably strong for their bodyweight.</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Wilks score</th><th>Level</th><th>Who it fits</th></tr></thead>
+            <tbody>
+              {bands.map((b) => (
+                <tr><td class="num">{b.s}</td><td><b>{b.level}</b></td><td>{b.who}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The Wilks-2020 <em>formula</em>.</h2>
+          <p class="sec-sub">No black box — the exact coefficient set the powerlifting community adopted in March 2020.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 1 · coefficient</span>
+            <code class="meth-eq">C = 600 ÷ (a + b·bw + c·bw² + d·bw³ + e·bw⁴ + f·bw⁵)</code>
+            <p>A fifth-degree polynomial of bodyweight (kg), with separate <b>a…f</b> constants for men and women.</p>
+          </div>
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Step 2 · score</span>
+            <code class="meth-eq">Wilks = C × total (kg)</code>
+            <p>Multiply the coefficient by your squat + bench + deadlift total. Example: a 500 kg total at 90 kg male ≈ <b>383</b>.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Coefficients (men)</span>
+            <code class="meth-eq mono">a 47.4618 · b 8.4721 · c 0.07369 · d −0.0013958 · e 7.0767e−6 · f −1.2080e−8</code>
+            <p>Women use a distinct set — the calculator swaps both when you toggle sex.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Source: the <b>Wilks-2020</b> coefficient set as published on the Wilks coefficient reference and used by OpenPowerlifting. It replaced the original 1994 Wilks (500 numerator). Many federations have since moved to <a href="/tools/dots-calculator">DOTS</a> or the <a href="/tools/ipf-gl-points-calculator">IPF GL</a> points.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related powerlifting <em>calculators</em>.</h2>
+          <p class="sec-sub">Compare your total three ways, then put the number to work in the tracker.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your total in the workout tracker</b>
+              <p>Log every squat, bench and deadlift PR and Nishaana keeps your Wilks moving up — progressive overload, done for you.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All strength calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Wilks score <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your Wilks. <em>Chase it.</em></h2>
+          <p>Free in your browser — Nishaana logs your total and tracks your Wilks meet over meet, so you always know if you're gaining ground.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      // Wilks-2020 coefficients (fifth-degree polynomial, numerator 600).
+      // Source: Wilks coefficient reference / OpenPowerlifting. Lowest-degree first.
+      var W = {
+        male: [47.46178854, 8.472061379, 0.07369410346, -0.001395833811, 7.07665973070743e-6, -1.20804336482315e-8],
+        female: [-125.4255398, 13.71219419, -0.03307250631, -0.001050400051, 9.38773881462799e-6, -2.3334613884954e-8],
+      };
+      var sex = 'male', unit = 'kg';
+      var bw = document.getElementById('bw'),
+        tot = document.getElementById('tot'),
+        scoreEl = document.getElementById('score'),
+        sub = document.getElementById('score-sub'),
+        bandEl = document.getElementById('band'),
+        warn = document.getElementById('warn'),
+        bwU = document.getElementById('bwU'),
+        tU = document.getElementById('tU');
+
+      function poly(x, c) { var s = 0, p = 1; for (var i = 0; i < c.length; i++) { s += c[i] * p; p *= x; } return s; }
+      function bandFor(v) {
+        if (v < 200) return 'Beginner';
+        if (v < 300) return 'Novice';
+        if (v < 400) return 'Intermediate';
+        if (v < 500) return 'Advanced';
+        return 'Elite';
+      }
+
+      function calc() {
+        var bwv = parseFloat(bw.value), totv = parseFloat(tot.value);
+        if (!bwv || bwv <= 0 || totv == null || isNaN(totv) || totv < 0) {
+          scoreEl.textContent = '—';
+          sub.textContent = 'Enter bodyweight and total';
+          bandEl.textContent = '—';
+          warn.hidden = true;
+          return;
+        }
+        // convert to kg for the formula (coefficients are defined in kg)
+        var bwKg = unit === 'kg' ? bwv : bwv * 0.45359237;
+        var totKg = unit === 'kg' ? totv : totv * 0.45359237;
+        if (bwKg < 40 || bwKg > 200) {
+          warn.hidden = false;
+          warn.textContent = 'Wilks-2020 is defined for 40–200 kg (40–150 kg for women); outside that the score is extrapolated.';
+        } else {
+          warn.hidden = true;
+        }
+        var coeff = 600 / poly(bwKg, W[sex]);
+        var score = coeff * totKg;
+        scoreEl.textContent = (Math.round(score * 100) / 100).toFixed(2);
+        sub.textContent = 'from a ' + totv + ' ' + unit + ' total at ' + bwv + ' ' + unit + ' ' + sex;
+        bandEl.textContent = bandFor(score) + ' · coefficient ' + (Math.round(coeff * 10000) / 10000);
+      }
+
+      document.querySelectorAll('[data-sex]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sex = b.getAttribute('data-sex');
+          document.querySelectorAll('[data-sex]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); calc();
+        });
+      });
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          bwU.textContent = unit; tU.textContent = unit; calc();
+        });
+      });
+      [bw, tot].forEach(function (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-band { font: 700 .82rem var(--fb); color: var(--sub); margin-top: 12px; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 62ch; margin: 0 0 22px; }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line2); border-radius: var(--r2); }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 14px 18px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .tbl td { padding: 14px 18px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-eq.mono { font-size: .78rem; line-height: 1.5; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p b { color: var(--txt); font-family: var(--fnum); }
+  .meth-avg p b { color: var(--accent); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+  .meth-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

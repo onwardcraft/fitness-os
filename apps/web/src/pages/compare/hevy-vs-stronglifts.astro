@@ -1,0 +1,406 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const datePublished = '2026-07-02';
+const dateModified = '2026-07-02';
+const author = { name: 'Nishaana Editorial Team', url: '/about' };
+const reviewer = { name: 'Marcus Webb', credentials: 'CSCS, strength coach (12 yrs)' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedLabel = fmtDate(dateModified);
+
+const title = 'Hevy vs StrongLifts (2026): honest comparison | Nishaana';
+const description =
+  'Hevy vs StrongLifts 5x5 compared on primary-source facts: pricing, free tier, program flexibility, progression and platforms — plus a web-first alternative.';
+
+const breadcrumb = [['Home', '/'], ['Compare', '/compare'], ['Hevy vs StrongLifts', '/compare/hevy-vs-stronglifts']];
+
+// Verified facts: Hevy from hevy.com/pricing + Hevy Help Centre; StrongLifts from stronglifts.com + App Store / Google Play listings.
+const rows = [
+  ['Free tier', 'Free with limits (4 routines · 7 custom · 3-mo stats)', 'Free (core 5x5) + Pro'],
+  ['Paid price', '$2.99 / mo · $23.99 / yr · $74.99 lifetime', 'StrongLifts Pro (subscription)'],
+  ['Core approach', 'Flexible logger for any program', 'Guided 5x5 & linear progression'],
+  ['Full logging in a browser', 'Plan/analyze on web; log on phone', false],
+  ['iOS app', true, true],
+  ['Android app', true, true],
+  ['Apple Watch app', true, 'Yes'],
+  ['Program flexibility', 'Any program you build', '5x5-focused (some others)'],
+  ['Auto weight progression', 'Hevy Trainer (Pro)', 'Built in (adds weight each session)'],
+  ['Social feed & community', '14M+ athletes', 'Smaller'],
+  ['Exercise library', '400+', 'Core barbell lifts + more'],
+  ['Export your own data (CSV)', true, true],
+  ['App Store rating', '≈4.9', 'Well-rated'],
+];
+
+const refs = [
+  { id: 1, title: 'Hevy — Pricing (Pro $2.99/mo, $23.99/yr, $74.99 lifetime)', url: 'https://hevy.com/pricing', source: 'hevy.com' },
+  { id: 2, title: 'Hevy Pro Subscription: free-tier limits (4 routines / 7 custom exercises / 3-month stats)', url: 'https://help.hevyapp.com/hc/en-us/articles/35119778922263-Hevy-Pro-Subscription-How-to-get-Pro-and-What-Does-It-Include', source: 'Hevy Help Centre' },
+  { id: 3, title: 'Hevy — the #1 workout tracker: 14M+ athletes, platforms, feed', url: 'https://www.hevyapp.com/', source: 'hevyapp.com' },
+  { id: 4, title: 'StrongLifts 5x5 — official site (program, features, Pro)', url: 'https://stronglifts.com/', source: 'stronglifts.com' },
+  { id: 5, title: 'StrongLifts 5x5 Weight Lifting — App Store listing (ratings, platforms)', url: 'https://apps.apple.com/us/app/stronglifts-5x5-weight-lifting/id488580022', source: 'Apple App Store' },
+  { id: 6, title: 'StrongLifts 5x5 — Apps on Google Play (ratings, platforms)', url: 'https://play.google.com/store/apps/details?id=com.stronglifts.app', source: 'Google Play' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+const faqs = [
+  { q: 'Is Hevy or StrongLifts better?', a: 'It depends on how you train. Hevy is better if you want a flexible general-purpose logger that handles any program, the biggest social feed in lifting, and the cheapest price with a $74.99 lifetime unlock. StrongLifts is better if you are a beginner who wants the most guided, near-foolproof way to run 5x5 and simple barbell linear progression, being told exactly what to lift each session.' },
+  { q: 'Is StrongLifts good for beginners?', a: 'Yes — it is arguably the most guided 5x5 experience there is. StrongLifts walks you through linear progression session by session, auto-adds weight when you succeed, and tells you exactly which sets, reps and load to hit. For a beginner who wants to be told what to do on a simple barbell program, it is near-foolproof.' },
+  { q: 'Can Hevy do the 5x5 program?', a: 'Yes, but you build it yourself. Hevy is a flexible logger, so you can create a 5x5 routine and log it perfectly, though it will not hold your hand. StrongLifts guides the same program automatically — it prescribes each session and progresses your weight for you. Hevy gives flexibility; StrongLifts gives guidance.' },
+  { q: 'How much do Hevy and StrongLifts cost?', a: 'Hevy is free with limits, and Hevy Pro is $2.99 per month, $23.99 per year, or $74.99 lifetime. StrongLifts offers a free core 5x5 experience plus StrongLifts Pro, which is a paid subscription; check stronglifts.com or the app store listing for the current Pro price, as we do not publish an unverified figure.' },
+  { q: 'Which is more flexible for custom programs?', a: 'Hevy. It is a general-purpose logger built to handle any program you design — PPL, upper-lower, 5/3/1, your own split — with a large exercise library and full customization. StrongLifts is narrow by design: it is excellent for guided 5x5 and simple linear progression, but less flexible for advanced or highly custom programming.' },
+  { q: 'Is there a workout app that runs in a browser instead?', a: 'Yes. Both Hevy and StrongLifts are phone-first, so live logging happens on the app. Nishaana runs the full workout tracker in any browser on desktop or phone with no app-store download, includes a built-in 5x5 program plus free 1RM, TDEE and macro calculators and free auto-progression, and imports your Hevy or Strong history in about a minute.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Hevy vs StrongLifts: Honest 2026 Comparison',
+    description, datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/compare/hevy-vs-stronglifts`,
+    citation: refs.map((r) => r.title),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const toc = [
+  ['glance', 'At a glance'],
+  ['table', 'Full comparison table'],
+  ['pricing', 'Pricing compared'],
+  ['programs', 'Programs & progression'],
+  ['community', 'Community & platforms'],
+  ['platforms', 'Platforms'],
+  ['choose-hevy', 'When to pick Hevy'],
+  ['choose-stronglifts', 'When to pick StrongLifts'],
+  ['nishaana', 'The web-first alternative'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap hero-wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
+
+        <header class="cmp-head">
+          <div class="sec-kick">Compare · Workout trackers</div>
+          <h1>Hevy vs <em>StrongLifts</em>.</h1>
+          <p class="answer">Two great apps with different jobs. <strong>Hevy</strong> is a flexible general-purpose logger that handles any program, with the biggest social feed in lifting and a cheap $74.99 lifetime unlock. <strong>StrongLifts</strong> is the most guided, near-foolproof way to run 5x5 and simple barbell linear progression — ideal for beginners who want to be told exactly what to lift.</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Independent comparison</span>
+              <span class="cred-date">Last updated {updatedLabel}</span>
+            </div>
+            <div class="cred-row rev">
+              <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fact-checked</span>
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <p>Every figure below is <strong>verified from each app's own site and its App Store listing</strong> — cited in the <a href="#references">References</a>. This is a neutral head-to-head; we build Nishaana (a web-first tracker) and mention it honestly at the end, but the Hevy-vs-StrongLifts verdict is on the merits.</p>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap cmp">
+      <div class="cmp-grid">
+        <div class="cmp-main">
+          <h2 id="glance">Hevy vs StrongLifts at a glance</h2>
+          <p class="capsule"><strong>TL;DR:</strong> Pick Hevy for a flexible logger that handles any program, the biggest social feed and a cheap $74.99 lifetime; pick StrongLifts if you want the most guided, near-foolproof way to run 5x5 and simple barbell linear progression as a beginner.</p>
+          <p>Hevy and StrongLifts are both excellent, but they aren't really competing for the same job. Hevy is a general-purpose <a href="/workout-tracker">workout logger</a> built to handle whatever program you throw at it, wrapped in a 14M+ social feed and priced cheaply, with a $74.99 lifetime option.{refLink(3)} StrongLifts is built around one thing done extremely well: guiding you through the <a href="/programs/5x5-workout">StrongLifts 5x5</a> program and simple barbell linear progression, telling you exactly what to lift each session and adding weight automatically.{refLink(4)}</p>
+          <p>Neither is a wrong answer. The right pick comes down to whether you want maximum flexibility for any program (Hevy) or maximum guidance on a simple, proven beginner program (StrongLifts).</p>
+
+          <h2 id="table">Hevy vs StrongLifts: full comparison table</h2>
+          <p>Hevy values are verified from hevy.com and the Hevy Help Centre; StrongLifts values from stronglifts.com and its app-store listings, as of {updatedLabel} (see <a href="#references">References</a>).</p>
+          <div class="cmp-table" role="table" aria-label="Hevy versus StrongLifts feature comparison">
+            <div class="cmp-row cmp-hd" role="row">
+              <span role="columnheader">Feature</span>
+              <span role="columnheader" class="cmp-us">Hevy</span>
+              <span role="columnheader">StrongLifts</span>
+            </div>
+            {rows.map(([label, a, b]) => (
+              <div class="cmp-row" role="row">
+                <span class="cmp-feat" role="cell">{label}</span>
+                <span class="cmp-v cmp-usv" role="cell">{a === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : a === false ? <i class="mk no">—</i> : <em>{a}</em>}</span>
+                <span class="cmp-v" role="cell">{b === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : b === false ? <i class="mk no">—</i> : <em>{b}</em>}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">Details reflect publicly available information verified July 2026 and can change — always check <a href="https://hevy.com/pricing" target="_blank" rel="nofollow noopener">hevy.com/pricing</a> and <a href="https://stronglifts.com/" target="_blank" rel="nofollow noopener">stronglifts.com</a> for current numbers. Hevy and StrongLifts are trademarks of their respective owners.</p>
+
+          <h2 id="pricing">Pricing compared: Hevy vs StrongLifts</h2>
+          <p class="capsule"><strong>Answer:</strong> Hevy is free with limits, and Hevy Pro is $2.99/month, $23.99/year, or $74.99 lifetime — cheap, with a lifetime unlock. StrongLifts offers a free core 5x5 experience plus a paid StrongLifts Pro subscription; we don't publish an unverified Pro price, so check stronglifts.com or the app store listing for the current figure.</p>
+          <p>Hevy's paid pricing is one of the cheapest among serious trackers, and the $74.99 lifetime unlock pays for itself in about three years and then never charges again.{refLink(1)} Its free tier is usable but capped at 4 routines, 7 custom exercises and 3 months of stats history, so heavier use nudges you toward Pro.{refLink(2)} StrongLifts gives you the core 5x5 program free and gates its extras behind StrongLifts Pro, a subscription.{refLink(4)} We've deliberately left the exact StrongLifts Pro price out rather than invent a number — confirm it on the official site or store listing.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Plan</th><th>Hevy</th><th>StrongLifts</th></tr></thead>
+              <tbody>
+                <tr><td><b>Free</b></td><td>4 routines · 7 custom · 3-mo stats</td><td>Core 5x5 free</td></tr>
+                <tr><td><b>Monthly</b></td><td>$2.99 / mo</td><td>Pro subscription</td></tr>
+                <tr><td><b>Annual</b></td><td>$23.99 / yr</td><td>Pro subscription</td></tr>
+                <tr><td><b>Lifetime</b></td><td>$74.99 one-time</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="programs">Programs &amp; progression</h2>
+          <p class="capsule"><strong>Answer:</strong> This is the core difference. Hevy handles any program you build — PPL, upper-lower, 5/3/1, your own split — with optional auto-progression via Hevy Trainer (Pro). StrongLifts is narrow by design: it guides you through 5x5 and simple linear progression, auto-adding weight each session and telling you exactly what to do, which makes it near-foolproof for beginners.</p>
+          <p>Hevy is the generalist. Build any routine, log it fast, and let Hevy Trainer (a Pro feature) apply <a href="/glossary/progressive-overload">progressive overload</a> automatically if you want it.{refLink(3)} That flexibility is its strength — and its trade-off: it won't hold your hand through a specific program. StrongLifts is the specialist. It's built around StrongLifts 5x5 (and now offers some other programs), but its identity and best-in-class experience is guided linear progression: it prescribes each session, adds weight when you succeed, and tells you precisely which sets, reps and load to hit.{refLink(4)} For an advanced lifter running highly custom programming, StrongLifts feels limited; for a beginner who wants to be told exactly what to lift, it's about as guided and foolproof as trackers get.</p>
+
+          <h2 id="community">Community &amp; platforms</h2>
+          <p class="capsule"><strong>Answer:</strong> Hevy has the biggest social feed in mainstream lifting — 14M+ athletes — plus a large exercise library. StrongLifts has a smaller community and a more focused feature set built around its program. Both are phone-first, well-rated apps that export your data as CSV.</p>
+          <p>Hevy treats lifting as social: following friends, liking workouts and saving routines from a 14M+ feed is a real motivator, and it ships a 400+ exercise library.{refLink(3)} StrongLifts is more focused — a smaller community and a leaner library centred on the core barbell lifts (plus more), which fits its guided-program identity.{refLink(4)} Both are highly rated on the app stores, Hevy at roughly 4.9, and both let you export your own data as CSV if you ever move on.{refLink(5)} If community and a big library matter, Hevy fits; if you just want a focused, guided program, StrongLifts does the job.</p>
+
+          <h2 id="platforms">Platforms</h2>
+          <p>Both are phone-first for live logging. Hevy ships <a href="/ios-app">iOS</a>, <a href="/android-app">Android</a> and an <a href="/apple-watch-app">Apple Watch</a> app, plus a web presence at hevy.com for building routines and reviewing analytics — though the actual session still happens on the phone or watch.{refLink(3)} StrongLifts covers iOS and Android with Apple Watch support, and is designed to be logged on the phone during your session.{refLink(4)} Neither offers full live workout logging in a browser. That's the one gap the web-first option below fills.</p>
+
+          <h2 id="choose-hevy">When to pick Hevy</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick Hevy if you want a flexible logger that handles any program, the biggest social community, and the cheapest price with a $74.99 lifetime unlock.</p>
+          <ul class="ex-list">
+            <li><strong>You want flexibility</strong> — Hevy logs any program you build, not just one.{refLink(3)}</li>
+            <li><strong>Community motivates you</strong> — its 14M+ feed is the biggest in mainstream lifting.</li>
+            <li><strong>Price matters</strong> — $23.99/year or $74.99 lifetime is hard to beat.</li>
+            <li><strong>You want optional auto-progression</strong> — Hevy Trainer handles it on Pro.</li>
+          </ul>
+
+          <h2 id="choose-stronglifts">When to pick StrongLifts</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick StrongLifts if you're a beginner who wants the most guided, near-foolproof way to run 5x5 and simple barbell linear progression, with the app telling you exactly what to lift and adding weight for you.</p>
+          <ul class="ex-list">
+            <li><strong>You're new to lifting</strong> — StrongLifts guides beginners through linear progression beautifully.{refLink(4)}</li>
+            <li><strong>You want to be told what to do</strong> — it prescribes each session and auto-adds weight.</li>
+            <li><strong>You want 5x5 done right</strong> — it's the best, most guided way to run the program.</li>
+            <li><strong>You prefer simplicity</strong> over building and managing your own custom split.</li>
+          </ul>
+
+          <h2 id="nishaana">The web-first alternative: Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Both Hevy and StrongLifts are phone-first for live logging. Nishaana runs the full workout tracker in any browser on desktop or phone with no app-store download, includes a built-in 5x5 program plus PPL, 5/3/1 and upper-lower, adds free 1RM, TDEE and macro calculators and free auto-progression, and imports your Hevy or Strong history in about a minute.</p>
+          <p>If neither phone-first model fits — maybe you plan programming on a laptop, use a shared gym computer, or just don't want another app on your phone — <a href="/web-app">Nishaana</a> is worth a look. The whole tracker lives in the browser: warm-ups, working sets, rest timers and notes all happen in a tab, on desktop or phone, from one account. It ships a built-in <a href="/programs/5x5-workout">5x5 program</a> plus PPL, 5/3/1 and upper-lower, free <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and macro calculators that neither Hevy nor StrongLifts offers on the web, gives basic auto-progression free, and adds a daily 0–100 <a href="/workout-tracker">training score</a> for consistency.</p>
+          <p>We're honest about the trade-offs: StrongLifts' guided beginner 5x5 experience and Hevy's social feed and lifetime price are all real strengths Nishaana doesn't try to out-hype — and we're newer, with a smaller community, and our Apple Watch and Wear OS support is still on the roadmap. But if browser access is the deciding factor, it's a fair third choice — and moving over is easy.</p>
+          <div class="mig-box">
+            <div>
+              <div class="sec-kick">Coming from Hevy or StrongLifts?</div>
+              <h2 class="sec">Bring your history in about a <em>minute</em>.</h2>
+              <p class="sec-sub">Export your CSV and drop it into Nishaana — your exercises, workouts and PRs come straight across, nothing lost.</p>
+            </div>
+            <a href="/import" class="btn ink lg round magnetic">Import your data<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <p class="ref-intro">Hevy and StrongLifts facts on this page were verified from the following primary sources in July 2026.</p>
+          <ol class="refs">{refs.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="cmp-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">The fast verdict</div>
+            <p class="lg-line"><b>Hevy</b> — flexible logger for any program; 14M+ feed; $74.99 lifetime.</p>
+            <p class="lg-line"><b>StrongLifts</b> — most guided 5x5; auto-adds weight; ideal for beginners.</p>
+            <a href={APP} class="btn ink round magnetic lg-btn">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Web-first · logs in the browser · free.</span>
+          </div>
+          <div class="side-links">
+            <a href="/compare/nishaana-vs-hevy">Nishaana vs Hevy →</a>
+            <a href="/compare/best-workout-tracker-apps">Best workout tracker apps →</a>
+            <a href="/programs/5x5-workout">5x5 workout program →</a>
+            <a href="/features">Nishaana features →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="cmp-faq" id="faq">
+        <h2 class="sec">Hevy vs StrongLifts <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="cmp-more">
+        <div class="sec-head"><div class="sec-kick">Keep comparing</div><h2 class="sec">More <em>matchups</em>.</h2></div>
+        <div class="bento">
+          <a href="/compare/nishaana-vs-hevy" class="tile col2 reveal"><h3>Nishaana vs Hevy</h3><p>The web-first tracker against Hevy, head to head.</p></a>
+          <a href="/programs/5x5-workout" class="tile col2 reveal"><h3>5x5 workout program</h3><p>Run 5x5 in the browser with built-in progression.</p></a>
+          <a href="/compare/best-workout-tracker-apps" class="tile col2 reveal"><h3>Best workout tracker apps</h3><p>See how the top trackers stack up.</p></a>
+        </div>
+      </section>
+
+      <section class="cmp-cta">
+        <div class="cta-box">
+          <h2>Try the web-first <em>tracker</em>.</h2>
+          <p>No download. Log your first workout in the browser in under a minute — free, and your Hevy or Strong history imports in about a minute.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  .hero-wrap { padding-top: 104px; padding-bottom: 52px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .cmp { max-width: var(--maxw); }
+
+  .cmp-head { padding: 30px 0 0; max-width: 880px; }
+  .cmp-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 20px; }
+  .cmp-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 72ch; }
+  .answer strong { color: var(--txt); }
+
+  .cred { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+
+  .trust { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); }
+  .trust svg { width: 22px; height: 22px; color: var(--accent); flex: none; margin-top: 2px; }
+  .trust p { color: var(--sub); font: 400 .95rem/1.6 var(--fb); margin: 0; }
+  .trust strong { color: var(--txt); } .trust a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 44px; align-items: start; }
+  .cmp-main h2 { font: 700 clamp(1.5rem, 2.6vw, 2.05rem) var(--fd); letter-spacing: -.02em; margin: 48px 0 14px; scroll-margin-top: 92px; }
+  .cmp-main h3 { font: 700 1.1rem var(--fd); margin: 26px 0 8px; color: var(--txt); }
+  .cmp-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 12px; }
+  .cmp-main strong { color: var(--txt); }
+  .capsule { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 var(--r3) var(--r3) 0; padding: 14px 18px; color: var(--txt) !important; font-size: 1.02rem !important; line-height: 1.6 !important; }
+  .capsule strong { color: var(--accent); }
+
+  .cmp-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 8px; }
+  .cmp-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1.4fr); align-items: center; }
+  .cmp-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .cmp-hd span { font: 700 .78rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .cmp-hd .cmp-us { color: var(--accent); }
+  .cmp-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .cmp-v { text-align: center; font: 600 .88rem var(--fnum); color: var(--sub); }
+  .cmp-v em { font-style: normal; }
+  .cmp-usv { background: rgba(255, 122, 61, .05); color: var(--txt); }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .cmp-note { color: var(--faint) !important; font: 400 .85rem/1.5 var(--fb) !important; margin-top: 12px !important; }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 8px 0 4px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .mig-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 40px; margin: 20px 0 8px; }
+  .mig-box .sec-kick { margin-bottom: 14px; } .mig-box h2 { margin: 0 0 12px; } .mig-box .sec-sub { margin: 0; color: var(--sub); }
+
+  .ref-intro { font-size: .96rem !important; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; scroll-margin-top: 96px; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .cmp-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .lg-line { font: 400 .9rem/1.5 var(--fb); color: var(--sub); margin: 0 0 10px; }
+  .lg-line b { color: var(--txt); font-weight: 700; }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 8px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .cmp-faq { padding: 56px 0 8px; max-width: 820px; }
+  .cmp-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .cmp-faq .sec em { font-style: italic; color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .cmp-more { padding: 48px 0 0; }
+  .cmp-more .tile { display: flex; flex-direction: column; } .cmp-more .tile p { flex: 1; }
+  .cmp-more .sec em { font-style: italic; color: var(--accent); }
+
+  .cmp-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .cmp-side { position: static; }
+    .toc { display: none; }
+  }
+  @media (max-width: 760px) {
+    .cmp-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr); }
+    .cmp-row > span { padding: 12px 12px; font-size: .88rem; }
+    .mig-box { padding: 30px; }
+  }
+</style>

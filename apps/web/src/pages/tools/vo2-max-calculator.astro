@@ -1,0 +1,519 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'VO2 max calculator — Cooper test & resting HR | Nishaana';
+const description =
+  'Free VO2 max calculator. Estimate VO2max from the Cooper 12-minute run or your resting heart rate, then see your fitness category by age and sex. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['VO2 Max Calculator', '/tools/vo2-max-calculator'],
+];
+
+const related = [
+  { href: '/tools/heart-rate-zone-calculator', name: 'Heart rate zone calculator', blurb: 'Build all 5 training zones from your max heart rate.', icon: 'M12 21C7 17 4 14 4 9a4 4 0 018-1 4 4 0 018 1c0 5-3 8-8 12z' },
+  { href: '/tools/running-pace-calculator', name: 'Running pace calculator', blurb: 'Turn a time and distance into pace, splits, and race times.', icon: 'M12 6v6l4 2M12 2a10 10 0 100 20 10 10 0 000-20z' },
+  { href: '/tools/calories-burned-calculator', name: 'Calories burned calculator', blurb: 'MET-based calorie burn for cardio and lifting.', icon: 'M12 3c2 4 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4' },
+  { href: '/tools', name: 'All cardio calculators', blurb: 'Every endurance and conditioning tool in one place.', icon: 'M4 6h16M4 12h10M4 18h7' },
+];
+
+// Cooper 12-minute run VO2max fitness categories (ml/kg/min), by age & sex.
+// Source: Cooper Institute / widely published Cooper test norm charts.
+const normsMen = [
+  { age: '20–29', vp: '<33', p: '33–36', f: '37–41', g: '42–51', e: '52+' },
+  { age: '30–39', vp: '<31', p: '31–35', f: '36–40', g: '41–48', e: '49+' },
+  { age: '40–49', vp: '<30', p: '30–33', f: '34–38', g: '39–44', e: '45+' },
+  { age: '50–59', vp: '<26', p: '26–30', f: '31–35', g: '36–42', e: '43+' },
+  { age: '60+', vp: '<20', p: '20–25', f: '26–31', g: '32–37', e: '38+' },
+];
+const normsWomen = [
+  { age: '20–29', vp: '<28', p: '28–32', f: '33–36', g: '37–46', e: '47+' },
+  { age: '30–39', vp: '<27', p: '27–30', f: '31–34', g: '35–44', e: '45+' },
+  { age: '40–49', vp: '<25', p: '25–28', f: '29–32', g: '33–41', e: '42+' },
+  { age: '50–59', vp: '<21', p: '21–24', f: '25–28', g: '29–37', e: '38+' },
+  { age: '60+', vp: '<19', p: '19–22', f: '23–26', g: '27–34', e: '35+' },
+];
+
+const faqs = [
+  { q: 'What is VO2 max?', a: 'VO2 max is the maximum volume of oxygen your body can use per minute during hard exercise, measured in millilitres per kilogram of bodyweight per minute (ml/kg/min). It is the single best lab marker of aerobic fitness: a higher VO2 max means your heart, lungs, and muscles deliver and burn more oxygen, so you can sustain a faster pace for longer.' },
+  { q: 'How do you calculate VO2 max from the Cooper test?', a: 'The Cooper test asks you to cover as much distance as possible in 12 minutes, then applies the formula VO2max = (distance in metres − 504.9) ÷ 44.73. For example, running 2,600 metres gives (2600 − 504.9) ÷ 44.73 ≈ 46.8 ml/kg/min. Kenneth Cooper published this field test in 1968 as a practical stand-in for lab testing.' },
+  { q: 'Can I estimate VO2 max from resting heart rate?', a: 'Yes. The Uth-Sørensen-Overgaard-Pedersen formula estimates VO2max as 15.3 times your maximum heart rate divided by your resting heart rate. It is less precise than a run test because it relies on estimated max HR, but it needs no exercise, making it a fast, low-effort screen — a fitter heart with a lower resting rate produces a higher estimate.' },
+  { q: 'What is a good VO2 max for my age?', a: 'A good VO2 max depends on age and sex. For men aged 20 to 29, roughly 42 to 51 ml/kg/min rates as good and 52 or above as excellent; for women the same age, about 37 to 46 is good and 47 or above is excellent. Values decline by roughly 5 to 10 percent per decade after 30, so the category tables on this page adjust the bands by age.' },
+  { q: 'How can I improve my VO2 max?', a: 'The most effective way to raise VO2 max is a mix of high-intensity intervals near your max heart rate and a large base of easy aerobic (Zone 2) volume. Intervals push the top-end ceiling while easy miles build the aerobic engine that supports it. Most trained athletes see measurable gains within 6 to 12 weeks of consistent, progressive training.' },
+  { q: 'How accurate is an estimated VO2 max?', a: 'Field estimates from a run test or resting heart rate typically land within about 10 to 15 percent of a lab-measured value. The Cooper test depends on pacing and effort, and the heart-rate method depends on an estimated max HR, so treat the number as a fitness benchmark to track over time rather than a clinical measurement.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'VO2 Max Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/vo2-max-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>VO2 max calculator — your <em>aerobic ceiling</em>.</h1>
+      <p class="answer">
+        VO2 max is the most oxygen your body can use per minute during hard exercise, the top marker of
+        aerobic fitness. This calculator estimates it two ways — the Cooper 12-minute run test,
+        (distance − 504.9) ÷ 44.73, and a resting-heart-rate method — then rates your result by age and
+        sex. Pick a method below — results update instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Method">
+              <button type="button" class="seg-b on" data-mode="cooper">Cooper run</button>
+              <button type="button" class="seg-b" data-mode="hr">Resting HR</button>
+            </div>
+            <div class="seg" role="group" aria-label="Sex">
+              <button type="button" class="seg-b on" data-sex="male">Male</button>
+              <button type="button" class="seg-b" data-sex="female">Female</button>
+            </div>
+            <label>Age
+              <input id="age" type="number" inputmode="numeric" min="15" max="90" step="1" value="30" />
+            </label>
+            <div class="cooper-fields">
+              <label>Distance in 12 minutes
+                <div class="in-unit">
+                  <input id="dist" type="number" inputmode="decimal" min="500" max="6000" step="10" value="2600" />
+                  <select id="dunit"><option value="m">m</option><option value="km">km</option><option value="mi">miles</option></select>
+                </div>
+              </label>
+            </div>
+            <div class="hr-fields" hidden>
+              <label>Resting heart rate <span class="lu">bpm</span>
+                <input id="rhr" type="number" inputmode="numeric" min="30" max="120" step="1" value="60" />
+              </label>
+              <p class="field-note">Max HR is estimated with Tanaka (208 − 0.7 × age).</p>
+            </div>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Estimated VO2 max</span>
+            <b id="vo2" class="co-v">—</b>
+            <span id="vo2-sub" class="co-sub">ml/kg/min · Cooper test</span>
+            <span id="cat-line" class="co-bmr">Category —</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my result
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track it over time in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">VO2 max <em>fitness categories</em></h2>
+        <p class="pct-lede">Where your number lands, by age and sex, in ml/kg/min. Your row and category highlight once you calculate. Bands from the Cooper Institute norm charts.</p>
+        <div class="norm-tabs" role="tablist" aria-label="Category table by sex">
+          <button type="button" class="nt on" data-tab="men">Men</button>
+          <button type="button" class="nt" data-tab="women">Women</button>
+        </div>
+        <div class="tbl-wrap" data-norm="men">
+          <table class="tbl ntbl">
+            <thead><tr><th>Age</th><th>Very poor</th><th>Poor</th><th>Fair</th><th>Good</th><th>Excellent</th></tr></thead>
+            <tbody>
+              {normsMen.map((r) => (
+                <tr data-age={r.age}>
+                  <td><b>{r.age}</b></td>
+                  <td data-cat="Very poor">{r.vp}</td>
+                  <td data-cat="Poor">{r.p}</td>
+                  <td data-cat="Fair">{r.f}</td>
+                  <td data-cat="Good">{r.g}</td>
+                  <td data-cat="Excellent">{r.e}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-wrap" data-norm="women" hidden>
+          <table class="tbl ntbl">
+            <thead><tr><th>Age</th><th>Very poor</th><th>Poor</th><th>Fair</th><th>Good</th><th>Excellent</th></tr></thead>
+            <tbody>
+              {normsWomen.map((r) => (
+                <tr data-age={r.age}>
+                  <td><b>{r.age}</b></td>
+                  <td data-cat="Very poor">{r.vp}</td>
+                  <td data-cat="Poor">{r.p}</td>
+                  <td data-cat="Fair">{r.f}</td>
+                  <td data-cat="Good">{r.g}</td>
+                  <td data-cat="Excellent">{r.e}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The formulas, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. Two validated field methods — a maximal 12-minute run and a resting-heart-rate estimate — written out in full.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Cooper 12-min run</span>
+            <code class="meth-eq">VO2max = (metres − 504.9) ÷ 44.73</code>
+            <p>Run as far as you can in 12 minutes. Kenneth Cooper, 1968. <span class="meth-eg">2,600 m → 46.8 ml/kg/min.</span></p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Resting HR (Uth)</span>
+            <code class="meth-eq">VO2max = 15.3 × (HRmax ÷ HRrest)</code>
+            <p>Uth et al., 2004. Max HR from Tanaka. <span class="meth-eg">187 / 60 → 47.7 ml/kg/min.</span></p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Category lookup</span>
+            <code class="meth-eq">band by age × sex</code>
+            <p>Your ml/kg/min is placed into Very poor → Excellent using the Cooper Institute norm tables.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Worked example — a 30-year-old runs 2,600 m in 12 minutes. VO2max = (2600 − 504.9) ÷ 44.73 = <b>46.8 ml/kg/min</b>, which lands in the <b>good</b> band for men aged 30–39. Field estimates carry a ±10–15% spread and depend on pacing; a graded lab test is the gold standard.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related cardio <em>calculators</em>.</h2>
+          <p class="sec-sub">Take your aerobic number the rest of the way — into zones, pace, and the tracker that logs it.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your VO2 max over time</b>
+              <p>Save your result and Nishaana charts it across retests, so you can see your aerobic base actually climb week to week.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All cardio calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">VO2 max <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your VO2 max. <em>Watch it climb.</em></h2>
+          <p>Free in your browser — Nishaana logs your retests and cardio so your aerobic progress is a chart, not a guess. No download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var age = document.getElementById('age'),
+        dist = document.getElementById('dist'),
+        dunit = document.getElementById('dunit'),
+        rhr = document.getElementById('rhr'),
+        vo2 = document.getElementById('vo2'),
+        vo2Sub = document.getElementById('vo2-sub'),
+        catLine = document.getElementById('cat-line'),
+        warn = document.getElementById('warn'),
+        cooperF = document.querySelector('.cooper-fields'),
+        hrF = document.querySelector('.hr-fields');
+      var mode = 'cooper', sex = 'male';
+
+      // parse a band string ("<33", "33–36", "52+") → [lo, hi] with ±Infinity
+      function bandRange(s) {
+        s = s.replace(/–/g, '-');
+        if (s.indexOf('<') === 0) return [-Infinity, parseFloat(s.slice(1)) - 0.0001];
+        if (s.indexOf('+') > -1) return [parseFloat(s), Infinity];
+        var parts = s.split('-');
+        return [parseFloat(parts[0]), parseFloat(parts[1])];
+      }
+
+      function ageBucket(a) {
+        if (a < 30) return '20–29';
+        if (a < 40) return '30–39';
+        if (a < 50) return '40–49';
+        if (a < 60) return '50–59';
+        return '60+';
+      }
+
+      function classify(v, a) {
+        var tbl = document.querySelector('[data-norm="' + (sex === 'male' ? 'men' : 'women') + '"]');
+        var bucket = ageBucket(a);
+        var row = tbl.querySelector('tr[data-age="' + bucket + '"]');
+        // clear all highlights
+        document.querySelectorAll('.ntbl td').forEach(function (c) { c.classList.remove('hit'); });
+        document.querySelectorAll('.ntbl tr').forEach(function (r) { r.classList.remove('rowhit'); });
+        if (!row) return '—';
+        row.classList.add('rowhit');
+        var cells = row.querySelectorAll('td[data-cat]');
+        var cat = '—';
+        for (var i = 0; i < cells.length; i++) {
+          var rg = bandRange(cells[i].textContent);
+          if (v >= rg[0] && v <= rg[1]) {
+            cat = cells[i].getAttribute('data-cat');
+            cells[i].classList.add('hit');
+            break;
+          }
+        }
+        return cat;
+      }
+
+      function calc() {
+        var A = parseInt(age.value, 10);
+        if (!A || A < 15 || A > 90) {
+          vo2.textContent = '—'; vo2Sub.textContent = 'Enter your age'; catLine.textContent = 'Category —';
+          warn.hidden = true; return;
+        }
+        var v;
+        if (mode === 'cooper') {
+          var d = parseFloat(dist.value);
+          if (!d || d <= 0) { vo2.textContent = '—'; vo2Sub.textContent = 'Enter your 12-min distance'; catLine.textContent = 'Category —'; warn.hidden = true; return; }
+          var metres = dunit.value === 'km' ? d * 1000 : dunit.value === 'mi' ? d * 1609.344 : d;
+          v = (metres - 504.9) / 44.73;
+          vo2Sub.textContent = 'ml/kg/min · Cooper test';
+          if (v < 0) { warn.hidden = false; warn.textContent = 'That distance is below the test floor — enter a longer run.'; } else { warn.hidden = true; }
+        } else {
+          var rest = parseInt(rhr.value, 10);
+          if (!rest || rest < 30 || rest > 120) { vo2.textContent = '—'; vo2Sub.textContent = 'Enter your resting HR'; catLine.textContent = 'Category —'; warn.hidden = true; return; }
+          var hrmax = Math.round(208 - 0.7 * A);
+          v = 15.3 * (hrmax / rest);
+          vo2Sub.textContent = 'ml/kg/min · resting HR (max ' + hrmax + ')';
+          warn.hidden = true;
+        }
+        if (v < 0) v = 0;
+        vo2.textContent = (Math.round(v * 10) / 10).toFixed(1);
+        var cat = classify(v, A);
+        catLine.textContent = 'Category · ' + cat + ' (' + ageBucket(A) + ', ' + (sex === 'male' ? 'men' : 'women') + ')';
+      }
+
+      document.querySelectorAll('[data-mode]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          mode = b.getAttribute('data-mode');
+          document.querySelectorAll('[data-mode]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          cooperF.hidden = mode !== 'cooper';
+          hrF.hidden = mode !== 'hr';
+          calc();
+        });
+      });
+      document.querySelectorAll('[data-sex]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sex = b.getAttribute('data-sex');
+          document.querySelectorAll('[data-sex]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          // switch visible norm table to match
+          document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.remove('on'); });
+          var want = sex === 'male' ? 'men' : 'women';
+          document.querySelector('[data-tab="' + want + '"]').classList.add('on');
+          document.querySelectorAll('[data-norm]').forEach(function (t) { t.hidden = t.getAttribute('data-norm') !== want; });
+          calc();
+        });
+      });
+      document.querySelectorAll('[data-tab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var tab = b.getAttribute('data-tab');
+          document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          document.querySelectorAll('[data-norm]').forEach(function (t) { t.hidden = t.getAttribute('data-norm') !== tab; });
+        });
+      });
+      [age, dist, dunit, rhr].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .cooper-fields, .hr-fields { display: flex; flex-direction: column; gap: 16px; }
+  .in-unit { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .field-note { font: 500 .8rem var(--fb); color: var(--faint); margin: 0; }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-bmr { font: 600 .8rem var(--fnum); color: var(--sub); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .calc-out .btn { margin-top: 22px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 62ch; margin: 0 0 18px; }
+
+  .norm-tabs { display: inline-flex; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; margin-bottom: 16px; }
+  .nt { background: transparent; border: 0; border-radius: 9px; padding: 9px 18px; color: var(--sub); font: 600 .88rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .nt.on { background: var(--accent); color: var(--onAccent); }
+
+  .tbl-wrap { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line2); border-radius: var(--r2); }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .95rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .7rem var(--fb); letter-spacing: .05em; text-transform: uppercase; color: var(--faint); padding: 13px 12px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .tbl td { padding: 13px 12px; border-bottom: 1px solid var(--line); color: var(--sub); font-variant-numeric: tabular-nums; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td b { color: var(--txt); }
+  .ntbl tr.rowhit td { background: var(--card); }
+  .ntbl td.hit { background: var(--wash); color: var(--accent); font-weight: 700; box-shadow: inset 0 0 0 1px rgba(255, 122, 61, .35); border-radius: 6px; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 .98rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-eg { color: var(--faint); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); font-family: var(--fnum); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

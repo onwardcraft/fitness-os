@@ -1,0 +1,448 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Calories burned calculator — by activity & time | Nishaana';
+const description =
+  'Free calories burned calculator using MET values from the Compendium of Physical Activities. Pick an activity, weight, and time to see calories burned. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Calories Burned Calculator', '/tools/calories-burned-calculator'],
+];
+
+const related = [
+  { href: '/tools/steps-to-calories-calculator', name: 'Steps to calories calculator', blurb: 'Turn a step count into calories burned.', icon: 'M6 20l3-8 4 3 5-11' },
+  { href: '/tools/tdee-calculator', name: 'TDEE calculator', blurb: 'See your full daily burn and goal table.', icon: 'M3 12h4l3 8 4-16 3 8h4' },
+  { href: '/tools/calorie-calculator', name: 'Calorie calculator', blurb: 'Find your daily calorie target for any goal.', icon: 'M12 3a9 9 0 109 9h-9z' },
+  { href: '/nutrition-tracker', name: 'Nutrition tracker', blurb: 'Log food against your target, in the browser.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'How are calories burned calculated?', a: 'This calculator uses the MET method from the Compendium of Physical Activities: calories = MET × 3.5 × body weight in kg ÷ 200 × minutes. Each activity has a MET value (metabolic equivalent) that says how many times harder it is than sitting still. Multiply that by your weight and how long you moved, and you get an estimate of the calories that activity burned.' },
+  { q: 'What is a MET value?', a: 'MET stands for metabolic equivalent of task. One MET is your resting metabolic rate — roughly 3.5 millilitres of oxygen per kilogram of body weight per minute, which works out to about 1 kilocalorie per kilogram of body weight per hour. An activity rated at 8 METs burns eight times the energy of sitting still. The Compendium of Physical Activities assigns a MET value to hundreds of activities.' },
+  { q: 'How many calories does running burn?', a: 'Running at 6 mph (a 10-minute mile) is about 9.8 METs. For an 80 kg runner that is 9.8 × 3.5 × 80 ÷ 200 = about 13.7 calories a minute, so roughly 411 calories in 30 minutes or 822 in an hour. A lighter or slower runner burns less; a heavier or faster one burns more. Change the weight, activity, and time above to see your own number.' },
+  { q: 'How accurate are calories burned calculators?', a: 'Treat the result as a solid estimate, not a measurement. MET values are population averages, so a real figure for you can vary by roughly 10 to 15 percent. The formula ignores individual differences in fitness, movement efficiency, heart rate, temperature, and terrain. It is great for comparing activities and planning sessions, but do not treat the exact number as gospel.' },
+  { q: 'Do I need to eat back exercise calories?', a: 'It depends how you set your daily target. If your calorie or TDEE calculator already used an activity level that includes your training, that burn is baked in and eating it back double-counts it. If you based your target on a sedentary level and log workouts separately, eating some of them back is reasonable. Pick one method and stay consistent.' },
+  { q: 'Does weight affect calories burned?', a: 'Yes — weight is central to the MET formula. Moving a heavier body costs more energy, so a 100 kg person burns clearly more than a 60 kg person doing the identical activity for the same time. That is why this tool asks for your weight rather than giving one generic number for everyone.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Calories Burned Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/calories-burned-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Calories burned calculator — by <em>activity & time</em>.</h1>
+      <p class="answer">
+        This calories burned calculator estimates the calories an activity burns using MET values
+        from the Compendium of Physical Activities: calories = MET × 3.5 × body weight in kg ÷ 200 ×
+        minutes. Pick an activity, enter your weight and how long you moved — the result updates
+        instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="metric">Metric</button>
+              <button type="button" class="seg-b" data-unit="imperial">Imperial</button>
+            </div>
+            <div class="metric-fields">
+              <label>Body weight <span class="lu">kg</span>
+                <input id="wkg" type="number" inputmode="decimal" min="35" max="250" step="0.5" value="80" />
+              </label>
+            </div>
+            <div class="imperial-fields" hidden>
+              <label>Body weight <span class="lu">lb</span>
+                <input id="wlb" type="number" inputmode="decimal" min="80" max="550" step="1" value="176" />
+              </label>
+            </div>
+            <label>Activity
+              <select id="act">
+                <option value="3.5">Walking — 3 mph</option>
+                <option value="5.0">Brisk walking — 4 mph</option>
+                <option value="9.8" selected>Running — 6 mph (10 min/mi)</option>
+                <option value="11.8">Running — 8 mph (7.5 min/mi)</option>
+                <option value="6.0">Cycling — leisure</option>
+                <option value="10.0">Cycling — vigorous</option>
+                <option value="3.5">Weight lifting — light</option>
+                <option value="6.0">Weight lifting — vigorous</option>
+                <option value="9.8">Swimming — laps, vigorous</option>
+                <option value="8.5">Rowing machine — vigorous</option>
+                <option value="5.0">Elliptical — moderate</option>
+                <option value="11.8">Jump rope</option>
+                <option value="8.0">HIIT / circuit training</option>
+                <option value="2.5">Yoga</option>
+                <option value="6.0">Hiking</option>
+                <option value="8.8">Stair climbing</option>
+                <option value="8.0">Basketball — game</option>
+              </select>
+            </label>
+            <label>Duration <span class="lu">minutes</span>
+              <input id="mins" type="number" inputmode="numeric" min="1" max="600" step="1" value="30" />
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Calories burned</span>
+            <b id="burn" class="co-v">—</b>
+            <span class="co-sub">kcal for this session</span>
+            <span id="met-line" class="co-bmr">MET — · — min</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save this workout
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Log every session and see the burn add up in Nishaana.</span>
+          </div>
+        </div>
+        <p class="safe-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          <span><b>This is an estimate.</b> MET values are population averages, so your real burn can vary by roughly 10 to 15 percent with fitness, efficiency, heart rate, and terrain. Use it to compare activities and plan sessions, not as a precise measurement.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The MET math, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. One equation from the Compendium of Physical Activities, driven by your weight and time.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">The formula</span>
+            <code class="meth-eq">kcal = MET × 3.5 × kg ÷ 200 × min</code>
+            <p>Multiply the activity's <b>MET value</b> by 3.5, by your body weight in kilograms, divide by 200, then multiply by the minutes you moved. That gives calories burned for the session.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">What a MET is</span>
+            <code class="meth-eq">1 MET ≈ 1 kcal / kg / hour</code>
+            <p>One MET is your resting rate — about <code>3.5 ml O₂ / kg / min</code>, or roughly 1 kcal per kg of body weight per hour. An 8-MET activity burns eight times the energy of sitting still.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Accuracy, honestly</span>
+            <code class="meth-eq">± 10–15% real range</code>
+            <p>MET values are <b>population averages</b>. They ignore your fitness, movement efficiency, and heart rate, so it is a real estimate — not a measurement. Great for comparison; don't obsess over the exact number.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          <span><b>Worked example:</b> an 80 kg runner going 6 mph (MET 9.8) for 30 minutes burns 9.8 × 3.5 × 80 ÷ 200 × 30 ≈ <b>411 kcal</b>. Halve the time and you halve the burn; double the weight and you roughly double it. MET values here come from the Compendium of Physical Activities (Ainsworth et al., 2011; 2024 update).</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Context</div>
+          <h2 class="sec">Your weight & time, <em>across activities</em>.</h2>
+          <p class="sec-sub">Same body weight and duration you entered above, so the number has something to compare against.</p>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr><th>Activity</th><th>MET</th><th>Calories burned</th></tr>
+            </thead>
+            <tbody id="ctx-rows"></tbody>
+          </table>
+        </div>
+        <p class="who">
+          <b>Who it's for.</b> Anyone tracking session burn — runners and lifters logging a workout, cardio planners
+          budgeting calories across a week, and anyone deciding whether a longer walk or a harder session moves the
+          needle more. It answers "was that worth it?" in a number you can compare.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related fitness <em>calculators</em>.</h2>
+          <p class="sec-sub">See the full picture — steps, your daily burn, and the calorie target behind it all.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/nutrition-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">The bigger picture</span>
+              <b>Track calories in and out</b>
+              <p>Calories burned only tells half the story. Nishaana's nutrition tracker logs what you eat against your target so the deficit or surplus is real, not guessed.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Calories burned <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Log the session. <em>See it add up.</em></h2>
+          <p>Free in your browser — Nishaana records every workout and the calories it burned, next to what you ate, so the whole day balances.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var unit = 'metric';
+      var wkg = document.getElementById('wkg'),
+        wlb = document.getElementById('wlb'),
+        act = document.getElementById('act'),
+        mins = document.getElementById('mins'),
+        burnEl = document.getElementById('burn'),
+        metLine = document.getElementById('met-line'),
+        warn = document.getElementById('warn'),
+        ctxRows = document.getElementById('ctx-rows'),
+        metricF = document.querySelector('.metric-fields'),
+        imperialF = document.querySelector('.imperial-fields');
+
+      var CONTEXT = [
+        { name: 'Walking — 3 mph', met: 3.5 },
+        { name: 'Brisk walking — 4 mph', met: 5.0 },
+        { name: 'Cycling — leisure', met: 6.0 },
+        { name: 'Weight lifting — vigorous', met: 6.0 },
+        { name: 'HIIT / circuit training', met: 8.0 },
+        { name: 'Running — 6 mph', met: 9.8 },
+        { name: 'Jump rope', met: 11.8 },
+      ];
+
+      function fmt(n) { return Math.round(n).toLocaleString(); }
+
+      function kcal(met, kg, min) { return met * 3.5 * kg / 200 * min; }
+
+      function calc() {
+        var kg;
+        if (unit === 'metric') { kg = parseFloat(wkg.value); }
+        else { kg = parseFloat(wlb.value) * 0.453592; }
+        var met = parseFloat(act.value) || 0;
+        var min = parseInt(mins.value, 10);
+
+        if (!kg || kg <= 0 || !min || min <= 0 || !met || met <= 0) {
+          burnEl.textContent = '—';
+          metLine.textContent = 'Enter your details above';
+          ctxRows.innerHTML = '';
+          warn.hidden = true;
+          return;
+        }
+        warn.hidden = true;
+
+        var out = kcal(met, kg, min);
+        burnEl.textContent = fmt(out);
+        metLine.textContent = 'MET ' + met.toFixed(1) + ' · ' + min + ' min';
+
+        var rows = '';
+        for (var i = 0; i < CONTEXT.length; i++) {
+          var c = CONTEXT[i];
+          rows += '<tr><td><b>' + c.name + '</b></td><td>' + c.met.toFixed(1) +
+            '</td><td class="num">' + fmt(kcal(c.met, kg, min)) + ' kcal</td></tr>';
+        }
+        ctxRows.innerHTML = rows;
+      }
+
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          metricF.hidden = unit !== 'metric';
+          imperialF.hidden = unit !== 'imperial';
+          calc();
+        });
+      });
+      [wkg, wlb, act, mins].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .metric-fields, .imperial-fields { display: flex; flex-direction: column; gap: 16px; }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-bmr { font: 600 .8rem var(--fnum); color: var(--sub); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+  .safe-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 22px; color: var(--sub); font: 500 .92rem var(--fb); line-height: 1.6; max-width: 72ch; }
+  .safe-note svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 2px; }
+  .safe-note b { color: var(--txt); }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 72ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 18px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .who { color: var(--sub); font: 500 .98rem var(--fb); line-height: 1.65; max-width: 72ch; margin-top: 6px; }
+  .who b { color: var(--txt); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

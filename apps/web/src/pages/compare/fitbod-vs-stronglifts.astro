@@ -1,0 +1,403 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const datePublished = '2026-07-02';
+const dateModified = '2026-07-02';
+const author = { name: 'Nishaana Editorial Team', url: '/about' };
+const reviewer = { name: 'Marcus Webb', credentials: 'CSCS, strength coach (12 yrs)' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedLabel = fmtDate(dateModified);
+
+const title = 'Fitbod vs StrongLifts (2026): honest comparison | Nishaana';
+const description =
+  'Fitbod vs StrongLifts compared on primary-source facts: pricing, free tier, AI programming, the 5×5 program and platforms — plus a web-first alternative.';
+
+const breadcrumb = [['Home', '/'], ['Compare', '/compare'], ['Fitbod vs StrongLifts', '/compare/fitbod-vs-stronglifts']];
+
+// Facts verified from each app's own site + App Store/Play, July 2026 (see References).
+const rows = [
+  ['Free tier', '7-day trial only (3 workouts), then paid', 'Free tier · 7-day Pro trial'],
+  ['Paid price', '$15.99 / mo · $95.99 / yr', 'Monthly available · ≈$59.99 / yr'],
+  ['Core approach', 'Algorithm builds every session for you', 'Built around the StrongLifts 5×5 barbell program'],
+  ['Auto-progression', 'Included (core feature)', 'Auto-adds weight each 5×5 session'],
+  ['AI programming', 'Best-in-class algorithmic generator', 'None (fixed linear 5×5 progression)'],
+  ['Full logging in a browser', false, false],
+  ['iOS app', true, true],
+  ['Android app', true, true],
+  ['Apple Watch app', true, true],
+  ['Exercise library', 'Large, plate-by-plate loading', 'Barbell-focused (narrow by design)'],
+  ['Community', 'None (solo-focused)', 'Limited'],
+  ['Export your own data (CSV)', true, true],
+  ['App Store rating', 'High', 'High'],
+];
+
+const refs = [
+  { id: 1, title: 'Fitbod — membership & pricing (7-day trial; monthly / annual plans)', url: 'https://fitbod.me/', source: 'fitbod.me' },
+  { id: 2, title: 'Fitbod — Workout & Fitness Plans (App Store listing, ratings)', url: 'https://apps.apple.com/us/app/fitbod-workout-fitness-plans/id1041517543', source: 'Apple App Store' },
+  { id: 3, title: 'StrongLifts App — gym workout tracker & planner', url: 'https://stronglifts.com/app/', source: 'stronglifts.com' },
+  { id: 4, title: 'How to Upgrade to StrongLifts Pro (pricing / plans)', url: 'https://support.stronglifts.com/article/98-buy-pro', source: 'StrongLifts Support' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+const faqs = [
+  { q: 'Is Fitbod or StrongLifts better?', a: 'It depends on how you want to train. Fitbod is better if you want an algorithm to build a fresh, varied session each time from your history and recovery. StrongLifts is better if you are a beginner or barbell purist who wants one proven program — the StrongLifts 5×5 — done simply and cheaply with a free tier.' },
+  { q: 'How much do Fitbod and StrongLifts cost?', a: 'Fitbod has no permanent free tier — after a 7-day, 3-workout trial it is $15.99 per month or $95.99 per year for new subscribers. StrongLifts keeps a free tier and its Pro plan is about $59.99 per year (verified July 2026). StrongLifts is the cheaper option.' },
+  { q: 'Is StrongLifts good for beginners?', a: 'Yes. StrongLifts is built around the StrongLifts 5×5, a simple linear barbell program of squats, bench press, rows, overhead press and deadlift. It adds weight automatically each session, which is an effective and low-decision way for beginners to build strength.' },
+  { q: 'Which app has better programming?', a: 'They program differently. Fitbod uses an adaptive algorithm that varies exercises and loading each session based on recovery. StrongLifts uses fixed linear progression on one 5×5 routine. Fitbod is better for variety and automation; StrongLifts is better for a proven, decision-free beginner plan.' },
+  { q: 'Does either app have a free version?', a: 'Only StrongLifts has a permanent free version, which runs the core 5×5. Fitbod offers a 7-day trial that includes 3 workouts, after which the app requires a paid subscription — there is no ongoing free tier.' },
+  { q: 'Is there a workout app that runs in a browser instead?', a: 'Yes. Both Fitbod and StrongLifts are phone-first, so live logging happens on the app. Nishaana runs the full workout tracker in any browser on desktop or phone with no app-store download, includes built-in programs like 5×5, adds free calculators and free auto-progression, and imports your CSV history in about a minute.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Fitbod vs StrongLifts: Honest 2026 Comparison',
+    description, datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/compare/fitbod-vs-stronglifts`,
+    citation: refs.map((r) => r.title),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const toc = [
+  ['glance', 'At a glance'],
+  ['table', 'Full comparison table'],
+  ['pricing', 'Pricing compared'],
+  ['programming', 'Programming & progression'],
+  ['logging', 'Logging & community'],
+  ['platforms', 'Platforms'],
+  ['choose-a', 'When to pick Fitbod'],
+  ['choose-b', 'When to pick StrongLifts'],
+  ['nishaana', 'The web-first alternative'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap hero-wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
+
+        <header class="cmp-head">
+          <div class="sec-kick">Compare · Workout apps</div>
+          <h1>Fitbod vs <em>StrongLifts</em>.</h1>
+          <p class="answer">These apps sit at opposite ends. <strong>Fitbod</strong> wins if you want an algorithm to build a fresh, varied session every time from your history and recovery. <strong>StrongLifts</strong> wins if you want one proven barbell program — 5×5 — done simply, cheaply, with a real free tier and dead-simple linear progression.</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Independent comparison</span>
+              <span class="cred-date">Last updated {updatedLabel}</span>
+            </div>
+            <div class="cred-row rev">
+              <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fact-checked</span>
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <p>Every figure below is <strong>verified from each app's own site and its App Store listing</strong> — cited in the <a href="#references">References</a>. This is a neutral head-to-head; we build Nishaana (a web-first tracker) and mention it honestly at the end, but the Fitbod-vs-StrongLifts verdict is on the merits.</p>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap cmp">
+      <div class="cmp-grid">
+        <div class="cmp-main">
+          <h2 id="glance">Fitbod vs StrongLifts at a glance</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod is a full AI session generator that builds each workout from your recovery and equipment, with no permanent free tier. StrongLifts is a focused app built around one program — the StrongLifts 5×5 — with a free tier and automatic linear weight increases. Pick Fitbod for varied, hands-off programming; pick StrongLifts for a simple, proven barbell routine.</p>
+          <p>Fitbod and StrongLifts solve very different problems. Fitbod's algorithm reads your logged history, equipment and estimated recovery and assembles a complete, varied session for you.{refLink(1)} StrongLifts does one thing on purpose: it runs the StrongLifts 5×5, a linear barbell program of squats, bench, rows, overhead press and deadlift, and adds weight each session.{refLink(3)}</p>
+          <p>So the decision is really about how you want to train. Fitbod suits lifters who want variety and automation; StrongLifts suits beginners and barbell purists who want a single proven plan without decisions.</p>
+
+          <h2 id="table">Fitbod vs StrongLifts: full comparison table</h2>
+          <p>Fitbod values are verified from fitbod.me; StrongLifts values from stronglifts.com, as of {updatedLabel} (see <a href="#references">References</a>).</p>
+          <div class="cmp-table" role="table" aria-label="Fitbod versus StrongLifts feature comparison">
+            <div class="cmp-row cmp-hd" role="row">
+              <span role="columnheader">Feature</span>
+              <span role="columnheader" class="cmp-us">Fitbod</span>
+              <span role="columnheader">StrongLifts</span>
+            </div>
+            {rows.map(([label, a, b]) => (
+              <div class="cmp-row" role="row">
+                <span class="cmp-feat" role="cell">{label}</span>
+                <span class="cmp-v cmp-usv" role="cell">{a === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : a === false ? <i class="mk no">—</i> : <em>{a}</em>}</span>
+                <span class="cmp-v" role="cell">{b === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : b === false ? <i class="mk no">—</i> : <em>{b}</em>}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">Details reflect publicly available information verified July 2026 and can change — always check <a href="https://fitbod.me/" target="_blank" rel="nofollow noopener">fitbod.me</a> and <a href="https://stronglifts.com/app/" target="_blank" rel="nofollow noopener">stronglifts.com</a> for current numbers. Fitbod and StrongLifts are trademarks of their respective owners.</p>
+
+          <h2 id="pricing">Pricing compared: Fitbod vs StrongLifts</h2>
+          <p class="capsule"><strong>Answer:</strong> StrongLifts is cheaper and keeps a free tier. Its Pro plan runs about $59.99/year, and the core 5×5 is usable free. Fitbod has no permanent free tier — after a 7-day, 3-workout trial it is $15.99/month or $95.99/year for new subscribers, the most expensive of the two.</p>
+          <p>On cost, StrongLifts wins. It keeps a free tier that runs the core 5×5, with Pro around $59.99/year unlocking extra features.{refLink(3)} Fitbod has no ongoing free option: the trial gives you 3 workouts, then it's $15.99/month or $95.99/year for new subscribers.{refLink(1)} You're paying for Fitbod's algorithm — StrongLifts asks far less because it does far less by design.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Plan</th><th>Fitbod</th><th>StrongLifts</th></tr></thead>
+              <tbody>
+                <tr><td><b>Free</b></td><td>7-day trial only (3 workouts), then paid</td><td>Free tier · 7-day Pro trial</td></tr>
+                <tr><td><b>Monthly</b></td><td>$15.99 / mo</td><td>Monthly available</td></tr>
+                <tr><td><b>Annual</b></td><td>$95.99 / yr</td><td>≈$59.99 / yr</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="programming">Programming &amp; progression</h2>
+          <p class="capsule"><strong>Answer:</strong> Both automate progression, very differently. Fitbod's algorithm varies exercises and loading each session based on recovery. StrongLifts uses simple linear progression: add 2.5 kg (5 lb) each session until you stall, then deload. Fitbod for adaptive variety; StrongLifts for the classic beginner strength curve.</p>
+          <p>Fitbod's engine reads muscle balance and recovery and picks exercises, sets and weights so you never plan a session; it needs roughly 10–15 logged workouts to reach full personalization.{refLink(1)} StrongLifts is the opposite of adaptive — and that's the point. It runs a fixed <a href="/programs/5x5-workout">5×5</a> and simply adds weight every session until you stall, then cuts back.{refLink(3)} For a true beginner chasing <a href="/glossary/progressive-overload">progressive overload</a> on the big barbell lifts, that simplicity is a feature, not a limitation.</p>
+
+          <h2 id="logging">Logging &amp; community</h2>
+          <p class="capsule"><strong>Answer:</strong> StrongLifts is the faster, simpler logger for its one program — it pre-loads your 5×5 and tracks the barbell lifts with minimal taps. Fitbod logs fine but centers on the generated session. Neither has a real social community, so pick on programming style, not community.</p>
+          <p>StrongLifts is built for one thing and logs it fast: it pre-loads your 5×5 sets and rest timers so a session takes seconds to record.{refLink(3)} Fitbod's logging is fine but oriented around the session it generated for you.{refLink(1)} Neither has a large social feed, so community isn't the deciding factor here — programming philosophy is.</p>
+
+          <h2 id="platforms">Platforms</h2>
+          <p>Both are phone-first with an <a href="/apple-watch-app">Apple Watch</a> app. Fitbod covers <a href="/ios-app">iOS</a>, <a href="/android-app">Android</a> and Apple Watch.{refLink(2)} StrongLifts covers iOS, Android and Apple Watch too.{refLink(4)} Neither offers full live workout logging in a browser — the session happens on the phone or watch. That's the one gap the web-first option below fills.</p>
+
+          <h2 id="choose-a">When to pick Fitbod</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick Fitbod if you want varied, algorithm-built sessions, recovery-aware programming and full-body variety, and you'll pay a premium to never plan a workout.</p>
+          <ul class="ex-list">
+            <li><strong>You want variety</strong> — Fitbod builds a fresh, recovery-aware session each time.{refLink(1)}</li>
+            <li><strong>You train beyond barbells</strong> — machines, dumbbells and accessories are all in scope.</li>
+            <li><strong>You don't want to program</strong> — the algorithm decides for you.</li>
+            <li><strong>You'll pay for convenience</strong> — the premium price buys the automation.</li>
+          </ul>
+
+          <h2 id="choose-b">When to pick StrongLifts</h2>
+          <p class="capsule"><strong>Answer:</strong> Pick StrongLifts if you're a beginner or barbell purist who wants one proven program, simple linear progression, a free tier and a low price.</p>
+          <ul class="ex-list">
+            <li><strong>You want a proven plan</strong> — the StrongLifts 5×5 is a classic beginner strength routine.{refLink(3)}</li>
+            <li><strong>Simplicity matters</strong> — add weight each session, no decisions.</li>
+            <li><strong>You want a free tier</strong> and a low overall cost.</li>
+            <li><strong>You lift barbells</strong> — squat, bench, row, press, deadlift are the whole app.</li>
+          </ul>
+
+          <h2 id="nishaana">The web-first alternative: Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Fitbod is a paywalled generator and StrongLifts is a single-program app — both phone-first. Nishaana runs the full workout tracker in any browser on desktop or phone with no app-store download, ships free 1RM, TDEE and macro calculators plus free auto-progression, and includes built-in programs (5×5, PPL, 5/3/1). It's a genuine third option if you want browser access and more than one program.</p>
+          <p>If you want the simplicity of a proven plan and the option of variety — without a phone-only app or a paywall — <a href="/web-app">Nishaana</a> is worth a look. The whole tracker runs in the browser on desktop or phone, and it ships built-in programs including <a href="/programs/5x5-workout">5×5</a>, <a href="/programs/push-pull-legs">push/pull/legs</a> and <a href="/programs/531-workout">5/3/1</a>. It adds free <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators, free auto-progression, and a daily 0–100 training score.</p>
+          <p>We're honest about the trade-offs: Fitbod's generator and StrongLifts' laser focus on 5×5 are both real strengths Nishaana doesn't try to out-hype. But if browser access plus a choice of programs matters, it's a fair third choice — and moving over is easy.</p>
+          <div class="mig-box">
+            <div>
+              <div class="sec-kick">Coming from Fitbod or StrongLifts?</div>
+              <h2 class="sec">Bring your history in about a <em>minute</em>.</h2>
+              <p class="sec-sub">Export your CSV and drop it into Nishaana — your exercises, workouts and PRs come straight across, nothing lost.</p>
+            </div>
+            <a href="/import" class="btn ink lg round magnetic">Import your data<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <p class="ref-intro">Fitbod and StrongLifts facts on this page were verified from the following primary sources in July 2026.</p>
+          <ol class="refs">{refs.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="cmp-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">The fast verdict</div>
+            <p class="lg-line"><b>Fitbod</b> — best hands-off AI generator; varied sessions; premium price, no free tier.</p>
+            <p class="lg-line"><b>StrongLifts</b> — one proven 5×5 program; simple linear progression; free tier, cheap.</p>
+            <a href={APP} class="btn ink round magnetic lg-btn">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Web-first · logs in the browser · free.</span>
+          </div>
+          <div class="side-links">
+            <a href="/compare/best-workout-tracker-apps">Best workout tracker apps →</a>
+            <a href="/features">Nishaana features →</a>
+            <a href="/workout-tracker">The workout tracker →</a>
+            <a href="/pricing">Nishaana pricing →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="cmp-faq" id="faq">
+        <h2 class="sec">Fitbod vs StrongLifts <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="cmp-more">
+        <div class="sec-head"><div class="sec-kick">Keep comparing</div><h2 class="sec">More <em>matchups</em>.</h2></div>
+        <div class="bento">
+          <a href="/compare/best-workout-tracker-apps" class="tile col2 reveal"><h3>Best workout tracker apps</h3><p>The honest ranking of every major option.</p></a>
+          <a href="/compare/best-apps-for-progressive-overload" class="tile col2 reveal"><h3>Best apps for progressive overload</h3><p>Which apps actually tell you what to lift next.</p></a>
+          <a href="/compare" class="tile col2 reveal"><h3>All comparisons</h3><p>See every Nishaana head-to-head.</p></a>
+        </div>
+      </section>
+
+      <section class="cmp-cta">
+        <div class="cta-box">
+          <h2>Try the web-first <em>tracker</em>.</h2>
+          <p>No download. Log your first workout in the browser in under a minute — free, and your Fitbod or StrongLifts history imports in about a minute.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  .hero-wrap { padding-top: 104px; padding-bottom: 52px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .cmp { max-width: var(--maxw); }
+
+  .cmp-head { padding: 30px 0 0; max-width: 880px; }
+  .cmp-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 20px; }
+  .cmp-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 72ch; }
+  .answer strong { color: var(--txt); }
+
+  .cred { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+
+  .trust { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); }
+  .trust svg { width: 22px; height: 22px; color: var(--accent); flex: none; margin-top: 2px; }
+  .trust p { color: var(--sub); font: 400 .95rem/1.6 var(--fb); margin: 0; }
+  .trust strong { color: var(--txt); } .trust a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 44px; align-items: start; }
+  .cmp-main h2 { font: 700 clamp(1.5rem, 2.6vw, 2.05rem) var(--fd); letter-spacing: -.02em; margin: 48px 0 14px; scroll-margin-top: 92px; }
+  .cmp-main h3 { font: 700 1.1rem var(--fd); margin: 26px 0 8px; color: var(--txt); }
+  .cmp-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 12px; }
+  .cmp-main strong { color: var(--txt); }
+  .capsule { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 var(--r3) var(--r3) 0; padding: 14px 18px; color: var(--txt) !important; font-size: 1.02rem !important; line-height: 1.6 !important; }
+  .capsule strong { color: var(--accent); }
+
+  .cmp-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 8px; }
+  .cmp-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1.4fr); align-items: center; }
+  .cmp-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .cmp-hd span { font: 700 .78rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .cmp-hd .cmp-us { color: var(--accent); }
+  .cmp-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .cmp-v { text-align: center; font: 600 .88rem var(--fnum); color: var(--sub); }
+  .cmp-v em { font-style: normal; }
+  .cmp-usv { background: rgba(255, 122, 61, .05); color: var(--txt); }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .cmp-note { color: var(--faint) !important; font: 400 .85rem/1.5 var(--fb) !important; margin-top: 12px !important; }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 8px 0 4px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .mig-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 40px; margin: 20px 0 8px; }
+  .mig-box .sec-kick { margin-bottom: 14px; } .mig-box h2 { margin: 0 0 12px; } .mig-box .sec-sub { margin: 0; color: var(--sub); }
+
+  .ref-intro { font-size: .96rem !important; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; scroll-margin-top: 96px; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .cmp-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .lg-line { font: 400 .9rem/1.5 var(--fb); color: var(--sub); margin: 0 0 10px; }
+  .lg-line b { color: var(--txt); font-weight: 700; }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 8px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .cmp-faq { padding: 56px 0 8px; max-width: 820px; }
+  .cmp-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .cmp-faq .sec em { font-style: italic; color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .cmp-more { padding: 48px 0 0; }
+  .cmp-more .tile { display: flex; flex-direction: column; } .cmp-more .tile p { flex: 1; }
+  .cmp-more .sec em { font-style: italic; color: var(--accent); }
+
+  .cmp-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .cmp-side { position: static; }
+    .toc { display: none; }
+  }
+  @media (max-width: 760px) {
+    .cmp-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr); }
+    .cmp-row > span { padding: 12px 12px; font-size: .88rem; }
+    .mig-box { padding: 30px; }
+  }
+</style>

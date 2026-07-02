@@ -1,0 +1,502 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Bench press calculator — estimate your 1RM | Nishaana';
+const description =
+  'Free bench press calculator. Enter a weight and reps to estimate your bench 1RM, see your strength level by bodyweight, and get a full percentage table. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Bench Press Calculator', '/tools/bench-press-calculator'],
+];
+
+const related = [
+  { href: '/tools/squat-1rm-calculator', name: 'Squat 1RM calculator', blurb: 'Find your back-squat max and % targets.', icon: 'M12 3v6M8 21l4-7 4 7M5 9h14' },
+  { href: '/tools/deadlift-1rm-calculator', name: 'Deadlift 1RM calculator', blurb: 'Estimate your pull from a heavy triple or single.', icon: 'M4 7h4v10H4zM16 7h4v10h-4zM8 12h8' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'The general one rep max estimator for any lift.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+  { href: '/tools/rep-max-calculator', name: 'Rep max calculator', blurb: 'Work out your 3RM, 5RM, 8RM from one set.', icon: 'M4 6h16M4 12h10M4 18h7' },
+];
+
+// Bodyweight-relative bench standards (multiples of bodyweight).
+// Source: ExRx.net strength standards + Strength Level community data.
+const standards = [
+  { level: 'Beginner', male: 0.5, female: 0.25 },
+  { level: 'Novice', male: 0.75, female: 0.5 },
+  { level: 'Intermediate', male: 1.0, female: 0.75 },
+  { level: 'Advanced', male: 1.5, female: 1.0 },
+  { level: 'Elite', male: 2.0, female: 1.25 },
+];
+
+const faqs = [
+  { q: 'How do I calculate my bench press max?', a: 'To calculate your bench press max, do a clean set to near failure, note the weight and reps, then apply a 1RM formula. This calculator averages the Epley and Brzycki equations, so a 100 kg bench for 5 reps estimates to about a 115 kg one rep max. Sets of 3 to 8 reps give the most accurate result.' },
+  { q: 'Is a 100 kg bench press good?', a: 'A 100 kg (225 lb) bench press is a solid intermediate lift for most men and a genuinely advanced number for most women. Strength is best judged against bodyweight: benching your own bodyweight is a common intermediate milestone, and a 1.5 times bodyweight bench is advanced territory.' },
+  { q: 'How much should I be able to bench press?', a: 'A reasonable target is benching your own bodyweight, which most men reach at the intermediate stage and women around the advanced stage. Enter your bodyweight in this tool and it shows the bench weight for every level, from beginner (about half bodyweight for men) to elite (roughly double).' },
+  { q: 'How accurate is a bench press calculator?', a: 'For sets of 1 to 10 reps the bench estimate is usually within about 5 to 10 percent of a true tested max. Accuracy is best in the 3 to 8 rep range and falls off above 10 reps, where muscular endurance and conditioning skew the number more than pure strength.' },
+  { q: 'Is this bench press calculator free?', a: 'Yes, completely free with no signup. Save the result to your Nishaana account and it auto-applies your estimated bench max to your next workout, so your percentage and progression targets are filled in for you at the bench.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Bench Press Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/bench-press-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+
+const pctRows = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Bench press calculator — estimate your <em>1RM</em>.</h1>
+      <p class="answer">
+        The bench press calculator estimates your one rep max from any working set by averaging the
+        Epley and Brzycki formulas, then shows where that number ranks against strength standards for
+        your bodyweight and builds a full percentage table. Enter a weight and reps below — the result
+        updates instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <label>Weight benched
+              <input id="w" type="number" inputmode="decimal" min="0" step="0.5" value="80" />
+            </label>
+            <label>Reps performed
+              <input id="r" type="number" inputmode="numeric" min="1" max="36" step="1" value="5" />
+            </label>
+            <label>Bodyweight <span class="lu">for strength level</span>
+              <input id="bw" type="number" inputmode="decimal" min="0" step="0.5" value="80" />
+            </label>
+            <label>Unit
+              <select id="u"><option value="kg">kg</option><option value="lb">lb</option></select>
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Estimated bench 1RM</span>
+            <b id="orm" class="co-v">—</b>
+            <span id="orm-sub" class="co-sub">from 80 kg × 5 reps</span>
+            <span id="level" class="co-level">—</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save to my workout
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">It auto-applies to your next bench session in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">Your percentage <em>training table</em></h2>
+        <p class="pct-lede">The bench weight to load at each % of your max, with an approximate rep range to program from.</p>
+        <div class="pct-wrap">
+          <div id="pct" class="pct">
+            {pctRows.map((p) => (
+              <div class={`pc ${p === 100 ? 'on' : ''}`}>
+                <span class="pc-p">{p}%</span>
+                <b class="pc-w" data-p={p}>—</b>
+                <span class="pc-r" data-p={p}></span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- strength standards -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Where you rank</div>
+          <h2 class="sec">Bench press <em>strength standards</em>.</h2>
+          <p class="sec-sub">Strength is best judged against bodyweight. These are bench multiples of bodyweight by training level — enter your bodyweight above to see the exact weight for each row.</p>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Level</th><th>Male (× bodyweight)</th><th>Male weight</th><th>Female (× bodyweight)</th><th>Female weight</th></tr></thead>
+            <tbody>
+              {standards.map((s) => (
+                <tr>
+                  <td><b>{s.level}</b></td>
+                  <td class="num">{s.male}×</td>
+                  <td class="num std-m" data-mult={s.male}>—</td>
+                  <td class="num">{s.female}×</td>
+                  <td class="num std-f" data-mult={s.female}>—</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="std-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Bodyweight-relative standards adapted from ExRx.net strength standards and Strength Level community data. Ratios are guidelines — age, limb length, and training age all shift them.
+        </p>
+      </div>
+    </section>
+
+    <!-- methodology -->
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The formulas, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. The bench estimate is the average of the two most validated strength equations — here they are in full.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card reveal">
+            <span class="meth-tag">Epley</span>
+            <code class="meth-eq">1RM = W × (1 + R ÷ 30)</code>
+            <p>Reads slightly high at higher reps. <span class="meth-eg">80 kg × 5 → 93 kg.</span></p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Brzycki</span>
+            <code class="meth-eq">1RM = W × 36 ÷ (37 − R)</code>
+            <p>Reads slightly low at higher reps. <span class="meth-eg">80 kg × 5 → 90 kg.</span></p>
+          </div>
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">This calculator</span>
+            <code class="meth-eq">1RM = (Epley + Brzycki) ÷ 2</code>
+            <p>The balanced average — here, about <b>92 kg</b>, where <code>W</code> is weight and <code>R</code> is reps.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Most accurate for bench sets of <b>1 to 10 reps</b>, and best in the 3 to 8 range. Above 10 reps, muscular endurance skews the estimate. Brzycki is undefined at 37 reps, so this tool caps the input at 36. Worked example: an 80 kg bench for 5 reps estimates to about a <b>92 kg</b> one rep max.
+        </p>
+      </div>
+    </section>
+
+    <!-- related -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related strength <em>calculators</em>.</h2>
+          <p class="sec-sub">Same math, dialled in per lift — plus the tracker that puts your numbers to work.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your bench 1RM in the workout tracker</b>
+              <p>Save your max and Nishaana sets the exact weight to beat each bench session — progressive overload, done for you.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All training calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Bench press <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your bench. <em>Track it.</em></h2>
+          <p>Free in your browser — Nishaana auto-applies your bench max to every session, so your percentage targets are filled in at the rack.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var w = document.getElementById('w'),
+        r = document.getElementById('r'),
+        bw = document.getElementById('bw'),
+        u = document.getElementById('u'),
+        orm = document.getElementById('orm'),
+        ormSub = document.getElementById('orm-sub'),
+        levelEl = document.getElementById('level'),
+        warn = document.getElementById('warn'),
+        cells = document.querySelectorAll('#pct .pc'),
+        stdM = document.querySelectorAll('.std-m'),
+        stdF = document.querySelectorAll('.std-f');
+
+      // male + female bench multiples, ascending; label = band the lift reaches
+      var bands = [
+        { name: 'Beginner', m: 0.5, f: 0.25 },
+        { name: 'Novice', m: 0.75, f: 0.5 },
+        { name: 'Intermediate', m: 1.0, f: 0.75 },
+        { name: 'Advanced', m: 1.5, f: 1.0 },
+        { name: 'Elite', m: 2.0, f: 1.25 },
+      ];
+
+      function repsAt(p) {
+        if (p >= 100) return '1';
+        var reps = Math.round((100 / p - 1) * 30);
+        if (reps < 1) reps = 1;
+        if (reps > 30) reps = 30;
+        return String(reps);
+      }
+
+      function roundW(val, unit) {
+        return unit === 'kg' ? Math.round(val * 2) / 2 : Math.round(val);
+      }
+
+      function calc() {
+        var W = parseFloat(w.value),
+          R = parseInt(r.value, 10),
+          BW = parseFloat(bw.value),
+          unit = u.value;
+
+        if (!W || W <= 0 || !R || R < 1) {
+          orm.textContent = '—';
+          ormSub.textContent = 'Enter a weight and reps';
+          levelEl.textContent = '';
+          warn.hidden = true;
+          cells.forEach(function (c) {
+            c.querySelector('.pc-w').textContent = '—';
+            c.querySelector('.pc-r').textContent = '';
+          });
+          return;
+        }
+
+        if (R >= 37) {
+          warn.hidden = false;
+          warn.textContent = 'Enter 36 reps or fewer — the formula is undefined at 37+.';
+          R = 36;
+          r.value = 36;
+        } else {
+          warn.hidden = true;
+        }
+
+        var epley = W * (1 + R / 30),
+          brzycki = (W * 36) / (37 - R),
+          e1rm = (epley + brzycki) / 2;
+
+        var rounded = roundW(e1rm, unit);
+        orm.textContent = rounded + ' ' + unit;
+        ormSub.textContent = 'from ' + W + ' ' + unit + ' × ' + R + (R === 1 ? ' rep' : ' reps');
+
+        // strength level vs bodyweight (uses male scale by default; shows ratio too)
+        if (BW && BW > 0) {
+          var ratio = e1rm / BW;
+          var mLabel = 'Below beginner', fLabel = 'Below beginner';
+          bands.forEach(function (b) { if (ratio >= b.m) mLabel = b.name; });
+          bands.forEach(function (b) { if (ratio >= b.f) fLabel = b.name; });
+          levelEl.textContent = ratio.toFixed(2) + '× bodyweight · ' + mLabel + ' (M) / ' + fLabel + ' (F)';
+        } else {
+          levelEl.textContent = 'Add bodyweight for your strength level';
+        }
+
+        cells.forEach(function (c) {
+          var p = parseInt(c.querySelector('.pc-w').getAttribute('data-p'), 10);
+          var val = (e1rm * p) / 100;
+          c.querySelector('.pc-w').textContent = roundW(val, unit) + ' ' + unit;
+          var reps = repsAt(p);
+          c.querySelector('.pc-r').textContent = '~' + reps + (reps === '1' ? ' rep' : ' reps');
+        });
+
+        // fill the standards table with absolute weights
+        if (BW && BW > 0) {
+          stdM.forEach(function (c) {
+            var mult = parseFloat(c.getAttribute('data-mult'));
+            c.textContent = roundW(BW * mult, unit) + ' ' + unit;
+          });
+          stdF.forEach(function (c) {
+            var mult = parseFloat(c.getAttribute('data-mult'));
+            c.textContent = roundW(BW * mult, unit) + ' ' + unit;
+          });
+        } else {
+          stdM.forEach(function (c) { c.textContent = '—'; });
+          stdF.forEach(function (c) { c.textContent = '—'; });
+        }
+      }
+
+      [w, r, bw, u].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-level { font: 600 .82rem var(--fb); color: var(--sub); margin-top: 10px; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 60ch; margin: 0 0 22px; }
+  .pct-wrap { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; }
+  .pct { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; background: var(--line); }
+  .pc { background: var(--card); padding: 18px 16px; text-align: center; }
+  .pc.on { background: var(--wash); }
+  .pc-p { display: block; font: 600 .76rem var(--fb); letter-spacing: .08em; color: var(--faint); }
+  .pc.on .pc-p { color: var(--accent); }
+  .pc-w { display: block; font: 800 1.35rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; margin: 8px 0 4px; }
+  .pc.on .pc-w { color: var(--accent); }
+  .pc-r { display: block; font: 500 .76rem var(--fb); color: var(--faint); }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .tbl-wrap { overflow-x: auto; margin: 4px 0 18px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl td.std-m, .tbl td.std-f { color: var(--accent); }
+  .std-note, .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 6px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 76ch; }
+  .std-note svg, .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .std-note b, .meth-note b { color: var(--txt); }
+
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.05rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-eg { color: var(--faint); }
+  .meth-avg p b { color: var(--accent); font-family: var(--fnum); }
+  .meth-note { margin-top: 26px; }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+    .pct { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

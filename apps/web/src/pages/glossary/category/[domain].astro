@@ -1,0 +1,158 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Nav from '../../../components/Nav.astro';
+import Footer from '../../../components/Footer.astro';
+import glossary from '../../../data/glossary.json';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+export function getStaticPaths() {
+  // The 12 glossary domains → category-hub pages. `domain` matches glossary.json `domain`.
+  const CATS = {
+    training:            { domain: 'Training',            name: 'Training',            blurb: 'The core training principles — progressive overload, volume, intensity, frequency and the concepts that drive every good program.' },
+    nutrition:           { domain: 'Nutrition',           name: 'Nutrition',           blurb: 'Calories, macros, protein and the nutrition concepts behind building muscle and losing fat.' },
+    'exercise-science':  { domain: 'Exercise Science',    name: 'Exercise science',    blurb: 'The physiology and research behind how muscles adapt, grow and get stronger.' },
+    supplements:         { domain: 'Supplements',         name: 'Supplements',         blurb: 'Evidence-based rundowns of the supplements lifters actually use — what works, what does not, and how to dose it.' },
+    anatomy:             { domain: 'Anatomy',             name: 'Anatomy',             blurb: 'The muscles and structures you train, explained in plain language.' },
+    bodybuilding:        { domain: 'Bodybuilding',        name: 'Bodybuilding',        blurb: 'Hypertrophy, symmetry, contest prep and the language of building an aesthetic physique.' },
+    powerlifting:        { domain: 'Powerlifting',        name: 'Powerlifting',        blurb: 'Squat, bench and deadlift — the terms behind building the biggest total possible.' },
+    biomechanics:        { domain: 'Biomechanics',        name: 'Biomechanics',        blurb: 'Levers, moment arms, force and how your body actually moves under load.' },
+    'sports-performance':{ domain: 'Sports Performance',  name: 'Sports performance',  blurb: 'Speed, power, agility and the athletic qualities that transfer to sport.' },
+    recovery:            { domain: 'Recovery',            name: 'Recovery',            blurb: 'Sleep, deloads, active recovery and how your body adapts between sessions.' },
+    crossfit:            { domain: 'CrossFit',            name: 'CrossFit',            blurb: 'WODs, benchmark workouts and the vocabulary of functional fitness.' },
+    calisthenics:        { domain: 'Calisthenics',        name: 'Calisthenics',        blurb: 'Bodyweight skills and progressions — from your first pull-up to the planche.' },
+  };
+  const keys = Object.keys(CATS);
+  return keys.map((domain) => {
+    const meta = CATS[domain];
+    const list = glossary
+      .filter((t) => t.domain === meta.domain)
+      .sort((a, b) => a.term.localeCompare(b.term));
+    const siblings = keys.filter((k) => k !== domain).map((k) => ({ slug: k, name: CATS[k].name }));
+    return { params: { domain }, props: { slug: domain, meta, list, siblings } };
+  });
+}
+
+const { slug, meta, list, siblings } = Astro.props;
+const total = list.length;
+
+const title = `${meta.name} glossary — ${total} terms defined | Nishaana`.slice(0, 60);
+const description = `${meta.blurb}`.slice(0, 155);
+const breadcrumb = [['Home', '/'], ['Glossary', '/glossary'], [meta.name, `/glossary/category/${slug}`]];
+
+const faqs = [
+  {
+    q: `What does the ${meta.name.toLowerCase()} glossary cover?`,
+    a: `The Nishaana ${meta.name.toLowerCase()} glossary defines ${total} terms${list.length ? `, including ${list.slice(0, 3).map((t) => t.term).join(', ')}` : ''}. Each entry leads with a plain, one-sentence definition, then a worked example with real numbers so you can apply it in the gym.`,
+  },
+  {
+    q: `Are these ${meta.name.toLowerCase()} definitions free?`,
+    a: `Yes. Every glossary definition is free and open — no signup, no paywall. When you are ready to apply a concept, Nishaana turns it into your actual training: it tracks it and auto-progresses your weights for you.`,
+  },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: `${meta.name} glossary`, description: meta.blurb, url: `${SITE}/glossary/category/${slug}`, hasDefinedTerm: list.map((t) => ({ '@type': 'DefinedTerm', name: t.term, url: `${SITE}/glossary/${t.slug}` })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: `${meta.name} glossary`, numberOfItems: total, itemListElement: list.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.term, url: `${SITE}/glossary/${t.slug}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+    </nav>
+
+    <header class="pad-top">
+      <div class="wrap hub-head">
+        <div class="sec-kick">Glossary · {meta.name}</div>
+        <h1>{meta.name} <em>terms</em>.</h1>
+        <p class="answer">{meta.blurb}</p>
+        <p class="count">{total} terms defined</p>
+      </div>
+    </header>
+
+    <section class="pad-sm">
+      <div class="wrap">
+        <div class="terms">
+          {list.map((t) => (
+            <a href={`/glossary/${t.slug}`} class="term reveal">
+              <h3>{t.term}</h3>
+              <p>{t.shortDef}</p>
+            </a>
+          ))}
+        </div>
+        <p class="xlink"><a href="/glossary">← All terms</a></p>
+      </div>
+    </section>
+
+    <section class="pad-sm">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">Browse</div><h2 class="sec">Other <em>categories</em>.</h2></div>
+        <div class="cats">
+          {siblings.map((c) => (<a href={`/glossary/category/${c.slug}`} class="catpill">{c.name}</a>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">FAQ</div><h2 class="sec">Common <em>questions</em>.</h2></div>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Stop reading. Start <em>lifting</em>.</h2>
+          <p>Nishaana turns these concepts into your actual training — it tracks every set and adds weight for you automatically.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Join the waitlist<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 30px 0; }
+  .hub-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 68ch; }
+  .count { margin-top: 14px; font: 600 .82rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .term { display: block; border: 1px solid var(--line); border-radius: var(--r3); padding: 18px 20px; background: var(--card); transition: transform .25s var(--ease), border-color .25s; }
+  .term:hover { transform: translateY(-3px); border-color: var(--line2); }
+  .term h3 { font: 700 1.08rem var(--fd); letter-spacing: -.015em; color: var(--txt); margin-bottom: 7px; }
+  .term:hover h3 { color: var(--accent); }
+  .term p { color: var(--sub); font-size: .92rem; line-height: 1.55; }
+  .xlink { margin-top: 24px; font: 600 .95rem var(--fb); } .xlink a { color: var(--accent); }
+  .cats { display: flex; flex-wrap: wrap; gap: 10px; }
+  .catpill { border: 1px solid var(--line2); border-radius: 99px; padding: 9px 16px; font: 600 .9rem var(--fb); color: var(--sub); transition: color .2s, border-color .2s; }
+  .catpill:hover { color: var(--accent); border-color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 23px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 23px; max-width: 70ch; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+</style>

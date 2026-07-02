@@ -1,0 +1,507 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+// ---- E-E-A-T meta ----
+const datePublished = '2026-07-01';
+const dateModified = '2026-07-01';
+const author = { name: 'Nishaana Editorial Team', url: '/about' };
+const reviewer = { name: 'Marcus Webb', credentials: 'CSCS, strength coach (12 yrs)' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedLabel = fmtDate(dateModified);
+
+const title = 'Nishaana vs Strong (2026): honest comparison | Nishaana';
+const description =
+  'Nishaana vs Strong compared on primary-source facts: pricing, free-tier limits, web vs phone/watch logging, Apple Watch, programs, data import and more.';
+
+const breadcrumb = [['Home', '/'], ['Compare', '/compare'], ['Nishaana vs Strong', '/compare/nishaana-vs-strong']];
+
+// ---- Verified comparison matrix ----
+// Strong facts verified from strong.app, help.strongapp.io and the
+// App Store / Google Play listings (see References). Values: true | false | string.
+const rows = [
+  ['Free price', 'Free forever', 'Free forever'],
+  ['Paid price (Pro)', '$39.99 / yr', '$4.99 / mo · $29.99 / yr'],
+  ['Free-tier custom routines', 'Unlimited', '3 custom routines'],
+  ['Free workout logging & history', 'Unlimited', 'Unlimited (no ads)'],
+  ['Full workout logging in a browser', true, false],
+  ['Native desktop logging (no app store)', true, false],
+  ['iOS app', true, true],
+  ['Android app', true, true],
+  ['Apple Watch app', 'Planned', true],
+  ['Built-in exercise library', '1,300+', 'Large'],
+  ['Free ranking calculators (1RM, TDEE, macros)', true, false],
+  ['Daily 0–100 training score', true, false],
+  ['Built-in training programs', true, false],
+  ['Auto-progression (what to lift next)', 'Free', false],
+  ['Export your own data (CSV)', true, true],
+  ['Import into the app', 'Strong & Hevy CSV', 'Strong export only, no import'],
+  ['App Store rating', 'New', '≈4.9 (established)'],
+];
+
+// ---- References (primary sources) ----
+const refs = [
+  { id: 1, title: 'Strong — Workout Tracker (Strong PRO, Strong Cloud, features)', url: 'https://www.strong.app', source: 'strong.app' },
+  { id: 2, title: 'Strong Help Centre — Strong PRO, free-tier limits and routine allowance', url: 'https://help.strongapp.io', source: 'help.strongapp.io' },
+  { id: 3, title: 'Strong Workout Tracker Gym Log (ratings & reviews)', url: 'https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577', source: 'Apple App Store' },
+  { id: 4, title: 'Strong Workout Tracker Gym Log (listing)', url: 'https://play.google.com/store/apps/details?id=io.strongapp.strong', source: 'Google Play' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+const faqs = [
+  { q: 'Is Nishaana or Strong better?', a: 'It depends on how you train. Nishaana is better if you want a web-first tracker you can fully use in a browser and on desktop with no download, built-in programs, free auto-progression, free calculators and a daily training score. Strong is better if you want the fastest, cleanest minimalist logging UI, an excellent Apple Watch app for logging from the wrist, precise powerlifter-grade set-type control, and a long, established track record. Every Strong figure here is verified from strong.app, the Strong Help Centre and its App Store / Google Play listings.' },
+  { q: 'How much does Strong cost?', a: 'Strong is free forever, and Strong PRO costs $4.99 per month or $29.99 per year, per Strong\'s own listings (verified July 2026). There is no lifetime option. Nishaana keeps logging, programs and calculators free forever, with Pro at $39.99 per year. Both are inexpensive; Strong\'s free tier is one of the best pure free-logging deals in fitness, while Nishaana bundles programs and auto-progression into its free plan.' },
+  { q: 'Is Strong free?', a: 'Yes — Strong has a genuinely generous free forever tier. It allows unlimited workout logging and full history with no ads, and is gated only at 3 custom routines. That makes it one of the best pure free-logging deals in the category. Strong PRO ($4.99/mo or $29.99/yr) lifts the routine cap and adds extra features. Nishaana\'s free plan is uncapped on routines and adds programs, auto-progression and calculators.' },
+  { q: 'Does Strong have a web app?', a: 'Not for full logging. Strong Cloud syncs your data across iPhone, Android and Apple Watch, but you cannot log a full workout in a browser the way you can in Nishaana. Strong is phone- and watch-first. Nishaana is web-first: you can plan and log a full workout entirely in a browser on any device, on desktop or phone, with no app-store download required.' },
+  { q: 'Does Strong have workout programs?', a: 'No. Strong has no built-in programming or coaching — you bring your own plan and log it. Its strength is fast, precise logging of whatever program you run, with best-in-class set-type and rest control for powerlifters. Nishaana ships ready-made programs like Push Pull Legs, 5×5 and 5/3/1, plus free auto-progression that tells you what weight and reps to beat next session.' },
+  { q: 'Can I move my Strong data to Nishaana?', a: 'Yes. Strong lets you export your workout data as a CSV, and Nishaana imports that CSV — your exercises, workouts and personal records come across, so you keep your full history. Note that Strong itself only supports export, not import, so moving in the other direction isn\'t as easy. The move into Nishaana takes about a minute and nothing in your training log is lost.' },
+  { q: 'Which has the better Apple Watch app?', a: 'Strong. Its Apple Watch app is genuinely best-in-class — Strong rebuilt its sync engine so you can log a full session from the wrist, and it\'s one of the standout reasons to choose Strong. Nishaana\'s Wear OS / watch support is still on the roadmap, so if wrist logging is essential to you, Strong wins on that axis and we won\'t pretend otherwise.' },
+];
+
+// ---- Schema: BreadcrumbList + Article (author/reviewedBy/dates) + FAQ ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Nishaana vs Strong: Honest 2026 Comparison',
+    description,
+    datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/compare/nishaana-vs-strong`,
+    citation: refs.map((r) => r.title),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const toc = [
+  ['glance', 'At a glance'],
+  ['table', 'Full comparison table'],
+  ['pricing', 'Pricing compared'],
+  ['features', 'Feature-by-feature'],
+  ['web', 'Web app & accessibility'],
+  ['data', 'Data export & portability'],
+  ['platforms', 'Platforms, watch & offline'],
+  ['analytics', 'Analytics & training score'],
+  ['programs', 'Programs & auto-progression'],
+  ['ai', 'AI features'],
+  ['logging', 'Logging speed & control'],
+  ['privacy', 'Privacy & support'],
+  ['choose-fos', 'Who should choose Nishaana'],
+  ['choose-strong', 'Who should choose Strong'],
+  ['switch', 'How to switch from Strong'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap hero-wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
+
+        <header class="cmp-head">
+          <div class="sec-kick">Compare · Workout trackers</div>
+          <h1>Nishaana vs <em>Strong</em>.</h1>
+          <p class="answer">Both are excellent workout trackers, and the right pick depends on how you train. <strong>Nishaana</strong> wins if you want a web-first app that runs fully in your browser and on desktop, built-in programs, free auto-progression, ranking calculators and a daily 0–100 score. <strong>Strong</strong> wins if your priority is the fastest, cleanest minimalist logging UI, a best-in-class Apple Watch app, powerlifter-grade set-type control, and a long track record.</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Independent comparison</span>
+              <span class="cred-date">Last updated {updatedLabel}</span>
+            </div>
+            <div class="cred-row rev">
+              <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fact-checked</span>
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <p>Every Strong figure below is <strong>verified from Strong's own site, its App Store / Google Play listings and the Strong Help Centre</strong> — cited in the <a href="#references">References</a>. We're a Nishaana page, so we have a point of view, but we won't misstate a competitor's facts. Where Strong is genuinely stronger, we say so.</p>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap cmp">
+      <div class="cmp-grid">
+        <div class="cmp-main">
+          <h2 id="glance">Nishaana vs Strong at a glance</h2>
+          <p class="capsule"><strong>Answer:</strong> Strong is a polished, minimalist <a href="/workout-tracker">workout logger</a> with the cleanest, fastest logging UI in fitness, a best-in-class Apple Watch app, and a genuinely generous free tier. Nishaana is a web-first training operating system that runs in any browser, keeps routines and full stats free with no caps, and ships built-in programs, free auto-progression, calculators and a daily training score. Pick Strong for minimalist logging speed and wrist logging; pick Nishaana for browser/desktop access and built-in programming.</p>
+
+          <p>Strong and Nishaana solve the same core problem — track your lifts, follow a plan, and get stronger through <a href="/glossary/progressive-overload">progressive overload</a> — but they make different bets. Strong has been around for years, is loved for its fast, minimalist logging, auto-fills your previous weights so you can beat them, and ships a best-in-class Apple Watch app that lets you log a full session from the wrist thanks to a rebuilt sync engine.{refLink(1)} It is precise and beloved by powerlifters for its set-type and rest control.</p>
+
+          <p>Nishaana bets on the browser. The <a href="/web-app">web app</a> runs entirely online, so you can plan a <a href="/glossary/mesocycle">mesocycle</a> on a laptop and log your <a href="/glossary/working-set">working sets</a> on your phone from the same account, with no app-store download. It ships ready-made <a href="/programs">programs</a> and free auto-progression — something Strong deliberately leaves out — and it gives every training day a 0–100 score so consistency feels like a game rather than a spreadsheet.</p>
+
+          <h2 id="table">Nishaana vs Strong: full comparison table</h2>
+          <p>This table is the fast answer. Nishaana values describe the shipped product; Strong values are verified from the sources in the <a href="#references">References</a> as of {updatedLabel}.</p>
+          <div class="cmp-table" role="table" aria-label="Nishaana versus Strong feature comparison">
+            <div class="cmp-row cmp-hd" role="row">
+              <span role="columnheader">Feature</span>
+              <span role="columnheader" class="cmp-us">Nishaana</span>
+              <span role="columnheader">Strong</span>
+            </div>
+            {rows.map(([label, a, b]) => (
+              <div class="cmp-row" role="row">
+                <span class="cmp-feat" role="cell">{label}</span>
+                <span class="cmp-v cmp-usv" role="cell">{a === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : a === false ? <i class="mk no">—</i> : <em>{a}</em>}</span>
+                <span class="cmp-v" role="cell">{b === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : b === false ? <i class="mk no">—</i> : <em>{b}</em>}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">Strong details reflect publicly available information verified in July 2026 and can change — always check <a href="https://www.strong.app" target="_blank" rel="nofollow noopener">strong.app</a> for current numbers.{refLink(1)} Competitor names are trademarks of their respective owners.</p>
+
+          <h2 id="pricing">Pricing compared: Nishaana vs Strong</h2>
+          <p class="capsule"><strong>Answer:</strong> Both apps are free forever. Strong PRO costs $4.99/month or $29.99/year, with no lifetime option, while Nishaana Pro is $39.99/year. Strong's free tier is one of the best pure free-logging deals in fitness — unlimited logging, full history and no ads, gated only at 3 custom routines. Nishaana's free tier is uncapped on routines and adds programs, auto-progression and calculators.</p>
+          <p>The honest pricing story is that neither app is expensive. Strong PRO costs $4.99 per month or $29.99 per year, and there is no one-time lifetime unlock.{refLink(1)}{refLink(3)} What makes Strong stand out is its free tier: it allows <strong>unlimited workout logging and full history with no ads</strong>, gated only at <strong>3 custom routines</strong> — say it plainly, that's one of the best pure free-logging deals in the category, and one of the clearest reasons to choose Strong.{refLink(2)}</p>
+          <p>The difference is what each free tier includes beyond logging. Strong keeps logging uncapped but limits the free plan to 3 custom routines and doesn't include any programming, calculators or a training score.{refLink(2)} Nishaana keeps routines uncapped on the free plan, and its <a href="/tools/1rm-calculator">free calculators</a>, built-in programs, free auto-progression and daily score never sit behind a paywall. Nishaana Pro ($39.99/year) adds the AI coach, adaptive programming and deeper <a href="/analytics">analytics</a>.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Plan</th><th>Nishaana</th><th>Strong</th></tr></thead>
+              <tbody>
+                <tr><td><b>Free</b></td><td>Unlimited routines, programs, auto-progression, calculators &amp; daily score</td><td>Unlimited logging &amp; history, no ads · 3 custom routines</td></tr>
+                <tr><td><b>Monthly</b></td><td>—</td><td>$4.99 / mo</td></tr>
+                <tr><td><b>Annual</b></td><td>$39.99 / yr</td><td>$29.99 / yr</td></tr>
+                <tr><td><b>Lifetime</b></td><td>—</td><td>Not offered</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="cmp-note">See full <a href="/pricing">Nishaana pricing</a> for what each tier includes.</p>
+
+          <h2 id="features">Feature-by-feature: Nishaana vs Strong</h2>
+          <p class="capsule"><strong>Answer:</strong> Strong is stronger on minimalist logging speed, Apple Watch logging, powerlifter-grade set-type control and a long track record. Nishaana is stronger on web/desktop access, built-in programs, free auto-progression, calculators, a daily training score and importing your data. Both cover the basics — set/rep logging, routines, <a href="/glossary/rpe">RPE</a>, rest timers, charts, PRs and CSV export — well.</p>
+          <p>On the fundamentals the two apps are close. Both log sets, reps and weight quickly between sets, support routines and rest timers, track personal records, draw progress charts, estimate <a href="/glossary/one-rep-max">one-rep max</a>, and export your data as CSV.{refLink(1)} Strong's exercise library is large and its logging UI is the cleanest and fastest in the category, auto-filling previous weights so you always know the number to beat,{refLink(1)} while Nishaana ships a deeper 1,300+ <a href="/exercises">exercise library</a>, each with its own form guide — from the <a href="/exercises/barbell-bench-press">barbell bench press</a> to the <a href="/exercises/romanian-deadlift">Romanian deadlift</a> and the <a href="/exercises/barbell-hip-thrust">hip thrust</a>.</p>
+          <h3>Where Strong is genuinely better</h3>
+          <ul class="ex-list">
+            <li><strong>Minimalist logging speed.</strong> Strong's logging UI is the cleanest and fastest in fitness — auto-filling your previous weights so you can beat them with the fewest taps.{refLink(1)} If speed between sets is your priority, Strong wins.</li>
+            <li><strong>Apple Watch.</strong> Strong's <a href="/apple-watch-app">Apple Watch</a> app is best-in-class — a rebuilt sync engine lets you log a full session from the wrist — a real edge over Nishaana, whose watch support is still on the roadmap.{refLink(1)}</li>
+            <li><strong>Powerlifter-grade control.</strong> Precise set-types and rest control make Strong a favourite for powerlifters logging exact prescriptions.{refLink(1)}</li>
+            <li><strong>Free unlimited logging.</strong> Strong's free tier allows unlimited logging and full history with no ads — one of the best pure free-logging deals around.{refLink(2)}</li>
+            <li><strong>Track record &amp; ratings.</strong> Strong has years of reviews and roughly a 4.9 rating — a maturity a newer product can't claim yet.{refLink(3)}</li>
+          </ul>
+          <h3>Where Nishaana pulls ahead</h3>
+          <ul class="ex-list">
+            <li><strong>Full browser logging.</strong> Nishaana lets you log a full workout in any browser, on desktop or phone. Strong syncs across devices but has no full-browser logging.{refLink(1)}</li>
+            <li><strong>Built-in programs.</strong> Nishaana ships ready-made <a href="/programs/push-pull-legs">PPL</a>, <a href="/programs/5x5-workout">5×5</a> and <a href="/programs/531-workout">5/3/1</a> programs. Strong has no built-in programming — you bring your own plan.{refLink(1)}</li>
+            <li><strong>Auto-progression for free.</strong> Nishaana tells you the exact weight and reps to beat next session on the free plan. Strong has no auto-progression.{refLink(1)}</li>
+            <li><strong>Free ranking calculators.</strong> Nishaana ships <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators free; Strong has no standalone <a href="/glossary/tdee">TDEE</a>/macro tools.{refLink(1)}</li>
+            <li><strong>Daily 0–100 score &amp; imports.</strong> A single score turns showing up into a streak, and Nishaana imports Strong's own CSV — Strong itself only exports.{refLink(1)}</li>
+          </ul>
+
+          <h2 id="web">Web app &amp; accessibility: the Nishaana wedge</h2>
+          <p class="capsule"><strong>Answer:</strong> Nishaana is web-first — you can plan and log a full workout in any browser, on phone or desktop, with no app-store download. Strong Cloud syncs your data across iPhone, Android and Apple Watch, but you cannot log a full workout in a browser the way you can in Nishaana; Strong is phone- and watch-first. If you want to train from a laptop or a gym kiosk, Nishaana is the more flexible choice.</p>
+          <p>This is the clearest line between the two products, and it's worth being precise — Strong is not "app-only." Strong Cloud syncs your data across your iPhone, Android phone and Apple Watch, so your log follows you between devices.{refLink(1)} What Strong is built around is the phone and the Apple Watch for the actual workout. What it doesn't have is full-browser logging: you can't sit at a laptop and log a complete session in a tab the way you can in Nishaana.</p>
+          <p>Nishaana inverts that. The browser is the primary surface, so a full workout — warm-up, working sets, rest timers, notes, the lot — happens in a tab. There's nothing to install, nothing to update, and no platform you're locked out of: a Chromebook, a shared gym desktop, a work laptop and your phone all hit the same account. For lifters who plan programming on a computer, or who simply don't want another app on their phone, that accessibility is the deciding factor. The trade-off is honest — Strong's wrist-based logging on Apple Watch is something the browser can't match yet.</p>
+
+          <h2 id="data">Data export &amp; portability</h2>
+          <p class="capsule"><strong>Answer:</strong> Both apps let you export your own data as a CSV, so you're never locked in. The asymmetry is on import: Strong only supports export, with no import, while Nishaana imports both Strong and Hevy exports — which is what makes switching from Strong to Nishaana a one-minute job.</p>
+          <p>Portability matters because your training log is years of work. On the export side the two are level: Strong lets you export your workout data as a CSV,{refLink(1)} and Nishaana exports your full history the same way. Nobody holds your data hostage.</p>
+          <p>Import is where they differ. Strong supports <strong>export only</strong> — it doesn't offer an importer to bring a competitor's or a generic CSV back in.{refLink(1)} Nishaana accepts both Strong and Hevy CSVs, so a Strong export drops straight in — exercises, workouts and personal records mapped automatically. That's a deliberate choice: we'd rather make it trivial to try us than trap your history elsewhere. Because Nishaana imports <em>Strong's own</em> format, moving across is genuinely a one-minute job.</p>
+
+          <h2 id="platforms">Platforms, Apple Watch &amp; offline</h2>
+          <p class="capsule"><strong>Answer:</strong> Strong is broader on native device coverage — iOS, Android and a standout Apple Watch app — and works offline as a downloaded app. Nishaana runs anywhere a browser does (including desktop and Chromebooks) and works offline as an installable PWA, but its watch app is still planned. If wrist logging is essential, Strong leads; if cross-device browser access is essential, Nishaana leads.</p>
+          <p>Strong ships native apps for <a href="/ios-app">iOS</a> and <a href="/android-app">Android</a>, plus a standout <a href="/apple-watch-app">Apple Watch</a> app that — thanks to a rebuilt sync engine — lets you log a full session from the wrist, all syncing through Strong Cloud.{refLink(1)} As downloaded apps, they keep logging when the gym Wi-Fi drops and sync later — important for basement and parking-garage gyms. Nishaana takes the PWA route: install the web app to your home screen and it caches your routines so a flaky connection mid-set isn't a problem, then syncs when you're back online. Where Nishaana doesn't compete yet is the watch — Strong's Apple Watch app is genuinely best-in-class and Nishaana's Wear OS support is still on the roadmap. The flip side is reach: Nishaana runs on any device with a browser, including the desktops and Chromebooks Strong's native apps don't target for live logging.</p>
+
+          <h2 id="analytics">Analytics &amp; the training score</h2>
+          <p class="capsule"><strong>Answer:</strong> Strong has clean, well-presented stats — volume, PRs, estimated 1RM and per-exercise charts — presented in its trademark minimalist style. Nishaana matches that and adds a daily 0–100 training score that rolls effort, consistency and recovery into one number. Strong is the more minimalist analytics UI; Nishaana is the more gamified.</p>
+          <p>Strong's statistics cover the things lifters care about: total <a href="/glossary/training-volume">training volume</a>, personal records, estimated one-rep max and per-exercise progress charts, all presented in its clean, uncluttered style.{refLink(1)} It does what a minimalist tracker should: show your numbers going up without fuss.</p>
+          <p>Nishaana keeps the full timeline visible and adds a layer Strong doesn't have: a daily 0–100 score that blends whether you trained, whether you progressed, and how your <a href="/recovery-tracker">recovery</a> looks, so consistency reads as a streak rather than a spreadsheet. Both draw clean charts; the difference is whether the app actively nudges you to show up, and whether it lays a <a href="/glossary/periodization">periodization</a> plan on top of the numbers.</p>
+
+          <h2 id="programs">Programs &amp; auto-progression</h2>
+          <p class="capsule"><strong>Answer:</strong> Nishaana ships ready-made programs and gives auto-progression — exactly what to lift next — on the free plan. Strong has no built-in programming or coaching: you bring your own plan and log it, with Strong doing the fast, precise logging. Both let you build custom routines; built-in programming is the difference.</p>
+          <p>Programming is where the two apps diverge most. Nishaana includes structured templates you can start in a click — <a href="/programs/push-pull-legs">Push Pull Legs</a>, <a href="/programs/upper-lower">Upper/Lower</a>, <a href="/programs/full-body-workout">full body</a>, <a href="/programs/5x5-workout">StrongLifts 5×5</a>, <a href="/programs/starting-strength">Starting Strength</a> and <a href="/programs/531-workout">5/3/1</a> among them — and its free auto-progression tells you the weight and reps to beat next session based on your real numbers.</p>
+          <p>Strong takes the opposite approach on purpose: it has <strong>no built-in programming or coaching</strong>, so you bring your own plan and Strong logs it fast and precisely.{refLink(1)} For lifters who already have a program dialled in — off a coach, a spreadsheet or a book — that minimalism is a feature, not a gap, and Strong's set-type and rest control make it superb for logging exact prescriptions. But if you want the app to hand you a program and progress it automatically, Nishaana gives you both for free.</p>
+
+          <h2 id="ai">AI features</h2>
+          <p>Here the two diverge by design. Strong is a deliberately minimalist logger and doesn't lean on AI or automated coaching — you bring your plan, it logs it beautifully.{refLink(1)} Nishaana pairs free-tier auto-progression with a Pro AI <a href="/coaching">coach</a> that reads your real numbers and adjusts your plan. Net: Strong stays lean and manual on purpose, while Nishaana builds programming and coaching intelligence into the product — free auto-progression for everyone, smarter AI coaching behind Pro.</p>
+
+          <h2 id="logging">Logging speed &amp; control</h2>
+          <p class="capsule"><strong>Answer:</strong> Strong is the benchmark for fast, minimalist logging — auto-filled previous weights, the fewest taps between sets, and precise set-types and rest control that powerlifters love. Nishaana logs quickly too, but layers programs, progression and a score on top. If pure logging speed is the whole game, Strong is hard to beat.</p>
+          <p>Strong earned its reputation on logging feel: it auto-fills the weights and reps you did last time so the number to beat is right in front of you, and its set-type and rest controls are precise enough for exact powerlifting prescriptions.{refLink(1)} There's a reason it's a favourite among serious lifters who just want to log and go. Nishaana keeps logging fast — quick set entry, rest timers, previous-set reference — but wraps it in structure: a program telling you what to do, auto-progression telling you the next target, and a score rewarding you for showing up. Both are quick; Strong optimises for the fewest taps, Nishaana for the most guidance.</p>
+
+          <h2 id="privacy">Privacy &amp; support</h2>
+          <p>Both are subscription products, not ad networks, so your training data isn't the business model. Strong is a mature company with a staffed Help Centre and years of user support behind it.{refLink(2)} Nishaana keeps your data exportable at any time (see <a href="#data">portability</a> above) and publishes a plain-English <a href="/privacy">privacy policy</a>. For a newer product, the honest note is that Strong has the longer support track record; for data ownership, both let you walk away with a CSV — and Nishaana lets you walk that CSV back in.</p>
+
+          <h2 id="choose-fos">Who should choose Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Choose Nishaana if you want to train from a browser or desktop, want built-in programs and auto-progression for free, want free calculators, like a daily score for consistency, and want to import your existing Strong history in a minute.</p>
+          <div class="pick-grid">
+            <div class="pick pick-us">
+              <span class="pick-h">Pick Nishaana if…</span>
+              <ul>
+                <li>You want to plan on a laptop and log a full workout in the browser — no app store, no install.</li>
+                <li>You want the app to hand you a <a href="/programs">program</a> and progress it automatically — for free.</li>
+                <li>You value free tools that actually rank: <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators.</li>
+                <li>A daily 0–100 score keeps you consistent.</li>
+                <li>You want to bring your Strong CSV across in about a minute.</li>
+              </ul>
+              <a href={APP} class="btn ink round magnetic">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            </div>
+            <div class="pick">
+              <span class="pick-h">Pick Strong if…</span>
+              <ul>
+                <li>You want the fastest, cleanest minimalist logging UI in fitness.</li>
+                <li>You log from an Apple Watch and want best-in-class wrist logging.</li>
+                <li>You're a powerlifter who needs precise set-type and rest control.</li>
+                <li>You already program your own training and just want to log it fast.</li>
+                <li>You want a generous free tier with unlimited logging and no ads.</li>
+              </ul>
+              <span class="pick-foot">Strong is a genuinely great app — we just think web-first plus built-in programming wins for most lifters.</span>
+            </div>
+          </div>
+
+          <h2 id="choose-strong">Who should choose Strong</h2>
+          <p class="capsule"><strong>Answer:</strong> Choose Strong if minimalist logging speed is your priority, you log from an Apple Watch, you need powerlifter-grade set-type control, you already run your own program, and you value years of reviews and a proven track record. It's the better wrist-logging experience and the cleaner pure logger today.</p>
+          <p>We'll be straight: Strong is the right answer for a lot of people. Its logging UI is the cleanest and fastest in the category, its Apple Watch app is best-in-class for logging from the wrist, and its set-type and rest control make it superb for powerlifters logging exact prescriptions.{refLink(1)} Its free tier is one of the best pure free-logging deals around — unlimited logging, full history, no ads — and it has years of reviews behind it. If you already program your own training and just want a fast, minimalist logger — and you never need to log from a desktop — Strong is an easy recommendation, and Nishaana's free importer means trying both costs you nothing. You can also weigh it against the field on our <a href="/compare/best-workout-tracker-apps">best workout tracker apps</a> roundup, or read our <a href="/compare/strong-alternative">Strong alternative</a> take.</p>
+
+          <h2 id="switch">How to switch from Strong to Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Export your Strong data as a CSV, then import that file into Nishaana. Your exercises, workouts and personal records come across, so you keep your full history. Because Nishaana imports Strong's own export format, the whole move takes about a minute.</p>
+          <ol class="ex-steps">
+            <li>In the Strong app, open settings and export your workout data as a CSV.{refLink(1)}</li>
+            <li>Create a free Nishaana account in your browser — no download needed.</li>
+            <li>Open the importer and upload your Strong CSV. Your exercises, workouts and PRs are mapped across automatically.</li>
+            <li>Pick up exactly where you left off — your full history is intact, and progression starts from your real numbers.</li>
+          </ol>
+          <div class="mig-box">
+            <div>
+              <div class="sec-kick">Switching from Strong?</div>
+              <h2 class="sec">Bring your history in about a <em>minute</em>.</h2>
+              <p class="sec-sub">Export your CSV from Strong, drop it into Nishaana, and your exercises, workouts and PRs come straight across — nothing is lost.</p>
+            </div>
+            <a href="/import-from-strong" class="btn ink lg round magnetic">Import from Strong<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <p class="ref-intro">Strong facts on this page were verified from the following primary sources (strong.app, the Strong Help Centre and the app-store listings) in July 2026.</p>
+          <ol class="refs">{refs.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="cmp-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">The fast verdict</div>
+            <p class="lg-line"><b>Nishaana</b> — web-first, built-in programs, free auto-progression, free calculators, imports Strong CSV.</p>
+            <p class="lg-line"><b>Strong</b> — fastest minimalist logging, best Apple Watch app, powerlifter set control, free unlimited logging.</p>
+            <a href={APP} class="btn ink round magnetic lg-btn">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">No download. Log your first workout in the browser. Free.</span>
+          </div>
+          <div class="side-links">
+            <a href="/compare/strong-alternative">Strong alternative →</a>
+            <a href="/compare/best-workout-tracker-apps">Best workout tracker apps →</a>
+            <a href="/pricing">Nishaana pricing →</a>
+            <a href="/web-app">The web app →</a>
+            <a href="/exercises">Exercise library →</a>
+            <a href="/programs">Training programs →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="cmp-faq" id="faq">
+        <h2 class="sec">Nishaana vs Strong <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="cmp-more">
+        <div class="sec-head"><div class="sec-kick">Keep comparing</div><h2 class="sec">More <em>matchups</em>.</h2></div>
+        <div class="bento">
+          <a href="/compare/strong-alternative" class="tile col2 reveal"><h3>Strong alternative</h3><p>Why lifters switch — and what to expect.</p></a>
+          <a href="/compare/best-workout-tracker-apps" class="tile col2 reveal"><h3>Best workout tracker apps</h3><p>The honest ranking of every major option.</p></a>
+          <a href="/compare" class="tile col2 reveal"><h3>All comparisons</h3><p>See every Nishaana head-to-head.</p></a>
+        </div>
+      </section>
+
+      <section class="cmp-cta">
+        <div class="cta-box">
+          <h2>Try the web-first <em>tracker</em>.</h2>
+          <p>No download. Log your first workout in the browser in under a minute — free, and your Strong history imports in about a minute.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero band: full-bleed dark, nav clearance via padding inside .wrap */
+  .hero-wrap { padding-top: 104px; padding-bottom: 52px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .cmp { max-width: var(--maxw); }
+
+  .cmp-head { padding: 30px 0 0; max-width: 880px; }
+  .cmp-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 20px; }
+  .cmp-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 72ch; }
+  .answer strong { color: var(--txt); }
+
+  .cred { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+
+  .trust { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); }
+  .trust svg { width: 22px; height: 22px; color: var(--accent); flex: none; margin-top: 2px; }
+  .trust p { color: var(--sub); font: 400 .95rem/1.6 var(--fb); margin: 0; }
+  .trust strong { color: var(--txt); } .trust a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 44px; align-items: start; }
+  .cmp-main h2 { font: 700 clamp(1.5rem, 2.6vw, 2.05rem) var(--fd); letter-spacing: -.02em; margin: 48px 0 14px; scroll-margin-top: 92px; }
+  .cmp-main h3 { font: 700 1.1rem var(--fd); margin: 26px 0 8px; color: var(--txt); }
+  .cmp-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 12px; }
+  .cmp-main strong { color: var(--txt); }
+  .capsule { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 var(--r3) var(--r3) 0; padding: 14px 18px; color: var(--txt) !important; font-size: 1.02rem !important; line-height: 1.6 !important; }
+  .capsule strong { color: var(--accent); }
+  .ref { font-size: .7em; } .ref a { text-decoration: none; }
+
+  .cmp-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 8px; }
+  .cmp-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; }
+  .cmp-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .cmp-hd span { font: 700 .78rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .cmp-hd .cmp-us { color: var(--accent); }
+  .cmp-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .cmp-v { text-align: center; font: 600 .88rem var(--fnum); color: var(--sub); }
+  .cmp-v em { font-style: normal; }
+  .cmp-usv { background: rgba(255, 122, 61, .05); color: var(--txt); }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .cmp-note { color: var(--faint) !important; font: 400 .85rem/1.5 var(--fb) !important; margin-top: 12px !important; }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 8px 0 4px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .ex-steps { margin: 8px 0; padding-left: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 12px; }
+  .ex-steps li { position: relative; padding-left: 42px; color: var(--sub); font-size: 1.04rem; line-height: 1.6; counter-increment: s; }
+  .ex-steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 8px; background: var(--wash); color: var(--accent); font: 800 .9rem var(--fnum); display: grid; place-items: center; }
+  .ex-steps strong { color: var(--txt); }
+
+  .pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 10px 0 4px; }
+  .pick { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 28px; }
+  .pick-us { border-color: rgba(255, 122, 61, .45); background: linear-gradient(165deg, rgba(255, 122, 61, .08), var(--card) 55%); }
+  .pick-h { display: block; font: 700 1.12rem var(--fd); margin-bottom: 16px; }
+  .pick-us .pick-h { color: var(--accent); }
+  .pick ul { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 20px; padding: 0; }
+  .pick li { position: relative; padding-left: 24px; color: var(--sub); font-size: .96rem; line-height: 1.5; }
+  .pick li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .pick-foot { color: var(--faint); font-size: .9rem; font-style: italic; }
+
+  .mig-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 40px; margin: 20px 0 8px; }
+  .mig-box .sec-kick { margin-bottom: 14px; } .mig-box h2 { margin: 0 0 12px; } .mig-box .sec-sub { margin: 0; color: var(--sub); }
+
+  .ref-intro { font-size: .96rem !important; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; scroll-margin-top: 96px; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .cmp-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .lg-line { font: 400 .9rem/1.5 var(--fb); color: var(--sub); margin: 0 0 10px; }
+  .lg-line b { color: var(--txt); font-weight: 700; }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 8px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .cmp-faq { padding: 56px 0 8px; max-width: 820px; }
+  .cmp-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .cmp-faq .sec em { font-style: italic; color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .cmp-more { padding: 48px 0 0; }
+  .cmp-more .tile { display: flex; flex-direction: column; } .cmp-more .tile p { flex: 1; }
+  .cmp-more .sec em { font-style: italic; color: var(--accent); }
+
+  .cmp-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .cmp-side { position: static; }
+    .toc { display: none; }
+    .pick-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .cmp-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+    .cmp-row > span { padding: 12px 12px; font-size: .88rem; }
+    .mig-box { padding: 30px; }
+  }
+</style>

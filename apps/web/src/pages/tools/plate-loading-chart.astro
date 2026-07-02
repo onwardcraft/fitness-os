@@ -1,0 +1,394 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Plate loading chart — barbell reference chart | Nishaana';
+const description =
+  'Free barbell plate loading chart. Pick a bar and plate set to get a printable reference of common loads and the exact plates per side — heaviest first. kg or lb, no signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Plate Loading Chart', '/tools/plate-loading-chart'],
+];
+
+const related = [
+  { href: '/tools/plate-calculator', name: 'Plate calculator', blurb: 'Exact plates per side for one specific target.', icon: 'M4 6h4v12H4zM16 6h4v12h-4zM8 12h8' },
+  { href: '/tools/warmup-calculator', name: 'Warm-up calculator', blurb: 'A full warm-up ramp to your top set, with plates.', icon: 'M4 18h16M6 14l3-4 3 3 4-6' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate your max and % training weights.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+  { href: '/workout-tracker', name: 'Workout tracker', blurb: 'Log sets and auto-fill your plates in the browser.', icon: 'M4 6h16M4 12h10M4 18h7' },
+];
+
+const faqs = [
+  { q: 'What is a plate loading chart?', a: 'A plate loading chart is a reference table showing common barbell weights alongside the exact plates you load on each side to reach them. Instead of doing (target − bar) ÷ 2 in your head every set, you scan the chart, find your target, and load the plates listed. This one rebuilds live for any bar and plate set.' },
+  { q: 'How do you read a barbell loading chart?', a: 'Find your total target weight in the left column, then read across to the plates-per-side column. Load those plates on both ends of the bar. The chart assumes an evenly loaded bar, so the two sides always match. Rows that a set cannot build exactly are marked so you know to add smaller plates.' },
+  { q: 'What plates come on a standard barbell?', a: 'A standard kg plate set is 25, 20, 15, 10, 5, 2.5 and 1.25 kg, and a standard lb set is 45, 35, 25, 10, 5 and 2.5 lb. Colour coding often follows competition bumper plates — red 25 kg, blue 20 kg, yellow 15 kg, green 10 kg. This chart mirrors those defaults.' },
+  { q: 'Can I print the plate loading chart?', a: 'Yes. Build the chart for your bar and plate set, then use your browser print command to save or print it. Many lifters keep a printed chart taped inside a gym notebook or on a home-gym wall so the plate math is solved before they even pick up the bar.' },
+  { q: 'Does the chart work for a womens bar?', a: 'Yes. Switch the bar to the womens 15 kg or 35 lb option and every row recalculates from that lighter bar, so the plates-per-side column stays correct. The same works for lighter 10 kg or training bars, which matters most for beginners and lighter accessory work.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Plate Loading Chart',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/plate-loading-chart`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Plate loading chart — <em>common loads</em> at a glance.</h1>
+      <p class="answer">
+        This plate loading chart gives you a full reference of common barbell weights and the exact
+        plates to load per side for each — built with (target − bar) ÷ 2 and a heaviest-first fill.
+        Pick your bar and plate set below; the chart rebuilds instantly and prints cleanly, no
+        signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="chart-ctrl reveal">
+          <div class="cc-group">
+            <span class="cc-lbl">Units</span>
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="kg">kg</button>
+              <button type="button" class="seg-b" data-unit="lb">lb</button>
+            </div>
+          </div>
+          <div class="cc-group">
+            <span class="cc-lbl">Bar</span>
+            <select id="bar"></select>
+          </div>
+          <div class="cc-group">
+            <span class="cc-lbl">Step between rows</span>
+            <select id="step"></select>
+          </div>
+          <button type="button" id="printbtn" class="cc-print">Print chart
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z" /></svg>
+          </button>
+        </div>
+
+        <div class="chart-wrap reveal">
+          <div class="chart-head" aria-hidden="true"><span>Total</span><span>Per side</span><span>Plates each side</span></div>
+          <div id="chart" class="chart"></div>
+        </div>
+        <p class="chart-note" id="chart-note"></p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's built</div>
+          <h2 class="sec">The chart math, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. Every row is the same one-line calculation, run for a range of common loads.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Per row</span>
+            <code class="meth-eq">(total − bar) ÷ 2</code>
+            <p>Each total splits evenly across the two ends. A <b>100 kg</b> row on a <b>20 kg</b> bar loads <b>40 kg</b> per side.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Greedy fill</span>
+            <code class="meth-eq">heaviest → lightest</code>
+            <p>That 40 kg fills with the biggest plates first: <b>1 × 25</b> then <b>1 × 15</b> — the fewest plates to load and unload.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Not-loadable flag</span>
+            <code class="meth-eq">remainder marked</code>
+            <p>If a total cannot be built from your plate set, the row is flagged so you know to add a smaller plate or pick the nearest loadable weight.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Default plate sets are the standards: kg <b>25, 20, 15, 10, 5, 2.5, 1.25</b> and lb <b>45, 35, 25, 10, 5, 2.5</b>. Change the bar for a womens 15 kg / 35 lb or lighter training bar and the whole chart recalculates. For one specific target, use the <a href="/tools/plate-calculator">plate calculator</a>; to ramp up, use the <a href="/tools/warmup-calculator">warm-up calculator</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related loading <em>calculators</em>.</h2>
+          <p class="sec-sub">Everything you need at the rack — targeted plate math, a warm-up ramp, and your working maxes.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Skip the chart with the workout tracker</b>
+              <p>Nishaana shows the plates per side for every logged set automatically, so you never need to scan a chart or do the math again.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All training calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Plate chart <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Ditch the wall chart. <em>Just lift.</em></h2>
+          <p>Free in your browser — Nishaana shows the plates per side for every working set, so the bar is loaded right without a chart.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var unit = 'kg';
+      var PLATES = { kg: [25, 20, 15, 10, 5, 2.5, 1.25], lb: [45, 35, 25, 10, 5, 2.5] };
+      var BARS = {
+        kg: [[20, 'Olympic bar (20 kg)'], [15, "Women's bar (15 kg)"], [10, 'Training bar (10 kg)']],
+        lb: [[45, 'Olympic bar (45 lb)'], [35, "Women's bar (35 lb)"], [25, 'Training bar (25 lb)']],
+      };
+      var STEPS = { kg: [2.5, 5, 10, 20], lb: [5, 10, 25, 45] };
+      var MAX = { kg: 260, lb: 585 };
+
+      var barSel = document.getElementById('bar'),
+        stepSel = document.getElementById('step'),
+        chart = document.getElementById('chart'),
+        note = document.getElementById('chart-note'),
+        printBtn = document.getElementById('printbtn');
+
+      function fill(sel, arr, fmt, def) {
+        sel.innerHTML = '';
+        arr.forEach(function (v, i) {
+          var o = document.createElement('option');
+          o.value = Array.isArray(v) ? v[0] : v;
+          o.textContent = fmt(v);
+          if (i === def) o.selected = true;
+          sel.appendChild(o);
+        });
+      }
+
+      function plates(per) {
+        var rem = per, out = [];
+        PLATES[unit].forEach(function (p) {
+          var n = Math.floor(rem / p + 1e-9);
+          if (n > 0) { out.push(n + ' × ' + p); rem -= n * p; }
+        });
+        return { list: out, leftover: Math.round(rem * 1000) / 1000 };
+      }
+
+      function build() {
+        var bar = parseFloat(barSel.value),
+          step = parseFloat(stepSel.value);
+        chart.innerHTML = '';
+        var start = Math.ceil(bar / step) * step;
+        if (start <= bar) start += step;
+        var count = 0;
+        for (var t = start; t <= MAX[unit] && count < 60; t += step) {
+          var per = (t - bar) / 2;
+          var r = plates(per);
+          var el = document.createElement('div');
+          var bad = r.leftover > 0.0001;
+          el.className = 'crow' + (bad ? ' crow-bad' : '');
+          var listTxt = r.list.length ? r.list.join('  +  ') : 'bar only';
+          if (bad) listTxt += '  (+' + r.leftover + ' short)';
+          el.innerHTML =
+            '<span class="c-t">' + t + ' ' + unit + '</span>' +
+            '<span class="c-p">' + (Math.round(per * 100) / 100) + ' ' + unit + '</span>' +
+            '<span class="c-l">' + listTxt + '</span>';
+          chart.appendChild(el);
+          count++;
+        }
+        note.textContent = 'Chart for a ' + bar + ' ' + unit + ' bar, ' + step + ' ' + unit +
+          ' steps. Rows marked in orange cannot be built exactly from the standard ' + unit + ' plate set.';
+      }
+
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          fill(barSel, BARS[unit], function (v) { return v[1]; }, 0);
+          fill(stepSel, STEPS[unit], function (v) { return v + ' ' + unit; }, 1);
+          build();
+        });
+      });
+      barSel.addEventListener('change', build);
+      stepSel.addEventListener('change', build);
+      printBtn.addEventListener('click', function () { window.print(); });
+
+      fill(barSel, BARS[unit], function (v) { return v[1]; }, 0);
+      fill(stepSel, STEPS[unit], function (v) { return v + ' ' + unit; }, 1);
+      build();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .chart-ctrl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 22px 26px; box-shadow: var(--shadow); }
+  .cc-group { display: flex; flex-direction: column; gap: 8px; }
+  .cc-lbl { font: 600 .72rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
+  .chart-ctrl select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 11px 14px; color: var(--txt); font: 600 .92rem var(--fb); transition: border-color .2s; }
+  .chart-ctrl select:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 9px 18px; color: var(--sub); font: 600 .88rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .cc-print { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 11px 18px; color: var(--txt); font: 600 .88rem var(--fb); cursor: pointer; transition: border-color .2s, color .2s; }
+  .cc-print:hover { border-color: var(--accent); color: var(--accent); }
+  .cc-print svg { width: 16px; height: 16px; }
+
+  .chart-wrap { margin-top: 20px; border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; }
+  .chart-head, .crow { display: grid; grid-template-columns: 1fr 1fr 2.4fr; gap: 14px; align-items: center; padding: 13px 22px; }
+  .chart-head { background: var(--card2); font: 700 .7rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .crow { border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .crow:nth-child(even) { background: var(--bg2); }
+  .crow-bad .c-l { color: var(--accentLite); }
+  .c-t { font: 800 1.02rem var(--fnum); color: var(--txt); }
+  .c-p { font: 600 .9rem var(--fnum); color: var(--sub); }
+  .c-l { font: 600 .88rem var(--fnum); color: var(--sub); }
+  .chart-note { margin-top: 14px; color: var(--faint); font: 500 .84rem var(--fb); line-height: 1.55; max-width: 70ch; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 72ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+  .meth-note a { color: var(--accent); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .meth { grid-template-columns: 1fr; }
+    .cc-print { margin-left: 0; }
+    .chart-head, .crow { grid-template-columns: 1fr 2.4fr; }
+    .chart-head span:nth-child(2), .crow .c-p { display: none; }
+  }
+</style>

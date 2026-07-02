@@ -1,0 +1,521 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Meal planner — split your calories into meals | Nishaana';
+const description =
+  'Free meal planner. Enter your calorie and macro targets to get a sample day split into meals with protein, carb, and fat gram targets for each. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Meal Planner', '/tools/meal-planner'],
+];
+
+const related = [
+  { href: '/tools/macro-calculator', name: 'Macro calculator', blurb: 'Set the protein, carb, and fat targets to split.', icon: 'M12 3a9 9 0 109 9h-9z' },
+  { href: '/tools/calorie-calculator', name: 'Calorie calculator', blurb: 'Find the daily calorie target to feed in here.', icon: 'M12 3c2 4 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4' },
+  { href: '/tools/protein-calculator', name: 'Protein calculator', blurb: 'Dial in your daily protein and per-meal split.', icon: 'M7 4h10l-1 7a4 4 0 01-8 0z M9 20h6' },
+  { href: '/nutrition-tracker', name: 'Nutrition tracker', blurb: 'Log each meal against these targets, in the browser.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'How do I split my calories into meals?', a: 'Set your daily calorie and macro targets first, then divide them across the number of meals you actually eat. A simple, honest split gives your main meals — breakfast, lunch, and dinner — a larger share and any snacks a smaller one, so the percentages add up to 100. This planner does exactly that: pick 3 to 6 meals and it hands each meal its own calorie, protein, carb, and fat target.' },
+  { q: 'How many meals a day should I eat?', a: 'Whatever fits your day and keeps you full. Research on meal frequency shows total daily calories and protein matter far more than how many meals you split them into — three, four, five, or six all work. Fewer, bigger meals suit people who prefer to eat large; more, smaller meals suit grazers and anyone spreading protein out. Pick the number you can hold to every day.' },
+  { q: 'Does meal timing matter for weight loss or muscle?', a: 'For weight loss, meal timing barely moves the needle — a calorie deficit drives fat loss whether you eat two meals or six. For muscle, spreading protein across three to five feedings of roughly 0.4 grams per kilogram each can modestly help muscle protein synthesis, but the daily protein total still does most of the work. Consistency over the week beats perfect timing on any single day.' },
+  { q: 'How much protein should each meal have?', a: 'Aim for a similar amount at each main meal so muscle protein synthesis is stimulated several times a day — often around 0.4 grams per kilogram of body weight per meal, or roughly 30 to 45 grams for most people. This planner weights larger meals to carry more protein and snacks to carry less, but you can even it out; the daily protein total is what matters most.' },
+  { q: 'How do I plan meals to hit my macros?', a: 'Start from per-meal targets like the ones this planner generates, then build each meal around a protein source first, add carbs to fuel training and fill energy, and let fat round out the rest. Track what you eat against each target and adjust portions until the day lands within about 5 to 10 grams of each macro. Over a week the small misses average out.' },
+  { q: 'Is an even split or an uneven split better?', a: 'Both work — the split here is a sensible convention, not a formula. Weighting breakfast, lunch, and dinner heavier than snacks matches how most people naturally eat, but an even split across meals is just as valid, especially if you want equal protein doses. Treat the numbers as a starting template and flex real portions by 5 to 10 grams to fit real food.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Meal Planner',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/meal-planner`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Meal planner — split your <em>calories into meals</em>.</h1>
+      <p class="answer">
+        This meal planner turns your daily calorie and macro targets into a sample day, split across
+        3 to 6 meals. It sets protein from your body weight and goal, fat at 25 percent of calories,
+        and carbs as the remainder, then weights each meal so main meals carry more than snacks.
+        Enter your numbers below — the meal table updates instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="metric">Metric</button>
+              <button type="button" class="seg-b" data-unit="imperial">Imperial</button>
+            </div>
+            <label>Daily calories
+              <input id="cals" type="number" inputmode="numeric" min="800" max="6000" step="10" value="2200" />
+            </label>
+            <p class="cal-hint">Not sure? <a href="/tools/calorie-calculator">Find your calories with the calorie calculator</a>.</p>
+            <label>Body weight <span class="lu" id="wlbl">kg</span>
+              <input id="wt" type="number" inputmode="decimal" min="35" max="250" step="0.5" value="80" />
+            </label>
+            <div class="seg" role="group" aria-label="Goal">
+              <button type="button" class="seg-b" data-goal="cut">Cut</button>
+              <button type="button" class="seg-b on" data-goal="maintain">Maintain</button>
+              <button type="button" class="seg-b" data-goal="bulk">Bulk</button>
+            </div>
+            <label>Meals per day
+              <select id="meals">
+                <option value="3">3 — breakfast, lunch, dinner</option>
+                <option value="4" selected>4 — + one snack</option>
+                <option value="5">5 — + two snacks</option>
+                <option value="6">6 — three meals, three snacks</option>
+              </select>
+            </label>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <div class="totals" role="group" aria-label="Daily totals">
+              <div class="tot-cals"><span class="tk">Daily total</span><b id="t-cals" class="tv">—</b><span class="tsub">calories</span></div>
+              <div class="tot-macros">
+                <div class="tm"><span class="dot-pro"></span>Protein <b id="t-pro">—</b></div>
+                <div class="tm"><span class="dot-carb"></span>Carbs <b id="t-carb">—</b></div>
+                <div class="tm"><span class="dot-fat"></span>Fat <b id="t-fat">—</b></div>
+              </div>
+            </div>
+            <a href={APP} class="btn pri round magnetic">
+              Save this day
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Log each meal against it in Nishaana.</span>
+          </div>
+        </div>
+
+        <div class="tbl-wrap reveal">
+          <table class="tbl" id="meal-table">
+            <thead>
+              <tr>
+                <th>Meal</th>
+                <th>Calories</th>
+                <th>Protein</th>
+                <th>Carbs</th>
+                <th>Fat</th>
+              </tr>
+            </thead>
+            <tbody id="meal-body">
+              <tr><td colspan="5">Enter your details above to build the day.</td></tr>
+            </tbody>
+            <tfoot>
+              <tr id="foot-row" hidden>
+                <td><b>Day total</b></td>
+                <td class="num" id="f-cals">—</td>
+                <td class="num" id="f-pro">—</td>
+                <td class="num" id="f-carb">—</td>
+                <td class="num" id="f-fat">—</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <p class="safe-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          <span><b>This is a template, not a rule.</b> The per-meal weights are a sensible convention — main meals carry more than snacks — not a formula. Flex real portions by 5 to 10 grams to fit real food, and aim for your daily protein and weekly calories, not a perfect number at any single meal.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's built</div>
+          <h2 class="sec">The meal split, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. Macros are set first, then the day is weighted across your meals — mains bigger than snacks.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Step 1 · Macros</span>
+            <code class="meth-eq">protein by kg · fat 25% · carbs left</code>
+            <p>Protein at <b>2.2 / 2.0 / 1.8 g/kg</b> for cut / maintain / bulk (Morton 2018, ISSN), fat at <b>25% ÷ 9</b>, carbs are the remainder <b>÷ 4</b>.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 2 · Split</span>
+            <code class="meth-eq">meal = weight% × day total</code>
+            <p>Each meal gets a percentage weight that sums to <b>100%</b>. Breakfast, lunch, and dinner are weighted heavier; snacks lighter.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">The honesty note</span>
+            <code class="meth-eq">template ±5–10 g</code>
+            <p>These weights are a convention, not science. Real meals flex — aim for daily protein and weekly calorie consistency over any single meal.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          <b>Worked example:</b> 2,200 kcal, 80 kg, maintain, 4 meals. Protein 80 × 2.0 = <b>160 g</b> (640 kcal); fat 2,200 × 25% ÷ 9 ≈ <b>61 g</b> (549 kcal); carbs (2,200 − 640 − 549) ÷ 4 ≈ <b>253 g</b>. Split across breakfast 25%, lunch 30%, dinner 30%, snack 15% gives roughly 550 / 660 / 660 / 330 kcal per meal.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Who it's for</div>
+          <h2 class="sec">Built for people with a <em>target but no plan</em>.</h2>
+          <p class="sec-sub">If you already know your calories and macros but don't know how to spread them across a day, this is the fastest way to a workable structure.</p>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr><th>If you…</th><th>Use it to…</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Have a calorie target but eat randomly</b></td><td>Turn one number into a per-meal plan you can actually shop and cook for.</td></tr>
+              <tr><td><b>Meal-prep on Sundays</b></td><td>Batch portions to per-meal protein, carb, and fat targets instead of guessing.</td></tr>
+              <tr><td><b>Keep missing your protein</b></td><td>See how much protein each meal needs so no single meal is a write-off.</td></tr>
+              <tr><td><b>Eat 5–6 small meals</b></td><td>Spread the day evenly enough that snacks still pull their weight.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related nutrition <em>calculators</em>.</h2>
+          <p class="sec-sub">Get your calories, set your macros, then split the day — and track every meal in the browser.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/nutrition-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track each meal in the nutrition tracker</b>
+              <p>Save this day and Nishaana logs every meal against its target — protein, carbs, and fat counting down in real time, right in your browser.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All nutrition calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Meal planning <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your day. <em>Hit every meal.</em></h2>
+          <p>Free in your browser — Nishaana holds your per-meal targets and logs each meal against them, so you always know what's left to eat.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var unit = 'metric', goal = 'maintain';
+      var cals = document.getElementById('cals'),
+        wt = document.getElementById('wt'),
+        wlbl = document.getElementById('wlbl'),
+        meals = document.getElementById('meals'),
+        warn = document.getElementById('warn'),
+        tCals = document.getElementById('t-cals'),
+        tPro = document.getElementById('t-pro'),
+        tCarb = document.getElementById('t-carb'),
+        tFat = document.getElementById('t-fat'),
+        body = document.getElementById('meal-body'),
+        footRow = document.getElementById('foot-row'),
+        fCals = document.getElementById('f-cals'),
+        fPro = document.getElementById('f-pro'),
+        fCarb = document.getElementById('f-carb'),
+        fFat = document.getElementById('f-fat');
+
+      // Meal split conventions — weights sum to 100. Mains heavier, snacks lighter.
+      var PLANS = {
+        3: [['Breakfast', 30], ['Lunch', 35], ['Dinner', 35]],
+        4: [['Breakfast', 25], ['Lunch', 30], ['Dinner', 30], ['Snack', 15]],
+        5: [['Breakfast', 25], ['Lunch', 25], ['Dinner', 30], ['Snack', 10], ['Snack', 10]],
+        6: [['Breakfast', 20], ['Snack', 10], ['Lunch', 25], ['Snack', 10], ['Dinner', 25], ['Snack', 10]],
+      };
+
+      function clearOut(msg) {
+        [tCals, tPro, tCarb, tFat].forEach(function (e) { e.textContent = '—'; });
+        body.innerHTML = '<tr><td colspan="5">' + msg + '</td></tr>';
+        footRow.hidden = true;
+      }
+
+      function calc() {
+        var kcal = parseFloat(cals.value);
+        var w = parseFloat(wt.value);
+        if (!kcal || kcal <= 0 || !w || w <= 0) {
+          warn.hidden = true;
+          clearOut('Enter your details above to build the day.');
+          return;
+        }
+        var kg = unit === 'metric' ? w : w * 0.453592;
+
+        // macros — same method as the macro calculator
+        var perKg = goal === 'cut' ? 2.2 : goal === 'bulk' ? 1.8 : 2.0;
+        var proG = Math.round(kg * perKg);
+        var proKcal = proG * 4;
+        var fatG = Math.round((kcal * 0.25) / 9);
+        var fatKcal = fatG * 9;
+        var carbKcal = kcal - proKcal - fatKcal;
+        var carbG = Math.round(Math.max(0, carbKcal) / 4);
+
+        if (proKcal + fatKcal > kcal) {
+          warn.hidden = false;
+          warn.textContent = 'Protein and fat alone exceed your calories for this body weight — raise calories or lower the protein goal, carbs are pinned to zero.';
+        } else {
+          warn.hidden = true;
+        }
+
+        // daily totals
+        tCals.textContent = Math.round(kcal).toLocaleString();
+        tPro.textContent = proG + ' g';
+        tCarb.textContent = carbG + ' g';
+        tFat.textContent = fatG + ' g';
+
+        // split across meals by weight
+        var plan = PLANS[meals.value] || PLANS[4];
+        var rows = '';
+        var sc = 0, sp = 0, scb = 0, sf = 0;
+        // suffix snack labels 1..n so repeats read clearly
+        var snackN = 0;
+        for (var i = 0; i < plan.length; i++) {
+          var nm = plan[i][0], wgt = plan[i][1] / 100;
+          if (nm === 'Snack') { snackN++; nm = 'Snack ' + snackN; }
+          var mc = Math.round(kcal * wgt);
+          var mp = Math.round(proG * wgt);
+          var mcb = Math.round(carbG * wgt);
+          var mf = Math.round(fatG * wgt);
+          sc += mc; sp += mp; scb += mcb; sf += mf;
+          rows += '<tr><td><b>' + nm + '</b><span class="mwt">' + plan[i][1] + '%</span></td>' +
+            '<td class="num">' + mc.toLocaleString() + '</td>' +
+            '<td class="num">' + mp + ' g</td>' +
+            '<td class="num">' + mcb + ' g</td>' +
+            '<td class="num">' + mf + ' g</td></tr>';
+        }
+        body.innerHTML = rows;
+        // footer uses summed rounded per-meal values so columns reconcile
+        fCals.textContent = sc.toLocaleString();
+        fPro.textContent = sp + ' g';
+        fCarb.textContent = scb + ' g';
+        fFat.textContent = sf + ' g';
+        footRow.hidden = false;
+      }
+
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          wlbl.textContent = unit === 'metric' ? 'kg' : 'lb';
+          calc();
+        });
+      });
+      document.querySelectorAll('[data-goal]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          goal = b.getAttribute('data-goal');
+          document.querySelectorAll('[data-goal]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          calc();
+        });
+      });
+      [cals, wt, meals].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .cal-hint { font: 500 .82rem var(--fb); color: var(--faint); text-transform: none; letter-spacing: 0; margin: -4px 0 0; }
+  .cal-hint a { color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+
+  .totals { width: 100%; }
+  .tot-cals { display: flex; flex-direction: column; align-items: center; }
+  .tk { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .tv { font: 800 clamp(2.4rem, 5vw, 3.2rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .tsub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 6px; }
+  .tot-macros { display: flex; flex-direction: column; gap: 9px; width: 100%; margin: 20px 0 4px; }
+  .tm { display: flex; align-items: center; gap: 10px; font: 600 .92rem var(--fb); color: var(--sub); }
+  .tm b { margin-left: auto; font: 800 1.02rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; }
+  .tm span { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .dot-pro { background: var(--teal); }
+  .dot-carb { background: var(--amber); }
+  .dot-fat { background: var(--violet); }
+  .calc-out .btn { margin-top: 18px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .tbl-wrap { overflow-x: auto; margin: 18px 0 18px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl .mwt { display: inline-block; margin-left: 8px; font: 600 .72rem var(--fnum); color: var(--faint); }
+  .tbl tfoot td { border-top: 2px solid var(--line2); border-bottom: none; padding-top: 14px; }
+  .tbl tfoot td.num { color: var(--txt); }
+
+  .safe-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 6px; color: var(--sub); font: 500 .92rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .safe-note svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 2px; }
+  .safe-note b { color: var(--txt); }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 82ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

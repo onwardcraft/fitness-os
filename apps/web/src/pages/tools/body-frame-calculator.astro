@@ -1,0 +1,452 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Body frame calculator — small, medium, large | Nishaana';
+const description =
+  'Free body frame size calculator. Enter your height and wrist circumference to find your frame — small, medium, or large — using the height-to-wrist ratio. Metric or imperial. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Body Frame Calculator', '/tools/body-frame-calculator'],
+];
+
+const thresholdsM = [
+  { band: 'Small frame', range: 'ratio above 10.4', note: 'Fine-boned; sits lower in its ideal-weight range' },
+  { band: 'Medium frame', range: 'ratio 9.6 – 10.4', note: 'The most common build' },
+  { band: 'Large frame', range: 'ratio below 9.6', note: 'Big-boned; sits higher in its ideal-weight range' },
+];
+const thresholdsF = [
+  { band: 'Small frame', range: 'ratio above 11.0', note: 'Fine-boned; sits lower in its ideal-weight range' },
+  { band: 'Medium frame', range: 'ratio 10.1 – 11.0', note: 'The most common build' },
+  { band: 'Large frame', range: 'ratio below 10.1', note: 'Big-boned; sits higher in its ideal-weight range' },
+];
+
+const related = [
+  { href: '/tools/ideal-weight-calculator', name: 'Ideal weight calculator', blurb: 'Devine, Robinson, Miller, and Hamwi — frame adjusts where you land.', icon: 'M12 3v18M4 8h16M4 16h16' },
+  { href: '/tools/bmi-calculator', name: 'BMI calculator', blurb: 'The weight-for-height screen frame helps you interpret.', icon: 'M12 3a9 9 0 109 9h-9z' },
+  { href: '/tools/body-fat-calculator', name: 'Body-fat calculator', blurb: 'The US Navy method for your actual body-fat percentage.', icon: 'M6 6h12v12H6zM3 9v6M21 9v6' },
+  { href: '/nutrition-tracker', name: 'Nutrition tracker', blurb: 'Log food against your numbers, right in the browser.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'How do I measure my wrist for body frame?', a: 'Wrap a flexible tape measure around your dominant wrist, just below the wrist bone (the styloid process) toward the hand — the narrowest point. Keep the tape snug but not tight enough to compress the skin. Record it in centimetres or inches. This wrist circumference, compared to your height, is what determines your frame size.' },
+  { q: 'What is the height-to-wrist ratio?', a: 'The height-to-wrist ratio divides your height by your wrist circumference, both in the same units. A higher ratio means a thinner wrist relative to your height — a small frame; a lower ratio means a thicker wrist — a large frame. For men, above 10.4 is small, 9.6 to 10.4 is medium, and below 9.6 is large. Women\'s thresholds run a little higher: above 11.0 small, 10.1 to 11.0 medium, below 10.1 large.' },
+  { q: 'Why does body frame size matter?', a: 'Frame size explains part of why two people the same height can healthily weigh different amounts. Someone with a large frame carries more bone and structural mass, so their healthy weight and their "ideal weight" both sit higher than a small-framed person of the same height. It helps you interpret a BMI or ideal-weight figure sensibly rather than treating one number as universal.' },
+  { q: 'Does body frame size change?', a: 'No. Your skeletal frame is fixed once you reach adulthood — bone width does not change with diet or training. Your wrist circumference can shift very slightly with overall body fat or fluid, but your underlying frame category is stable. That is exactly why the wrist, which carries little fat or muscle, is used as the reference point.' },
+  { q: 'Is wrist size an accurate way to judge frame?', a: 'The wrist method is a quick, reasonable estimate, not a precise measurement. The clinical gold standard is elbow breadth measured with calipers, which the wrist ratio approximates well for most people. Because the wrist carries almost no fat or muscle, it is a stable proxy for bone size — good enough to interpret your ideal-weight range, though not a diagnostic tool.' },
+  { q: 'Is this body frame calculator free?', a: 'Yes. It computes in your browser, updates as you type, and needs no signup. Save your result to Nishaana to keep your frame alongside your weight and composition targets.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Body Frame Size Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/body-frame-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool · No signup</div>
+      <h1>Body frame calculator — <em>small, medium, large</em>.</h1>
+      <p class="answer">
+        Your body frame size is a read on your bone structure — small, medium, or large. This
+        calculator uses the height-to-wrist ratio: divide your height by your wrist circumference
+        and match it to the sex-specific thresholds. It's the missing context for a BMI or ideal-weight
+        number. Metric or imperial, live, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Sex">
+              <button type="button" class="seg-b on" data-sex="male">Male</button>
+              <button type="button" class="seg-b" data-sex="female">Female</button>
+            </div>
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="metric">Metric</button>
+              <button type="button" class="seg-b" data-unit="imperial">Imperial</button>
+            </div>
+            <div class="metric-fields">
+              <label>Height <span class="lu">cm</span>
+                <input id="hcm" type="number" inputmode="decimal" min="120" max="230" step="0.5" value="178" />
+              </label>
+              <label>Wrist circumference <span class="lu">cm</span>
+                <input id="wrcm" type="number" inputmode="decimal" min="10" max="25" step="0.1" value="17" />
+              </label>
+            </div>
+            <div class="imperial-fields" hidden>
+              <div class="ht-row">
+                <label>Height <span class="lu">ft</span>
+                  <input id="hft" type="number" inputmode="numeric" min="4" max="7" step="1" value="5" />
+                </label>
+                <label>&nbsp;<span class="lu">in</span>
+                  <input id="hin" type="number" inputmode="numeric" min="0" max="11" step="1" value="10" />
+                </label>
+              </div>
+              <label>Wrist circumference <span class="lu">in</span>
+                <input id="wrin" type="number" inputmode="decimal" min="4" max="10" step="0.05" value="6.7" />
+              </label>
+            </div>
+            <p class="calc-hint">Measure your wrist just below the wrist bone, on your dominant hand.</p>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Your body frame</span>
+            <b id="frame" class="co-v">—</b>
+            <span id="frame-sub" class="co-sub">enter height and wrist</span>
+            <p class="co-tdee">Height-to-wrist ratio: <b id="ratio">—</b>. It nudges where you land in your <a href="/tools/ideal-weight-calculator">ideal-weight range</a>.</p>
+            <a href={APP} class="btn pri round magnetic">
+              Save my numbers
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Keep it with your targets in Nishaana.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">What your number means</div>
+          <h2 class="sec">Frame <em>thresholds</em>.</h2>
+          <p class="sec-sub">Height-to-wrist ratio cut-offs. These match the sex you selected — women's thresholds run a little higher because their wrists are proportionally finer.</p>
+        </div>
+        <div class="cat-grid">
+          <div class="cat-col" data-catsex="male">
+            <div class="cat-h">Men</div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Frame</th><th>Height ÷ wrist</th><th>What it means</th></tr></thead>
+                <tbody>{thresholdsM.map((c) => (<tr data-band={c.band}><td><b>{c.band}</b></td><td class="num">{c.range}</td><td>{c.note}</td></tr>))}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="cat-col" data-catsex="female" hidden>
+            <div class="cat-h">Women</div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Frame</th><th>Height ÷ wrist</th><th>What it means</th></tr></thead>
+                <tbody>{thresholdsF.map((c) => (<tr data-band={c.band}><td><b>{c.band}</b></td><td class="num">{c.range}</td><td>{c.note}</td></tr>))}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          The wrist ratio is a quick estimate, not a diagnosis. The clinical gold standard is <b>elbow breadth measured with calipers</b>; the wrist approximates it well because it carries almost no fat or muscle. Frame explains part of a healthy-weight range — it doesn't replace <a href="/tools/body-fat-calculator">body fat</a> or composition for anyone who trains.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The frame method, <em>explained</em>.</h2>
+          <p class="sec-sub">One ratio, then a lookup against sex-specific thresholds. Use the same unit for both measurements.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Step 1 · the ratio</span>
+            <code class="meth-eq">ratio = height ÷ wrist circumference</code>
+            <p>Both in the same unit. A higher ratio means a thinner wrist for your height — a smaller frame.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 2 · men</span>
+            <code class="meth-eq">&gt;10.4 small · 9.6–10.4 medium · &lt;9.6 large</code>
+            <p>The published cut-offs for men, drawn from the standard wrist-ratio frame-size method.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 2 · women</span>
+            <code class="meth-eq">&gt;11.0 small · 10.1–11.0 medium · &lt;10.1 large</code>
+            <p>Women's thresholds run higher because their wrists are proportionally finer at the same height.</p>
+          </div>
+        </div>
+        <p class="cite-note">
+          Worked example (male): 178 cm ÷ 17 cm wrist = 10.5 → just above 10.4, a <b>small-to-medium frame</b>. A thicker 18.5 cm wrist gives 178 ÷ 18.5 = 9.6, right on the medium/large line. Related: MedlinePlus describes the alternative elbow-breadth method for frame size (<a href="https://medlineplus.gov/ency/imagepages/17182.htm" target="_blank" rel="nofollow noopener">MedlinePlus, calculating body frame size</a>).
+        </p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related body <em>calculators</em>.</h2>
+          <p class="sec-sub">Frame is context. Pair it with a target weight and composition, then track it in the browser.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/nutrition-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track your weight against a framed range</b>
+              <p>Nishaana keeps your frame, weight trend, and composition together in the browser — so your target reflects your build, not a one-size-fits-all number.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All body calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Body frame <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your numbers. <em>Track them.</em></h2>
+          <p>Free in your browser — Nishaana keeps your frame, weight, and composition together so your targets fit your actual build, no app store needed.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var sex = 'male', unit = 'metric';
+      var el = function (id) { return document.getElementById(id); };
+      var hcm = el('hcm'), wrcm = el('wrcm'), hft = el('hft'), hin = el('hin'), wrin = el('wrin'),
+        frameEl = el('frame'), frameSub = el('frame-sub'), ratioEl = el('ratio'), warn = el('warn'),
+        metricF = document.querySelector('.metric-fields'), imperialF = document.querySelector('.imperial-fields');
+
+      function frame(r) {
+        if (sex === 'male') { if (r > 10.4) return 'Small frame'; if (r >= 9.6) return 'Medium frame'; return 'Large frame'; }
+        if (r > 11.0) return 'Small frame'; if (r >= 10.1) return 'Medium frame'; return 'Large frame';
+      }
+
+      function calc() {
+        var h, w;
+        if (unit === 'metric') { h = parseFloat(hcm.value); w = parseFloat(wrcm.value); }
+        else {
+          var ft = parseInt(hft.value, 10) || 0, inch = parseInt(hin.value, 10) || 0;
+          h = (ft * 12 + inch); w = parseFloat(wrin.value); // both in inches → unitless ratio
+        }
+        document.querySelectorAll('tr[data-band]').forEach(function (r) { r.classList.remove('rowon'); });
+        if (!h || h <= 0 || !w || w <= 0) {
+          frameEl.textContent = '—'; frameSub.textContent = 'enter height and wrist'; ratioEl.textContent = '—';
+          warn.hidden = true; return;
+        }
+        warn.hidden = true;
+        var ratio = h / w;
+        ratioEl.textContent = ratio.toFixed(1);
+        var f = frame(ratio);
+        frameEl.textContent = f;
+        frameSub.textContent = f === 'Small frame' ? 'fine-boned build' : f === 'Large frame' ? 'big-boned build' : 'the most common build';
+        var col = document.querySelector('[data-catsex="' + sex + '"]');
+        if (col) { var row = col.querySelector('tr[data-band="' + f + '"]'); if (row) row.classList.add('rowon'); }
+      }
+
+      function syncCat() {
+        document.querySelectorAll('[data-catsex]').forEach(function (c) { c.hidden = c.getAttribute('data-catsex') !== sex; });
+      }
+
+      document.querySelectorAll('[data-sex]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sex = b.getAttribute('data-sex');
+          document.querySelectorAll('[data-sex]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); syncCat(); calc();
+        });
+      });
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          metricF.hidden = unit !== 'metric'; imperialF.hidden = unit !== 'imperial'; calc();
+        });
+      });
+      [hcm, wrcm, hft, hin, wrin].forEach(function (i) {
+        i.addEventListener('input', calc); i.addEventListener('change', calc);
+      });
+      syncCat(); calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+  .answer a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus { outline: none; border-color: var(--accent); }
+  .calc-hint { font: 500 .82rem var(--fb); color: var(--faint); text-transform: none; letter-spacing: 0; margin: -4px 0 0; line-height: 1.5; }
+  .metric-fields, .imperial-fields { display: flex; flex-direction: column; gap: 16px; }
+  .ht-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.2rem, 4.6vw, 3.1rem) var(--fnum); color: var(--accent); line-height: 1.05; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-tdee { font: 500 .85rem var(--fb); color: var(--sub); margin-top: 12px; line-height: 1.5; max-width: 32ch; }
+  .co-tdee a { color: var(--accent); }
+  .co-tdee b { color: var(--txt); font-variant-numeric: tabular-nums; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .cat-grid { display: grid; gap: 18px; }
+  .cat-h { font: 700 .82rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .tbl-wrap { overflow-x: auto; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl tr.rowon { background: var(--wash); }
+  .tbl tr.rowon td { border-color: rgba(255, 122, 61, .3); }
+  .tbl tr.rowon td b, .tbl tr.rowon td.num { color: var(--accent); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 24px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 82ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+  .meth-note a { color: var(--accent); }
+
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 .92rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; line-height: 1.5; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .cite-note { font: 500 .95rem var(--fb); color: var(--faint); background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 16px 18px; margin-top: 22px; line-height: 1.6; max-width: 84ch; }
+  .cite-note b { color: var(--accent); }
+  .cite-note a { color: var(--accent); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

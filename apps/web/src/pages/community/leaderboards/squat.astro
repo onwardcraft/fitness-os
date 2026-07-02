@@ -1,0 +1,220 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Nav from '../../../components/Nav.astro';
+import Footer from '../../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Squat leaderboard & strength standards | Nishaana';
+const description =
+  'Squat leaderboard on Nishaana plus real, sourced strength standards — what a good back squat is by bodyweight and sex, beginner to elite. Join the waitlist.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Community', '/community'],
+  ['Leaderboards', '/community/leaderboards'],
+  ['Squat', '/community/leaderboards/squat'],
+];
+
+// Approximate 1RM back squat standards (kg), triangulated from public references
+// (StrengthLevel.com, ExRx.net). APPROXIMATE population estimates, not fabricated lifts.
+const male = [
+  { bw: '60 kg', beg: 55, nov: 75, int: 100, adv: 130, elite: 162 },
+  { bw: '70 kg', beg: 65, nov: 87, int: 115, adv: 147, elite: 180 },
+  { bw: '80 kg', beg: 74, nov: 98, int: 128, adv: 162, elite: 197 },
+  { bw: '90 kg', beg: 82, nov: 108, int: 140, adv: 176, elite: 212 },
+  { bw: '100 kg', beg: 90, nov: 117, int: 150, adv: 188, elite: 225 },
+  { bw: '110 kg', beg: 97, nov: 125, int: 160, adv: 199, elite: 237 },
+];
+const female = [
+  { bw: '50 kg', beg: 30, nov: 43, int: 60, adv: 82, elite: 105 },
+  { bw: '60 kg', beg: 37, nov: 52, int: 71, adv: 94, elite: 118 },
+  { bw: '70 kg', beg: 44, nov: 60, int: 80, adv: 104, elite: 130 },
+  { bw: '80 kg', beg: 50, nov: 67, int: 89, adv: 114, elite: 141 },
+  { bw: '90 kg', beg: 55, nov: 74, int: 96, adv: 123, elite: 151 },
+];
+
+const how = [
+  { t: 'Log a squat, land on the board', d: 'Log any back squat set in the tracker and Nishaana estimates your one-rep max and places your best on the squat board automatically.' },
+  { t: 'Ranked by relative strength', d: 'The board ranks squat relative to bodyweight, split by sex and weight class, so lifters are compared fairly across bodyweights instead of on raw load alone.' },
+  { t: 'Real lifts only', d: 'No seeded names or filler PRs. At launch the board fills with the first real logged squats — including yours if you join the waitlist.' },
+];
+
+const faqs = [
+  { q: 'What is a good squat by bodyweight?', a: 'A rough guide for men: squatting around 1.25x bodyweight for one rep is a solid intermediate mark, and roughly 2x bodyweight is advanced. For women, around 1x bodyweight is intermediate and near 1.5x is advanced. Standards shift with leg length, depth and training age — treat them as approximate.' },
+  { q: 'Are the squat numbers on this page real?', a: 'The strength standards table is real, triangulated from public references like StrengthLevel and ExRx, and marked approximate. The leaderboard itself has no lifters yet — Nishaana is pre-launch and we do not seed fake squats, names or PRs.' },
+  { q: 'How does the squat leaderboard rank lifters?', a: 'It ranks estimated one-rep-max back squat relative to bodyweight, split by sex and weight class. Relative strength keeps it fair across bodyweights, rewarding genuinely strong squatting over simply the heaviest lifter.' },
+  { q: 'How do I know my squat level before the board opens?', a: 'Compare your best squat to the approximate standards table on this page, or use the free strength standards tool for your exact percentile. Use the 1RM calculator first if you only know a multi-rep set.' },
+  { q: 'Is the squat leaderboard free?', a: 'Yes. Logging your squat, being ranked and viewing the board are free in your browser with no download. Pro adds deeper analytics and coaching, but the leaderboard is open to everyone.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const cols = ['Bodyweight', 'Beginner', 'Novice', 'Intermediate', 'Advanced', 'Elite'];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+    </nav>
+
+    <header class="pad-top">
+      <div class="wrap hub-head">
+        <div class="sec-kick">Leaderboards · squat</div>
+        <h1>Squat leaderboard &amp; strength <em>standards</em>.</h1>
+        <p class="answer">The Nishaana squat leaderboard ranks real logged back squats by sex and bodyweight. It is empty right now because we are pre-launch and never seed fake lifts. Below are real, sourced squat strength standards so you can see what a good squat is for your bodyweight today, then join the waitlist to be first on the board.</p>
+        <div class="hero-cta">
+          <a href={APP} class="btn pri lg round magnetic">Join the waitlist<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          <a href="/tools/strength-standards" class="btn ghost lg">Check your squat percentile</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="pad-sm">
+      <div class="wrap">
+        <div class="empty-board reveal">
+          <div class="eb-head"><div><span class="lg-k">Back squat · by sex &amp; class</span><b>Live leaderboard</b></div><span class="eb-tab">Opens at launch</span></div>
+          <div class="eb-body">
+            <span class="eb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6M8 21l4-6 4 6M6 9h12" /></svg></span>
+            <b class="eb-title">The squat board fills with real lifts at launch</b>
+            <p class="eb-sub">No invented names, no filler PRs. Log your first squat on day one and you are on the board — ranked against real lifters in your class.</p>
+            <a href={APP} class="btn pri round magnetic eb-cta">Be first on the squat board<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad-sm">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">How ranking works</div><h2 class="sec">Log a squat, get <em>ranked</em>.</h2></div>
+        <div class="steps">{how.map((s, i) => (<div class="step reveal"><span class="step-n">{String(i + 1).padStart(2, '0')}</span><b>{s.t}</b><p>{s.d}</p></div>))}</div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">Strength standards</div><h2 class="sec">What is a good <em>squat</em>?</h2><p class="sec-sub">Approximate one-rep-max back squat by bodyweight and sex, triangulated from public references (StrengthLevel, ExRx). These are population estimates — leg length, depth and training age all shift them.</p></div>
+
+        <h3 class="tbl-h">Men — approximate 1RM back squat (kg)</h3>
+        <div class="tbl-wrap"><table class="std"><thead><tr>{cols.map((c) => (<th>{c}</th>))}</tr></thead><tbody>{male.map((r) => (<tr><td class="bw">{r.bw}</td><td>{r.beg}</td><td>{r.nov}</td><td>{r.int}</td><td>{r.adv}</td><td class="el">{r.elite}</td></tr>))}</tbody></table></div>
+
+        <h3 class="tbl-h">Women — approximate 1RM back squat (kg)</h3>
+        <div class="tbl-wrap"><table class="std"><thead><tr>{cols.map((c) => (<th>{c}</th>))}</tr></thead><tbody>{female.map((r) => (<tr><td class="bw">{r.bw}</td><td>{r.beg}</td><td>{r.nov}</td><td>{r.int}</td><td>{r.adv}</td><td class="el">{r.elite}</td></tr>))}</tbody></table></div>
+
+        <ul class="rule-list">
+          <li><b>Rules of thumb (men):</b> ~1.25x bodyweight for one rep is a solid intermediate squat; ~2x bodyweight is advanced.</li>
+          <li><b>Rules of thumb (women):</b> ~1x bodyweight is intermediate; ~1.5x bodyweight is advanced.</li>
+          <li><b>Marked approximate:</b> figures are rounded population estimates, not individual records. Confirm your exact percentile with the strength standards tool.</li>
+        </ul>
+        <p class="src">Sources: StrengthLevel.com strength-standards dataset and ExRx.net squat standards. Figures rounded and labelled approximate.</p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">Go deeper</div><h2 class="sec">Measure, then <em>build</em>.</h2></div>
+        <div class="bento">
+          <a href="/tools/strength-standards" class="tile col2 reveal"><h3>Strength standards</h3><p>See your exact squat percentile by bodyweight and sex.</p><span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          <a href="/tools/1rm-calculator" class="tile col2 reveal"><h3>1RM calculator</h3><p>Estimate your max squat from any multi-rep set.</p><span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          <a href="/tools/wilks-calculator" class="tile col2 reveal"><h3>Wilks calculator</h3><p>Score your squat fairly across bodyweights.</p><span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          <a href="/exercises/barbell-back-squat" class="tile col3 reveal"><h3>Barbell back squat</h3><p>Full technique, cues and programming to push your numbers.</p><span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          <a href="/programs/powerlifting-program" class="tile col3 reveal"><h3>Powerlifting program</h3><p>A structured plan to grow your squat, bench and deadlift.</p><span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+        <p class="related-links">Related: <a href="/community/leaderboards/bench-press">bench press leaderboard</a> · <a href="/community/leaderboards/deadlift">deadlift leaderboard</a> · <a href="/community/leaderboards">all leaderboards</a> · <a href="/community">community hub</a></p>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">FAQ</div><h2 class="sec">Squat <em>questions</em>.</h2></div>
+        <div class="faq">{faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}</div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Put your squat on the <em>board</em>.</h2>
+          <p>Join the waitlist and your first logged squat lands on the leaderboard at launch — no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Join the waitlist<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 30px 0; }
+  .hub-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 66ch; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+
+  .empty-board { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  .eb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 26px; border-bottom: 1px solid var(--line); }
+  .lg-k { font: 500 11.5px var(--fb); color: var(--faint); }
+  .eb-head b { display: block; font: 700 19px var(--fd); letter-spacing: -.02em; margin-top: 3px; }
+  .eb-tab { font: 600 11px var(--fb); color: var(--accent); background: var(--wash); border: 1px solid rgba(255, 122, 61, .25); border-radius: 99px; padding: 7px 13px; white-space: nowrap; }
+  .eb-body { padding: 52px 26px 56px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .eb-ico { width: 56px; height: 56px; border-radius: 16px; background: var(--wash); border: 1px solid rgba(255, 122, 61, .25); display: grid; place-items: center; }
+  .eb-ico svg { width: 26px; height: 26px; }
+  .eb-title { font: 700 clamp(1.3rem, 1.1rem + 1vw, 1.7rem) var(--fd); letter-spacing: -.02em; margin: 22px 0 10px; max-width: 24ch; }
+  .eb-sub { color: var(--sub); font-size: 1rem; line-height: 1.6; max-width: 52ch; }
+  .eb-cta { margin-top: 26px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 32px; }
+  .step-n { font: 800 1.1rem var(--fnum); color: var(--accent); }
+  .step b { display: block; font: 700 1.25rem var(--fd); letter-spacing: -.02em; margin: 14px 0 8px; }
+  .step p { color: var(--sub); font-size: .96rem; line-height: 1.6; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .tbl-h { font: 700 1.05rem var(--fd); letter-spacing: -.01em; margin: 30px 0 12px; }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r2); }
+  .std { width: 100%; border-collapse: collapse; min-width: 560px; }
+  .std th { text-align: left; font: 600 .78rem var(--fb); letter-spacing: .04em; text-transform: uppercase; color: var(--faint); padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .std td { padding: 13px 16px; font: 600 .95rem var(--fnum); font-variant-numeric: tabular-nums; color: var(--sub); border-bottom: 1px solid var(--line); }
+  .std tbody tr:last-child td { border-bottom: 0; }
+  .std td.bw { color: var(--txt); font-family: var(--fd); }
+  .std td.el { color: var(--accent); }
+  .rule-list { list-style: none; margin: 26px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .rule-list li { color: var(--sub); font-size: .98rem; line-height: 1.6; padding-left: 18px; position: relative; }
+  .rule-list li::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .rule-list b { color: var(--txt); }
+  .src { margin-top: 20px; color: var(--faint); font-size: .82rem; line-height: 1.5; }
+
+  .tile { display: flex; flex-direction: column; } .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); } .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { margin-top: 26px; color: var(--faint); font-size: .92rem; }
+  .related-links a { color: var(--sub); } .related-links a:hover { color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 23px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 23px; max-width: 70ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+</style>

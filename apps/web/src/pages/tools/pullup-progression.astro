@@ -1,0 +1,456 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Pull-up progression — your next step & plan | Nishaana';
+const description =
+  'Free pull-up progression tool. Enter your current pull-up reps to get your next stage — from assisted to your first rep to weighted — with a simple weekly plan. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Pull-up Progression', '/tools/pullup-progression'],
+];
+
+const related = [
+  { href: '/tools/pushup-test-calculator', name: 'Push-up test calculator', blurb: 'Rate your push-up reps against age- and sex-based norms.', icon: 'M4 15h16M6 15V9a6 6 0 0112 0v6' },
+  { href: '/exercises/pull-up', name: 'Pull-up exercise guide', blurb: 'Master the form the plan is built on — grip, cues, mistakes.', icon: 'M6 3v6a6 6 0 0012 0V3M6 3h12' },
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Once you add weight, estimate your weighted pull-up max.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+  { href: '/tools', name: 'All fitness calculators', blurb: 'Every test, tool, and calculator in one place.', icon: 'M4 6h16M4 12h10M4 18h7' },
+];
+
+// Progression stages keyed by current strict pull-up reps. Standard calisthenics
+// progression (dead-hang → scapular pulls → negatives/assisted → first rep → volume → weighted).
+const stages = [
+  {
+    min: 0, max: 0, tag: 'Stage 1 · build the base',
+    title: 'Work up to your first pull-up',
+    focus: 'Dead hangs, scapular pulls, and negatives',
+    plan: [
+      'Dead hang: 3 × as long as you can hold (aim to build to 30 s).',
+      'Scapular pulls: 3 × 8 — hang, pull shoulder blades down and back without bending the elbows.',
+      'Negatives: 3 × 3 — jump or step to the top, lower as slowly as you can (aim 5+ s).',
+      'Band-assisted or ring rows: 3 × 8–10 to build pulling volume.',
+    ],
+    next: 'Your first unassisted pull-up',
+  },
+  {
+    min: 1, max: 3, tag: 'Stage 2 · own the movement',
+    title: 'Turn 1–3 reps into 5+',
+    focus: 'Greasing the groove and clean singles',
+    plan: [
+      'Greasing the groove: 4–6 sets of 1–2 clean reps spread through the day, well short of failure.',
+      'Negatives: 3 × 3 slow (4–6 s) lowers to reinforce the top range.',
+      'Assisted volume: 3 × 6–8 band-assisted or lat pulldowns to add total reps.',
+      'Retest your max single set once a week.',
+    ],
+    next: '5 strict pull-ups in one set',
+  },
+  {
+    min: 4, max: 7, tag: 'Stage 3 · build volume',
+    title: 'Grow 4–7 reps toward 10',
+    focus: 'Total weekly reps and clean form',
+    plan: [
+      'Straight sets: 4 × (max reps − 1), resting 2–3 min, 2–3 days/week.',
+      'Add one rep to a set each week before adding a set.',
+      'Accessory pulls: 3 × 10 rows or face pulls for balanced back development.',
+      'Test a true max set every 2–3 weeks.',
+    ],
+    next: '10 strict pull-ups in one set',
+  },
+  {
+    min: 8, max: 11, tag: 'Stage 4 · toward double digits',
+    title: 'Push 8–11 reps past 12',
+    focus: 'Volume plus the first taste of loading',
+    plan: [
+      'Volume sets: 4–5 × 6–8 with 2 min rest.',
+      'One heavier day: add a light weight (2.5–5 kg) for 4 × 3–5.',
+      'Vary grip: mix chin-ups and neutral grip to build all the pulling angles.',
+      'Retest max reps monthly.',
+    ],
+    next: 'Your first weighted pull-up',
+  },
+  {
+    min: 12, max: 999, tag: 'Stage 5 · add weight',
+    title: 'Progress with weighted pull-ups',
+    focus: 'Progressive overload with added load',
+    plan: [
+      'Weighted work: 4 × 5 with a belt, adding 2.5 kg when you clear all sets cleanly.',
+      'Back-off volume: 2–3 × bodyweight to failure after the weighted sets.',
+      'Track your weighted max — estimate it with the 1RM calculator.',
+      'Deload every 4–6 weeks to keep the shoulders and elbows fresh.',
+    ],
+    next: 'A bodyweight (or heavier) weighted pull-up',
+  },
+];
+
+const faqs = [
+  { q: 'How do I get my first pull-up?', a: 'Build the pull with three tools: dead hangs to strengthen the grip and shoulders, slow negatives lowering from the top bar position, and band-assisted or ring-row volume. Train two to three times a week, add a little each session, and most beginners earn a first strict pull-up within 8 to 12 weeks of consistent practice.' },
+  { q: 'How many pull-ups should I be able to do?', a: 'It varies by bodyweight and training age, but a common benchmark is that an untrained adult often manages zero to a few, an intermediate lifter does 8 to 12 strict reps, and an advanced lifter does 15 or more or trains them weighted. Rather than one target, use this tool to find your next realistic stage from where you are now.' },
+  { q: 'What is "greasing the groove" for pull-ups?', a: 'Greasing the groove means doing frequent, sub-maximal sets throughout the day — for example 4 to 6 sets of 1 to 2 easy reps — never near failure. Because you stay fresh, you accumulate quality practice and the movement becomes more efficient, which is one of the fastest ways to add reps in the low-rep range.' },
+  { q: 'Should I add weight to my pull-ups?', a: 'Add weight once you can do about 12 or more clean strict reps in a set. Below that, added bodyweight volume and negatives build the base faster and more safely. Beyond it, a dip belt with small jumps of 2.5 kg lets you keep progressively overloading the pull, which is what drives continued back and grip strength.' },
+  { q: 'How often should I train pull-ups?', a: 'Two to three sessions a week is the sweet spot for most people, leaving at least a day between hard sessions for the lats, biceps, and grip to recover. If you are greasing the groove with easy singles, you can practice more frequently because each set stays far from failure and creates little fatigue.' },
+  { q: 'Are chin-ups easier than pull-ups?', a: 'Yes, for most people chin-ups (palms facing you) feel easier than pull-ups (palms facing away) because they recruit the biceps more heavily. If you are stuck at zero pull-ups, building strength with chin-ups and negatives first is a smart on-ramp, then you transition the strength across to the harder overhand grip.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Pull-up Progression Tool',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/pullup-progression`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Pull-up progression — your <em>next step</em>.</h1>
+      <p class="answer">
+        Pull-up progression is the ordered path from assisted reps to your first strict rep to weighted
+        pull-ups. This tool takes your current max and returns the exact stage you're on — dead hangs,
+        negatives, greasing the groove, straight sets, or added load — with a simple weekly plan. Enter
+        your reps below to see your next step, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <label>Your current max strict pull-ups
+              <input id="reps" type="number" inputmode="numeric" min="0" max="60" step="1" value="3" />
+            </label>
+            <p class="field-note">Count clean, full-range reps in one set — chin over the bar, arms fully extended at the bottom. If you can't do one yet, enter 0.</p>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Your stage</span>
+            <b id="stage" class="co-v">—</b>
+            <span id="stage-sub" class="co-sub">enter your reps</span>
+            <span id="next-line" class="co-bmr">—</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my plan
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Follow it and log every set in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">Your weekly <em>plan</em></h2>
+        <p class="pct-lede" id="plan-lede">Do this 2–3 times a week, resting a day between hard sessions. Retest your max set every 2–4 weeks.</p>
+        <div class="plan-card">
+          <span class="plan-tag" id="plan-tag">—</span>
+          <h3 id="plan-title">—</h3>
+          <ul class="plan-list" id="plan-list"></ul>
+        </div>
+
+        <h2 class="pct-title">The full <em>progression ladder</em></h2>
+        <p class="pct-lede">Every stage, so you can see what's behind you and what's next. Your current stage highlights.</p>
+        <div class="tbl-wrap">
+          <table class="tbl ladder">
+            <thead><tr><th>Reps</th><th>Stage</th><th>Focus</th><th>Goal for next stage</th></tr></thead>
+            <tbody>
+              {stages.map((s, i) => (
+                <tr data-i={i}>
+                  <td class="num">{s.min === s.max ? s.min : s.max === 999 ? `${s.min}+` : `${s.min}–${s.max}`}</td>
+                  <td><b>{s.title}</b></td>
+                  <td>{s.focus}</td>
+                  <td>{s.next}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it works</div>
+          <h2 class="sec">The method, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. This is the standard calisthenics pull-up progression, matched to your current rep count.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card reveal">
+            <span class="meth-tag">Below 1 rep</span>
+            <code class="meth-eq">hang → negatives → assisted</code>
+            <p>Build the pull with holds, slow lowers, and band or ring-row volume until the first rep appears.</p>
+          </div>
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">1–11 reps</span>
+            <code class="meth-eq">grease the groove + volume</code>
+            <p>Frequent sub-max sets and straight sets add reps; progress by adding a rep, then a set.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">12+ reps</span>
+            <code class="meth-eq">add 2.5 kg when sets clear</code>
+            <p>Once double digits are easy, add load with a belt and overload progressively, deloading every 4–6 weeks.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          The single principle underneath every stage is progressive overload — do a little more than last time, whether that's a longer hang, one more rep, an extra set, or 2.5 kg on the belt. This is training guidance, not medical advice; if you have a shoulder or elbow injury, get cleared before loading overhead pulling.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related fitness <em>tools</em>.</h2>
+          <p class="sec-sub">Test your other patterns, nail the form, and log every set that moves you up a stage.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Log every pull-up set as you progress</b>
+              <p>Save your plan and Nishaana tracks each session, so moving from negatives to your first rep to weighted is a record you can see.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All fitness calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Pull-up <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your plan. <em>Climb the ladder.</em></h2>
+          <p>Free in your browser — Nishaana logs every pull-up set and tells you the exact next step, so progress is built in. No download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script type="application/json" id="stage-data" set:html={JSON.stringify(stages)}></script>
+
+  <script is:inline>
+    (function () {
+      var stages = JSON.parse(document.getElementById('stage-data').textContent);
+      var reps = document.getElementById('reps'),
+        stageEl = document.getElementById('stage'),
+        stageSub = document.getElementById('stage-sub'),
+        nextLine = document.getElementById('next-line'),
+        planTag = document.getElementById('plan-tag'),
+        planTitle = document.getElementById('plan-title'),
+        planList = document.getElementById('plan-list'),
+        warn = document.getElementById('warn'),
+        ladderRows = document.querySelectorAll('.ladder tr[data-i]');
+
+      function calc() {
+        var R = parseInt(reps.value, 10);
+        ladderRows.forEach(function (r) { r.classList.remove('rowhit'); });
+        if (isNaN(R) || R < 0) {
+          stageEl.textContent = '—'; stageSub.textContent = 'Enter your reps'; nextLine.textContent = '';
+          planTag.textContent = '—'; planTitle.textContent = '—'; planList.innerHTML = '';
+          warn.hidden = true; return;
+        }
+        if (R > 60) { warn.hidden = false; warn.textContent = 'That is elite volume — using the top weighted stage.'; } else { warn.hidden = true; }
+
+        var idx = 0;
+        for (var i = 0; i < stages.length; i++) {
+          if (R >= stages[i].min && R <= stages[i].max) { idx = i; break; }
+        }
+        var s = stages[idx];
+        // short stage label for the big result (strip "Stage n · ")
+        var shortTag = s.tag.split('·')[1] ? s.tag.split('·')[1].trim() : s.tag;
+        stageEl.textContent = shortTag.charAt(0).toUpperCase() + shortTag.slice(1);
+        stageSub.textContent = R + ' pull-up' + (R === 1 ? '' : 's') + ' now';
+        nextLine.textContent = 'Next goal · ' + s.next;
+
+        planTag.textContent = s.tag;
+        planTitle.textContent = s.title;
+        planList.innerHTML = s.plan.map(function (p) { return '<li>' + p + '</li>'; }).join('');
+
+        ladderRows[idx].classList.add('rowhit');
+      }
+
+      reps.addEventListener('input', calc);
+      reps.addEventListener('change', calc);
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .field-note { font: 500 .8rem var(--fb); color: var(--faint); margin: 0; line-height: 1.5; }
+  .calc-in input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus { outline: none; border-color: var(--accent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(1.8rem, 3.6vw, 2.6rem) var(--fd); color: var(--accent); line-height: 1.08; margin-top: 10px; letter-spacing: -.02em; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-bmr { font: 600 .82rem var(--fb); color: var(--sub); margin-top: 10px; }
+  .calc-out .btn { margin-top: 22px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 62ch; margin: 0 0 18px; }
+
+  .plan-card { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r2); padding: 26px 28px; }
+  .plan-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .plan-card h3 { font: 700 1.4rem var(--fd); letter-spacing: -.02em; margin: 0 0 16px; }
+  .plan-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .plan-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .plan-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+
+  .tbl-wrap { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line2); border-radius: var(--r2); }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .95rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .7rem var(--fb); letter-spacing: .05em; text-transform: uppercase; color: var(--faint); padding: 13px 14px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .tbl td { padding: 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 1rem var(--fnum); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ladder tr.rowhit td { background: var(--wash); }
+  .ladder tr.rowhit td.num { box-shadow: inset 2px 0 0 var(--accent); }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 .96rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

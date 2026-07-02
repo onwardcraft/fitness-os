@@ -1,0 +1,478 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+// ---- E-E-A-T meta ----
+const datePublished = '2026-07-02';
+const dateModified = '2026-07-02';
+const author = { name: 'Nishaana Editorial Team', url: '/about' };
+const reviewer = { name: 'Marcus Webb', credentials: 'CSCS, strength coach (12 yrs)' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedLabel = fmtDate(dateModified);
+
+const title = 'Nishaana vs TrainHeroic (2026): honest comparison';
+const description =
+  'Nishaana vs TrainHeroic compared on primary-source facts: pricing, coach marketplace vs solo tracking, team programming, web logging, calculators, import and free tiers.';
+
+const breadcrumb = [['Home', '/'], ['Compare', '/compare'], ['Nishaana vs TrainHeroic', '/compare/nishaana-vs-trainheroic']];
+
+// ---- Verified comparison matrix ----
+// TrainHeroic facts verified from trainheroic.com, marketplace.trainheroic.com and
+// support.trainheroic.com (see References). Values: true | false | string.
+const rows = [
+  ['Free price', 'Free forever', 'Free with a coach'],
+  ['Paid price', '$39.99 / yr', 'Athlete Pro ≈ $4.99/mo · $29.99/yr'],
+  ['Primary user', 'Self-directed solo lifter', 'Teams & coach-led athletes'],
+  ['Program source', 'Built-in library (free)', 'Paid coach marketplace'],
+  ['Elite coach program marketplace', false, true],
+  ['Team programming & leaderboards', 'Roadmap', true],
+  ['Free solo tracking (no per-program fee)', true, 'Free with a coach'],
+  ['Full workout logging in a browser', true, true],
+  ['Native desktop logging (no app store)', true, false],
+  ['iOS app', true, true],
+  ['Android app', true, true],
+  ['Built-in exercise library', '1,300+', 'Coach-built'],
+  ['Free ranking calculators (1RM, TDEE, macros)', true, false],
+  ['Daily 0–100 training score', true, false],
+  ['Auto-progression (what to lift next)', 'Free', 'Set by your coach'],
+  ['Export your own data (CSV)', true, 'Limited'],
+  ['Import into the app', 'Strong, Hevy, JEFIT, Fitbod, Boostcamp & CSV', 'Limited'],
+];
+
+// ---- References (primary sources) ----
+const refs = [
+  { id: 1, title: 'TrainHeroic — official site (team programming, athlete platform, leaderboards)', url: 'https://www.trainheroic.com/', source: 'trainheroic.com' },
+  { id: 2, title: 'TrainHeroic Marketplace — training programs from elite strength coaches', url: 'https://marketplace.trainheroic.com/', source: 'marketplace.trainheroic.com' },
+  { id: 3, title: 'For Athletes: Athlete Pro Subscriptions and Access — TrainHeroic Support', url: 'https://support.trainheroic.com/hc/en-us/articles/18156523992077-For-Athletes-Athlete-Pro-Subscriptions-and-Access', source: 'support.trainheroic.com' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+const faqs = [
+  { q: 'Is Nishaana or TrainHeroic better?', a: 'It depends on how you train. Nishaana is better for a self-directed solo lifter: free-forever tracking, web-first logging, free calculators, free auto-progression and a daily 0–100 score. TrainHeroic is better if you follow an elite coach\'s programming or train on a team — its coach marketplace, team programming and leaderboards are genuinely excellent. Pick by whether you self-direct or want a coach.' },
+  { q: 'How much does TrainHeroic cost?', a: 'For athletes, TrainHeroic is free when your coach already uses it. Athlete Pro is roughly $4.99/month or $29.99/year, and Marketplace programs from coaches cost about $10–$40/month each. Coach plans start near $9.99/month and scale up to about $275/month. Nishaana keeps solo logging, programs and calculators free forever, with Pro at $39.99/year.' },
+  { q: 'Is TrainHeroic free?', a: 'It is free for athletes whose coach already programs on TrainHeroic — you get their workouts at no cost. But the extras are paid: Athlete Pro (≈$4.99/month or $29.99/year) adds solo features, and each Marketplace program from a coach costs roughly $10–$40/month. So it is free with a coach, paid once you add Pro or buy a marketplace program.' },
+  { q: 'Is TrainHeroic for teams or individuals?', a: 'TrainHeroic is team-first and coach-led. It is built for coaches programming for teams and for athletes following that programming, with leaderboards and shared workouts. Individuals can subscribe to a coach\'s program through the Marketplace, but it is not primarily a solo self-directed logger. If you self-direct your own training, Nishaana is the more natural fit.' },
+  { q: 'Can I import my TrainHeroic data into Nishaana?', a: 'Nishaana imports Strong, Hevy, JEFIT, Fitbod, Boostcamp and generic Excel/CSV files, so if you can export your history as a CSV it comes across — exercises, workouts and personal records mapped automatically. The move takes about a minute. If your TrainHeroic export is a supported CSV, nothing in your log is lost.' },
+  { q: 'What\'s a good TrainHeroic alternative for solo lifters?', a: 'Nishaana is a strong TrainHeroic alternative for self-directed lifters. It is web-first with full browser logging, free forever with no per-program marketplace fees, ships a 1,300+ exercise library and built-in PPL, 5×5 and 5/3/1 programs, and gives free calculators plus free auto-progression. TrainHeroic still wins if you specifically want a coach\'s programming.' },
+];
+
+// ---- Schema: BreadcrumbList + Article + FAQ ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Nishaana vs TrainHeroic: Honest 2026 Comparison',
+    description,
+    datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/compare/nishaana-vs-trainheroic`,
+    citation: refs.map((r) => r.title),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const toc = [
+  ['glance', 'At a glance'],
+  ['table', 'Full comparison table'],
+  ['pricing', 'Pricing compared'],
+  ['features', 'Feature-by-feature'],
+  ['web', 'Web app & accessibility'],
+  ['teams', 'Teams, coaches & marketplace'],
+  ['programs', 'Programs & auto-progression'],
+  ['data', 'Data & portability'],
+  ['choose-fos', 'Who should choose Nishaana'],
+  ['choose-rival', 'Who should choose TrainHeroic'],
+  ['switch', 'How to switch'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap hero-wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
+
+        <header class="cmp-head">
+          <div class="sec-kick">Compare · Workout trackers</div>
+          <h1>Nishaana vs <em>TrainHeroic</em>.</h1>
+          <p class="answer">These two solve different problems. <strong>Nishaana</strong> wins if you're a self-directed solo lifter who wants free-forever tracking that runs fully in your browser, free calculators, automatic progression and a daily 0–100 score. <strong>TrainHeroic</strong> wins if you follow an elite coach's programming or train on a team — its coach marketplace, team programming and leaderboards are genuinely excellent.</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Independent comparison</span>
+              <span class="cred-date">Last updated {updatedLabel}</span>
+            </div>
+            <div class="cred-row rev">
+              <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fact-checked</span>
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <p>Every TrainHeroic figure below is <strong>verified from TrainHeroic's own site, its Marketplace and its support docs</strong> — cited in the <a href="#references">References</a>. We're a Nishaana page, so we have a point of view, but we won't misstate a competitor's facts. Where TrainHeroic is genuinely stronger, we say so.</p>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap cmp">
+      <div class="cmp-grid">
+        <div class="cmp-main">
+          <h2 id="glance">Nishaana vs TrainHeroic at a glance</h2>
+          <p class="capsule"><strong>Answer:</strong> TrainHeroic is a team- and coach-led platform: coaches program for teams and athletes, and a <a href="/coaching">coach</a> marketplace lets you subscribe to programming from elite strength coaches, with leaderboards and shared workouts.{refLink(1)} Nishaana is a web-first training operating system for the self-directed lifter: free-forever solo tracking in any browser, a built-in program library you don't pay per program for, free calculators and a daily score. Pick TrainHeroic to follow a coach or train on a team; pick Nishaana to self-direct.</p>
+
+          <p>TrainHeroic and Nishaana both help you get stronger, but they're built for different people. TrainHeroic is team- and coach-first: it's where coaches program for a whole team and where athletes on that team follow the plan, complete with leaderboards and comparison.{refLink(1)} Alongside that sits a Marketplace where you subscribe to programming from known, elite strength coaches.{refLink(2)} It shines when there's a coach in the loop.</p>
+
+          <p>Nishaana bets on the individual and on the browser. The <a href="/web-app">web app</a> runs entirely online, so you can plan a <a href="/glossary/mesocycle">mesocycle</a> on a laptop and log your <a href="/glossary/working-set">working sets</a> on your phone from the same account, with no app-store download. It keeps the free tier uncapped, ships free <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators, includes a broad built-in <a href="/programs">program library</a> you never pay per program for, and gives every training day a 0–100 score.</p>
+
+          <h2 id="table">Nishaana vs TrainHeroic: full comparison table</h2>
+          <p>This table is the fast answer. Nishaana values describe the shipped product; TrainHeroic values are verified from the sources in the <a href="#references">References</a> as of {updatedLabel}.</p>
+          <div class="cmp-table" role="table" aria-label="Nishaana versus TrainHeroic feature comparison">
+            <div class="cmp-row cmp-hd" role="row">
+              <span role="columnheader">Feature</span>
+              <span role="columnheader" class="cmp-us">Nishaana</span>
+              <span role="columnheader">TrainHeroic</span>
+            </div>
+            {rows.map(([label, a, b]) => (
+              <div class="cmp-row" role="row">
+                <span class="cmp-feat" role="cell">{label}</span>
+                <span class="cmp-v cmp-usv" role="cell">{a === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : a === false ? <i class="mk no">—</i> : <em>{a}</em>}</span>
+                <span class="cmp-v" role="cell">{b === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : b === false ? <i class="mk no">—</i> : <em>{b}</em>}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">TrainHeroic details reflect publicly available information verified in July 2026 and can change — always check <a href="https://www.trainheroic.com/" target="_blank" rel="nofollow noopener">trainheroic.com</a> and its Marketplace for current numbers. Competitor names are trademarks of their respective owners.{refLink(3)}</p>
+
+          <h2 id="pricing">Pricing compared: Nishaana vs TrainHeroic</h2>
+          <p class="capsule"><strong>Answer:</strong> TrainHeroic is free for athletes whose coach already uses it. Athlete Pro is roughly $4.99/month or $29.99/year, and each Marketplace program costs about $10–$40/month. Coach plans start near $9.99/month and scale to about $275/month. Nishaana Pro is $39.99/year, and Nishaana keeps solo logging, programs and calculators free with no per-program fee.</p>
+          <p>The honest pricing story: if your coach already programs on TrainHeroic, you get their workouts free — that's a real win.{refLink(3)} Beyond that it's paid. Athlete Pro runs about $4.99/month or $29.99/year for solo features, and each Marketplace program from a coach costs roughly $10–$40/month, set by that coach.{refLink(2)} Coach plans themselves start near $9.99/month and scale to around $275/month for bigger teams.{refLink(1)} For access to an elite coach's programming, many athletes find that fair.</p>
+          <p>Nishaana keeps routines, custom exercises, the built-in program library and full stats history uncapped on the free plan, with no per-program marketplace fee, and its <a href="/tools/1rm-calculator">free calculators</a> and daily score never sit behind a paywall. Nishaana Pro ($39.99/year) adds the AI coach, adaptive programming and deeper <a href="/analytics">analytics</a>.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Plan</th><th>Nishaana</th><th>TrainHeroic</th></tr></thead>
+              <tbody>
+                <tr><td><b>Free</b></td><td>Unlimited routines, exercises, programs &amp; stats history; calculators; daily score</td><td>Free with a coach (follow their programming)</td></tr>
+                <tr><td><b>Solo upgrade</b></td><td>—</td><td>Athlete Pro ≈ $4.99/mo · $29.99/yr</td></tr>
+                <tr><td><b>Programs</b></td><td>Built-in, free</td><td>Marketplace ≈ $10–$40/mo each</td></tr>
+                <tr><td><b>Annual (Pro)</b></td><td>$39.99 / yr</td><td>Coach plans ≈ $9.99–$275 / mo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="cmp-note">See full <a href="/pricing">Nishaana pricing</a> for what each tier includes.</p>
+
+          <h2 id="features">Feature-by-feature: Nishaana vs TrainHeroic</h2>
+          <p class="capsule"><strong>Answer:</strong> TrainHeroic is stronger on elite coach programming, team features and leaderboards. Nishaana is stronger on free-forever solo tracking, web/desktop access, a free built-in program library, free calculators, a daily score and free auto-progression. Both log full workouts well; the difference is coach-led versus self-directed.</p>
+          <p>On the fundamentals both track sets, reps and weight, draw progress charts and support <a href="/glossary/rpe">RPE</a>-based work. TrainHeroic's edge is the human loop: a coach's programming, team leaderboards and a marketplace of elite programs.{refLink(1)} Nishaana ships a deeper 1,300+ <a href="/exercises">exercise library</a> with form guides, from the <a href="/exercises/barbell-bench-press">barbell bench press</a> to the <a href="/exercises/romanian-deadlift">Romanian deadlift</a>, and gives you the tools to self-direct.</p>
+          <h3>Where TrainHeroic is genuinely better</h3>
+          <ul class="ex-list">
+            <li><strong>Elite coach program marketplace.</strong> A curated Marketplace of programs from known, elite strength coaches — if you want to follow a specific coach, this is genuinely excellent and hard to match.{refLink(2)}</li>
+            <li><strong>Team programming &amp; leaderboards.</strong> Built for coaches to program for a whole team, with leaderboards and shared workouts that drive competition and accountability.{refLink(1)}</li>
+            <li><strong>Coach-in-the-loop training.</strong> If you want a real coach owning your programming and adjusting it for you, TrainHeroic is built exactly for that.{refLink(1)}</li>
+          </ul>
+          <h3>Where Nishaana pulls ahead</h3>
+          <ul class="ex-list">
+            <li><strong>Free-forever solo tracking.</strong> Full logging with no per-program marketplace subscription — TrainHeroic's extras are paid once you leave a coach's plan.{refLink(3)}</li>
+            <li><strong>Native desktop access.</strong> Plan and log a full workout in any browser, on desktop or phone, with no app store — a genuine web-first wedge.</li>
+            <li><strong>Free built-in program library.</strong> <a href="/programs/push-pull-legs">PPL</a>, <a href="/programs/5x5-workout">5×5</a>, <a href="/programs/531-workout">5/3/1</a> and Upper/Lower — you never pay per program.</li>
+            <li><strong>Auto-progression for free.</strong> Nishaana tells you the exact weight and reps to beat next session on the free plan.</li>
+            <li><strong>Free calculators &amp; a daily score.</strong> <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> tools free on the web, plus a daily 0–100 number that turns showing up into a streak.</li>
+          </ul>
+
+          <h2 id="web">Web app &amp; accessibility: the Nishaana wedge</h2>
+          <p class="capsule"><strong>Answer:</strong> Both offer web logging, but Nishaana is web-first — you can plan and log a full workout in any browser, on phone or desktop, as an installable PWA with no app-store download. TrainHeroic works on iOS, Android and web, but is built around the coach-athlete app. If you want to self-direct from a laptop or gym computer, Nishaana is the more flexible choice.</p>
+          <p>TrainHeroic runs on iOS, Android and the web, so athletes can complete a coach's session across devices.{refLink(1)} Nishaana leans harder into the browser as the primary surface — a full workout happens in a tab with nothing to install, and a Chromebook, a shared gym desktop, a work laptop and your phone all hit the same account. The trade-off is honest: TrainHeroic's whole experience is optimised around following a coach, and that's not what Nishaana is for.</p>
+
+          <h2 id="teams">Teams, coaches &amp; the marketplace</h2>
+          <p class="capsule"><strong>Answer:</strong> This is TrainHeroic's home turf. Its team programming, leaderboards and marketplace of elite coach programs are genuinely excellent and unique. Nishaana is built for the self-directed individual today; team and coach features are on our roadmap, and we don't claim a coach marketplace yet.</p>
+          <p>We'll be straight: if you're on a team that programs together, or you specifically want to buy a program from an elite coach, TrainHeroic is built for exactly that and does it well.{refLink(2)} The team leaderboards and coach tools are a real strength. Nishaana is the better tool for a lifter who self-directs, and our <a href="/teams">team</a> and <a href="/coaching">coaching</a> features are on the roadmap — but we won't pretend we ship a coach marketplace today. Where TrainHeroic genuinely wins, we say so.</p>
+
+          <h2 id="programs">Programs &amp; auto-progression</h2>
+          <p class="capsule"><strong>Answer:</strong> Nishaana ships a broad built-in program library and free auto-progression — exactly what to lift next — with no per-program fee. TrainHeroic's programs come from your coach or from paid Marketplace subscriptions, with progression set by that coach. The difference is free-and-self-directed versus paid-and-coach-led.</p>
+          <p>Nishaana includes structured templates you can start in a click — <a href="/programs/push-pull-legs">Push Pull Legs</a>, <a href="/programs/upper-lower">Upper/Lower</a>, <a href="/programs/5x5-workout">StrongLifts 5×5</a> and <a href="/programs/531-workout">5/3/1</a> — and its free <a href="/glossary/progressive-overload">progressive overload</a> logic tells you the weight and reps to beat next session. TrainHeroic's programming is the province of your coach or a Marketplace subscription, which is exactly the point if you want a coach doing the thinking.{refLink(2)} The question is whether you want a free, self-directed library or a paid, coach-authored plan.</p>
+
+          <h2 id="data">Data &amp; portability</h2>
+          <p class="capsule"><strong>Answer:</strong> Nishaana exports your full history as CSV and imports Strong, Hevy, JEFIT, Fitbod, Boostcamp and generic Excel/CSV files, so switching is a one-minute job if you have a supported export. Nobody holds your history hostage.</p>
+          <p>Your training log is years of work, so portability matters. Nishaana exports your full history as CSV and imports a wide range of formats — Strong, Hevy, JEFIT, Fitbod, Boostcamp and generic Excel/CSV — mapping exercises, workouts and personal records automatically. If your TrainHeroic export is a supported CSV, it drops straight in.</p>
+
+          <h2 id="choose-fos">Who should choose Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Choose Nishaana if you self-direct your training, want to log from a browser or desktop, want auto-progression, a free program library and calculators for free, like a daily score for consistency, and want a free tier with no caps and no per-program fees.</p>
+          <div class="pick-grid">
+            <div class="pick pick-us">
+              <span class="pick-h">Pick Nishaana if…</span>
+              <ul>
+                <li>You self-direct your own training rather than following a coach.</li>
+                <li>You want to plan on a laptop and log a full workout in the browser — no app store.</li>
+                <li>You want a free built-in program library with no per-program fee.</li>
+                <li>You value free tools that rank: <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators.</li>
+                <li>A daily 0–100 score and free auto-progression keep you consistent.</li>
+              </ul>
+              <a href={APP} class="btn ink round magnetic">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            </div>
+            <div class="pick">
+              <span class="pick-h">Pick TrainHeroic if…</span>
+              <ul>
+                <li>You want to follow programming from a specific elite coach.</li>
+                <li>You train on a team that programs together, with leaderboards.</li>
+                <li>You want a coach owning and adjusting your plan for you.</li>
+                <li>Your coach already uses TrainHeroic, so it's free for you.</li>
+                <li>The coach marketplace is worth a per-program subscription to you.</li>
+              </ul>
+              <span class="pick-foot">TrainHeroic is a genuinely great coach-led and team platform — we just think web-first, self-directed wins for solo lifters.</span>
+            </div>
+          </div>
+
+          <h2 id="choose-rival">Who should choose TrainHeroic</h2>
+          <p class="capsule"><strong>Answer:</strong> Choose TrainHeroic if you follow an elite coach's programming or train on a team, want leaderboards and shared workouts, or want to buy a specific coach's program from the Marketplace. It's the more specialised coach-led and team platform today, and it's genuinely excellent at it.</p>
+          <p>We'll be straight: for coach-led and team training, TrainHeroic is a strong answer. Its Marketplace of elite coach programs and its team leaderboards are genuinely well done,{refLink(2)} and if you want a coach doing the programming it's built for exactly that. Nishaana's free importer means trying both costs you nothing, and you can weigh the whole field on our <a href="/compare/best-workout-tracker-apps">best workout tracker apps</a> roundup.</p>
+
+          <h2 id="switch">How to switch to Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Export your workout history as a CSV, create a free Nishaana account in your browser, then import the file. Your exercises, workouts and personal records come across, so you keep your full history. The whole move takes about a minute.</p>
+          <ol class="ex-steps">
+            <li>Export your workout data as a CSV from your current app.</li>
+            <li>Create a free Nishaana account in your browser — no download needed.</li>
+            <li>Open the importer and upload your CSV. Exercises, workouts and PRs map across automatically.</li>
+            <li>Pick up exactly where you left off — progression starts from your real numbers.</li>
+          </ol>
+          <div class="mig-box">
+            <div>
+              <div class="sec-kick">Switching from TrainHeroic?</div>
+              <h2 class="sec">Bring your history in about a <em>minute</em>.</h2>
+              <p class="sec-sub">Export your CSV, drop it into Nishaana, and your exercises, workouts and PRs come straight across — nothing is lost.</p>
+            </div>
+            <a href="/import-from-trainheroic" class="btn ink lg round magnetic">Import from TrainHeroic<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <p class="ref-intro">TrainHeroic facts on this page were verified from the following primary sources (the TrainHeroic site, its Marketplace and its support docs) in July 2026.</p>
+          <ol class="refs">{refs.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="cmp-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">The fast verdict</div>
+            <p class="lg-line"><b>Nishaana</b> — web-first, free-forever solo tracking, free calculators, free auto-progression, no per-program fee.</p>
+            <p class="lg-line"><b>TrainHeroic</b> — elite coach marketplace, team programming, leaderboards, coach-led.</p>
+            <a href={APP} class="btn ink round magnetic lg-btn">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">No download. Log your first workout in the browser. Free.</span>
+          </div>
+          <div class="side-links">
+            <a href="/compare/trainheroic-alternative">TrainHeroic alternative →</a>
+            <a href="/compare/best-workout-tracker-apps">Best workout tracker apps →</a>
+            <a href="/pricing">Nishaana pricing →</a>
+            <a href="/features">Nishaana features →</a>
+            <a href="/exercises">Exercise library →</a>
+            <a href="/programs">Training programs →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="cmp-faq" id="faq">
+        <h2 class="sec">Nishaana vs TrainHeroic <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="cmp-more">
+        <div class="sec-head"><div class="sec-kick">Keep comparing</div><h2 class="sec">More <em>matchups</em>.</h2></div>
+        <div class="bento">
+          <a href="/compare/trainheroic-alternative" class="tile col2 reveal"><h3>TrainHeroic alternative</h3><p>Why solo lifters switch — and what to expect.</p></a>
+          <a href="/compare/best-workout-tracker-apps" class="tile col2 reveal"><h3>Best workout tracker apps</h3><p>The honest ranking of every major option.</p></a>
+          <a href="/compare" class="tile col2 reveal"><h3>All comparisons</h3><p>See every Nishaana head-to-head.</p></a>
+        </div>
+      </section>
+
+      <section class="cmp-cta">
+        <div class="cta-box">
+          <h2>Try the web-first <em>tracker</em>.</h2>
+          <p>No download. Log your first workout in the browser in under a minute — free, and your history imports in about a minute.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  .hero-wrap { padding-top: 104px; padding-bottom: 52px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .cmp { max-width: var(--maxw); }
+
+  .cmp-head { padding: 30px 0 0; max-width: 880px; }
+  .cmp-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 20px; }
+  .cmp-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 72ch; }
+  .answer strong { color: var(--txt); }
+
+  .cred { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+
+  .trust { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); }
+  .trust svg { width: 22px; height: 22px; color: var(--accent); flex: none; margin-top: 2px; }
+  .trust p { color: var(--sub); font: 400 .95rem/1.6 var(--fb); margin: 0; }
+  .trust strong { color: var(--txt); } .trust a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 44px; align-items: start; }
+  .cmp-main h2 { font: 700 clamp(1.5rem, 2.6vw, 2.05rem) var(--fd); letter-spacing: -.02em; margin: 48px 0 14px; scroll-margin-top: 92px; }
+  .cmp-main h3 { font: 700 1.1rem var(--fd); margin: 26px 0 8px; color: var(--txt); }
+  .cmp-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 12px; }
+  .cmp-main strong { color: var(--txt); }
+  .capsule { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 var(--r3) var(--r3) 0; padding: 14px 18px; color: var(--txt) !important; font-size: 1.02rem !important; line-height: 1.6 !important; }
+  .capsule strong { color: var(--accent); }
+  .ref { font-size: .7em; } .ref a { text-decoration: none; }
+
+  .cmp-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 8px; }
+  .cmp-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; }
+  .cmp-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .cmp-hd span { font: 700 .78rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .cmp-hd .cmp-us { color: var(--accent); }
+  .cmp-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .cmp-v { text-align: center; font: 600 .88rem var(--fnum); color: var(--sub); }
+  .cmp-v em { font-style: normal; }
+  .cmp-usv { background: rgba(255, 122, 61, .05); color: var(--txt); }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .cmp-note { color: var(--faint) !important; font: 400 .85rem/1.5 var(--fb) !important; margin-top: 12px !important; }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 8px 0 4px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .ex-steps { margin: 8px 0; padding-left: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 12px; }
+  .ex-steps li { position: relative; padding-left: 42px; color: var(--sub); font-size: 1.04rem; line-height: 1.6; counter-increment: s; }
+  .ex-steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 8px; background: var(--wash); color: var(--accent); font: 800 .9rem var(--fnum); display: grid; place-items: center; }
+  .ex-steps strong { color: var(--txt); }
+
+  .pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 10px 0 4px; }
+  .pick { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 28px; }
+  .pick-us { border-color: rgba(255, 122, 61, .45); background: linear-gradient(165deg, rgba(255, 122, 61, .08), var(--card) 55%); }
+  .pick-h { display: block; font: 700 1.12rem var(--fd); margin-bottom: 16px; }
+  .pick-us .pick-h { color: var(--accent); }
+  .pick ul { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 20px; padding: 0; }
+  .pick li { position: relative; padding-left: 24px; color: var(--sub); font-size: .96rem; line-height: 1.5; }
+  .pick li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .pick-foot { color: var(--faint); font-size: .9rem; font-style: italic; }
+
+  .mig-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 40px; margin: 20px 0 8px; }
+  .mig-box .sec-kick { margin-bottom: 14px; } .mig-box h2 { margin: 0 0 12px; } .mig-box .sec-sub { margin: 0; color: var(--sub); }
+
+  .ref-intro { font-size: .96rem !important; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; scroll-margin-top: 96px; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .cmp-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .lg-line { font: 400 .9rem/1.5 var(--fb); color: var(--sub); margin: 0 0 10px; }
+  .lg-line b { color: var(--txt); font-weight: 700; }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 8px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .cmp-faq { padding: 56px 0 8px; max-width: 820px; }
+  .cmp-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .cmp-faq .sec em { font-style: italic; color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .cmp-more { padding: 48px 0 0; }
+  .cmp-more .tile { display: flex; flex-direction: column; } .cmp-more .tile p { flex: 1; }
+  .cmp-more .sec em { font-style: italic; color: var(--accent); }
+
+  .cmp-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .cmp-side { position: static; }
+    .toc { display: none; }
+    .pick-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .cmp-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+    .cmp-row > span { padding: 12px 12px; font-size: .88rem; }
+    .mig-box { padding: 30px; }
+  }
+</style>

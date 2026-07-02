@@ -1,0 +1,448 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Lean body mass calculator — Boer, James, Hume | Nishaana';
+const description =
+  'Free lean body mass calculator. Enter height and weight to get your LBM from the Boer, James, and Hume formulas, or from your body-fat %. Shows fat mass too. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Lean Body Mass Calculator', '/tools/lean-body-mass-calculator'],
+];
+
+const related = [
+  { href: '/tools/body-fat-calculator', name: 'Body-fat calculator', blurb: 'The US Navy method — the most direct way to get lean mass.', icon: 'M12 3a9 9 0 109 9h-9z' },
+  { href: '/tools/ffmi-calculator', name: 'FFMI calculator', blurb: 'Scale your lean mass to height for a true muscularity score.', icon: 'M12 20V10M18 20V4M6 20v-6' },
+  { href: '/tools/ideal-weight-calculator', name: 'Ideal weight calculator', blurb: 'Devine, Robinson, Miller, and Hamwi target weights.', icon: 'M12 3v18M4 8h16M4 16h16' },
+  { href: '/nutrition-tracker', name: 'Nutrition tracker', blurb: 'Log food against your numbers, right in the browser.', icon: 'M4 6h16M4 12h16M4 18h10' },
+];
+
+const faqs = [
+  { q: 'What is lean body mass?', a: 'Lean body mass (LBM), also called fat-free mass, is everything in your body that is not fat — muscle, bone, organs, connective tissue, and water. It typically makes up 60 to 90 percent of total bodyweight, higher in leaner and more muscular people. LBM is the tissue that burns most of your resting calories, so it is the number that really matters for metabolism and performance.' },
+  { q: 'Which lean body mass formula is most accurate?', a: 'No single formula wins for everyone. The Boer formula is the most widely used default and performs well across typical adults. James and Hume were derived from different cohorts and can disagree by 2 to 5 kg at the same body size. If you know your body-fat percentage, the direct method — weight × (1 − body fat ÷ 100) — is usually the most accurate, because it uses your actual composition rather than a population average.' },
+  { q: 'How do I calculate lean body mass from body fat?', a: 'Multiply your bodyweight by one minus your body-fat percentage divided by 100. For an 80 kg person at 15 percent body fat, LBM = 80 × (1 − 0.15) = 68 kg, leaving 12 kg of fat mass. This is the most direct method and the one to prefer when you have a reliable body-fat reading from the US Navy method, calipers, or a DEXA scan.' },
+  { q: 'Why do the three formulas give different numbers?', a: 'Boer, James, and Hume were each built from a different study population using different reference techniques, so their coefficients differ. Boer uses simple weight and height terms; James adds a squared weight-to-height correction; Hume uses its own regression. Seeing all three side by side gives you a realistic range rather than a false-precision single figure — treat the spread as your estimate\'s uncertainty.' },
+  { q: 'How is lean body mass different from FFMI?', a: 'Lean body mass is an absolute weight in kilograms. FFMI takes that lean mass and divides it by your height squared, turning it into a muscularity index you can compare across body sizes — much like BMI does for total weight. LBM tells you how much fat-free tissue you carry; FFMI tells you whether that is a lot for your height.' },
+  { q: 'Is this lean body mass calculator free?', a: 'Yes. It runs in your browser, updates as you type, and needs no signup. Save your result to Nishaana to track lean mass and fat mass over time alongside your training.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Lean Body Mass Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/lean-body-mass-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool · No signup</div>
+      <h1>Lean body mass calculator — <em>Boer, James, Hume</em>.</h1>
+      <p class="answer">
+        Your lean body mass (LBM) is everything you carry that isn't fat — muscle, bone, organs,
+        and water. This calculator estimates it with the Boer formula by default, shows the James
+        and Hume equations for comparison, and can use your body-fat % directly. It reports fat
+        mass too, in metric or imperial, live, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <div class="seg" role="group" aria-label="Sex">
+              <button type="button" class="seg-b on" data-sex="male">Male</button>
+              <button type="button" class="seg-b" data-sex="female">Female</button>
+            </div>
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="metric">Metric</button>
+              <button type="button" class="seg-b" data-unit="imperial">Imperial</button>
+            </div>
+            <div class="metric-fields">
+              <label>Height <span class="lu">cm</span>
+                <input id="hcm" type="number" inputmode="decimal" min="120" max="230" step="0.5" value="178" />
+              </label>
+              <label>Weight <span class="lu">kg</span>
+                <input id="wkg" type="number" inputmode="decimal" min="30" max="300" step="0.5" value="80" />
+              </label>
+            </div>
+            <div class="imperial-fields" hidden>
+              <div class="ht-row">
+                <label>Height <span class="lu">ft</span>
+                  <input id="hft" type="number" inputmode="numeric" min="4" max="7" step="1" value="5" />
+                </label>
+                <label>&nbsp;<span class="lu">in</span>
+                  <input id="hin" type="number" inputmode="numeric" min="0" max="11" step="1" value="10" />
+                </label>
+              </div>
+              <label>Weight <span class="lu">lb</span>
+                <input id="wlb" type="number" inputmode="decimal" min="66" max="660" step="1" value="176" />
+              </label>
+            </div>
+            <label>Body fat <span class="lu">% · optional</span>
+              <input id="bfp" type="number" inputmode="decimal" min="3" max="60" step="0.5" placeholder="e.g. 15" />
+            </label>
+            <p class="calc-hint">Add body fat for the most accurate result, or <a href="/tools/body-fat-calculator">estimate it first →</a></p>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k" id="lbm-src">Lean body mass · Boer</span>
+            <b id="lbm" class="co-v">—</b>
+            <span id="lbm-sub" class="co-sub">enter your details</span>
+            <div class="co-split">
+              <div><span class="cs-k">Fat mass</span><b id="fatm" class="cs-v">—</b></div>
+              <div><span class="cs-k">Body fat</span><b id="bfout" class="cs-v">—</b></div>
+            </div>
+            <a href={APP} class="btn pri round magnetic">
+              Save my numbers
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track lean mass over time in Nishaana.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Compare the methods</div>
+          <h2 class="sec">All four <em>estimates</em>.</h2>
+          <p class="sec-sub">The three named formulas plus the direct body-fat method. They routinely disagree by 2–5 kg — the spread is your uncertainty.</p>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Method</th><th>Lean body mass</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr data-m="boer"><td><b>Boer (1984)</b></td><td class="num" id="m-boer">—</td><td>The common default; reliable across typical adults</td></tr>
+              <tr data-m="james"><td><b>James (1976)</b></td><td class="num" id="m-james">—</td><td>Adds a weight-to-height correction term</td></tr>
+              <tr data-m="hume"><td><b>Hume (1966)</b></td><td class="num" id="m-hume">—</td><td>Its own regression from a separate cohort</td></tr>
+              <tr data-m="bf"><td><b>From body fat</b></td><td class="num" id="m-bf">—</td><td>Most accurate — needs your body-fat %</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          The formula estimates only know height, weight, and sex — they <b>can't see how muscular you actually are</b>, so a heavily-trained lifter and a sedentary person of the same size get the same number. If you have a real body-fat reading, the direct method is the one to trust.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The lean-mass formulas, <em>explained</em>.</h2>
+          <p class="sec-sub">The real coefficients, male form shown. Weight in kg, height in cm.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Boer · default</span>
+            <code class="meth-eq">LBM = 0.407 × kg + 0.267 × cm − 19.2</code>
+            <p>Female: 0.252 × kg + 0.473 × cm − 48.3. Boer, 1984 — the most widely used general estimate.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">James</span>
+            <code class="meth-eq">LBM = 1.1 × kg − 128 × (kg ÷ cm)²</code>
+            <p>Female: 1.07 × kg − 148 × (kg ÷ cm)². James, 1976 — includes a squared correction term.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Hume</span>
+            <code class="meth-eq">LBM = 0.3281 × kg + 0.33929 × cm − 29.5336</code>
+            <p>Female: 0.29569 × kg + 0.41813 × cm − 43.2933. Hume, 1966 — a separate regression.</p>
+          </div>
+        </div>
+        <p class="cite-note">
+          Worked example (Boer, male): 178 cm, 80 kg → 0.407 × 80 + 0.267 × 178 − 19.2 = 32.56 + 47.53 − 19.2 = <b>60.9 kg</b> of lean mass, leaving about 19 kg of fat. Add a 15% body-fat reading and the direct method gives 68 kg — the gap shows why a real body-fat number beats a population formula. Sources: Boer 1984; James 1976; Hume 1966.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related body <em>calculators</em>.</h2>
+          <p class="sec-sub">Get a real body-fat reading, turn lean mass into FFMI, then track it in the browser.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/nutrition-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Track lean and fat mass as you train</b>
+              <p>Nishaana logs your lean mass, fat mass, and food together in the browser — so a cut protects muscle and a bulk adds it, on the numbers.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All body calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Lean body mass <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your numbers. <em>Track them.</em></h2>
+          <p>Free in your browser — Nishaana keeps your lean mass, fat mass, and weight trend together and charts them as you cut or build, no app store needed.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var sex = 'male', unit = 'metric';
+      var el = function (id) { return document.getElementById(id); };
+      var hcm = el('hcm'), wkg = el('wkg'), hft = el('hft'), hin = el('hin'), wlb = el('wlb'), bfp = el('bfp'),
+        lbmEl = el('lbm'), lbmSub = el('lbm-sub'), lbmSrc = el('lbm-src'), fatm = el('fatm'), bfout = el('bfout'), warn = el('warn'),
+        mBoer = el('m-boer'), mJames = el('m-james'), mHume = el('m-hume'), mBf = el('m-bf'),
+        metricF = document.querySelector('.metric-fields'), imperialF = document.querySelector('.imperial-fields');
+
+      function boer(kg, cm) { return sex === 'male' ? 0.407 * kg + 0.267 * cm - 19.2 : 0.252 * kg + 0.473 * cm - 48.3; }
+      function james(kg, cm) { var r = kg / cm; return sex === 'male' ? 1.1 * kg - 128 * r * r : 1.07 * kg - 148 * r * r; }
+      function hume(kg, cm) { return sex === 'male' ? 0.3281 * kg + 0.33929 * cm - 29.5336 : 0.29569 * kg + 0.41813 * cm - 43.2933; }
+
+      function calc() {
+        var kg, cm, bf = parseFloat(bfp.value);
+        if (unit === 'metric') { cm = parseFloat(hcm.value); kg = parseFloat(wkg.value); }
+        else {
+          var ft = parseInt(hft.value, 10) || 0, inch = parseInt(hin.value, 10) || 0;
+          cm = (ft * 12 + inch) * 2.54; kg = parseFloat(wlb.value) * 0.453592;
+        }
+        var conv = unit === 'metric' ? 1 : 2.20462, u = unit === 'metric' ? ' kg' : ' lb';
+        function show(v) { return v > 0 ? (v * conv).toFixed(1) + u : '—'; }
+        document.querySelectorAll('tr[data-m]').forEach(function (r) { r.classList.remove('rowon'); });
+        if (!cm || cm <= 0 || !kg || kg <= 0) {
+          lbmEl.textContent = '—'; lbmSub.textContent = 'enter your details'; lbmSrc.textContent = 'Lean body mass · Boer';
+          fatm.textContent = bfout.textContent = '—';
+          mBoer.textContent = mJames.textContent = mHume.textContent = mBf.textContent = '—';
+          warn.hidden = true; return;
+        }
+        warn.hidden = true;
+        var b = boer(kg, cm), j = james(kg, cm), h = hume(kg, cm);
+        mBoer.textContent = show(b); mJames.textContent = show(j); mHume.textContent = show(h);
+        var hasBf = !isNaN(bf) && bf > 0 && bf < 65;
+        var lean, fat, pct, primaryRow;
+        if (hasBf) {
+          lean = kg * (1 - bf / 100); fat = kg - lean; pct = bf;
+          mBf.textContent = show(lean);
+          lbmSrc.textContent = 'Lean body mass · from body fat';
+          primaryRow = 'bf';
+        } else {
+          lean = b; fat = kg - lean; pct = fat / kg * 100;
+          mBf.textContent = 'add body fat %';
+          lbmSrc.textContent = 'Lean body mass · Boer';
+          primaryRow = 'boer';
+        }
+        lbmEl.textContent = (lean * conv).toFixed(1);
+        lbmSub.textContent = unit === 'metric' ? 'kilograms of fat-free mass' : 'pounds of fat-free mass';
+        fatm.textContent = show(fat);
+        bfout.textContent = (pct > 0 ? pct.toFixed(1) : '—') + '%';
+        var row = document.querySelector('tr[data-m="' + primaryRow + '"]');
+        if (row) row.classList.add('rowon');
+      }
+
+      document.querySelectorAll('[data-sex]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sex = b.getAttribute('data-sex');
+          document.querySelectorAll('[data-sex]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on'); calc();
+        });
+      });
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          metricF.hidden = unit !== 'metric'; imperialF.hidden = unit !== 'imperial'; calc();
+        });
+      });
+      [hcm, wkg, hft, hin, wlb, bfp].forEach(function (i) {
+        i.addEventListener('input', calc); i.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 14px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in input:focus { outline: none; border-color: var(--accent); }
+  .calc-hint { font: 500 .82rem var(--fb); color: var(--faint); text-transform: none; letter-spacing: 0; margin: -4px 0 0; }
+  .calc-hint a { color: var(--accent); }
+  .metric-fields, .imperial-fields { display: flex; flex-direction: column; gap: 14px; }
+  .ht-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-split { display: flex; gap: 26px; margin-top: 18px; }
+  .cs-k { display: block; font: 600 .68rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  .cs-v { display: block; font: 700 1.2rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .tbl-wrap { overflow-x: auto; margin: 0 0 22px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl tr.rowon { background: var(--wash); }
+  .tbl tr.rowon td { border-color: rgba(255, 122, 61, .3); }
+  .tbl tr.rowon td b, .tbl tr.rowon td.num { color: var(--accent); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 6px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 82ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 .9rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; line-height: 1.5; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code, .meth-card p b { font: 700 .9em var(--fnum); color: var(--txt); }
+  .cite-note { font: 500 .95rem var(--fb); color: var(--faint); background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 16px 18px; margin-top: 22px; line-height: 1.6; max-width: 84ch; }
+  .cite-note b { color: var(--accent); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>

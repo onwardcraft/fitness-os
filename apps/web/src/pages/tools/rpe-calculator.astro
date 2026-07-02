@@ -1,0 +1,459 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'RPE calculator — RPE to %1RM and 1RM | Nishaana';
+const description =
+  'Free RPE calculator using the Zourdos/RTS chart. Enter weight, reps and RPE to get your estimated 1RM, %1RM and RIR, plus a backoff table. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['RPE Calculator', '/tools/rpe-calculator'],
+];
+
+const related = [
+  { href: '/tools/1rm-calculator', name: '1RM calculator', blurb: 'Estimate your one rep max from a straight set.', icon: 'M4 9h16M4 15h16M7 7v10M17 7v10' },
+  { href: '/tools/rep-max-calculator', name: 'Rep max calculator', blurb: 'Turn one set into your 1RM through 12RM.', icon: 'M4 6h16M4 12h10M4 18h7' },
+  { href: '/tools/strength-level-calculator', name: 'Strength level calculator', blurb: 'See where a lift lands — untrained to elite.', icon: 'M4 20h16M7 20V9m5 11V4m5 16v-7' },
+  { href: '/tools/wilks-calculator', name: 'Wilks calculator', blurb: 'Score your powerlifting total for bodyweight.', icon: 'M4 18V6l8 6 8-6v12' },
+];
+
+// RIR reference rows
+const rirRows = [
+  { rpe: '10', rir: '0', mean: 'No reps left — a true grinder' },
+  { rpe: '9.5', rir: '0–1', mean: 'Maybe one more, maybe not' },
+  { rpe: '9', rir: '1', mean: 'One clean rep left in the tank' },
+  { rpe: '8', rir: '2', mean: 'Two reps left — a hard working set' },
+  { rpe: '7', rir: '3', mean: 'Three left — moderate, still crisp' },
+  { rpe: '6', rir: '4+', mean: 'Light; speed and technique work' },
+];
+
+const faqs = [
+  { q: 'What is RPE in lifting?', a: 'RPE, or rating of perceived exertion, is a 6-to-10 scale for how hard a set felt. An RPE of 10 means no reps were left, RPE 9 means one rep in reserve, RPE 8 means two, and so on. It lets you auto-regulate load day to day: on a strong day the same RPE allows more weight, on a tired day less.' },
+  { q: 'How do you convert RPE to percentage of 1RM?', a: 'RPE converts to a percentage of 1RM through a lookup chart that pairs each RPE with a rep count. For example, RPE 8 for 5 reps is about 81% of 1RM on the Reactive Training Systems chart. This calculator reads that chart, then divides your weight by the percentage to back out your estimated one rep max.' },
+  { q: 'What is the difference between RPE and RIR?', a: 'RIR, reps in reserve, is simply 10 minus your RPE. RPE 8 equals 2 reps in reserve, RPE 9 equals 1, and RPE 10 equals 0. Many lifters find counting reps in reserve more intuitive than rating exertion, but the two describe the same thing and convert directly.' },
+  { q: 'How accurate is estimating 1RM from RPE?', a: 'Estimating 1RM from RPE is reasonably accurate for experienced lifters who can gauge reps in reserve within one, usually landing within about 5% of a tested max in the 1-to-6 rep range. Accuracy falls for novices, for high-rep sets, and when RPE is misjudged, so treat the estimate as a training guide, not a competition number.' },
+  { q: 'What RPE should I train at?', a: 'Most hypertrophy work sits at RPE 7 to 9, hard enough to drive growth while leaving a rep or two in reserve to manage fatigue. Strength and peaking work climbs to RPE 8 to 10 on top singles and doubles. Deloads and technique days stay at RPE 6 to 7. Auto-regulate by feel rather than chasing a fixed percentage.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'RPE Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/rpe-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+
+// Backoff RPE options for the table
+const backoffRpes = [10, 9.5, 9, 8.5, 8, 7.5, 7];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>RPE calculator — RPE to <em>%1RM and 1RM</em>.</h1>
+      <p class="answer">
+        RPE (rating of perceived exertion) rates how hard a set felt on a 6-to-10 scale, where
+        RIR (reps in reserve) equals 10 minus RPE. This calculator uses the Reactive Training
+        Systems / Zourdos RPE chart to convert your weight, reps and RPE into an estimated 1RM,
+        the exact %1RM, and RIR — then builds a backoff table. Enter a set below; it updates instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <label>Weight lifted <span class="lu" id="wU">kg</span>
+              <input id="w" type="number" inputmode="decimal" min="0" step="0.5" value="100" />
+            </label>
+            <label>Reps performed
+              <input id="r" type="number" inputmode="numeric" min="1" max="12" step="1" value="5" />
+            </label>
+            <label>RPE (6–10)
+              <select id="rpe">
+                <option value="10">10 — no reps left (0 RIR)</option>
+                <option value="9.5">9.5 — 0–1 left</option>
+                <option value="9">9 — 1 rep left</option>
+                <option value="8.5">8.5 — 1–2 left</option>
+                <option value="8" selected>8 — 2 reps left</option>
+                <option value="7.5">7.5 — 2–3 left</option>
+                <option value="7">7 — 3 reps left</option>
+                <option value="6.5">6.5 — 3–4 left</option>
+                <option value="6">6 — 4 reps left</option>
+              </select>
+            </label>
+            <div class="seg" role="group" aria-label="Units">
+              <button type="button" class="seg-b on" data-unit="kg">kg</button>
+              <button type="button" class="seg-b" data-unit="lb">lb</button>
+            </div>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Estimated one rep max</span>
+            <b id="orm" class="co-v">—</b>
+            <span id="orm-sub" class="co-sub">from 100 kg × 5 @ RPE 8</span>
+            <span id="pctline" class="co-band">—</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save to my workout
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">It auto-applies to your next workout in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">Your <em>backoff table</em></h2>
+        <p class="pct-lede">The weight to load for your rep count at each RPE, based on the estimated 1RM above. Use it to pick your top set and backoff sets by feel.</p>
+        <div class="pct-wrap">
+          <div id="pct" class="pct">
+            {backoffRpes.map((rp) => (
+              <div class={`pc ${rp === 8 ? 'on' : ''}`} data-rpe={rp}>
+                <span class="pc-p">RPE {rp}</span>
+                <b class="pc-w">—</b>
+                <span class="pc-r"></span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The RPE <em>chart</em>.</h2>
+          <p class="sec-sub">No black box — the Reactive Training Systems chart popularised by Dr. Mike Zourdos's RIR-based RPE research.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 1 · RIR</span>
+            <code class="meth-eq">RIR = 10 − RPE</code>
+            <p>RPE 8 means <b>2 reps in reserve</b>. RPE and RIR describe the same thing from opposite ends.</p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Step 2 · %1RM</span>
+            <code class="meth-eq">% = chart[RPE][reps]</code>
+            <p>Look up the RPE × reps cell. Example: RPE 8 × 5 ≈ <b>81%</b> of 1RM on the RTS chart.</p>
+          </div>
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Step 3 · 1RM</span>
+            <code class="meth-eq">1RM = weight ÷ (% ÷ 100)</code>
+            <p>Divide the weight by the percentage. 100 kg at 81% ≈ <b>123 kg</b> estimated max.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Source: the <b>Reactive Training Systems RPE chart</b>, the load-percentage table underpinning the RIR-based RPE scale validated by Zourdos et al. (2016). Most reliable at 1–6 reps; accuracy falls at higher reps and for lifters new to gauging reps in reserve.
+        </p>
+
+        <h3 class="rir-h">RPE ↔ RIR at a glance</h3>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>RPE</th><th>Reps in reserve</th><th>What it feels like</th></tr></thead>
+            <tbody>
+              {rirRows.map((row) => (
+                <tr><td class="num">{row.rpe}</td><td><b>{row.rir}</b></td><td>{row.mean}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related strength <em>calculators</em>.</h2>
+          <p class="sec-sub">Cross-check your max, then let the tracker program every set for you.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Auto-regulate every set in the workout tracker</b>
+              <p>Log your RPE per set and Nishaana adjusts tomorrow's load to how today actually felt — RPE-based progression, done for you.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All training calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">RPE <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Log RPE. <em>Auto-regulate.</em></h2>
+          <p>Free in your browser — Nishaana turns your per-set RPE into the exact weight to load next session, so progression follows how you actually feel.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      // Reactive Training Systems (RTS) RPE chart. rows keyed by RPE, index = reps-1 (reps 1..12).
+      // % of 1RM. Source: RTS / Zourdos RIR-based RPE. Values published widely; non-linear.
+      var CHART = {
+        '10':  [100, 95.5, 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68],
+        '9.5': [97.8, 93.9, 90.7, 87.8, 85, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.8],
+        '9':   [95.5, 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68, 65.3],
+        '8.5': [93.9, 90.7, 87.8, 85, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.8, 64.3],
+        '8':   [92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68, 65.3, 63],
+        '7.5': [90.7, 87.8, 85, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.8, 64.3, 62],
+        '7':   [89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68, 65.3, 63, 60.9],
+        '6.5': [87.8, 85, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.8, 64.3, 62, 59.8],
+        '6':   [86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68, 65.3, 63, 60.9, 58.9],
+      };
+      var unit = 'kg';
+      var w = document.getElementById('w'),
+        r = document.getElementById('r'),
+        rpeSel = document.getElementById('rpe'),
+        orm = document.getElementById('orm'),
+        ormSub = document.getElementById('orm-sub'),
+        pctline = document.getElementById('pctline'),
+        warn = document.getElementById('warn'),
+        wU = document.getElementById('wU'),
+        cells = document.querySelectorAll('#pct .pc');
+
+      function pctFor(rpe, reps) {
+        var row = CHART[rpe];
+        if (!row) return null;
+        if (reps < 1) reps = 1;
+        if (reps > row.length) return null;
+        return row[reps - 1];
+      }
+      function roundW(v) { return unit === 'kg' ? Math.round(v * 2) / 2 : Math.round(v); }
+
+      function calc() {
+        var W = parseFloat(w.value), R = parseInt(r.value, 10), rpe = rpeSel.value;
+        if (!W || W <= 0 || !R || R < 1) {
+          orm.textContent = '—';
+          ormSub.textContent = 'Enter a weight, reps and RPE';
+          pctline.textContent = '—';
+          warn.hidden = true;
+          cells.forEach(function (c) { c.querySelector('.pc-w').textContent = '—'; c.querySelector('.pc-r').textContent = ''; });
+          return;
+        }
+        var pct = pctFor(rpe, R);
+        if (pct == null) {
+          orm.textContent = '—';
+          ormSub.textContent = 'Chart covers 1–12 reps';
+          pctline.textContent = '—';
+          warn.hidden = false;
+          warn.textContent = 'The RPE chart is defined for 1 to 12 reps. Try a lower rep count.';
+          cells.forEach(function (c) { c.querySelector('.pc-w').textContent = '—'; c.querySelector('.pc-r').textContent = ''; });
+          return;
+        }
+        warn.hidden = true;
+        var e1rm = W / (pct / 100);
+        orm.textContent = roundW(e1rm) + ' ' + unit;
+        var rir = 10 - parseFloat(rpe);
+        ormSub.textContent = 'from ' + W + ' ' + unit + ' × ' + R + ' @ RPE ' + rpe;
+        pctline.textContent = pct + '% of 1RM · ' + rir + ' RIR';
+
+        cells.forEach(function (c) {
+          var cr = c.getAttribute('data-rpe');
+          var p = pctFor(cr, R);
+          if (p == null) { c.querySelector('.pc-w').textContent = '—'; c.querySelector('.pc-r').textContent = ''; return; }
+          var load = e1rm * (p / 100);
+          c.querySelector('.pc-w').textContent = roundW(load) + ' ' + unit;
+          c.querySelector('.pc-r').textContent = R + ' reps · ' + p + '%';
+        });
+      }
+
+      document.querySelectorAll('[data-unit]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          unit = b.getAttribute('data-unit');
+          document.querySelectorAll('[data-unit]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          wU.textContent = unit; calc();
+        });
+      });
+      [w, r].forEach(function (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); });
+      rpeSel.addEventListener('change', calc);
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-band { font: 700 .82rem var(--fb); color: var(--sub); margin-top: 12px; }
+  .calc-out .btn { margin-top: 20px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 62ch; margin: 0 0 22px; }
+  .pct-wrap { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; }
+  .pct { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; background: var(--line); }
+  .pc { background: var(--card); padding: 18px 16px; text-align: center; }
+  .pc.on { background: var(--wash); }
+  .pc-p { display: block; font: 600 .76rem var(--fb); letter-spacing: .08em; color: var(--faint); }
+  .pc.on .pc-p { color: var(--accent); }
+  .pc-w { display: block; font: 800 1.35rem var(--fnum); color: var(--txt); font-variant-numeric: tabular-nums; margin: 8px 0 4px; }
+  .pc.on .pc-w { color: var(--accent); }
+  .pc-r { display: block; font: 500 .74rem var(--fb); color: var(--faint); }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.02rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p b { color: var(--txt); font-family: var(--fnum); }
+  .meth-avg p b { color: var(--accent); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 80ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); }
+
+  .rir-h { font: 700 clamp(1.3rem, 1.1rem + 1vw, 1.6rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 16px; }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line2); border-radius: var(--r2); }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 14px 18px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .tbl td { padding: 14px 18px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td b { color: var(--txt); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+    .pct { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

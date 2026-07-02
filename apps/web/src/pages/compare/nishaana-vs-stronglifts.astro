@@ -1,0 +1,476 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+// ---- E-E-A-T meta ----
+const datePublished = '2026-07-02';
+const dateModified = '2026-07-02';
+const author = { name: 'Nishaana Editorial Team', url: '/about' };
+const reviewer = { name: 'Marcus Webb', credentials: 'CSCS, strength coach (12 yrs)' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedLabel = fmtDate(dateModified);
+
+const title = 'Nishaana vs StrongLifts (2026): honest comparison';
+const description =
+  'Nishaana vs StrongLifts compared on primary-source facts: pricing, web vs phone, the guided 5×5 experience, program breadth, calculators, auto-progression and import.';
+
+const breadcrumb = [['Home', '/'], ['Compare', '/compare'], ['Nishaana vs StrongLifts', '/compare/nishaana-vs-stronglifts']];
+
+// ---- Verified comparison matrix ----
+// StrongLifts facts verified from stronglifts.com/app/ and its App Store /
+// Google Play listings (see References). Values: true | false | string.
+const rows = [
+  ['Free price', 'Free forever', 'Free (with ads)'],
+  ['Paid price', '$39.99 / yr', '≈ $29.99 / yr (7-day trial)'],
+  ['Full workout logging in a browser', true, false],
+  ['Native desktop logging (no app store)', true, false],
+  ['iOS app', true, true],
+  ['Android app', true, true],
+  ['Apple Watch app', 'Planned', false],
+  ['Built-in exercise library', '1,300+', 'Focused (5×5 lifts + assistance)'],
+  ['Program breadth', 'Many programs', '5×5-focused'],
+  ['Guided StrongLifts 5×5 experience', '5×5 program included', 'Yes (its core)'],
+  ['Free ranking calculators (1RM, TDEE, macros)', true, false],
+  ['Daily 0–100 training score', true, false],
+  ['Auto-progression (what to lift next)', 'Free · any program', 'Yes (5×5 auto weight)'],
+  ['Custom routines beyond 5×5', 'Full builder', 'Limited'],
+  ['Export your own data (CSV)', true, true],
+  ['Import into the app', 'Strong, Hevy, JEFIT & CSV', 'Limited'],
+];
+
+// ---- References (primary sources) ----
+const refs = [
+  { id: 1, title: 'StrongLifts — the app (guided 5×5, auto weight increases, Pro features)', url: 'https://stronglifts.com/app/', source: 'stronglifts.com' },
+  { id: 2, title: 'StrongLifts 5x5 Workout Plan — App Store listing (free tier, Pro pricing, ratings)', url: 'https://apps.apple.com/us/app/stronglifts-5x5-workout-plan/id488580022', source: 'Apple App Store' },
+  { id: 3, title: 'Stronglifts 5x5 Workout — Apps on Google Play (features, in-app purchases)', url: 'https://play.google.com/store/apps/details?id=com.stronglifts.app', source: 'Google Play' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+const faqs = [
+  { q: 'Is Nishaana or StrongLifts better?', a: 'It depends on your goal. StrongLifts is better if you specifically want to run StrongLifts 5×5 — its guided, opinionated 5×5 with automatic weight increases is the simplest, most focused way for a beginner to do that one program. Nishaana is better if you want more than 5×5: web and desktop logging, free calculators, a daily score, many programs and free auto-progression across all of them.' },
+  { q: 'How much does StrongLifts cost?', a: 'StrongLifts is free with ads on iOS and Android, and StrongLifts Pro costs about $29.99 per year (monthly and quarterly plans also exist), with a 7-day free trial on the yearly plan. Pro unlocks assistance exercises, advanced timers, the plate calculator and analytics. Nishaana keeps logging, programs and calculators free forever, with Pro at $39.99 per year.' },
+  { q: 'Is StrongLifts free?', a: 'Yes — StrongLifts has a genuinely usable free tier that runs the core 5×5 program with ads on iOS and Android. StrongLifts Pro (about $29.99 per year) adds assistance exercises, advanced timers, a plate calculator and analytics. Nishaana is also free forever with no caps on logging, routines or calculators, so both let you start training without paying anything.' },
+  { q: 'Does StrongLifts have a web app?', a: 'No. StrongLifts is phone-first, built for iOS and Android, with no full browser-logging web version. Nishaana is web-first: you can plan and log an entire workout in any browser, on desktop or phone, with no app-store download. If you want to train from a laptop or a shared gym computer, Nishaana is the more flexible choice.' },
+  { q: 'Can I do StrongLifts 5×5 on Nishaana?', a: 'Yes. Nishaana ships a StrongLifts-5×5-style program at /programs/5x5-workout, with the same squat-focused A/B structure and automatic weight increases, plus free auto-progression. So you can run 5×5 on Nishaana and still keep web/desktop logging, free calculators, a daily score and the option to switch to PPL, Upper/Lower or 5/3/1 later without changing apps.' },
+  { q: 'Can I import my StrongLifts data into Nishaana?', a: 'Nishaana imports Strong, Hevy, JEFIT, Fitbod, Boostcamp and generic Excel/CSV files, so if you can export your StrongLifts history as a CSV it comes across — exercises, workouts and personal records mapped automatically. The move takes about a minute, and nothing in your log is lost when you switch.' },
+];
+
+// ---- Schema: BreadcrumbList + Article + FAQ ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Nishaana vs StrongLifts: Honest 2026 Comparison',
+    description,
+    datePublished, dateModified,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/compare/nishaana-vs-stronglifts`,
+    citation: refs.map((r) => r.title),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+
+const toc = [
+  ['glance', 'At a glance'],
+  ['table', 'Full comparison table'],
+  ['pricing', 'Pricing compared'],
+  ['features', 'Feature-by-feature'],
+  ['web', 'Web app & accessibility'],
+  ['fivexfive', 'The 5×5 experience'],
+  ['programs', 'Programs & auto-progression'],
+  ['data', 'Data & portability'],
+  ['choose-fos', 'Who should choose Nishaana'],
+  ['choose-rival', 'Who should choose StrongLifts'],
+  ['switch', 'How to switch'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark">
+      <div class="wrap hero-wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+        </nav>
+
+        <header class="cmp-head">
+          <div class="sec-kick">Compare · Workout trackers</div>
+          <h1>Nishaana vs <em>StrongLifts</em>.</h1>
+          <p class="answer">Both help you get stronger, and the right pick depends on your goal. <strong>Nishaana</strong> wins if you want a web-first app that runs fully in your browser and on desktop, free calculators, a daily 0–100 score and free auto-progression across many programs — all on the free plan. <strong>StrongLifts</strong> wins if you specifically want to run its famous 5×5 — its guided, opinionated 5×5 experience is the simplest, most focused way for a beginner to do that one program.</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">Independent comparison</span>
+              <span class="cred-date">Last updated {updatedLabel}</span>
+            </div>
+            <div class="cred-row rev">
+              <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fact-checked</span>
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <p>Every StrongLifts figure below is <strong>verified from StrongLifts' own site and its App Store / Google Play listings</strong> — cited in the <a href="#references">References</a>. We're a Nishaana page, so we have a point of view, but we won't misstate a competitor's facts. Where StrongLifts is genuinely stronger, we say so.</p>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap cmp">
+      <div class="cmp-grid">
+        <div class="cmp-main">
+          <h2 id="glance">Nishaana vs StrongLifts at a glance</h2>
+          <p class="capsule"><strong>Answer:</strong> StrongLifts is a phone-first app built around one thing — the famous StrongLifts <a href="/programs/5x5-workout">5×5</a> beginner barbell program — with a dead-simple guided flow and automatic weight increases. Nishaana is a web-first training operating system that runs in any browser, keeps routines and stats history free with no caps, ships free calculators and a daily score, and offers many programs (including 5×5). Pick StrongLifts if you only want guided 5×5; pick Nishaana for browser/desktop access, broader scope and a more generous free tier.</p>
+
+          <p>StrongLifts and Nishaana both chase the same outcome — get stronger through <a href="/glossary/progressive-overload">progressive overload</a> — but they make different bets. StrongLifts goes narrow by design: it runs the classic 5×5 template of <a href="/exercises/barbell-squat">squats</a>, <a href="/exercises/barbell-bench-press">bench</a>, rows, overhead press and deadlifts, adds a little weight every session, and stays out of your way.{refLink(1)} For a beginner who just wants to be told what to lift, that focus is a real strength.{refLink(2)}</p>
+
+          <p>Nishaana bets on the browser and on breadth. The <a href="/web-app">web app</a> runs entirely online, so you can plan a block on a laptop and log your <a href="/glossary/working-set">working sets</a> on your phone from the same account, with no app-store download. It keeps the free tier uncapped, ships free <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators, gives every training day a 0–100 score, and ships 5×5 alongside PPL, Upper/Lower, <a href="/programs/starting-strength">Starting Strength</a> and <a href="/programs/531-workout">5/3/1</a>.</p>
+
+          <h2 id="table">Nishaana vs StrongLifts: full comparison table</h2>
+          <p>This table is the fast answer. Nishaana values describe the shipped product; StrongLifts values are verified from the sources in the <a href="#references">References</a> as of {updatedLabel}.</p>
+          <div class="cmp-table" role="table" aria-label="Nishaana versus StrongLifts feature comparison">
+            <div class="cmp-row cmp-hd" role="row">
+              <span role="columnheader">Feature</span>
+              <span role="columnheader" class="cmp-us">Nishaana</span>
+              <span role="columnheader">StrongLifts</span>
+            </div>
+            {rows.map(([label, a, b]) => (
+              <div class="cmp-row" role="row">
+                <span class="cmp-feat" role="cell">{label}</span>
+                <span class="cmp-v cmp-usv" role="cell">{a === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : a === false ? <i class="mk no">—</i> : <em>{a}</em>}</span>
+                <span class="cmp-v" role="cell">{b === true ? <i class="mk yes"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></i> : b === false ? <i class="mk no">—</i> : <em>{b}</em>}</span>
+              </div>
+            ))}
+          </div>
+          <p class="cmp-note">StrongLifts details reflect publicly available information verified in July 2026 and can change — always check <a href="https://stronglifts.com/app/" target="_blank" rel="nofollow noopener">stronglifts.com</a> and the App Store for current numbers. Competitor names are trademarks of their respective owners.{refLink(2)}</p>
+
+          <h2 id="pricing">Pricing compared: Nishaana vs StrongLifts</h2>
+          <p class="capsule"><strong>Answer:</strong> Both apps are free to start. StrongLifts is free with ads, and StrongLifts Pro costs about $29.99/year (with a 7-day trial) to add assistance exercises, advanced timers, a plate calculator and analytics. Nishaana Pro is $39.99/year, and Nishaana keeps calculators, programs and full logging free with no caps or ads.</p>
+          <p>The honest pricing story: StrongLifts' free tier is genuinely usable — it runs the core 5×5 program with ads on both platforms.{refLink(2)} StrongLifts Pro at roughly $29.99/year is the cheaper paid tier, and it unlocks assistance exercises, advanced timers, the plate calculator and analytics.{refLink(1)} If all you want is guided 5×5 without ads, Pro is a fair price for that focus.</p>
+          <p>Nishaana keeps routines, custom exercises and full stats history uncapped on the free plan, with no ads, and its <a href="/tools/1rm-calculator">free calculators</a> and daily score never sit behind a paywall. Nishaana Pro ($39.99/year) adds the AI coach, adaptive programming and deeper <a href="/analytics">analytics</a> — a bit more than StrongLifts Pro annually, but for a much broader tool.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Plan</th><th>Nishaana</th><th>StrongLifts</th></tr></thead>
+              <tbody>
+                <tr><td><b>Free</b></td><td>Unlimited routines, exercises &amp; stats history; calculators; daily score; no ads</td><td>Core 5×5 program, with ads</td></tr>
+                <tr><td><b>Monthly / quarterly</b></td><td>—</td><td>Available (no free trial)</td></tr>
+                <tr><td><b>Annual</b></td><td>$39.99 / yr</td><td>≈ $29.99 / yr (7-day trial)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="cmp-note">See full <a href="/pricing">Nishaana pricing</a> for what each tier includes.</p>
+
+          <h2 id="features">Feature-by-feature: Nishaana vs StrongLifts</h2>
+          <p class="capsule"><strong>Answer:</strong> StrongLifts is stronger on one thing — a guided, opinionated 5×5 experience that's dead simple for a beginner. Nishaana is stronger on web/desktop access, free calculators, a daily training score, program breadth beyond 5×5 and free auto-progression across any program. Both log sets, reps and weight and auto-increase load well.</p>
+          <p>On the fundamentals the two overlap where StrongLifts is focused — both log sets, reps and weight, track PRs and auto-add weight session to session. StrongLifts curates a tight list of the 5×5 lifts plus assistance work,{refLink(1)} while Nishaana ships a deeper 1,300+ <a href="/exercises">exercise library</a> with form guides, from the <a href="/exercises/barbell-squat">barbell squat</a> to the <a href="/exercises/barbell-bench-press">barbell bench press</a>.</p>
+          <h3>Where StrongLifts is genuinely better</h3>
+          <ul class="ex-list">
+            <li><strong>The guided StrongLifts 5×5 experience.</strong> If you specifically want to run 5×5, its opinionated, hand-holding flow is the simplest and most focused version of that program — a genuine strength for beginners.{refLink(1)}</li>
+            <li><strong>Zero decisions to make.</strong> It tells you the exact weight and reps every session and increases the load automatically, so a first-timer can't get lost.{refLink(2)}</li>
+            <li><strong>Purpose-built for one job.</strong> Because it's narrow by design, there's almost nothing to learn — open the app, do the workout, done.{refLink(1)}</li>
+          </ul>
+          <h3>Where Nishaana pulls ahead</h3>
+          <ul class="ex-list">
+            <li><strong>Web-first access.</strong> Full logging in any browser and on desktop, no app store — StrongLifts is phone-first.{refLink(3)}</li>
+            <li><strong>Program breadth.</strong> Nishaana ships 5×5 <em>and</em> <a href="/programs/push-pull-legs">PPL</a>, <a href="/programs/upper-lower">Upper/Lower</a>, <a href="/programs/starting-strength">Starting Strength</a> and <a href="/programs/531-workout">5/3/1</a>; StrongLifts is limited beyond 5×5.</li>
+            <li><strong>Free auto-progression across any program.</strong> Nishaana tells you the weight and reps to beat next session on any routine, for free.</li>
+            <li><strong>Free ranking calculators.</strong> <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> tools free on the web.</li>
+            <li><strong>Daily 0–100 score &amp; deeper library.</strong> One number to build a streak, plus 1,300+ exercises with form guides.</li>
+          </ul>
+
+          <h2 id="web">Web app &amp; accessibility: the Nishaana wedge</h2>
+          <p class="capsule"><strong>Answer:</strong> Nishaana is web-first — you can plan and log a full workout in any browser, on phone or desktop, with no app-store download. StrongLifts is a phone-first iOS/Android app with no full browser-logging web version. If you want to train from a laptop or a gym computer, Nishaana is the more flexible choice.</p>
+          <p>This is the clearest line between the two. StrongLifts lives on your phone;{refLink(3)} there's no full web app to plan and log from a laptop. Nishaana inverts that — the browser is the primary surface, so a full workout happens in a tab with nothing to install, and the PWA works offline in the gym. A Chromebook, a shared gym desktop, a work laptop and your phone all hit the same account. The trade-off is honest: StrongLifts has no watch app, and Nishaana's watch support is on the roadmap today.</p>
+
+          <h2 id="fivexfive">The 5×5 experience</h2>
+          <p class="capsule"><strong>Answer:</strong> If you specifically want to run StrongLifts 5×5, StrongLifts is genuinely excellent — its guided, opinionated flow is the simplest way to do that one program. Nishaana ships a StrongLifts-5×5-style program at /programs/5x5-workout with automatic weight increases, plus web/desktop logging and the option to switch programs later without changing apps.</p>
+          <p>We'll be straight: for a pure beginner who just wants to run 5×5 and be told exactly what to do, StrongLifts is a strong pick — that's what it was built for.{refLink(1)} Nishaana ships the same idea in its <a href="/programs/5x5-workout">5×5 program</a>, with the squat-focused A/B structure and automatic load increases, but wrapped in a broader tool: browser logging, free calculators, a daily score and the ability to graduate to <a href="/programs/starting-strength">Starting Strength</a> or <a href="/programs/531-workout">5/3/1</a> when 5×5 stalls, all on one account.</p>
+
+          <h2 id="programs">Programs &amp; auto-progression</h2>
+          <p class="capsule"><strong>Answer:</strong> StrongLifts does one program — 5×5 — with automatic weight increases, and does it very well. Nishaana ships many programs (5×5, PPL, Upper/Lower, Starting Strength, 5/3/1) with free auto-progression across all of them, plus a full custom-routine builder. Both auto-add weight; the difference is breadth.</p>
+          <p>StrongLifts' auto-progression is excellent inside its lane: it increases the bar weight for you every session on the 5×5 lifts.{refLink(2)} But it is limited beyond 5×5. Nishaana includes structured templates you can start in a click — <a href="/programs/push-pull-legs">Push Pull Legs</a>, <a href="/programs/upper-lower">Upper/Lower</a>, <a href="/programs/5x5-workout">5×5</a>, <a href="/programs/starting-strength">Starting Strength</a> and <a href="/programs/531-workout">5/3/1</a> — plus a <a href="/programs">full library</a>, and its free auto-progression tells you the weight and reps to beat next session on any of them. If you'll ever want more than 5×5, Nishaana grows with you.</p>
+
+          <h2 id="data">Data &amp; portability</h2>
+          <p class="capsule"><strong>Answer:</strong> Both let you export your data. Nishaana imports Strong, Hevy, JEFIT, Fitbod, Boostcamp and generic Excel/CSV files, so switching is a one-minute job if you have a supported export. Nobody holds your history hostage.</p>
+          <p>Your training log is years of work, so portability matters. Nishaana exports your full history as CSV and imports a wide range of formats — Strong, Hevy, JEFIT, Fitbod, Boostcamp and generic Excel/CSV — mapping exercises, workouts and personal records automatically. If your StrongLifts export is a supported CSV, it drops straight in via <a href="/import-from-stronglifts">import from StrongLifts</a>.</p>
+
+          <h2 id="choose-fos">Who should choose Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Choose Nishaana if you want to train from a browser or desktop, want auto-progression and calculators for free, like a daily score for consistency, want more programs than just 5×5, and want a free tier with no caps or ads.</p>
+          <div class="pick-grid">
+            <div class="pick pick-us">
+              <span class="pick-h">Pick Nishaana if…</span>
+              <ul>
+                <li>You want to plan on a laptop and log a full workout in the browser — no app store.</li>
+                <li>You value free tools that rank: <a href="/tools/1rm-calculator">1RM</a>, <a href="/tools/tdee-calculator">TDEE</a> and <a href="/tools/macro-calculator">macro</a> calculators.</li>
+                <li>You want more than 5×5 — PPL, Upper/Lower, Starting Strength or 5/3/1 — with free auto-progression on all of them.</li>
+                <li>A daily 0–100 score keeps you consistent.</li>
+                <li>You want an uncapped, ad-free free tier and a 1,300+ exercise library.</li>
+              </ul>
+              <a href={APP} class="btn ink round magnetic">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            </div>
+            <div class="pick">
+              <span class="pick-h">Pick StrongLifts if…</span>
+              <ul>
+                <li>You specifically want to run StrongLifts 5×5 and nothing else.</li>
+                <li>You're a beginner who wants zero decisions — just be told what to lift.</li>
+                <li>You want the simplest, most guided version of that one program.</li>
+                <li>You train on your phone and don't need a browser app.</li>
+                <li>You're happy with a tight, focused tool over a broad one.</li>
+              </ul>
+              <span class="pick-foot">StrongLifts is a genuinely great guided-5×5 app — we just think web-first and program breadth win for most lifters.</span>
+            </div>
+          </div>
+
+          <h2 id="choose-rival">Who should choose StrongLifts</h2>
+          <p class="capsule"><strong>Answer:</strong> Choose StrongLifts if you specifically want to run 5×5, you're a beginner who wants a dead-simple guided experience with automatic weight increases, and you're happy on your phone. For that one job it's the most focused, opinionated tool today.</p>
+          <p>We'll be straight: if your plan is to run StrongLifts 5×5, StrongLifts is a strong answer. Its guided, opinionated 5×5 flow is genuinely well done,{refLink(1)} and it does the thinking for a first-timer. Nishaana's free importer means trying both costs you nothing — and Nishaana ships a <a href="/programs/5x5-workout">5×5 program</a> too, so you can run the same routine with room to grow. Weigh the whole field on our <a href="/compare/best-workout-tracker-apps">best workout tracker apps</a> roundup or the <a href="/compare/stronglifts-alternative">StrongLifts alternative</a> page.</p>
+
+          <h2 id="switch">How to switch to Nishaana</h2>
+          <p class="capsule"><strong>Answer:</strong> Export your workout history as a CSV, create a free Nishaana account in your browser, then import the file. Your exercises, workouts and personal records come across, so you keep your full history. The whole move takes about a minute.</p>
+          <ol class="ex-steps">
+            <li>Export your workout data as a CSV from StrongLifts.</li>
+            <li>Create a free Nishaana account in your browser — no download needed.</li>
+            <li>Open the importer and upload your CSV. Exercises, workouts and PRs map across automatically.</li>
+            <li>Pick up exactly where you left off — start the <a href="/programs/5x5-workout">5×5 program</a> and progression continues from your real numbers.</li>
+          </ol>
+          <div class="mig-box">
+            <div>
+              <div class="sec-kick">Switching from StrongLifts?</div>
+              <h2 class="sec">Bring your history in about a <em>minute</em>.</h2>
+              <p class="sec-sub">Export your CSV, drop it into Nishaana, and your exercises, workouts and PRs come straight across — nothing is lost.</p>
+            </div>
+            <a href="/import-from-stronglifts" class="btn ink lg round magnetic">Import from StrongLifts<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <p class="ref-intro">StrongLifts facts on this page were verified from the following primary sources (the StrongLifts site and its app-store listings) in July 2026.</p>
+          <ol class="refs">{refs.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="cmp-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">The fast verdict</div>
+            <p class="lg-line"><b>Nishaana</b> — web-first, free calculators, no free-tier caps, many programs, free auto-progression.</p>
+            <p class="lg-line"><b>StrongLifts</b> — guided, opinionated 5×5, dead simple for beginners, phone-first.</p>
+            <a href={APP} class="btn ink round magnetic lg-btn">Try Nishaana free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">No download. Log your first workout in the browser. Free.</span>
+          </div>
+          <div class="side-links">
+            <a href="/compare/stronglifts-alternative">StrongLifts alternative →</a>
+            <a href="/compare/best-workout-tracker-apps">Best workout tracker apps →</a>
+            <a href="/programs/5x5-workout">5×5 program →</a>
+            <a href="/pricing">Nishaana pricing →</a>
+            <a href="/features">Features →</a>
+            <a href="/programs">Training programs →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="cmp-faq" id="faq">
+        <h2 class="sec">Nishaana vs StrongLifts <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="cmp-more">
+        <div class="sec-head"><div class="sec-kick">Keep comparing</div><h2 class="sec">More <em>matchups</em>.</h2></div>
+        <div class="bento">
+          <a href="/compare/stronglifts-alternative" class="tile col2 reveal"><h3>StrongLifts alternative</h3><p>Why lifters switch — and what to expect.</p></a>
+          <a href="/compare/best-workout-tracker-apps" class="tile col2 reveal"><h3>Best workout tracker apps</h3><p>The honest ranking of every major option.</p></a>
+          <a href="/compare" class="tile col2 reveal"><h3>All comparisons</h3><p>See every Nishaana head-to-head.</p></a>
+        </div>
+      </section>
+
+      <section class="cmp-cta">
+        <div class="cta-box">
+          <h2>Try the web-first <em>tracker</em>.</h2>
+          <p>No download. Log your first workout in the browser in under a minute — free, and your history imports in about a minute.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  .hero-wrap { padding-top: 104px; padding-bottom: 52px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .cmp { max-width: var(--maxw); }
+
+  .cmp-head { padding: 30px 0 0; max-width: 880px; }
+  .cmp-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 16px 0 20px; }
+  .cmp-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 72ch; }
+  .answer strong { color: var(--txt); }
+
+  .cred { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+
+  .trust { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); }
+  .trust svg { width: 22px; height: 22px; color: var(--accent); flex: none; margin-top: 2px; }
+  .trust p { color: var(--sub); font: 400 .95rem/1.6 var(--fb); margin: 0; }
+  .trust strong { color: var(--txt); } .trust a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 44px; align-items: start; }
+  .cmp-main h2 { font: 700 clamp(1.5rem, 2.6vw, 2.05rem) var(--fd); letter-spacing: -.02em; margin: 48px 0 14px; scroll-margin-top: 92px; }
+  .cmp-main h3 { font: 700 1.1rem var(--fd); margin: 26px 0 8px; color: var(--txt); }
+  .cmp-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 12px; }
+  .cmp-main strong { color: var(--txt); }
+  .capsule { background: var(--wash); border-left: 3px solid var(--accent); border-radius: 0 var(--r3) var(--r3) 0; padding: 14px 18px; color: var(--txt) !important; font-size: 1.02rem !important; line-height: 1.6 !important; }
+  .capsule strong { color: var(--accent); }
+  .ref { font-size: .7em; } .ref a { text-decoration: none; }
+
+  .cmp-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 8px; }
+  .cmp-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; }
+  .cmp-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .cmp-hd span { font: 700 .78rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .cmp-hd .cmp-us { color: var(--accent); }
+  .cmp-feat { font: 500 .96rem var(--fb); color: var(--txt); }
+  .cmp-v { text-align: center; font: 600 .88rem var(--fnum); color: var(--sub); }
+  .cmp-v em { font-style: normal; }
+  .cmp-usv { background: rgba(255, 122, 61, .05); color: var(--txt); }
+  .mk { display: inline-grid; place-items: center; }
+  .mk.yes { width: 22px; height: 22px; border-radius: 6px; background: var(--wash); }
+  .mk.yes svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk.no { color: var(--faint); font-style: normal; }
+  .cmp-note { color: var(--faint) !important; font: 400 .85rem/1.5 var(--fb) !important; margin-top: 12px !important; }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 8px 0 4px; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list strong { color: var(--txt); }
+
+  .ex-steps { margin: 8px 0; padding-left: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 12px; }
+  .ex-steps li { position: relative; padding-left: 42px; color: var(--sub); font-size: 1.04rem; line-height: 1.6; counter-increment: s; }
+  .ex-steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 8px; background: var(--wash); color: var(--accent); font: 800 .9rem var(--fnum); display: grid; place-items: center; }
+  .ex-steps strong { color: var(--txt); }
+
+  .pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 10px 0 4px; }
+  .pick { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 28px; }
+  .pick-us { border-color: rgba(255, 122, 61, .45); background: linear-gradient(165deg, rgba(255, 122, 61, .08), var(--card) 55%); }
+  .pick-h { display: block; font: 700 1.12rem var(--fd); margin-bottom: 16px; }
+  .pick-us .pick-h { color: var(--accent); }
+  .pick ul { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 20px; padding: 0; }
+  .pick li { position: relative; padding-left: 24px; color: var(--sub); font-size: .96rem; line-height: 1.5; }
+  .pick li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .pick-foot { color: var(--faint); font-size: .9rem; font-style: italic; }
+
+  .mig-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 40px; margin: 20px 0 8px; }
+  .mig-box .sec-kick { margin-bottom: 14px; } .mig-box h2 { margin: 0 0 12px; } .mig-box .sec-sub { margin: 0; color: var(--sub); }
+
+  .ref-intro { font-size: .96rem !important; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; scroll-margin-top: 96px; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .cmp-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  .lg-line { font: 400 .9rem/1.5 var(--fb); color: var(--sub); margin: 0 0 10px; }
+  .lg-line b { color: var(--txt); font-weight: 700; }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 8px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .cmp-faq { padding: 56px 0 8px; max-width: 820px; }
+  .cmp-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .cmp-faq .sec em { font-style: italic; color: var(--accent); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .cmp-more { padding: 48px 0 0; }
+  .cmp-more .tile { display: flex; flex-direction: column; } .cmp-more .tile p { flex: 1; }
+  .cmp-more .sec em { font-style: italic; color: var(--accent); }
+
+  .cmp-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .cmp-side { position: static; }
+    .toc { display: none; }
+    .pick-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .cmp-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+    .cmp-row > span { padding: 12px 12px; font-size: .88rem; }
+    .mig-box { padding: 30px; }
+  }
+</style>

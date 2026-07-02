@@ -1,0 +1,428 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const title = 'Heart rate zone calculator — find your 5 zones | Nishaana';
+const description =
+  'Free heart rate zone calculator. Enter your age (and resting HR) to get max HR and all 5 training zones by %HRmax or the Karvonen method. No signup.';
+
+const breadcrumb = [
+  ['Home', '/'],
+  ['Tools', '/tools'],
+  ['Heart Rate Zone Calculator', '/tools/heart-rate-zone-calculator'],
+];
+
+const related = [
+  { href: '/tools/vo2-max-calculator', name: 'VO2 max calculator', blurb: 'Estimate your aerobic ceiling from a 12-minute run test.', icon: 'M4 18l5-6 4 3 7-9' },
+  { href: '/tools/running-pace-calculator', name: 'Running pace calculator', blurb: 'Turn a time and distance into pace, splits, and race times.', icon: 'M12 6v6l4 2M12 2a10 10 0 100 20 10 10 0 000-20z' },
+  { href: '/tools/calories-burned-calculator', name: 'Calories burned calculator', blurb: 'MET-based calorie burn for your cardio and lifting sessions.', icon: 'M12 3c2 4 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4' },
+  { href: '/tools', name: 'All cardio calculators', blurb: 'Every endurance and conditioning tool in one place.', icon: 'M4 6h16M4 12h10M4 18h7' },
+];
+
+// The 5 canonical training zones (%HRmax bands). Descriptions are standard endurance-coaching zones.
+const zones = [
+  { n: 1, name: 'Zone 1 — recovery', lo: 50, hi: 60, effort: 'Very easy', use: 'Warm-ups, cool-downs, active recovery; can hold a full conversation.' },
+  { n: 2, name: 'Zone 2 — aerobic base', lo: 60, hi: 70, effort: 'Easy', use: 'Fat-burning base miles; builds aerobic engine. Comfortable, nose-breathing pace.' },
+  { n: 3, name: 'Zone 3 — tempo', lo: 70, hi: 80, effort: 'Moderate', use: 'Steady, "comfortably hard" work; improves aerobic capacity and efficiency.' },
+  { n: 4, name: 'Zone 4 — threshold', lo: 80, hi: 90, effort: 'Hard', use: 'Lactate-threshold intervals; raises the pace you can hold before fatigue spikes.' },
+  { n: 5, name: 'Zone 5 — VO2 max', lo: 90, hi: 100, effort: 'Maximal', use: 'Short, all-out intervals; develops top-end power and VO2 max. Unsustainable for long.' },
+];
+
+const faqs = [
+  { q: 'How do I calculate my maximum heart rate?', a: 'Two named formulas are standard. The classic estimate is 220 minus your age. The Tanaka equation, 208 minus 0.7 times your age, is more accurate across a wide age range and reads slightly higher for older adults. This calculator shows both, and every zone can be built from either one.' },
+  { q: 'What are the 5 heart rate training zones?', a: 'The five zones are recovery (50 to 60 percent of max HR), aerobic base (60 to 70), tempo (70 to 80), threshold (80 to 90), and VO2 max (90 to 100). Each zone trains a different energy system, so a balanced week spends most time in zones 1 and 2 and a smaller share in zones 4 and 5.' },
+  { q: 'What is the Karvonen (heart rate reserve) method?', a: 'The Karvonen method personalises zones using your resting heart rate. It works out heart rate reserve as max HR minus resting HR, then sets each zone as resting HR plus a percentage of that reserve. Because it accounts for resting fitness, Karvonen zones are usually a few beats higher than plain percent-of-max zones.' },
+  { q: 'Should I use %HRmax or the Karvonen method?', a: 'Use plain percent of max HR for a quick estimate; use the Karvonen method when you know your resting heart rate and want tighter, fitter-adjusted zones. Karvonen is preferred by many endurance coaches because two people with the same max HR but different resting rates should not train at identical bpm targets.' },
+  { q: 'What is Zone 2 training and why does it matter?', a: 'Zone 2 is a low, conversational intensity at roughly 60 to 70 percent of max heart rate. Training there builds aerobic base, mitochondrial density, and fat oxidation with low fatigue cost, which is why endurance athletes spend the majority of their weekly volume in Zone 2 and reserve harder zones for a smaller share of sessions.' },
+  { q: 'How accurate is an age-based heart rate zone estimate?', a: 'Age-based max HR formulas carry a standard deviation of about 10 to 12 beats per minute, so your true max can sit well above or below the estimate. Treat the zones as a starting point; a lab test or a maximal field effort gives your real max HR, and a chest-strap monitor tracks your response more reliably than a wrist sensor.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${SITE}${item === '/' ? '' : item}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Heart Rate Zone Calculator',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    url: `${SITE}/tools/heart-rate-zone-calculator`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) =>
+        i < breadcrumb.length - 1 ? (
+          <>
+            <a href={href}>{name}</a><span aria-hidden="true">/</span>
+          </>
+        ) : (
+          <span aria-current="page">{name}</span>
+        )
+      )}
+    </nav>
+
+    <header class="wrap rm-hero">
+      <div class="kick"><span class="dot"></span> Free tool</div>
+      <h1>Heart rate zone calculator — your <em>5 training zones</em>.</h1>
+      <p class="answer">
+        Your heart rate zones are five effort bands that turn max heart rate into exact bpm targets. This
+        calculator estimates max HR two ways — the classic 220 − age and the Tanaka 208 − 0.7 × age —
+        then builds all five zones by percent of max or the Karvonen heart-rate-reserve method. Enter your
+        age below — results update instantly, no signup.
+      </p>
+    </header>
+
+    <section class="pad-sm" id="tool">
+      <div class="wrap">
+        <div class="calc reveal">
+          <div class="calc-in">
+            <label>Age
+              <input id="age" type="number" inputmode="numeric" min="10" max="100" step="1" value="30" />
+            </label>
+            <label>Max HR formula
+              <select id="fmla">
+                <option value="tanaka" selected>Tanaka — 208 − 0.7 × age</option>
+                <option value="classic">Classic — 220 − age</option>
+              </select>
+            </label>
+            <label>Resting HR <span class="lu">optional — enables Karvonen</span>
+              <input id="rhr" type="number" inputmode="numeric" min="30" max="120" step="1" placeholder="e.g. 60" />
+            </label>
+            <div class="seg" role="group" aria-label="Zone method">
+              <button type="button" class="seg-b on" data-method="max">% of max HR</button>
+              <button type="button" class="seg-b" data-method="karvonen">Karvonen (HRR)</button>
+            </div>
+            <p id="warn" class="calc-warn" role="alert" hidden></p>
+          </div>
+          <div class="calc-out">
+            <span class="co-k">Estimated maximum heart rate</span>
+            <b id="mhr" class="co-v">—</b>
+            <span id="mhr-sub" class="co-sub">bpm · Tanaka method</span>
+            <span id="method-line" class="co-bmr">Zones by % of max HR</span>
+            <a href={APP} class="btn pri round magnetic">
+              Save my zones
+              <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+            <span class="co-note">Track cardio against them in Nishaana.</span>
+          </div>
+        </div>
+
+        <h2 class="pct-title">Your 5 heart rate <em>zones</em></h2>
+        <p class="pct-lede">The bpm range for each training zone, built from your max heart rate. Zones 1–2 build your aerobic base; zones 4–5 push your ceiling.</p>
+        <div class="tbl-wrap">
+          <table class="tbl ztbl">
+            <thead><tr><th>Zone</th><th>% of max</th><th>Target bpm</th><th>What it trains</th></tr></thead>
+            <tbody>
+              {zones.map((z) => (
+                <tr>
+                  <td><b>{z.name}</b><span class="z-eff">{z.effort}</span></td>
+                  <td class="num">{z.lo}–{z.hi}%</td>
+                  <td class="num z-bpm" data-lo={z.lo} data-hi={z.hi}>—</td>
+                  <td>{z.use}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">How it's calculated</div>
+          <h2 class="sec">The formulas, <em>explained</em>.</h2>
+          <p class="sec-sub">No black box. Max HR from a named age equation, zones by percent of max or by heart-rate reserve — here they are in full.</p>
+        </div>
+        <div class="meth">
+          <div class="meth-card reveal">
+            <span class="meth-tag">Classic max HR</span>
+            <code class="meth-eq">HRmax = 220 − age</code>
+            <p>The familiar estimate. Simple, but overpredicts for the young and underpredicts for older adults. <span class="meth-eg">Age 30 → 190 bpm.</span></p>
+          </div>
+          <div class="meth-card meth-avg reveal">
+            <span class="meth-tag">Tanaka (default)</span>
+            <code class="meth-eq">HRmax = 208 − 0.7 × age</code>
+            <p>A regression from a 2001 meta-analysis of 351 studies — more accurate across ages. <span class="meth-eg">Age 30 → 187 bpm.</span></p>
+          </div>
+          <div class="meth-card reveal">
+            <span class="meth-tag">Karvonen zones</span>
+            <code class="meth-eq">bpm = rest + %×(HRmax − rest)</code>
+            <p>Heart-rate reserve is HRmax minus resting HR; each zone is a percent of that reserve added to rest.</p>
+          </div>
+        </div>
+        <p class="meth-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" /></svg>
+          Worked example — age 30, resting HR 60. Tanaka HRmax = 208 − 0.7 × 30 = <b>187 bpm</b>. Zone 2 by percent of max is 60–70% → <b>112–131 bpm</b>. By Karvonen, reserve is 187 − 60 = 127, so Zone 2 is 60 + 0.60×127 to 60 + 0.70×127 → <b>136–149 bpm</b>. Age-based estimates carry a ±10–12 bpm spread — a maximal field effort gives your true max.
+        </p>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">Keep going</div>
+          <h2 class="sec">Related cardio <em>calculators</em>.</h2>
+          <p class="sec-sub">Zones set the intensity — these dial in the rest of your conditioning, plus the tracker that logs it.</p>
+        </div>
+        <div class="bento">
+          {related.map((r) => (
+            <a href={r.href} class="tile col3 reveal">
+              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={r.icon} /></svg></span>
+              <h3>{r.name}</h3>
+              <p>{r.blurb}</p>
+              <span class="tile-go">Open tool <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+            </a>
+          ))}
+        </div>
+        <div class="related-links">
+          <a href="/workout-tracker" class="rl-big reveal">
+            <div>
+              <span class="rl-k">Put it to work</span>
+              <b>Log cardio against your zones</b>
+              <p>Save your zones and Nishaana tracks time-in-zone across every session, so your easy days stay easy and your hard days count.</p>
+            </div>
+            <span class="rl-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+          <a href="/tools" class="rl-all">All cardio calculators <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad bg-step" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-kick">FAQ</div>
+          <h2 class="sec">Heart rate zone <em>questions</em>.</h2>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="qa">
+              <summary>{f.q}<span class="pm" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Save your zones. <em>Train them.</em></h2>
+          <p>Free in your browser — Nishaana logs time-in-zone across your cardio and lifting, so every session lands where you meant it to. No download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">
+            Start free
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script is:inline>
+    (function () {
+      var age = document.getElementById('age'),
+        fmla = document.getElementById('fmla'),
+        rhr = document.getElementById('rhr'),
+        mhr = document.getElementById('mhr'),
+        mhrSub = document.getElementById('mhr-sub'),
+        methodLine = document.getElementById('method-line'),
+        warn = document.getElementById('warn'),
+        rows = document.querySelectorAll('.z-bpm');
+      var method = 'max';
+
+      function calc() {
+        var A = parseInt(age.value, 10);
+        var f = fmla.value;
+        var rest = parseInt(rhr.value, 10);
+        var hasRest = !isNaN(rest) && rest >= 30 && rest < 120;
+
+        if (!A || A < 10 || A > 100) {
+          mhr.textContent = '—';
+          mhrSub.textContent = 'Enter your age above';
+          methodLine.textContent = '';
+          rows.forEach(function (c) { c.textContent = '—'; });
+          warn.hidden = true;
+          return;
+        }
+
+        var mx = f === 'classic' ? 220 - A : Math.round(208 - 0.7 * A);
+        mhr.textContent = mx;
+        mhrSub.textContent = 'bpm · ' + (f === 'classic' ? 'classic 220 − age' : 'Tanaka 208 − 0.7 × age');
+
+        var useKarvonen = method === 'karvonen';
+        if (useKarvonen && !hasRest) {
+          warn.hidden = false;
+          warn.textContent = 'Enter a resting heart rate to use the Karvonen method — showing % of max HR.';
+          useKarvonen = false;
+        } else {
+          warn.hidden = true;
+        }
+
+        methodLine.textContent = useKarvonen
+          ? 'Zones by Karvonen · reserve ' + (mx - rest) + ' bpm'
+          : 'Zones by % of max HR';
+
+        var reserve = mx - rest;
+        rows.forEach(function (c) {
+          var lo = parseInt(c.getAttribute('data-lo'), 10) / 100;
+          var hi = parseInt(c.getAttribute('data-hi'), 10) / 100;
+          var loB, hiB;
+          if (useKarvonen) {
+            loB = Math.round(rest + lo * reserve);
+            hiB = Math.round(rest + hi * reserve);
+          } else {
+            loB = Math.round(lo * mx);
+            hiB = Math.round(hi * mx);
+          }
+          c.textContent = loB + '–' + hiB + ' bpm';
+        });
+      }
+
+      document.querySelectorAll('[data-method]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          method = b.getAttribute('data-method');
+          document.querySelectorAll('[data-method]').forEach(function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          calc();
+        });
+      });
+      [age, fmla, rhr].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); }
+  .crumbs a { color: var(--sub); transition: color .2s; }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-sm { padding: 40px 0 8px; }
+
+  .rm-hero { padding: 40px 0 8px; max-width: 920px; }
+  .rm-hero h1 { font-family: var(--fd); font-weight: 700; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.06rem, 1rem + .4vw, 1.26rem); line-height: 1.6; max-width: 64ch; }
+
+  .calc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 30px; box-shadow: var(--shadow); }
+  .calc-in { display: flex; flex-direction: column; gap: 16px; }
+  .calc-in label { display: flex; flex-direction: column; gap: 8px; font: 600 .8rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
+  .calc-in .lu { color: var(--faint); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .calc-in input, .calc-in select { background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px 16px; color: var(--txt); font: 700 1.2rem var(--fnum); font-variant-numeric: tabular-nums; transition: border-color .2s; }
+  .calc-in select { font: 600 .95rem var(--fb); }
+  .calc-in input:focus, .calc-in select:focus { outline: none; border-color: var(--accent); }
+  .seg { display: grid; grid-auto-flow: column; gap: 6px; background: var(--card2); border: 1px solid var(--line2); border-radius: var(--r3); padding: 5px; }
+  .seg-b { background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; color: var(--sub); font: 600 .9rem var(--fb); cursor: pointer; transition: background .2s, color .2s; }
+  .seg-b.on { background: var(--accent); color: var(--onAccent); }
+  .calc-warn { font: 500 .82rem var(--fb); color: var(--accentLite); text-transform: none; letter-spacing: 0; margin: 0; }
+  .calc-out { background: var(--bg2); border-radius: var(--r2); padding: 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); }
+  .co-k { font: 600 .76rem var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+  .co-v { font: 800 clamp(2.8rem, 6vw, 3.8rem) var(--fnum); color: var(--accent); line-height: 1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .co-sub { font: 500 .85rem var(--fb); color: var(--faint); margin-top: 8px; }
+  .co-bmr { font: 600 .8rem var(--fnum); color: var(--sub); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .calc-out .btn { margin-top: 22px; }
+  .co-note { font: 500 .78rem var(--fb); color: var(--faint); margin-top: 14px; max-width: 26ch; line-height: 1.5; }
+
+  .pct-title { font: 700 clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 44px 0 6px; }
+  .pct-title em { font-style: italic; color: var(--accent); }
+  .pct-lede { color: var(--sub); font-size: .98rem; line-height: 1.6; max-width: 60ch; margin: 0 0 22px; }
+
+  .tbl-wrap { overflow-x: auto; margin: 14px 0 18px; border: 1px solid var(--line2); border-radius: var(--r2); }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 14px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .tbl td { padding: 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td b { color: var(--txt); display: block; }
+  .z-eff { font: 500 .78rem var(--fb); color: var(--faint); }
+  .tbl td.num { font: 700 .98rem var(--fnum); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .bg-step { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .meth-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .meth-card.meth-avg { border-color: rgba(255, 122, 61, .35); background: var(--wash); }
+  .meth-tag { display: inline-block; font: 700 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .meth-avg .meth-tag { color: var(--accent); }
+  .meth-eq { display: block; font: 700 1.05rem var(--fnum); color: var(--txt); letter-spacing: -.01em; background: var(--card2); border: 1px solid var(--line); border-radius: var(--r3); padding: 14px 16px; }
+  .meth-card p { color: var(--sub); font-size: .92rem; line-height: 1.6; margin-top: 14px; }
+  .meth-card p code { font: 700 .9em var(--fnum); color: var(--txt); }
+  .meth-eg { color: var(--faint); }
+  .meth-note { display: flex; gap: 11px; align-items: flex-start; margin-top: 26px; color: var(--sub); font: 500 .95rem var(--fb); line-height: 1.6; max-width: 78ch; }
+  .meth-note svg { width: 19px; height: 19px; color: var(--accent); flex: none; margin-top: 2px; }
+  .meth-note b { color: var(--txt); font-family: var(--fnum); }
+
+  .tile { display: flex; flex-direction: column; }
+  .tile p { flex: 1; }
+  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); }
+  .tile:hover .tile-go svg { transform: translateX(3px); }
+  .related-links { display: flex; align-items: stretch; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .rl-big { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 24px 28px; transition: border-color .25s, transform .25s var(--ease); }
+  .rl-big:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .rl-k { display: block; font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .rl-big b { display: block; font: 700 1.2rem var(--fd); letter-spacing: -.02em; }
+  .rl-big p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-top: 8px; max-width: 52ch; }
+  .rl-go { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); }
+  .rl-go svg { width: 18px; height: 18px; }
+  .rl-all { display: inline-flex; align-items: center; gap: 9px; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r2); font: 700 1rem var(--fd); color: var(--txt); transition: border-color .25s, color .25s; }
+  .rl-all:hover { border-color: var(--accent); color: var(--accent); }
+  .rl-all svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.15rem var(--fd); letter-spacing: -.01em; padding: 24px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; }
+  .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 24px; max-width: 66ch; }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 50ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); }
+  .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 760px) {
+    .calc { grid-template-columns: 1fr; }
+    .meth { grid-template-columns: 1fr; }
+  }
+</style>
