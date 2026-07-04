@@ -126,7 +126,7 @@ export default function Workout() {
   return (
     <Screen>
       <HeaderPage title="Workout" onBack={() => router.back()} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
         {session.exerciseLogs.map((log) => (
           <ExercisePanel key={log.id} log={log} sessionId={session.id} />
         ))}

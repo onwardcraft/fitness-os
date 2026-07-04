@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { router } from "expo-router";
 import { HeaderPage, Screen, TextField, BigButton, ProgressBar, SectionTitle } from "@/components/ui";
 import { Icon } from "@/components/icons";
@@ -27,7 +27,7 @@ export default function SquadScreen() {
 
   if (!activeSquadId) {
     return (
-      <Screen>
+      <Screen scroll>
         <HeaderPage title="Squad" onBack={() => router.back()} />
         <Text style={{ color: color.sub, fontFamily: font.body, marginBottom: spacing.md }}>
           Squads share a weekly goal — everyone's effort counts toward one combined number.
@@ -53,7 +53,6 @@ export default function SquadScreen() {
           </Pressable>
         }
       />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
         {squad.goal ? (
           <View style={s.goalCard}>
             <Text style={s.goalTitle}>{squad.goal.title}</Text>
@@ -107,7 +106,6 @@ export default function SquadScreen() {
               <Text style={s.memberContribution}>{m.contribution}</Text>
             </View>
           ))}
-      </ScrollView>
     </Screen>
   );
 }

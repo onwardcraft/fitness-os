@@ -97,4 +97,7 @@ export const layout = {
   wideMaxWidth: 720,
   gutterMobile: spacing.lg, // 16
   gutterWide: spacing.xxl, // 28
+  // Vertical space a pinned bottom CTA needs to clear the floating tab bar
+  // (tab bar is 64h + 13 bottom margin ≈ 77; round up for breathing room).
+  tabBarClearance: 92,
 } as const;

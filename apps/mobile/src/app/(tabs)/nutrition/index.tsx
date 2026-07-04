@@ -15,7 +15,7 @@ export default function NutritionDay() {
 
   return (
     <Screen>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
         <View style={s.hero}>
           <Text style={s.heroLabel}>Calories left</Text>
           <Text style={s.heroBig}>{caloriesLeft ?? "—"}</Text>

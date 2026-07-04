@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { HeaderPage, Screen, TextField, BigButton } from "@/components/ui";
 import { useActivity, useLogActivity } from "@/features/lifestyle/api";
@@ -21,7 +21,7 @@ export default function Steps() {
   const pct = Math.min(100, Math.round(((today?.steps ?? 0) / GOAL) * 100));
 
   return (
-    <Screen>
+    <Screen scroll>
       <HeaderPage title="Steps · activity" onBack={() => router.back()} />
       <View style={s.hero}>
         <Text style={s.heroLabel}>Today</Text>
@@ -33,14 +33,12 @@ export default function Steps() {
       <BigButton label="Log steps" onPress={onLog} loading={logActivity.isPending} disabled={!steps} />
 
       <Text style={s.sectionTitle}>Recent</Text>
-      <ScrollView showsVerticalScrollIndicator={false}>
         {logs.map((log) => (
           <View key={log.logDate} style={s.row}>
             <Text style={s.rowValue}>{log.steps.toLocaleString()} steps</Text>
             <Text style={s.rowDate}>{new Date(log.logDate).toLocaleDateString()}</Text>
           </View>
         ))}
-      </ScrollView>
     </Screen>
   );
 }

@@ -18,6 +18,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useSegments } from "expo-router";
 import Svg, { Circle, Path } from "react-native-svg";
 import { color, font, layout, radius, shadow, spacing } from "@/lib/theme";
 import { useResponsive } from "@/lib/responsive";
@@ -96,6 +97,11 @@ export function Screen({
   wide?: boolean;
 }) {
   const { gutter, isTablet } = useResponsive();
+  // Screens inside the (tabs) group sit under the floating tab bar; reserve its
+  // height at the bottom so pinned CTAs and list tails never hide behind it.
+  // Non-tab screens (auth/onboarding/settings) get no inset, so no dead gap.
+  const segments = useSegments();
+  const bottomInset = segments[0] === "(tabs)" ? layout.tabBarClearance : 0;
   const columnStyle = {
     width: "100%" as const,
     maxWidth: wide ? layout.wideMaxWidth : layout.contentMaxWidth,
@@ -105,6 +111,7 @@ export function Screen({
     // at the top and content collides with the window edge. Add breathing room
     // on web only (native still relies on the real inset).
     paddingTop: Platform.OS === "web" ? spacing.md : 0,
+    paddingBottom: bottomInset,
   };
   return (
     <SafeAreaView style={[s.screen, style]} edges={["top", "bottom"]}>

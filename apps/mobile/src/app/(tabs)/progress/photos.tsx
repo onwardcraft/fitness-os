@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
@@ -34,7 +34,7 @@ export default function ProgressPhotos() {
   };
 
   return (
-    <Screen>
+    <Screen scroll>
       <HeaderPage
         title="Progress photos"
         onBack={() => router.back()}
@@ -44,7 +44,6 @@ export default function ProgressPhotos() {
         <Icon name="check" color={color.accent} size={16} />
         <Text style={s.privacyText}>Private by default — only you can see these</Text>
       </View>
-      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={s.grid}>
           {(data?.photos ?? []).map((photo) => (
             <PhotoTile key={photo.id} photo={photo} />
@@ -53,7 +52,6 @@ export default function ProgressPhotos() {
             {upload.isPending ? <ActivityIndicator color={color.accent} /> : <Icon name="camera" color={color.faint} size={22} />}
           </Pressable>
         </View>
-      </ScrollView>
     </Screen>
   );
 }

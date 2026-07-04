@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { HeaderPage, Screen, Chip } from "@/components/ui";
@@ -20,12 +20,11 @@ export default function ExerciseDetail() {
   const exercise = data?.exercise;
   const overload = overloadData?.overload;
 
-  if (!exercise) return <Screen><HeaderPage title="Exercise" onBack={() => router.back()} /></Screen>;
+  if (!exercise) return <Screen scroll><HeaderPage title="Exercise" onBack={() => router.back()} /></Screen>;
 
   return (
     <Screen>
       <HeaderPage title={exercise.name} onBack={() => router.back()} />
-      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={s.hero}>
           <Icon name="dumbbell" color={color.faint} size={48} />
         </View>
@@ -49,7 +48,6 @@ export default function ExerciseDetail() {
             </View>
           </>
         ) : null}
-      </ScrollView>
     </Screen>
   );
 }

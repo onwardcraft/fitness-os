@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { HeaderPage, Screen, TextField, BigButton } from "@/components/ui";
 import { useSleepLogs, useLogSleep } from "@/features/progress/api";
@@ -21,7 +21,7 @@ export default function Sleep() {
   const last = logs[0];
 
   return (
-    <Screen>
+    <Screen scroll>
       <HeaderPage title="Sleep" onBack={() => router.back()} />
       <View style={s.hero}>
         <Text style={s.heroLabel}>Last night</Text>
@@ -34,7 +34,6 @@ export default function Sleep() {
       <BigButton label="Log sleep" onPress={onLog} loading={logSleep.isPending} />
 
       <Text style={s.sectionTitle}>Recent</Text>
-      <ScrollView showsVerticalScrollIndicator={false}>
         {logs.map((log) => (
           <View key={log.logDate} style={s.row}>
             <Text style={s.rowValue}>
@@ -43,7 +42,6 @@ export default function Sleep() {
             <Text style={s.rowDate}>{new Date(log.logDate).toLocaleDateString()}</Text>
           </View>
         ))}
-      </ScrollView>
     </Screen>
   );
 }

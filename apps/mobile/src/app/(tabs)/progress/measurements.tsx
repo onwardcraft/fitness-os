@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { HeaderPage, Screen, Chip, TextField, BigButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
@@ -30,9 +30,8 @@ export default function Measurements() {
   };
 
   return (
-    <Screen>
+    <Screen scroll>
       <HeaderPage title="Measurements" onBack={() => router.back()} />
-      <ScrollView showsVerticalScrollIndicator={false}>
         {TYPES.map((t) => {
           const latest = latestByType.get(t);
           return (
@@ -57,7 +56,6 @@ export default function Measurements() {
         </View>
         <TextField label="Value (cm)" value={value} onChangeText={setValue} keyboardType="decimal-pad" />
         <BigButton label="Log measurement" onPress={onLog} loading={logMeasurement.isPending} disabled={!value} />
-      </ScrollView>
     </Screen>
   );
 }

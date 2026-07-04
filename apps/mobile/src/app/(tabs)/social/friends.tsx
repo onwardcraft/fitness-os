@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { router } from "expo-router";
 import { HeaderPage, Screen, SectionTitle } from "@/components/ui";
 import { Icon } from "@/components/icons";
@@ -25,9 +25,8 @@ export default function Friends() {
   const suggested = suggestedData?.suggestions ?? [];
 
   return (
-    <Screen>
+    <Screen scroll>
       <HeaderPage title="Friends" onBack={() => router.back()} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
         {requests.length > 0 ? (
           <>
             <SectionTitle>Requests</SectionTitle>
@@ -83,7 +82,6 @@ export default function Friends() {
             ))}
           </>
         ) : null}
-      </ScrollView>
     </Screen>
   );
 }

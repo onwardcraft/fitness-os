@@ -37,7 +37,7 @@ export default function Today() {
 
   return (
     <Screen>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
         <View style={s.hdr}>
           <View>
             <Text style={s.hdrSub}>{dayLabel}</Text>

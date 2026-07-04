@@ -26,7 +26,7 @@ export default function ProgressOverview() {
 
   return (
     <Screen>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
         <Heading>Your progress</Heading>
         <Subtext>Everything you've tracked, in one place.</Subtext>
 

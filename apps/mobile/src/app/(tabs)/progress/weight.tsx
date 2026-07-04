@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { HeaderPage, Screen, TextField, BigButton } from "@/components/ui";
 import { useWeightLogs, useLogWeight } from "@/features/progress/api";
@@ -16,7 +16,7 @@ export default function BodyWeight() {
   };
 
   return (
-    <Screen>
+    <Screen scroll>
       <HeaderPage title="Body weight" onBack={() => router.back()} />
       <View style={s.hero}>
         <Text style={s.heroLabel}>Current</Text>
@@ -27,14 +27,12 @@ export default function BodyWeight() {
       <BigButton label="Log weight" onPress={onLog} loading={logWeight.isPending} disabled={!weight} />
 
       <Text style={s.sectionTitle}>Recent</Text>
-      <ScrollView showsVerticalScrollIndicator={false}>
         {logs.map((log) => (
           <View key={log.id} style={s.row}>
             <Text style={s.rowWeight}>{log.weightKg}kg</Text>
             <Text style={s.rowDate}>{new Date(log.logDate).toLocaleDateString()}</Text>
           </View>
         ))}
-      </ScrollView>
     </Screen>
   );
 }

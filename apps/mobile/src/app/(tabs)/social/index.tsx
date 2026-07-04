@@ -18,7 +18,7 @@ export default function SocialHome() {
 
   return (
     <Screen>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
         <View style={s.hdr}>
           <View style={{ flex: 1 }}>
             <Heading style={{ marginBottom: 0 }}>What you're chasing</Heading>

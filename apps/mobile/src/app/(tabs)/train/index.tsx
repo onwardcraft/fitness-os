@@ -37,7 +37,7 @@ export default function TrainHome() {
 
   return (
     <Screen>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
         <View style={s.headRow}>
           <View style={{ flex: 1 }}>
             <Text style={s.kicker}>{program?.splitType.replace(/_/g, " ")}</Text>
