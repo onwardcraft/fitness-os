@@ -21,7 +21,10 @@ export default function InjuriesScreen() {
     patch({ injuryFlags: flags.includes(v) ? flags.filter((f) => f !== v) : [...flags, v] });
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" onPress={() => router.push("/(onboarding)/diet")} />}
+    >
       <ProgressDots count={13} active={6} onBack={() => router.back()} />
       <Heading>Any injuries or limitations?</Heading>
       <Subtext>We'll avoid exercises that could aggravate these. Skip if none apply.</Subtext>
@@ -33,7 +36,6 @@ export default function InjuriesScreen() {
         ))}
       </View>
 
-      <BigButton label="Continue →" onPress={() => router.push("/(onboarding)/diet")} />
     </Screen>
   );
 }

@@ -15,7 +15,10 @@ export default function GoalScreen() {
   const { draft, patch } = useOnboardingStore();
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" disabled={!draft.goal} onPress={() => router.push("/(onboarding)/experience")} />}
+    >
       <ProgressDots count={13} active={0} />
       <Heading>What's your main goal?</Heading>
       <Subtext>We'll tune your plan, calories and progression around this.</Subtext>
@@ -28,7 +31,6 @@ export default function GoalScreen() {
           onPress={() => patch({ goal: o.value })}
         />
       ))}
-      <BigButton label="Continue →" disabled={!draft.goal} onPress={() => router.push("/(onboarding)/experience")} />
     </Screen>
   );
 }

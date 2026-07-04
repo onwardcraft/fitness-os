@@ -6,7 +6,18 @@ import { color, font, spacing } from "@/lib/theme";
 
 export default function Welcome() {
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <BigButton label="Get started →" onPress={() => router.push("/(auth)/sign-up")} />
+          <Link href="/(auth)/log-in" style={s.loginLink}>
+            <Text style={s.loginText}>
+              Already have an account? <Text style={s.loginTextAccent}>Log in</Text>
+            </Text>
+          </Link>
+        </>
+      }
+    >
       <View style={s.center}>
         <View style={s.badge}>
           <Svg width={44} height={44} viewBox="0 0 24 24" fill="none">
@@ -25,12 +36,6 @@ export default function Welcome() {
           Daily playbook, training that adapts to your gear, and progress that actually adds up.
         </Text>
       </View>
-      <BigButton label="Get started →" onPress={() => router.push("/(auth)/sign-up")} />
-      <Link href="/(auth)/log-in" style={s.loginLink}>
-        <Text style={s.loginText}>
-          Already have an account? <Text style={s.loginTextAccent}>Log in</Text>
-        </Text>
-      </Link>
     </Screen>
   );
 }

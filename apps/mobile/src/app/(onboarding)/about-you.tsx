@@ -12,7 +12,10 @@ export default function AboutYouScreen() {
     !!draft.sex && !!age && age >= 13 && age <= 100 && !!draft.heightCm && !!draft.weightKg;
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" disabled={!canContinue} onPress={() => router.push("/(onboarding)/training-location")} />}
+    >
       <ProgressDots count={13} active={2} onBack={() => router.back()} />
       <Heading>Your numbers</Heading>
       <Subtext>We calculate calories & macros from these — accurately, this time.</Subtext>
@@ -56,7 +59,6 @@ export default function AboutYouScreen() {
         <Chip label="lb / in" selected={draft.unitsWeight === "lb"} onPress={() => patch({ unitsWeight: "lb", unitsLength: "in" })} />
       </View>
 
-      <BigButton label="Continue →" disabled={!canContinue} onPress={() => router.push("/(onboarding)/training-location")} />
     </Screen>
   );
 }

@@ -30,7 +30,10 @@ export default function SignUp() {
   };
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />}
+    >
       <HeaderPage title="Create account" onBack={() => router.back()} />
       <Heading style={{ marginTop: 8 }}>Let's get you set up</Heading>
       <Subtext>Takes about 2 minutes.</Subtext>
@@ -70,7 +73,6 @@ export default function SignUp() {
         )}
       />
       {serverError ? <Text style={{ color: color.rose, marginBottom: 8 }}>{serverError}</Text> : null}
-      <BigButton label="Continue →" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
     </Screen>
   );
 }

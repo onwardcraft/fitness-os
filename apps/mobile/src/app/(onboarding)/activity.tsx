@@ -30,7 +30,10 @@ export default function ActivityScreen() {
   const canContinue = !!draft.activityLevel && !!draft.sleepGoalMin && !!draft.waterGoalMl;
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" disabled={!canContinue} onPress={() => router.push("/(onboarding)/supplements")} />}
+    >
       <ProgressDots count={13} active={8} onBack={() => router.back()} />
       <Heading>Activity & recovery</Heading>
       <Subtext>How active are you outside of training?</Subtext>
@@ -61,7 +64,6 @@ export default function ActivityScreen() {
         keyboardType="decimal-pad"
       />
 
-      <BigButton label="Continue →" disabled={!canContinue} onPress={() => router.push("/(onboarding)/supplements")} />
     </Screen>
   );
 }

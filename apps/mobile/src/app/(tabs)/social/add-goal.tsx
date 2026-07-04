@@ -26,7 +26,10 @@ export default function AddGoal() {
   };
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Save goal" onPress={onSave} disabled={!canSave} loading={createGoal.isPending} />}
+    >
       <HeaderPage title="New goal" onBack={() => router.back()} />
       {TYPES.map((t) => (
         <ChoiceCard key={t.value} title={t.title} subtitle={t.subtitle} selected={type === t.value} onPress={() => setType(t.value)} />
@@ -48,7 +51,6 @@ export default function AddGoal() {
         keyboardType="decimal-pad"
       />
 
-      <BigButton label="Save goal" onPress={onSave} disabled={!canSave} loading={createGoal.isPending} />
     </Screen>
   );
 }

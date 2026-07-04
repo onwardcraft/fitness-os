@@ -30,7 +30,10 @@ export default function LogIn() {
   };
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Log in →" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />}
+    >
       <HeaderPage title="Log in" onBack={() => router.back()} />
       <Heading style={{ marginTop: 8 }}>Welcome back</Heading>
       <Subtext>Pick up your streak where you left off.</Subtext>
@@ -67,8 +70,6 @@ export default function LogIn() {
       <Link href="/(auth)/forgot-password" style={{ alignSelf: "flex-end", marginBottom: 16 }}>
         <Text style={{ fontFamily: font.bodySemibold, fontSize: 12, color: color.accent }}>Forgot password?</Text>
       </Link>
-
-      <BigButton label="Log in →" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
     </Screen>
   );
 }

@@ -80,6 +80,7 @@ export function Screen({
   style,
   scroll = false,
   wide = false,
+  footer,
 }: {
   children: React.ReactNode;
   // Derived from SafeAreaView itself (a separately-hoisted package) rather
@@ -95,6 +96,10 @@ export function Screen({
   scroll?: boolean;
   // Dashboards/grids that benefit from a slightly wider column on desktop.
   wide?: boolean;
+  // A primary CTA that stays pinned to the bottom, always visible, while the
+  // content scrolls above it (login/onboarding pattern). Sits in the same
+  // centered column as the content.
+  footer?: React.ReactNode;
 }) {
   const { gutter, isTablet } = useResponsive();
   // Screens inside the (tabs) group sit under the floating tab bar; reserve its
@@ -102,16 +107,21 @@ export function Screen({
   // Non-tab screens (auth/onboarding/settings) get no inset, so no dead gap.
   const segments = useSegments();
   const bottomInset = segments[0] === "(tabs)" ? layout.tabBarClearance : 0;
-  const columnStyle = {
+  const columnBase = {
     width: "100%" as const,
     maxWidth: wide ? layout.wideMaxWidth : layout.contentMaxWidth,
     alignSelf: "center" as const,
     paddingHorizontal: gutter,
+  };
+  const columnStyle = {
+    ...columnBase,
     // A browser has no notch/status-bar safe-area inset, so SafeAreaView pads 0
     // at the top and content collides with the window edge. Add breathing room
     // on web only (native still relies on the real inset).
     paddingTop: Platform.OS === "web" ? spacing.md : 0,
-    paddingBottom: bottomInset,
+    // When a sticky footer is present it owns the bottom inset; the scroll
+    // content just needs a little breathing room above it.
+    paddingBottom: footer ? spacing.md : bottomInset,
   };
   return (
     <SafeAreaView style={[s.screen, style]} edges={["top", "bottom"]}>
@@ -127,6 +137,9 @@ export function Screen({
       ) : (
         <View style={[s.screenBody, columnStyle]}>{children}</View>
       )}
+      {footer ? (
+        <View style={[s.footer, columnBase, { paddingHorizontal: gutter, paddingBottom: bottomInset }]}>{footer}</View>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -467,6 +480,7 @@ const s = StyleSheet.create({
   screenScrollContent: { flexGrow: 1 },
   screenScrollContentWide: { paddingTop: spacing.sm },
   screenBody: { flex: 1 },
+  footer: { paddingTop: spacing.sm, backgroundColor: color.bg },
   heading: { fontFamily: font.display, fontSize: 25, color: color.text, marginBottom: spacing.xs, letterSpacing: -0.4 },
   subtext: { fontFamily: font.body, fontSize: 13.5, color: color.sub, marginBottom: spacing.xl, lineHeight: 19 },
   sectionTitle: { fontFamily: font.bodyBold, fontSize: 15, color: color.text, marginTop: spacing.lg, marginBottom: spacing.md },

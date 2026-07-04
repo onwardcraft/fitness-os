@@ -124,14 +124,13 @@ export default function Workout() {
   };
 
   return (
-    <Screen>
+    <Screen footer={<BigButton label="Finish workout →" onPress={onFinish} loading={finishSession.isPending} />}>
       <HeaderPage title="Workout" onBack={() => router.back()} />
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
         {session.exerciseLogs.map((log) => (
           <ExercisePanel key={log.id} log={log} sessionId={session.id} />
         ))}
       </ScrollView>
-      <BigButton label="Finish workout →" onPress={onFinish} loading={finishSession.isPending} />
     </Screen>
   );
 }

@@ -22,7 +22,10 @@ export default function FrequencyScreen() {
   const canContinue = !!draft.frequencyDaysPerWeek && !!draft.sessionDurationMin;
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" disabled={!canContinue} onPress={() => router.push("/(onboarding)/injuries")} />}
+    >
       <ProgressDots count={13} active={5} onBack={() => router.back()} />
       <Heading>How many days a week?</Heading>
       <Subtext>Be honest — consistency beats intensity.</Subtext>
@@ -63,7 +66,6 @@ export default function FrequencyScreen() {
         />
       </View>
 
-      <BigButton label="Continue →" disabled={!canContinue} onPress={() => router.push("/(onboarding)/injuries")} />
     </Screen>
   );
 }

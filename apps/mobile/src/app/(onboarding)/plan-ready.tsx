@@ -29,7 +29,17 @@ export default function PlanReadyScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={
+        <BigButton
+          label={`Start with ${variants[selectedIndex]?.name ?? "this plan"} →`}
+          disabled={variants.length === 0}
+          loading={applying}
+          onPress={onConfirm}
+        />
+      }
+    >
       <ProgressDots count={13} active={12} onBack={() => router.back()} />
       <Heading>Your plan is ready 🔥</Heading>
       <Subtext>Pick one — you can swap anytime.</Subtext>
@@ -44,12 +54,6 @@ export default function PlanReadyScreen() {
         />
       ))}
 
-      <BigButton
-        label={`Start with ${variants[selectedIndex]?.name ?? "this plan"} →`}
-        disabled={variants.length === 0}
-        loading={applying}
-        onPress={onConfirm}
-      />
     </Screen>
   );
 }

@@ -22,7 +22,15 @@ export default function SupplementsScreen() {
     patch({ supplements: selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v] });
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={
+        <>
+          <BigButton label="Continue →" onPress={() => router.push("/(onboarding)/notifications")} />
+          <GhostButton label="Skip" onPress={() => router.push("/(onboarding)/notifications")} />
+        </>
+      }
+    >
       <ProgressDots count={13} active={9} onBack={() => router.back()} />
       <Heading>What do you take?</Heading>
       <Subtext>We'll add reminders to your daily playbook. Skip if none.</Subtext>
@@ -33,8 +41,6 @@ export default function SupplementsScreen() {
         ))}
       </View>
 
-      <BigButton label="Continue →" onPress={() => router.push("/(onboarding)/notifications")} />
-      <GhostButton label="Skip" onPress={() => router.push("/(onboarding)/notifications")} />
     </Screen>
   );
 }

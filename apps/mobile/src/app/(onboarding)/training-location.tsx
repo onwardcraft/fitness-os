@@ -13,7 +13,10 @@ export default function TrainingLocationScreen() {
   const { draft, patch } = useOnboardingStore();
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" disabled={!draft.trainingLocation} onPress={() => router.push("/(onboarding)/equipment")} />}
+    >
       <ProgressDots count={13} active={3} onBack={() => router.back()} />
       <Heading>Where will you train?</Heading>
       <Subtext>This decides which exercises your plan uses.</Subtext>
@@ -26,11 +29,6 @@ export default function TrainingLocationScreen() {
           onPress={() => patch({ trainingLocation: o.value })}
         />
       ))}
-      <BigButton
-        label="Continue →"
-        disabled={!draft.trainingLocation}
-        onPress={() => router.push("/(onboarding)/equipment")}
-      />
     </Screen>
   );
 }

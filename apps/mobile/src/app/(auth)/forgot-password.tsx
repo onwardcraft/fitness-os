@@ -18,7 +18,10 @@ export default function ForgotPassword() {
   };
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Send reset link" onPress={onSubmit} loading={submitting} disabled={!email} />}
+    >
       <HeaderPage title="Reset password" onBack={() => router.back()} />
       <Heading style={{ marginTop: 8 }}>Forgot it? No stress.</Heading>
       <Subtext>We'll email you a reset link.</Subtext>
@@ -28,7 +31,6 @@ export default function ForgotPassword() {
           If an account exists for that email, a reset link is on its way.
         </Text>
       ) : null}
-      <BigButton label="Send reset link" onPress={onSubmit} loading={submitting} disabled={!email} />
     </Screen>
   );
 }

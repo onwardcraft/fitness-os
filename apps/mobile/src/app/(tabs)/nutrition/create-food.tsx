@@ -29,7 +29,10 @@ export default function CreateFood() {
   };
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Save food" onPress={onSave} disabled={!canSave} loading={createFood.isPending} />}
+    >
       <HeaderPage title="Create food" onBack={() => router.back()} />
       <TextField label="Name" value={name} onChangeText={setName} placeholder="My protein oats" />
       <TextField label="Serving size" value={servingSize} onChangeText={setServingSize} keyboardType="decimal-pad" />
@@ -38,7 +41,6 @@ export default function CreateFood() {
       <TextField label="Protein (g)" value={proteinG} onChangeText={setProteinG} keyboardType="decimal-pad" />
       <TextField label="Carbs (g)" value={carbsG} onChangeText={setCarbsG} keyboardType="decimal-pad" />
       <TextField label="Fat (g)" value={fatG} onChangeText={setFatG} keyboardType="decimal-pad" />
-      <BigButton label="Save food" onPress={onSave} disabled={!canSave} loading={createFood.isPending} />
     </Screen>
   );
 }

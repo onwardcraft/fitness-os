@@ -57,7 +57,14 @@ export default function TargetsScreen() {
   }, []);
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={
+        status !== "error" ? (
+          <BigButton label="Continue →" disabled={status !== "ready"} onPress={() => router.push("/(onboarding)/plan-ready")} />
+        ) : undefined
+      }
+    >
       <ProgressDots count={13} active={11} onBack={() => router.back()} />
       <Heading>Your targets</Heading>
       <Subtext>Calculated from your numbers — you can fine-tune later.</Subtext>
@@ -102,9 +109,6 @@ export default function TargetsScreen() {
         </View>
       )}
 
-      {status !== "error" ? (
-        <BigButton label="Continue →" disabled={status !== "ready"} onPress={() => router.push("/(onboarding)/plan-ready")} />
-      ) : null}
     </Screen>
   );
 }

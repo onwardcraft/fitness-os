@@ -48,7 +48,10 @@ export default function EquipmentScreen() {
   const canContinue = (!showGym || gymEquipment.length > 0) && (!showHome || homeEquipment.length > 0);
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" disabled={!canContinue} onPress={() => router.push("/(onboarding)/frequency")} />}
+    >
       <ProgressDots count={13} active={4} onBack={() => router.back()} />
       <Heading>What's your gear?</Heading>
       <Subtext>Toggle off anything missing — we'll never program an exercise you can't do.</Subtext>
@@ -85,7 +88,6 @@ export default function EquipmentScreen() {
         </>
       ) : null}
 
-      <BigButton label="Continue →" disabled={!canContinue} onPress={() => router.push("/(onboarding)/frequency")} />
     </Screen>
   );
 }

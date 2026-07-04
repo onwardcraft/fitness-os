@@ -11,7 +11,10 @@ export default function NotificationsScreen() {
   const [streakWarning, setStreakWarning] = useState(true);
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" onPress={() => router.push("/(onboarding)/targets")} />}
+    >
       <ProgressDots count={13} active={10} onBack={() => router.back()} />
       <Heading>Stay on track</Heading>
       <Subtext>You can change these anytime in Settings.</Subtext>
@@ -20,7 +23,6 @@ export default function NotificationsScreen() {
       <ToggleRow title="Water nudges" subtitle="Every couple hours" value={waterNudges} onChange={setWaterNudges} />
       <ToggleRow title="Streak warning" subtitle="If today's at risk" value={streakWarning} onChange={setStreakWarning} />
 
-      <BigButton label="Continue →" onPress={() => router.push("/(onboarding)/targets")} />
     </Screen>
   );
 }

@@ -13,7 +13,10 @@ export default function ExperienceScreen() {
   const { draft, patch } = useOnboardingStore();
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" disabled={!draft.experienceLevel} onPress={() => router.push("/(onboarding)/about-you")} />}
+    >
       <ProgressDots count={13} active={1} onBack={() => router.back()} />
       <Heading>Your experience?</Heading>
       <Subtext>Sets your starting weights and progression speed.</Subtext>
@@ -26,11 +29,6 @@ export default function ExperienceScreen() {
           onPress={() => patch({ experienceLevel: o.value })}
         />
       ))}
-      <BigButton
-        label="Continue →"
-        disabled={!draft.experienceLevel}
-        onPress={() => router.push("/(onboarding)/about-you")}
-      />
     </Screen>
   );
 }

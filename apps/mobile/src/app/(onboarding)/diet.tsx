@@ -30,7 +30,10 @@ export default function DietScreen() {
     patch({ dietaryRestrictions: restrictions.includes(v) ? restrictions.filter((r) => r !== v) : [...restrictions, v] });
 
   return (
-    <Screen scroll>
+    <Screen
+      scroll
+      footer={<BigButton label="Continue →" disabled={!draft.dietaryPreference} onPress={() => router.push("/(onboarding)/activity")} />}
+    >
       <ProgressDots count={13} active={7} onBack={() => router.back()} />
       <Heading>How do you eat?</Heading>
       <Subtext>Shapes what shows up when you log food later.</Subtext>
@@ -51,11 +54,6 @@ export default function DietScreen() {
         ))}
       </View>
 
-      <BigButton
-        label="Continue →"
-        disabled={!draft.dietaryPreference}
-        onPress={() => router.push("/(onboarding)/activity")}
-      />
     </Screen>
   );
 }
