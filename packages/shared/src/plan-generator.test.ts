@@ -1,0 +1,133 @@
+import { describe, expect, it } from "vitest";
+import { generateProgram, generateProgramVariants } from "./plan-generator";
+import type { Exercise, OnboardingAnswers } from "./types";
+
+function ex(partial: Partial<Exercise> & Pick<Exercise, "id" | "name" | "category" | "movementPattern" | "equipmentRequired">): Exercise {
+  return {
+    isCompound: true,
+    difficultyLevel: "beginner",
+    contraindications: [],
+    instructions: "",
+    demoMediaUrl: null,
+    ...partial,
+  };
+}
+
+const RICH_POOL: Exercise[] = [
+  ex({ id: "squat-bb", name: "Barbell Back Squat", category: "legs", movementPattern: "squat", equipmentRequired: ["barbell"], contraindications: ["knee"] }),
+  ex({ id: "squat-bw", name: "Bodyweight Squat", category: "legs", movementPattern: "squat", equipmentRequired: ["bodyweight"] }),
+  ex({ id: "hinge-bb", name: "Barbell Deadlift", category: "legs", movementPattern: "hinge", equipmentRequired: ["barbell"], difficultyLevel: "intermediate", contraindications: ["lower_back"] }),
+  ex({ id: "hinge-db", name: "Dumbbell RDL", category: "legs", movementPattern: "hinge", equipmentRequired: ["dumbbells"], contraindications: ["lower_back"] }),
+  ex({ id: "push-bb", name: "Barbell Bench Press", category: "chest", movementPattern: "horizontal_push", equipmentRequired: ["barbell", "bench"], contraindications: ["shoulder"] }),
+  ex({ id: "push-bw", name: "Push-up", category: "chest", movementPattern: "horizontal_push", equipmentRequired: ["bodyweight"] }),
+  ex({ id: "row-bb", name: "Barbell Row", category: "back", movementPattern: "horizontal_pull", equipmentRequired: ["barbell"], difficultyLevel: "intermediate", contraindications: ["lower_back"] }),
+  ex({ id: "row-band", name: "Band Row", category: "back", movementPattern: "horizontal_pull", equipmentRequired: ["resistance_bands"] }),
+  ex({ id: "ohp-bb", name: "Barbell Overhead Press", category: "shoulders", movementPattern: "vertical_push", equipmentRequired: ["barbell"], difficultyLevel: "intermediate", contraindications: ["shoulder"] }),
+  ex({ id: "ohp-db", name: "Dumbbell Shoulder Press", category: "shoulders", movementPattern: "vertical_push", equipmentRequired: ["dumbbells"], contraindications: ["shoulder"] }),
+  ex({ id: "pullup", name: "Pull-up", category: "back", movementPattern: "vertical_pull", equipmentRequired: ["pull_up_bar"], difficultyLevel: "intermediate", contraindications: ["shoulder"] }),
+  ex({ id: "latpulldown", name: "Lat Pulldown", category: "back", movementPattern: "vertical_pull", equipmentRequired: ["cable_machine"] }),
+  ex({ id: "curl-db", name: "Dumbbell Curl", category: "arms", movementPattern: "isolation_arms", equipmentRequired: ["dumbbells"], isCompound: false }),
+  ex({ id: "curl-band", name: "Band Curl", category: "arms", movementPattern: "isolation_arms", equipmentRequired: ["resistance_bands"], isCompound: false }),
+  ex({ id: "lunge-db", name: "Dumbbell Lunge", category: "legs", movementPattern: "lunge", equipmentRequired: ["dumbbells"], contraindications: ["knee"] }),
+  ex({ id: "lunge-bw", name: "Bodyweight Lunge", category: "legs", movementPattern: "lunge", equipmentRequired: ["bodyweight"], contraindications: ["knee"] }),
+  ex({ id: "legcurl", name: "Leg Curl Machine", category: "legs", movementPattern: "isolation_legs", equipmentRequired: ["leg_press"], isCompound: false }),
+  ex({ id: "plank", name: "Plank", category: "core", movementPattern: "core", equipmentRequired: ["bodyweight"], isCompound: false }),
+  ex({ id: "chestfly", name: "Cable Chest Fly", category: "chest", movementPattern: "isolation_chest", equipmentRequired: ["cable_machine"], isCompound: false }),
+  ex({ id: "latraise", name: "Dumbbell Lateral Raise", category: "shoulders", movementPattern: "isolation_shoulders", equipmentRequired: ["dumbbells"], isCompound: false }),
+  ex({ id: "facepull", name: "Cable Face Pull", category: "back", movementPattern: "isolation_back", equipmentRequired: ["cable_machine"], isCompound: false }),
+];
+
+function baseAnswers(overrides: Partial<OnboardingAnswers> = {}): OnboardingAnswers {
+  return {
+    goal: "build_muscle",
+    experienceLevel: "intermediate",
+    sex: "male",
+    birthDate: "1998-01-01",
+    heightCm: 178,
+    weightKg: 78,
+    unitsWeight: "kg",
+    unitsLength: "cm",
+    trainingLocation: "gym",
+    gymEquipment: ["barbell", "dumbbells", "bench", "cable_machine", "leg_press"],
+    homeEquipment: [],
+    frequencyDaysPerWeek: 4,
+    sessionDurationMin: 60,
+    restDayPreference: "spread_evenly",
+    injuryFlags: [],
+    dietaryPreference: "omnivore",
+    dietaryRestrictions: [],
+    activityLevel: "moderate",
+    sleepGoalMin: 480,
+    waterGoalMl: 2750,
+    supplements: [],
+    timezone: "Asia/Kolkata",
+    ...overrides,
+  };
+}
+
+describe("generateProgram — happy path (well-equipped gym)", () => {
+  it("builds 4 upper/lower days with no fallback needed", () => {
+    const program = generateProgram(baseAnswers(), RICH_POOL);
+    expect(program.splitType).toBe("upper_lower");
+    expect(program.days).toHaveLength(4);
+    program.days.forEach((day) => {
+      expect(day.exercises.length).toBeGreaterThan(0);
+      expect(day.exercises.every((e) => !e.isFallback)).toBe(true);
+    });
+  });
+});
+
+describe("generateProgram — constrained home + injury (fallback tiers)", () => {
+  it("never leaves a day with zero exercises, and marks fallback picks", () => {
+    const answers = baseAnswers({
+      trainingLocation: "home",
+      gymEquipment: [],
+      homeEquipment: ["resistance_bands"],
+      injuryFlags: ["shoulder"],
+      frequencyDaysPerWeek: 4,
+    });
+    const program = generateProgram(answers, RICH_POOL);
+    expect(program.days).toHaveLength(4);
+    program.days.forEach((day) => {
+      expect(day.exercises.length).toBeGreaterThan(0);
+    });
+    // Vertical-pull slots (pull-up/lat pulldown) require equipment this user
+    // doesn't have at home — this should have been resolved via a fallback tier.
+    const anyFallback = program.days.some((d) => d.exercises.some((e) => e.isFallback));
+    expect(anyFallback).toBe(true);
+  });
+});
+
+describe("generateProgram — tier-3 category fallback and graceful empty slots", () => {
+  const sparsePool: Exercise[] = [
+    ex({ id: "only-squat", name: "Only Squat", category: "legs", movementPattern: "squat", equipmentRequired: ["bodyweight"] }),
+  ];
+
+  it("falls back to a same-category exercise when the exact movement pattern has no match", () => {
+    const answers = baseAnswers({ frequencyDaysPerWeek: 3, trainingLocation: "home", homeEquipment: ["bodyweight"] });
+    // Full-body template's "hinge" slot has no direct match in sparsePool, but
+    // "Only Squat" shares category "legs" — tier 3 should pick it up.
+    const program = generateProgram(answers, sparsePool);
+    const hingeResolved = program.days.some((d) =>
+      d.exercises.some((e) => e.exerciseId === "only-squat"),
+    );
+    expect(hingeResolved).toBe(true);
+  });
+
+  it("does not throw and simply omits a slot when no category match exists at all", () => {
+    const answers = baseAnswers({ frequencyDaysPerWeek: 3, trainingLocation: "home", homeEquipment: ["bodyweight"] });
+    expect(() => generateProgram(answers, [])).not.toThrow();
+    const program = generateProgram(answers, []);
+    program.days.forEach((day) => expect(day.exercises).toHaveLength(0));
+  });
+});
+
+describe("generateProgramVariants", () => {
+  it("returns the primary frequency plus one adjacent alternate, de-duplicated", () => {
+    const variants = generateProgramVariants(baseAnswers({ frequencyDaysPerWeek: 4 }), RICH_POOL);
+    const frequencies = variants.map((v) => v.daysPerWeek);
+    expect(frequencies).toContain(4);
+    expect(new Set(frequencies).size).toBe(frequencies.length);
+    expect(variants.length).toBeGreaterThanOrEqual(2);
+  });
+});
