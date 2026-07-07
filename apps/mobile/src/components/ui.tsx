@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Platform,
   Pressable,
@@ -9,9 +9,12 @@ import {
   View,
   type TextInputProps,
   type StyleProp,
+  type TextStyle,
   type ViewStyle,
 } from "react-native";
 import Animated, {
+  FadeInDown,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -19,9 +22,11 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSegments } from "expo-router";
-import Svg, { Circle, Path } from "react-native-svg";
-import { color, font, layout, radius, shadow, spacing } from "@/lib/theme";
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import { color, font, glow, layout, radius, shadow, spacing, type } from "@/lib/theme";
 import { useResponsive } from "@/lib/responsive";
+
+const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 // ---------- ring progress (score ring, rest timer, etc.) ----------
 
@@ -70,6 +75,143 @@ export function ProgressBar({ pct, color: barColor = color.accent }: { pct: numb
     <View style={s.pbarTrack}>
       <View style={[s.pbarFill, { width: `${clamped}%`, backgroundColor: barColor }]} />
     </View>
+  );
+}
+
+// ---------- animated hero number (count-up, tabular) ----------
+
+/** Oversized hero stat with a count-up on mount/change — the WHOOP-style "one huge number" treatment. */
+export function CountUpNumber({
+  value,
+  decimals = 0,
+  suffix = "",
+  style,
+}: {
+  value: number;
+  decimals?: number;
+  suffix?: string;
+  style?: StyleProp<TextStyle>;
+}) {
+  const animated = useSharedValue(value);
+  useEffect(() => {
+    animated.value = withTiming(value, { duration: 700 });
+  }, [value]);
+  const animatedProps = useAnimatedProps(() => ({
+    text: `${animated.value.toFixed(decimals)}${suffix}`,
+  }));
+  return (
+    <AnimatedTextInput
+      style={[s.countUp, style as any]}
+      editable={false}
+      underlineColorAndroid="transparent"
+      pointerEvents="none"
+      defaultValue={`${value.toFixed(decimals)}${suffix}`}
+      animatedProps={animatedProps as any}
+    />
+  );
+}
+
+// ---------- data-viz: sparkline / trend area / streak bars ----------
+
+/** A smooth trend line with a soft gradient fill under it — the "data as hero" treatment. */
+export function TrendChart({
+  values,
+  height = 84,
+  strokeColor = color.accent,
+  fillId = "trendFill",
+}: {
+  values: number[];
+  height?: number;
+  strokeColor?: string;
+  fillId?: string;
+}) {
+  const [w, setW] = useState(0);
+  if (values.length < 2 || w === 0) {
+    return <View style={{ height }} onLayout={(e) => setW(e.nativeEvent.layout.width)} />;
+  }
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const stepX = w / (values.length - 1);
+  const points = values.map((v, i) => ({
+    x: i * stepX,
+    y: height - 10 - ((v - min) / range) * (height - 20),
+  }));
+  const line = points
+    .map((p, i) => {
+      if (i === 0) return `M ${p.x} ${p.y}`;
+      const prev = points[i - 1];
+      const midX = (prev.x + p.x) / 2;
+      return `C ${midX} ${prev.y}, ${midX} ${p.y}, ${p.x} ${p.y}`;
+    })
+    .join(" ");
+  const area = `${line} L ${points[points.length - 1].x} ${height} L 0 ${height} Z`;
+  const last = points[points.length - 1];
+  return (
+    <View style={{ height }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      <Svg width={w} height={height}>
+        <Defs>
+          <LinearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={strokeColor} stopOpacity={0.28} />
+            <Stop offset="1" stopColor={strokeColor} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Path d={area} fill={`url(#${fillId})`} />
+        <Path d={line} stroke={strokeColor} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <Circle cx={last.x} cy={last.y} r={4.5} fill={strokeColor} />
+        <Circle cx={last.x} cy={last.y} r={8} fill={strokeColor} opacity={0.22} />
+      </Svg>
+    </View>
+  );
+}
+
+/** Vertical bars (7/30-day streak, strain-style) — height + opacity encode magnitude, today gets the accent. */
+export function StreakBars({
+  values,
+  labels,
+  barColor = color.accent,
+  height = 64,
+}: {
+  values: number[]; // 0-1 normalized
+  labels?: string[];
+  barColor?: string;
+  height?: number;
+}) {
+  return (
+    <View style={s.barsRow}>
+      {values.map((v, i) => {
+        const isLast = i === values.length - 1;
+        const clamped = Math.max(0.06, Math.min(1, v));
+        return (
+          <View key={i} style={s.barCol}>
+            <View style={[s.barTrack, { height }]}>
+              <View
+                style={[
+                  s.barFill,
+                  {
+                    height: `${clamped * 100}%`,
+                    backgroundColor: isLast ? barColor : color.card2,
+                    opacity: isLast ? 1 : 0.4 + clamped * 0.5,
+                  },
+                ]}
+              />
+            </View>
+            {labels ? <Text style={s.barLabel}>{labels[i]}</Text> : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+// ---------- staggered mount reveal ----------
+
+/** Wrap list rows in this to stagger their entrance instead of popping in as one flat block. */
+export function Reveal({ index = 0, children, style }: { index?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 45).springify().damping(18).mass(0.7)} style={style as any}>
+      {children}
+    </Animated.View>
   );
 }
 
@@ -475,6 +617,24 @@ const s = StyleSheet.create({
   ringCenter: { flex: 1, alignItems: "center", justifyContent: "center" },
   pbarTrack: { height: 9, borderRadius: 9, backgroundColor: color.card2, overflow: "hidden", marginTop: 7 },
   pbarFill: { height: "100%", borderRadius: 9 },
+  countUp: {
+    fontFamily: font.display,
+    fontSize: 22,
+    color: color.text,
+    padding: 0,
+    margin: 0,
+    textAlign: "center",
+    // A bare <input> on web has no intrinsic content-based width (it falls
+    // back to the browser's ~20-character default box, which at hero font
+    // sizes overflows way past its container) — every caller must set an
+    // explicit `width` via the style prop, sized to its own max digit count.
+    ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : null),
+  },
+  barsRow: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
+  barCol: { flex: 1, alignItems: "center", gap: 6 },
+  barTrack: { width: "100%", borderRadius: 8, backgroundColor: color.bg2, justifyContent: "flex-end", overflow: "hidden" },
+  barFill: { width: "100%", borderRadius: 8 },
+  barLabel: { fontFamily: font.bodyMedium, fontSize: 9.5, color: color.faint },
   screen: { flex: 1, backgroundColor: color.bg },
   screenScroll: { flex: 1, width: "100%" },
   screenScrollContent: { flexGrow: 1 },

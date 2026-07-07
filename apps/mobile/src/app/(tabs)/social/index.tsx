@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { router } from "expo-router";
-import { Screen, Heading, Subtext, ProgressBar } from "@/components/ui";
+import { Screen, Heading, Subtext, ProgressBar, Reveal } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { useGoals } from "@/features/goals/api";
 import { color, font, radius, spacing } from "@/lib/theme";
@@ -43,8 +43,8 @@ export default function SocialHome() {
             No goals yet — tap + to set your first target.
           </Text>
         ) : (
-          goals.map((goal) => (
-            <View key={goal.id} style={s.goalCard}>
+          goals.map((goal, i) => (
+            <Reveal key={goal.id} index={i} style={s.goalCard}>
               <View style={s.goalRow}>
                 <View style={s.icon}>
                   <Icon name={goal.type === "lift" ? "trophy" : goal.type === "streak" ? "flame" : "target"} color={color.accent} size={16} />
@@ -58,7 +58,7 @@ export default function SocialHome() {
                 <Text style={s.goalPct}>{goal.progressPct}%</Text>
               </View>
               <ProgressBar pct={goal.progressPct} />
-            </View>
+            </Reveal>
           ))
         )}
       </ScrollView>

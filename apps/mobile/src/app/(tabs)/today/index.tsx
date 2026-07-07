@@ -1,11 +1,11 @@
 import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { router } from "expo-router";
 import { useSession } from "@/lib/auth-client";
-import { Screen, RingProgress } from "@/components/ui";
+import { Screen, RingProgress, CountUpNumber, Reveal } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { useRoutine, useCheckRoutineItem } from "@/features/lifestyle/api";
 import { useAddWater } from "@/features/nutrition/api";
-import { color, font, radius, spacing } from "@/lib/theme";
+import { color, font, glow, radius, spacing } from "@/lib/theme";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -54,26 +54,35 @@ export default function Today() {
         </View>
 
         <View style={s.hero}>
-          <View style={s.heroContent}>
-            <Text style={s.heroLabel}>Today's Score</Text>
-            <Text style={s.heroSub}>
-              {score ? `${score.done} of ${score.total} rituals` : "Set up your playbook"}
-              {score?.isPeakDay ? " — peak day 🔥" : ""}
-            </Text>
+          <Text style={s.heroLabel}>TODAY'S SCORE</Text>
+          <View style={s.heroBody}>
+            <RingProgress pct={score?.pct ?? 0} size={128} strokeWidth={9} color={color.accent} trackColor={color.card2}>
+              <CountUpNumber value={score?.pct ?? 0} suffix="%" style={s.heroNumber} />
+            </RingProgress>
+            <View style={s.heroSideText}>
+              <Text style={s.heroSub}>
+                {score ? `${score.done} of ${score.total} rituals` : "Set up your playbook"}
+              </Text>
+              {score?.isPeakDay ? (
+                <View style={s.peakBadge}>
+                  <Icon name="flame" color={color.accent} size={12} />
+                  <Text style={s.peakBadgeText}>Peak day</Text>
+                </View>
+              ) : null}
+            </View>
           </View>
-          <RingProgress pct={score?.pct ?? 0} size={64} color={color.onAccent} trackColor="rgba(28,10,2,0.18)">
-            <Text style={s.ringPct}>{score?.pct ?? 0}</Text>
-          </RingProgress>
         </View>
 
         <View style={s.quickRow}>
-          {quickActions.map((qa) => (
-            <Pressable key={qa.label} style={s.quickItem} onPress={qa.onPress}>
-              <View style={s.quickIcon}>
-                <Icon name={qa.icon} color={color.sub} size={18} />
-              </View>
-              <Text style={s.quickLabel}>{qa.label}</Text>
-            </Pressable>
+          {quickActions.map((qa, i) => (
+            <Reveal key={qa.label} index={i} style={{ flex: 1 }}>
+              <Pressable style={s.quickItem} onPress={qa.onPress}>
+                <View style={s.quickIcon}>
+                  <Icon name={qa.icon} color={color.sub} size={18} />
+                </View>
+                <Text style={s.quickLabel}>{qa.label}</Text>
+              </Pressable>
+            </Reveal>
           ))}
         </View>
 
@@ -84,23 +93,25 @@ export default function Today() {
           </Pressable>
         </View>
 
-        {items.map((item) => (
-          <Pressable key={item.id} style={[s.row, item.completed && s.rowDone]} onPress={() => onToggle(item.id, item.completed)}>
-            <View style={s.rowIcon}>
-              <Icon
-                name={item.type === "workout" ? "dumbbell" : item.type === "water" ? "drop" : "clock"}
-                color={item.completed ? color.teal : color.sub}
-                size={16}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[s.rowTitle, item.completed && s.rowTitleDone]}>{item.title}</Text>
-              <Text style={s.rowTime}>{item.time}</Text>
-            </View>
-            <View style={[s.check, item.completed && s.checkDone]}>
-              {item.completed ? <Icon name="check" color={color.onAccent} size={12} /> : null}
-            </View>
-          </Pressable>
+        {items.map((item, i) => (
+          <Reveal key={item.id} index={i}>
+            <Pressable style={[s.row, item.completed && s.rowDone]} onPress={() => onToggle(item.id, item.completed)}>
+              <View style={s.rowIcon}>
+                <Icon
+                  name={item.type === "workout" ? "dumbbell" : item.type === "water" ? "drop" : "clock"}
+                  color={item.completed ? color.teal : color.sub}
+                  size={16}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[s.rowTitle, item.completed && s.rowTitleDone]}>{item.title}</Text>
+                <Text style={s.rowTime}>{item.time}</Text>
+              </View>
+              <View style={[s.check, item.completed && s.checkDone]}>
+                {item.completed ? <Icon name="check" color={color.onAccent} size={12} /> : null}
+              </View>
+            </Pressable>
+          </Reveal>
         ))}
 
         <View style={s.linksRow}>
@@ -125,18 +136,30 @@ const s = StyleSheet.create({
   hdrName: { fontFamily: font.display, fontSize: 20, color: color.text, marginTop: 2 },
   iconBtn: { width: 34, height: 34, borderRadius: 11, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },
   hero: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
     borderRadius: radius.lg,
     padding: spacing.xl,
-    backgroundColor: color.accent,
+    backgroundColor: color.card3,
+    borderWidth: 1,
+    borderColor: color.lineLite,
     marginBottom: spacing.lg,
+    ...glow(color.accent, { opacity: 0.16, radius: 32, y: 14 }),
   },
-  heroContent: { flex: 1, paddingRight: 12 },
-  heroLabel: { fontFamily: font.bodyMedium, fontSize: 12, color: color.onAccent, opacity: 0.75 },
-  heroSub: { fontFamily: font.bodySemibold, fontSize: 12.5, color: color.onAccent, opacity: 0.9, marginTop: 6 },
-  ringPct: { fontFamily: font.display, fontSize: 15, color: color.onAccent },
+  heroLabel: { fontFamily: font.bodyBold, fontSize: 11, color: color.faint, letterSpacing: 1.2, marginBottom: spacing.lg },
+  heroBody: { flexDirection: "row", alignItems: "center", gap: spacing.xl },
+  heroSideText: { flex: 1, gap: 8 },
+  heroSub: { fontFamily: font.bodySemibold, fontSize: 13.5, color: color.sub, lineHeight: 19 },
+  heroNumber: { fontFamily: font.display, fontSize: 26, color: color.text, letterSpacing: -0.5, width: 86 },
+  peakBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(255,122,61,0.14)",
+    borderRadius: 99,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+  },
+  peakBadgeText: { fontFamily: font.bodyBold, fontSize: 11, color: color.accent },
   quickRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: spacing.lg },
   quickItem: { alignItems: "center", gap: 7, flex: 1 },
   quickIcon: { width: 50, height: 50, borderRadius: 16, backgroundColor: color.card, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },

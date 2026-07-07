@@ -1,9 +1,9 @@
 import { View, Text, StyleSheet, ActivityIndicator, ScrollView, Pressable } from "react-native";
 import { router } from "expo-router";
-import { Screen, Heading, Subtext, SmallButton } from "@/components/ui";
+import { Screen, Heading, Subtext, SmallButton, Reveal } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { useActiveProgram, useActiveSession, useStartSession, useWorkoutHistory } from "@/features/training/api";
-import { color, font, radius, spacing } from "@/lib/theme";
+import { color, font, glow, radius, spacing } from "@/lib/theme";
 
 export default function TrainHome() {
   const { data: programData, isLoading: loadingProgram } = useActiveProgram();
@@ -49,19 +49,23 @@ export default function TrainHome() {
 
         {activeSession ? (
           <Pressable style={s.activeBanner} onPress={() => router.push("/(tabs)/train/workout")}>
-            <Icon name="dumbbell" color={color.onAccent} size={18} />
+            <View style={s.activeBannerIcon}>
+              <Icon name="dumbbell" color={color.accent} size={18} />
+            </View>
             <Text style={s.activeBannerText}>Workout in progress — tap to resume</Text>
+            <Icon name="chevron" color={color.accent} size={16} />
           </Pressable>
         ) : null}
 
         <Text style={s.sectionTitle}>Program days</Text>
-        {program?.days.map((day) => {
+        {program?.days.map((day, dayIndex) => {
           const done = completedDayIds.has(day.id);
+          const isNext = !done && !activeSession && program.days.slice(0, dayIndex).every((d) => completedDayIds.has(d.id));
           return (
-            <View key={day.id} style={s.dayGroup}>
-              <View style={s.dayCard}>
-                <View style={s.dayIcon}>
-                  <Icon name={done ? "check" : "dumbbell"} color={done ? color.teal : color.accent} size={18} />
+            <Reveal key={day.id} index={dayIndex} style={s.dayGroup}>
+              <View style={[s.dayCard, isNext && s.dayCardNext]}>
+                <View style={[s.dayIcon, isNext && s.dayIconNext]}>
+                  <Icon name={done ? "check" : "dumbbell"} color={done ? color.teal : isNext ? color.accent : color.sub} size={18} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.dayName}>{day.name}</Text>
@@ -88,19 +92,19 @@ export default function TrainHome() {
                   </Pressable>
                 </View>
               ))}
-            </View>
+            </Reveal>
           );
         })}
 
         <Text style={s.sectionTitle}>History</Text>
-        {(historyData?.sessions ?? []).slice(0, 5).map((sess: any) => (
-          <View key={sess.id} style={s.historyRow}>
+        {(historyData?.sessions ?? []).slice(0, 5).map((sess: any, i: number) => (
+          <Reveal key={sess.id} index={i} style={s.historyRow}>
             <Icon name="check" color={color.teal} size={16} />
             <Text style={s.historyText}>
               {new Date(sess.startedAt).toLocaleDateString()} · {Math.round((sess.durationSec ?? 0) / 60)} min ·{" "}
               {sess.totalVolumeKg?.toFixed(0) ?? 0}kg
             </Text>
-          </View>
+          </Reveal>
         ))}
       </ScrollView>
     </Screen>
@@ -115,12 +119,16 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: color.accent,
+    backgroundColor: color.card3,
+    borderWidth: 1,
+    borderColor: color.lineLite,
     borderRadius: radius.md,
     padding: spacing.lg,
     marginTop: spacing.lg,
+    ...glow(color.accent, { opacity: 0.16, radius: 26, y: 10 }),
   },
-  activeBannerText: { fontFamily: font.bodyBold, fontSize: 13.5, color: color.onAccent, flex: 1 },
+  activeBannerIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: "rgba(255,122,61,0.14)", alignItems: "center", justifyContent: "center" },
+  activeBannerText: { fontFamily: font.bodyBold, fontSize: 13.5, color: color.text, flex: 1 },
   dayCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -132,7 +140,9 @@ const s = StyleSheet.create({
     padding: 13,
     marginBottom: 8,
   },
+  dayCardNext: { backgroundColor: color.card3, borderColor: color.lineLite, ...glow(color.accent, { opacity: 0.1, radius: 20, y: 8 }) },
   dayIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: color.card2, alignItems: "center", justifyContent: "center" },
+  dayIconNext: { backgroundColor: "rgba(255,122,61,0.14)" },
   dayName: { fontFamily: font.bodyBold, fontSize: 14, color: color.text },
   dayMeta: { fontFamily: font.body, fontSize: 11, color: color.faint, marginTop: 2 },
   dayGroup: { marginBottom: 14 },

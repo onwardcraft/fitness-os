@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, eq, gte } from "drizzle-orm";
+import { and, eq, gte, desc } from "drizzle-orm";
 import { ulid } from "ulid";
 import { computeDailyScore, updateStreak, type StreakState } from "@fitness-os/shared";
 import { createDb, type Db } from "../lib/db";
@@ -148,6 +148,23 @@ app.patch("/routine-items/:id", async (c) => {
     .set({ isActive: !!isActive })
     .where(and(eq(routineItems.id, c.req.param("id")), eq(routineItems.userId, userId)));
   return c.json({ ok: true });
+});
+
+// Last N days of daily-score history, oldest first — powers trend charts on
+// Today/Progress (a day with no rows yet simply isn't in the result; the
+// client pads/labels by date rather than assuming a dense array).
+app.get("/daily-scores", async (c) => {
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const days = Math.min(90, Math.max(1, Number(c.req.query("days")) || 14));
+  const since = new Date();
+  since.setUTCDate(since.getUTCDate() - (days - 1));
+  const rows = await db
+    .select()
+    .from(dailyScores)
+    .where(and(eq(dailyScores.userId, userId), gte(dailyScores.logDate, since.toISOString().slice(0, 10))))
+    .orderBy(dailyScores.logDate);
+  return c.json({ dailyScores: rows });
 });
 
 app.get("/streaks", async (c) => {

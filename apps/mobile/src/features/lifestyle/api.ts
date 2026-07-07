@@ -70,6 +70,17 @@ export function useStreaks() {
   return useQuery({ queryKey: ["lifestyle", "streaks"], queryFn: () => apiGet<{ streaks: Streak[] }>("/api/lifestyle/streaks") });
 }
 
+export interface DailyScoreRow extends DailyScore {
+  logDate: string;
+}
+
+export function useDailyScoreHistory(days = 14) {
+  return useQuery({
+    queryKey: ["lifestyle", "daily-scores", days],
+    queryFn: () => apiGet<{ dailyScores: DailyScoreRow[] }>(`/api/lifestyle/daily-scores?days=${days}`),
+  });
+}
+
 export interface ActivityLog {
   logDate: string;
   steps: number;
