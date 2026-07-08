@@ -118,6 +118,11 @@ function resolveSlot(
 ): SlotResolution | null {
   const notContraindicated = (e: Exercise) => e.contraindications.every((f) => !injuryFlags.includes(f));
 
+  // Equipment is the user's hard physical constraint — a home-only user
+  // literally cannot do a leg-press exercise. Pattern/category and difficulty
+  // are soft preferences. So every tier keeps respecting equipment for as
+  // long as possible, and only the last two tiers give it up — as a true
+  // last resort to guarantee a non-empty slot, not a convenient shortcut.
   const tiers: Array<{ isFallback: boolean; filter: (e: Exercise) => boolean }> = [
     {
       isFallback: false,
@@ -128,7 +133,7 @@ function resolveSlot(
         notContraindicated(e),
     },
     {
-      // Tier 1: ignore difficulty.
+      // Tier 1: ignore difficulty, still respect equipment + pattern.
       isFallback: true,
       filter: (e) =>
         e.movementPattern === slot.movementPattern &&
@@ -136,12 +141,17 @@ function resolveSlot(
         notContraindicated(e),
     },
     {
-      // Tier 2: ignore equipment constraint too (any exercise of this pattern the user can perform safely).
+      // Tier 2: ignore movement pattern (same muscle category instead), still respect equipment.
+      isFallback: true,
+      filter: (e) => e.category === slot.category && isSubsetOf(e.equipmentRequired, equipment) && notContraindicated(e),
+    },
+    {
+      // Tier 3: ignore equipment, but keep the movement pattern match.
       isFallback: true,
       filter: (e) => e.movementPattern === slot.movementPattern && notContraindicated(e),
     },
     {
-      // Tier 3: same muscle category, any pattern — last resort so the slot is never empty.
+      // Tier 4: same muscle category, any pattern, any equipment — absolute last resort so the slot is never empty.
       isFallback: true,
       filter: (e) => e.category === slot.category && notContraindicated(e),
     },

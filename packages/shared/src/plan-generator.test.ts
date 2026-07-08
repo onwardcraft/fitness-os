@@ -163,6 +163,37 @@ describe("generateProgram — duplicate-slot regression (reported bug)", () => {
   });
 });
 
+describe("generateProgram — fallback tiers respect equipment before pattern (regression)", () => {
+  it("prefers a same-category, equipment-appropriate exercise over a pattern-exact exercise the user can't perform", () => {
+    // Full-body template's single "back" slot wants horizontal_pull. Neither
+    // pool exercise matches on both equipment and pattern, forcing a
+    // fallback-tier choice: "row-bb" matches the requested pattern exactly
+    // but needs a barbell this home/band-only user doesn't have; "facepull-band"
+    // is a different pattern (isolation_back) but uses equipment the user
+    // actually owns. Before this fix, tiers dropped equipment before pattern,
+    // so the generator would have recommended "row-bb" — an exercise the
+    // user is physically unable to do.
+    const answers = baseAnswers({ frequencyDaysPerWeek: 3, trainingLocation: "home", homeEquipment: ["resistance_bands"] });
+    const pool: Exercise[] = [
+      ex({ id: "squat-bw", name: "Bodyweight Squat", category: "legs", movementPattern: "squat", equipmentRequired: ["bodyweight"] }),
+      ex({ id: "push-bw", name: "Push-up", category: "chest", movementPattern: "horizontal_push", equipmentRequired: ["bodyweight"] }),
+      ex({ id: "hinge-bw", name: "Glute Bridge", category: "legs", movementPattern: "hinge", equipmentRequired: ["bodyweight"] }),
+      ex({ id: "ohp-band", name: "Band Overhead Press", category: "shoulders", movementPattern: "vertical_push", equipmentRequired: ["resistance_bands"] }),
+      ex({ id: "plank", name: "Plank", category: "core", movementPattern: "core", equipmentRequired: ["bodyweight"] }),
+      ex({ id: "facepull-band", name: "Band Face Pull", category: "back", movementPattern: "isolation_back", equipmentRequired: ["resistance_bands"] }),
+      ex({ id: "row-bb", name: "Barbell Row", category: "back", movementPattern: "horizontal_pull", equipmentRequired: ["barbell"] }),
+    ];
+    // Only the first day matters for this assertion — by day 2/3 this
+    // deliberately thin 2-exercise "back" pool is legitimately exhausted and
+    // must reuse one of them, which is expected program-wide-variety behavior,
+    // not a regression of this fix.
+    const program = generateProgram(answers, pool);
+    const ids = program.days[0].exercises.map((e) => e.exerciseId);
+    expect(ids).toContain("facepull-band");
+    expect(ids).not.toContain("row-bb");
+  });
+});
+
 describe("generateProgramVariants", () => {
   it("returns the primary frequency plus one adjacent alternate, de-duplicated", () => {
     const variants = generateProgramVariants(baseAnswers({ frequencyDaysPerWeek: 4 }), RICH_POOL);

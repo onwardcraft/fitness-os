@@ -71,6 +71,18 @@ describe("recommend", () => {
     expect(rec.nextWeightKg).toBe(60);
   });
 
+  it("deloads 10% after 3+ consecutive misses instead of holding forever", () => {
+    const history = [
+      { topWeightKg: 60, repsAtTopWeight: [8, 8, 8], targetRepLow: 8 },
+      { topWeightKg: 60, repsAtTopWeight: [6, 6], targetRepLow: 8 },
+      { topWeightKg: 60, repsAtTopWeight: [6, 7], targetRepLow: 8 },
+      { topWeightKg: 60, repsAtTopWeight: [7, 7], targetRepLow: 8 },
+    ];
+    const rec = recommend(history, 60, true);
+    expect(rec.action).toBe("deload");
+    expect(rec.nextWeightKg).toBe(54);
+  });
+
   it("holds on mixed results", () => {
     const history = [
       { topWeightKg: 60, repsAtTopWeight: [6, 7], targetRepLow: 8 },

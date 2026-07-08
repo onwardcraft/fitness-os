@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { createDb } from "./lib/db";
 import { createAuth } from "./lib/auth";
+import { authRateLimitMiddleware } from "./lib/rate-limit";
 import onboarding from "./routes/onboarding";
 import me from "./routes/me";
 import exercises from "./routes/exercises";
@@ -46,7 +47,7 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-app.on(["POST", "GET"], "/api/auth/*", (c) => c.get("auth").handler(c.req.raw));
+app.on(["POST", "GET"], "/api/auth/*", authRateLimitMiddleware, (c) => c.get("auth").handler(c.req.raw));
 
 app.get("/api/health", (c) => c.json({ ok: true }));
 

@@ -143,6 +143,26 @@ export const WaterLogSchema = z.object({
   amountMl: z.number().min(1).max(5000),
 });
 
+export const BodyMeasurementSchema = z.object({
+  logDate: z.string().date(),
+  measurementType: z.enum(["chest", "waist", "hips", "arms", "thighs", "shoulders", "calves"]),
+  valueCm: z.number().min(1).max(300),
+});
+
+export const SleepLogSchema = z.object({
+  logDate: z.string().date(),
+  durationMin: z.number().int().min(0).max(1440),
+  sleepScore: z.number().int().min(0).max(100).optional().nullable(),
+  bedtime: z.string().max(5).optional().nullable(),
+  wakeTime: z.string().max(5).optional().nullable(),
+});
+
+export const ActivityLogSchema = z.object({
+  logDate: z.string().date(),
+  steps: z.number().int().min(0).max(200_000),
+  activeMinutes: z.number().int().min(0).max(1440).optional().nullable(),
+});
+
 export type SignUpInput = z.infer<typeof SignUpSchema>;
 export type LoginInput = z.infer<typeof LoginSchema>;
 export type OnboardingAnswersInput = z.infer<typeof OnboardingAnswersSchema>;

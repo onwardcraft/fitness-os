@@ -1,18 +1,16 @@
 import { Hono } from "hono";
 import { and, eq, gte, inArray, lte } from "drizzle-orm";
 import { ulid } from "ulid";
+import { localDateString } from "@fitness-os/shared";
 import { requireAuth, type AuthedVariables } from "../../lib/require-auth";
 import { createDb, type Db } from "../../lib/db";
+import { generateInviteCode } from "../../lib/social";
 import type { Bindings } from "../../index";
-import { squads, squadMembers, squadGoals, workoutSessions, dailyScores, nudges, user } from "../../db/schema";
+import { squads, squadMembers, squadGoals, workoutSessions, dailyScores, nudges, reports, profiles, user } from "../../db/schema";
 
 const app = new Hono<{ Bindings: Bindings; Variables: AuthedVariables }>();
 
 app.use("*", requireAuth);
-
-function generateInviteCode(): string {
-  return Math.random().toString(36).slice(2, 8);
-}
 
 async function loadSquadDetail(db: Db, squadId: string) {
   const [squad] = await db.select().from(squads).where(eq(squads.id, squadId)).limit(1);
@@ -29,17 +27,19 @@ async function loadSquadDetail(db: Db, squadId: string) {
 
   if (goal && memberIds.length > 0) {
     if (goal.metricType === "workouts") {
-      const sessions = await db
-        .select()
-        .from(workoutSessions)
-        .where(
-          and(
-            inArray(workoutSessions.userId, memberIds),
-            eq(workoutSessions.status, "completed"),
-          ),
-        );
+      const [sessions, memberProfiles] = await Promise.all([
+        db
+          .select()
+          .from(workoutSessions)
+          .where(and(inArray(workoutSessions.userId, memberIds), eq(workoutSessions.status, "completed"))),
+        db.select({ userId: profiles.userId, timezone: profiles.timezone }).from(profiles).where(inArray(profiles.userId, memberIds)),
+      ]);
+      const tzByUser = new Map(memberProfiles.map((p) => [p.userId, p.timezone]));
+      // Each member's session is bucketed to their own calendar day, not UTC
+      // — otherwise a session near midnight can land in the wrong day for
+      // the goal-period comparison depending on where the user is.
       const inPeriod = sessions.filter((s) => {
-        const d = s.completedAt?.toISOString().slice(0, 10);
+        const d = s.completedAt && localDateString(s.completedAt, tzByUser.get(s.userId) ?? "UTC");
         return d && d >= goal.periodStart && d <= goal.periodEnd;
       });
       const counts = new Map<string, number>();
@@ -128,6 +128,84 @@ app.post("/:id/cheer", async (c) => {
     await db.insert(nudges).values(others.map((m) => ({ id: ulid(), fromUserId: userId, toUserId: m.userId, type: "clap" as const, createdAt: new Date() })));
   }
   return c.json({ ok: true, cheered: others.length });
+});
+
+// Deletes the squad and its goals explicitly — D1 doesn't enforce
+// `onDelete: cascade` at the DB level, so this mirrors the pattern already
+// used for account deletion in me.ts.
+async function deleteSquad(db: Db, squadId: string) {
+  await db.delete(squadGoals).where(eq(squadGoals.squadId, squadId));
+  await db.delete(squadMembers).where(eq(squadMembers.squadId, squadId));
+  await db.delete(squads).where(eq(squads.id, squadId));
+}
+
+app.post("/:id/leave", async (c) => {
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const squadId = c.req.param("id");
+  const [squad] = await db.select().from(squads).where(eq(squads.id, squadId)).limit(1);
+  if (!squad || !(await isSquadMember(db, squadId, userId))) return c.json({ error: "not_found" }, 404);
+
+  if (squad.ownerUserId === userId) {
+    const remaining = (await db.select().from(squadMembers).where(eq(squadMembers.squadId, squadId))).filter((m) => m.userId !== userId);
+    if (remaining.length === 0) {
+      await deleteSquad(db, squadId);
+      return c.json({ ok: true, squadDeleted: true });
+    }
+    const nextOwner = remaining.reduce((oldest, m) => (m.joinedAt < oldest.joinedAt ? m : oldest));
+    await db.update(squads).set({ ownerUserId: nextOwner.userId }).where(eq(squads.id, squadId));
+    await db.update(squadMembers).set({ role: "owner" }).where(eq(squadMembers.id, nextOwner.id));
+  }
+
+  await db.delete(squadMembers).where(and(eq(squadMembers.squadId, squadId), eq(squadMembers.userId, userId)));
+  return c.json({ ok: true, squadDeleted: false });
+});
+
+app.post("/:id/kick", async (c) => {
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const squadId = c.req.param("id");
+  const { userId: targetUserId } = await c.req.json();
+  const [squad] = await db.select().from(squads).where(eq(squads.id, squadId)).limit(1);
+  if (!squad) return c.json({ error: "not_found" }, 404);
+  if (squad.ownerUserId !== userId) return c.json({ error: "forbidden" }, 403);
+  if (targetUserId === userId) return c.json({ error: "cannot_kick_self" }, 400);
+
+  await db.delete(squadMembers).where(and(eq(squadMembers.squadId, squadId), eq(squadMembers.userId, targetUserId)));
+  return c.json({ ok: true });
+});
+
+app.post("/:id/regenerate-code", async (c) => {
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const squadId = c.req.param("id");
+  const [squad] = await db.select().from(squads).where(eq(squads.id, squadId)).limit(1);
+  if (!squad) return c.json({ error: "not_found" }, 404);
+  if (squad.ownerUserId !== userId) return c.json({ error: "forbidden" }, 403);
+
+  const inviteCode = generateInviteCode();
+  await db.update(squads).set({ inviteCode }).where(eq(squads.id, squadId));
+  return c.json({ inviteCode });
+});
+
+app.post("/:id/report", async (c) => {
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const squadId = c.req.param("id");
+  if (!(await isSquadMember(db, squadId, userId))) return c.json({ error: "not_found" }, 404);
+  const { reason, note } = await c.req.json();
+  if (!reason || typeof reason !== "string") return c.json({ error: "reason_required" }, 400);
+
+  await db.insert(reports).values({
+    id: ulid(),
+    reporterUserId: userId,
+    targetType: "squad",
+    targetId: squadId,
+    reason,
+    note: typeof note === "string" ? note.slice(0, 1000) : null,
+    createdAt: new Date(),
+  });
+  return c.json({ ok: true });
 });
 
 export default app;

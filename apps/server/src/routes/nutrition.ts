@@ -4,8 +4,9 @@ import { ulid } from "ulid";
 import { ageFromBirthDate, suggestTargets, MealEntrySchema, WaterLogSchema, type ActivityLevel, type Goal, type Sex } from "@fitness-os/shared";
 import { createDb } from "../lib/db";
 import { requireAuth, type AuthedVariables } from "../lib/require-auth";
+import { todayForUser } from "../lib/user-timezone";
 import type { Bindings } from "../index";
-import { foods, meals, mealEntries, waterLogs, profiles, onboardingAnswers } from "../db/schema";
+import { foods, meals, mealEntries, waterLogs, profiles, onboardingAnswers, weightLogs } from "../db/schema";
 
 const app = new Hono<{ Bindings: Bindings; Variables: AuthedVariables }>();
 
@@ -78,8 +79,15 @@ app.post("/foods", async (c) => {
 });
 
 app.get("/foods/:id", async (c) => {
+  const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const [food] = await db.select().from(foods).where(eq(foods.id, c.req.param("id"))).limit(1);
+  // Same filter /foods (list) applies — the seed catalog is shared, but a
+  // custom food someone else created shouldn't be fetchable by ID.
+  const [food] = await db
+    .select()
+    .from(foods)
+    .where(and(eq(foods.id, c.req.param("id")), or(isNull(foods.createdByUserId), eq(foods.createdByUserId, userId))))
+    .limit(1);
   if (!food) return c.json({ error: "not_found" }, 404);
   return c.json({ food });
 });
@@ -144,10 +152,16 @@ async function computeTargetsForUser(db: ReturnType<typeof createDb>, userId: st
   const [answers] = await db.select().from(onboardingAnswers).where(eq(onboardingAnswers.userId, userId)).limit(1);
   if (!profile?.sex || !profile.birthDate || !profile.heightCm || !profile.activityLevel || !answers) return null;
 
+  // Prefer the most recently logged bodyweight over the onboarding-time
+  // snapshot so targets track the user as they lose/gain weight, instead of
+  // freezing forever at whatever they weighed on day one.
+  const [latestWeight] = await db.select().from(weightLogs).where(eq(weightLogs.userId, userId)).orderBy(desc(weightLogs.logDate)).limit(1);
   const raw = answers.rawAnswers as { weightKg?: number };
+  const weightKg = latestWeight?.weightKg ?? raw?.weightKg ?? 70;
+
   return suggestTargets({
     sex: profile.sex as Sex,
-    weightKg: raw?.weightKg ?? 70,
+    weightKg,
     heightCm: profile.heightCm,
     age: ageFromBirthDate(profile.birthDate),
     activityLevel: profile.activityLevel as ActivityLevel,
@@ -158,7 +172,7 @@ async function computeTargetsForUser(db: ReturnType<typeof createDb>, userId: st
 app.get("/day", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const logDate = c.req.query("date") ?? new Date().toISOString().slice(0, 10);
+  const logDate = c.req.query("date") ?? (await todayForUser(db, userId));
 
   const targets = await computeTargetsForUser(db, userId);
   const dayMeals = await db.select().from(meals).where(and(eq(meals.userId, userId), eq(meals.logDate, logDate)));
@@ -206,7 +220,7 @@ app.post("/water", async (c) => {
   const db = createDb(c.env.DB);
   const parsed = WaterLogSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
-  const logDate: string = parsed.data.logDate ?? new Date().toISOString().slice(0, 10);
+  const logDate: string = parsed.data.logDate ?? (await todayForUser(db, userId));
   await db.insert(waterLogs).values({
     id: ulid(),
     userId,
@@ -221,7 +235,7 @@ app.post("/water", async (c) => {
 app.get("/water", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const logDate = c.req.query("date") ?? new Date().toISOString().slice(0, 10);
+  const logDate = c.req.query("date") ?? (await todayForUser(db, userId));
   const rows = await db
     .select()
     .from(waterLogs)

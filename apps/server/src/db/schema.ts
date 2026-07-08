@@ -405,6 +405,27 @@ export const invites = sqliteTable("invites", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
+// Fixed-window counter for throttling sensitive endpoints (auth, invite
+// redemption) directly against D1 — no separate KV/Durable Object needed.
+// One row per (scope, identifier); window resets lazily on the next request
+// once it has elapsed rather than via a cleanup job.
+export const rateLimitBuckets = sqliteTable("rate_limit_buckets", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(0),
+  windowStart: integer("window_start").notNull(),
+});
+
+export const reports = sqliteTable("reports", {
+  id: text("id").primaryKey(),
+  reporterUserId: text("reporter_user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  targetType: text("target_type", { enum: ["user", "squad"] }).notNull(),
+  targetId: text("target_id").notNull(),
+  reason: text("reason").notNull(),
+  note: text("note"),
+  status: text("status", { enum: ["open", "reviewed"] }).notNull().default("open"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+});
+
 export const nudges = sqliteTable("nudges", {
   id: text("id").primaryKey(),
   fromUserId: text("from_user_id").notNull().references(() => user.id, { onDelete: "cascade" }),

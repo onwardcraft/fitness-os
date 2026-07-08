@@ -1,9 +1,10 @@
 import { Hono } from "hono";
 import { and, eq, gte, desc } from "drizzle-orm";
 import { ulid } from "ulid";
-import { computeDailyScore, updateStreak, type StreakState } from "@fitness-os/shared";
+import { computeDailyScore, updateStreak, localDateString, addDays, ActivityLogSchema, type StreakState } from "@fitness-os/shared";
 import { createDb, type Db } from "../lib/db";
 import { requireAuth, type AuthedVariables } from "../lib/require-auth";
+import { todayForUser } from "../lib/user-timezone";
 import type { Bindings } from "../index";
 import {
   routineItems,
@@ -26,14 +27,16 @@ async function recomputeDailyScore(db: Db, userId: string, logDate: string) {
   const checksByItem = new Map(checks.map((c) => [c.routineItemId, c]));
 
   const [profile] = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  const tz = profile?.timezone ?? "UTC";
   const waterRows = await db.select().from(waterLogs).where(and(eq(waterLogs.userId, userId), eq(waterLogs.logDate, logDate)));
   const waterTotal = waterRows.reduce((sum, r) => sum + r.amountMl, 0);
-  // Approximate "trained today" by matching completedAt's calendar date to logDate.
+  // Approximate "trained today" by matching completedAt's calendar date (in
+  // the user's own timezone, not UTC) to logDate.
   const completedSessions = await db
     .select()
     .from(workoutSessions)
     .where(and(eq(workoutSessions.userId, userId), eq(workoutSessions.status, "completed")));
-  const hasWorkoutToday = completedSessions.some((s) => s.completedAt && s.completedAt.toISOString().slice(0, 10) === logDate);
+  const hasWorkoutToday = completedSessions.some((s) => s.completedAt && localDateString(s.completedAt, tz) === logDate);
 
   let done = 0;
   for (const item of items) {
@@ -82,7 +85,9 @@ app.get("/routine-items", async (c) => {
 app.get("/routine", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const logDate = c.req.query("date") ?? new Date().toISOString().slice(0, 10);
+  const [profile] = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  const tz = profile?.timezone ?? "UTC";
+  const logDate = c.req.query("date") ?? localDateString(new Date(), tz);
 
   const items = await db
     .select()
@@ -92,14 +97,13 @@ app.get("/routine", async (c) => {
   const checks = await db.select().from(routineChecks).where(and(eq(routineChecks.userId, userId), eq(routineChecks.logDate, logDate)));
   const checksByItem = new Map(checks.map((c) => [c.routineItemId, c.completed]));
 
-  const [profile] = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
   const waterRows = await db.select().from(waterLogs).where(and(eq(waterLogs.userId, userId), eq(waterLogs.logDate, logDate)));
   const waterTotal = waterRows.reduce((sum, r) => sum + r.amountMl, 0);
   const completedSessions = await db
     .select()
     .from(workoutSessions)
     .where(and(eq(workoutSessions.userId, userId), eq(workoutSessions.status, "completed")));
-  const hasWorkoutToday = completedSessions.some((s) => s.completedAt && s.completedAt.toISOString().slice(0, 10) === logDate);
+  const hasWorkoutToday = completedSessions.some((s) => s.completedAt && localDateString(s.completedAt, tz) === logDate);
 
   const resolved = items.map((item) => ({
     ...item,
@@ -157,12 +161,11 @@ app.get("/daily-scores", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
   const days = Math.min(90, Math.max(1, Number(c.req.query("days")) || 14));
-  const since = new Date();
-  since.setUTCDate(since.getUTCDate() - (days - 1));
+  const since = addDays(await todayForUser(db, userId), -(days - 1));
   const rows = await db
     .select()
     .from(dailyScores)
-    .where(and(eq(dailyScores.userId, userId), gte(dailyScores.logDate, since.toISOString().slice(0, 10))))
+    .where(and(eq(dailyScores.userId, userId), gte(dailyScores.logDate, since)))
     .orderBy(dailyScores.logDate);
   return c.json({ dailyScores: rows });
 });
@@ -177,7 +180,9 @@ app.get("/streaks", async (c) => {
 app.post("/activity", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const { logDate, steps, activeMinutes } = await c.req.json();
+  const parsed = ActivityLogSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  const { logDate, steps, activeMinutes } = parsed.data;
   await db
     .insert(activityLogs)
     .values({ userId, logDate, steps, activeMinutes: activeMinutes ?? null })

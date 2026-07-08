@@ -59,8 +59,15 @@ app.get("/", async (c) => {
 });
 
 app.get("/:id", async (c) => {
+  const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const [row] = await db.select().from(exercisesTable).where(eq(exercisesTable.id, c.req.param("id"))).limit(1);
+  // Same filter the list endpoint applies — the seed catalog is shared, but a
+  // custom exercise someone else created shouldn't be fetchable by ID.
+  const [row] = await db
+    .select()
+    .from(exercisesTable)
+    .where(and(eq(exercisesTable.id, c.req.param("id")), or(isNull(exercisesTable.createdByUserId), eq(exercisesTable.createdByUserId, userId))))
+    .limit(1);
   if (!row) return c.json({ error: "not_found" }, 404);
   return c.json({ exercise: row });
 });

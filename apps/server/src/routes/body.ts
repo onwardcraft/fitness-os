@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { ulid } from "ulid";
-import { WeightLogSchema } from "@fitness-os/shared";
+import { WeightLogSchema, BodyMeasurementSchema, SleepLogSchema } from "@fitness-os/shared";
 import { createDb } from "../lib/db";
 import { requireAuth, type AuthedVariables } from "../lib/require-auth";
 import type { Bindings } from "../index";
@@ -55,7 +55,9 @@ app.get("/weight", async (c) => {
 app.post("/measurements", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const { logDate, measurementType, valueCm } = await c.req.json();
+  const parsed = BodyMeasurementSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  const { logDate, measurementType, valueCm } = parsed.data;
   await db
     .insert(bodyMeasurements)
     .values({ id: ulid(), userId, logDate, measurementType, valueCm })
@@ -168,7 +170,9 @@ app.get("/strength", async (c) => {
 app.post("/sleep", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const { logDate, durationMin, sleepScore, bedtime, wakeTime } = await c.req.json();
+  const parsed = SleepLogSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  const { logDate, durationMin, sleepScore, bedtime, wakeTime } = parsed.data;
   await db
     .insert(sleepLogs)
     .values({ userId, logDate, durationMin, sleepScore: sleepScore ?? null, bedtime: bedtime ?? null, wakeTime: wakeTime ?? null })

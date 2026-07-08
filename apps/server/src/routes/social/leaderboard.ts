@@ -3,6 +3,7 @@ import { and, eq, gte, inArray, or } from "drizzle-orm";
 import { addDays, localDateString } from "@fitness-os/shared";
 import { requireAuth, type AuthedVariables } from "../../lib/require-auth";
 import { createDb } from "../../lib/db";
+import { getUserTimezone } from "../../lib/user-timezone";
 import type { Bindings } from "../../index";
 import { friendships, squadMembers, dailyScores, user } from "../../db/schema";
 
@@ -36,7 +37,10 @@ app.get("/", async (c) => {
   if (memberIds.length === 0) return c.json({ entries: [] });
 
   const days = period === "month" ? 30 : 7;
-  const since = addDays(localDateString(new Date(), "UTC"), -days);
+  // "Since" is anchored to the viewer's own calendar, not UTC — the members
+  // being ranked may span timezones, but the viewer's own "last 7 days" is
+  // the only frame that's meaningful to show them.
+  const since = addDays(localDateString(new Date(), await getUserTimezone(db, userId)), -days);
 
   const [scores, users] = await Promise.all([
     db.select().from(dailyScores).where(and(inArray(dailyScores.userId, memberIds), gte(dailyScores.logDate, since))),

@@ -79,6 +79,19 @@ export function recommend(
   }
 
   if (bothMissed) {
+    // 2 consecutive misses just holds — but count the FULL streak (not just
+    // the last two) so a genuine plateau (3+ in a row) actually deloads
+    // instead of holding forever with no way out.
+    let missStreak = 0;
+    for (let i = history.length - 1; i >= 0 && !hitTarget(history[i]); i--) missStreak++;
+
+    if (missStreak >= 3) {
+      return {
+        action: "deload",
+        nextWeightKg: Math.round(currentWeightKg * 0.9 * 4) / 4, // nearest 0.25kg, ~10% reduction
+        reason: `Missed target reps ${missStreak} sessions in a row — deloading 10% to break the plateau.`,
+      };
+    }
     return {
       action: "hold",
       nextWeightKg: currentWeightKg,

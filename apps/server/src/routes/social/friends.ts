@@ -4,8 +4,9 @@ import { ulid } from "ulid";
 import { requireAuth, type AuthedVariables } from "../../lib/require-auth";
 import { createDb, type Db } from "../../lib/db";
 import { canonicalPair } from "../../lib/social";
+import { todayForUser } from "../../lib/user-timezone";
 import type { Bindings } from "../../index";
-import { friendships, user, streaks, dailyScores, nudges } from "../../db/schema";
+import { friendships, user, streaks, dailyScores, nudges, reports } from "../../db/schema";
 
 const app = new Hono<{ Bindings: Bindings; Variables: AuthedVariables }>();
 
@@ -36,7 +37,7 @@ async function enrichUsers(db: Db, userIds: string[], todayIso: string) {
 app.get("/", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await todayForUser(db, userId);
 
   const rows = await db
     .select()
@@ -63,7 +64,7 @@ app.get("/requests", async (c) => {
       ),
     );
   const fromIds = rows.map((r) => r.requestedByUserId);
-  const enriched = await enrichUsers(db, fromIds, new Date().toISOString().slice(0, 10));
+  const enriched = await enrichUsers(db, fromIds, await todayForUser(db, userId));
   return c.json({
     requests: rows.map((r) => ({ friendshipId: r.id, from: enriched.get(r.requestedByUserId) })),
   });
@@ -109,6 +110,28 @@ app.post("/:id/block", async (c) => {
   return c.json({ ok: true });
 });
 
+// Reporting doesn't require an existing friendship — you can report a squad
+// member you've never friended.
+app.post("/report", async (c) => {
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const { targetUserId, reason, note } = await c.req.json();
+  if (!targetUserId || typeof targetUserId !== "string") return c.json({ error: "target_required" }, 400);
+  if (targetUserId === userId) return c.json({ error: "cannot_report_self" }, 400);
+  if (!reason || typeof reason !== "string") return c.json({ error: "reason_required" }, 400);
+
+  await db.insert(reports).values({
+    id: ulid(),
+    reporterUserId: userId,
+    targetType: "user",
+    targetId: targetUserId,
+    reason,
+    note: typeof note === "string" ? note.slice(0, 1000) : null,
+    createdAt: new Date(),
+  });
+  return c.json({ ok: true });
+});
+
 app.get("/suggested", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
@@ -136,7 +159,7 @@ app.get("/nudges", async (c) => {
   const db = createDb(c.env.DB);
   const rows = await db.select().from(nudges).where(eq(nudges.toUserId, userId));
   const fromIds = [...new Set(rows.map((r) => r.fromUserId))];
-  const enriched = await enrichUsers(db, fromIds, new Date().toISOString().slice(0, 10));
+  const enriched = await enrichUsers(db, fromIds, await todayForUser(db, userId));
   return c.json({
     nudges: rows.map((r) => ({ id: r.id, type: r.type, createdAt: r.createdAt, from: enriched.get(r.fromUserId) })),
   });

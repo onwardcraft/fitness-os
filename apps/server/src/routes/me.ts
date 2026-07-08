@@ -204,6 +204,92 @@ async function deleteAllUserData(db: Db, userId: string) {
 }
 
 /**
+ * Full JSON export of everything this account owns — the Privacy Policy
+ * promises export "at any time" and no endpoint backed that promise. Mirrors
+ * the table coverage of deleteAllUserData() below, minus session/account
+ * internals. Progress photos are listed by metadata only (pose/date/status);
+ * the binary itself is fetched separately via the existing authed
+ * GET /photos/:id/image route, not inlined into this JSON payload.
+ */
+app.get("/export", async (c) => {
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+
+  const [account] = await db.select().from(user).where(eq(user.id, userId)).limit(1);
+  const [profile] = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  const [answers] = await db.select().from(onboardingAnswers).where(eq(onboardingAnswers.userId, userId)).limit(1);
+  const equipment = await db.select().from(equipmentInventory).where(eq(equipmentInventory.userId, userId));
+
+  const sessions = await db.select().from(workoutSessions).where(eq(workoutSessions.userId, userId));
+  const sessionIds = sessions.map((s) => s.id);
+  const exerciseLogRows = sessionIds.length > 0 ? await db.select().from(exerciseLogs).where(inArray(exerciseLogs.sessionId, sessionIds)) : [];
+  const exerciseLogIds = exerciseLogRows.map((l) => l.id);
+  const setLogRows = exerciseLogIds.length > 0 ? await db.select().from(setLogs).where(inArray(setLogs.exerciseLogId, exerciseLogIds)) : [];
+
+  const programs = await db.select().from(workoutPrograms).where(eq(workoutPrograms.userId, userId));
+  const programIds = programs.map((p) => p.id);
+  const programDayRows = programIds.length > 0 ? await db.select().from(programDays).where(inArray(programDays.programId, programIds)) : [];
+  const programDayIds = programDayRows.map((d) => d.id);
+  const programDayExerciseRows =
+    programDayIds.length > 0 ? await db.select().from(programDayExercises).where(inArray(programDayExercises.programDayId, programDayIds)) : [];
+
+  const overload = await db.select().from(overloadState).where(eq(overloadState.userId, userId));
+
+  const mealRows = await db.select().from(meals).where(eq(meals.userId, userId));
+  const mealIds = mealRows.map((m) => m.id);
+  const mealEntryRows = mealIds.length > 0 ? await db.select().from(mealEntries).where(inArray(mealEntries.mealId, mealIds)) : [];
+
+  const water = await db.select().from(waterLogs).where(eq(waterLogs.userId, userId));
+  const weight = await db.select().from(weightLogs).where(eq(weightLogs.userId, userId));
+  const measurements = await db.select().from(bodyMeasurements).where(eq(bodyMeasurements.userId, userId));
+  const photos = await db
+    .select({ id: progressPhotos.id, takenAt: progressPhotos.takenAt, pose: progressPhotos.pose, status: progressPhotos.status })
+    .from(progressPhotos)
+    .where(eq(progressPhotos.userId, userId));
+
+  const routine = await db.select().from(routineItems).where(eq(routineItems.userId, userId));
+  const routineCheckRows = await db.select().from(routineChecks).where(eq(routineChecks.userId, userId));
+  const scores = await db.select().from(dailyScores).where(eq(dailyScores.userId, userId));
+  const activity = await db.select().from(activityLogs).where(eq(activityLogs.userId, userId));
+  const sleep = await db.select().from(sleepLogs).where(eq(sleepLogs.userId, userId));
+  const streak = await db.select().from(streaks).where(eq(streaks.userId, userId));
+  const userGoals = await db.select().from(goals).where(eq(goals.userId, userId));
+
+  const friendshipRows = await db.select().from(friendships).where(or(eq(friendships.userIdLow, userId), eq(friendships.userIdHigh, userId)));
+  const squadMemberRows = await db.select().from(squadMembers).where(eq(squadMembers.userId, userId));
+
+  return c.json({
+    exportedAt: new Date().toISOString(),
+    account: account ? { id: account.id, name: account.name, email: account.email, createdAt: account.createdAt } : null,
+    profile,
+    onboardingAnswers: answers,
+    equipmentInventory: equipment,
+    workoutSessions: sessions,
+    exerciseLogs: exerciseLogRows,
+    setLogs: setLogRows,
+    workoutPrograms: programs,
+    programDays: programDayRows,
+    programDayExercises: programDayExerciseRows,
+    overloadState: overload,
+    meals: mealRows,
+    mealEntries: mealEntryRows,
+    waterLogs: water,
+    weightLogs: weight,
+    bodyMeasurements: measurements,
+    progressPhotos: photos,
+    routineItems: routine,
+    routineChecks: routineCheckRows,
+    dailyScores: scores,
+    activityLogs: activity,
+    sleepLogs: sleep,
+    streaks: streak,
+    goals: userGoals,
+    friendships: friendshipRows,
+    squadMemberships: squadMemberRows,
+  });
+});
+
+/**
  * Permanently delete the account and every row that references it. Required
  * for App Store compliance (5.1.1(v)). R2 objects live outside D1 and aren't
  * touched by any DB-level delete, so progress photos are removed from the

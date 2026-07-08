@@ -3,17 +3,14 @@ import { and, eq, isNull } from "drizzle-orm";
 import { ulid } from "ulid";
 import { requireAuth, type AuthedVariables } from "../../lib/require-auth";
 import { createDb } from "../../lib/db";
-import { canonicalPair } from "../../lib/social";
+import { canonicalPair, generateInviteCode } from "../../lib/social";
+import { checkRateLimit, clientIp } from "../../lib/rate-limit";
 import type { Bindings } from "../../index";
 import { invites, squads, squadMembers, friendships, user } from "../../db/schema";
 
 const app = new Hono<{ Bindings: Bindings; Variables: AuthedVariables }>();
 
 app.use("*", requireAuth);
-
-function generateCode(): string {
-  return Math.random().toString(36).slice(2, 8);
-}
 
 // Get-or-create the caller's personal (non-squad) invite code, used to add a
 // direct friend rather than join a squad.
@@ -27,7 +24,7 @@ app.get("/mine", async (c) => {
     .limit(1);
   if (existing) return c.json({ invite: existing });
 
-  const row = { id: ulid(), code: generateCode(), createdByUserId: userId, squadId: null, usesCount: 0, expiresAt: null, createdAt: new Date() };
+  const row = { id: ulid(), code: generateInviteCode(), createdByUserId: userId, squadId: null, usesCount: 0, expiresAt: null, createdAt: new Date() };
   await db.insert(invites).values(row);
   return c.json({ invite: row });
 });
@@ -35,6 +32,15 @@ app.get("/mine", async (c) => {
 app.post("/redeem", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
+
+  // Guessing codes is the whole attack here — throttle per-IP regardless of
+  // whether the guess hits, separately from the general per-account limits.
+  const rl = await checkRateLimit(db, `invite-redeem:${clientIp(c.req.raw)}`, { windowMs: 60_000, max: 10 });
+  if (!rl.allowed) {
+    c.header("Retry-After", String(rl.retryAfterSeconds));
+    return c.json({ error: "too_many_attempts" }, 429);
+  }
+
   const { code } = await c.req.json();
 
   const [squad] = await db.select().from(squads).where(eq(squads.inviteCode, code)).limit(1);
