@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { HeaderPage, Screen, TextField, BigButton, Chip } from "@/components/ui";
 import { useFoodDetail, useAddMealEntry, type Meal } from "@/features/nutrition/api";
+import { localDateString } from "@/lib/dates";
 import { color, font, radius, spacing } from "@/lib/theme";
 
 const MEAL_TYPES: Meal["mealType"][] = ["breakfast", "lunch", "dinner", "snack"];
@@ -21,7 +22,7 @@ export default function FoodDetail() {
 
   const onAdd = async () => {
     await addEntry.mutateAsync({
-      logDate: new Date().toISOString().slice(0, 10),
+      logDate: localDateString(),
       mealType,
       foodId: food.id,
       quantity: qty,

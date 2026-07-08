@@ -31,6 +31,8 @@ export interface Program {
   days: ProgramDay[];
 }
 
+export type SetType = "normal" | "drop" | "amrap" | "failure";
+
 export interface SetLog {
   id: string;
   exerciseLogId: string;
@@ -40,6 +42,7 @@ export interface SetLog {
   rpe: number | null;
   isWarmup: boolean;
   isCompleted: boolean;
+  setType: SetType;
 }
 
 export interface SessionExerciseLog {
@@ -53,6 +56,7 @@ export interface SessionExerciseLog {
   targetRestSec: number;
   targetWeightKg: number | null;
   notes: string | null;
+  equipmentRequired: string[];
   sets: SetLog[];
 }
 
@@ -144,6 +148,7 @@ export function useLogSet() {
       reps: number;
       isWarmup?: boolean;
       isCompleted?: boolean;
+      setType?: SetType;
     }) => apiPost<{ set: SetLog }>(`/api/sessions/${input.sessionId}/sets`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", "active"] }),
   });

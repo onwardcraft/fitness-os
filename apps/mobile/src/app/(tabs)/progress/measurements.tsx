@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { HeaderPage, Screen, Chip, TextField, BigButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { useMeasurements, useLogMeasurement } from "@/features/progress/api";
+import { localDateString } from "@/lib/dates";
 import { color, font, radius, spacing } from "@/lib/theme";
 
 const TYPES = ["chest", "waist", "hips", "arms", "thighs", "shoulders", "calves"];
@@ -22,7 +23,7 @@ export default function Measurements() {
 
   const onLog = async () => {
     await logMeasurement.mutateAsync({
-      logDate: new Date().toISOString().slice(0, 10),
+      logDate: localDateString(),
       measurementType: type,
       valueCm: Number(value),
     });

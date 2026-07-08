@@ -102,6 +102,8 @@ export default function TrainHome() {
                   </Text>
                   <Pressable
                     hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Swap ${ex.exerciseName}`}
                     onPress={() =>
                       router.push({
                         pathname: "/(tabs)/train/swap/[exerciseId]",

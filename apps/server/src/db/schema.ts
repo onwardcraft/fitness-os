@@ -160,6 +160,9 @@ export const setLogs = sqliteTable(
     rpe: real("rpe"),
     isWarmup: integer("is_warmup", { mode: "boolean" }).notNull().default(false),
     isCompleted: integer("is_completed", { mode: "boolean" }).notNull().default(false),
+    // Orthogonal to isWarmup — tags a working set's style for the intermediate/
+    // advanced lifters competitors already support (drop set, AMRAP, to failure).
+    setType: text("set_type", { enum: ["normal", "drop", "amrap", "failure"] }).notNull().default("normal"),
     performedAt: integer("performed_at", { mode: "timestamp" }).notNull(),
   },
   (t) => [unique().on(t.exerciseLogId, t.setIndex)],

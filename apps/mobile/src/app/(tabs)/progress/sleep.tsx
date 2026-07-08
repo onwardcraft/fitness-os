@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { HeaderPage, Screen, TextField, BigButton } from "@/components/ui";
 import { useSleepLogs, useLogSleep } from "@/features/progress/api";
+import { localDateString } from "@/lib/dates";
 import { color, font, radius, spacing } from "@/lib/theme";
 
 export default function Sleep() {
@@ -13,7 +14,7 @@ export default function Sleep() {
 
   const onLog = async () => {
     await logSleep.mutateAsync({
-      logDate: new Date().toISOString().slice(0, 10),
+      logDate: localDateString(),
       durationMin: Math.round((Number(hours) || 8) * 60),
     });
   };

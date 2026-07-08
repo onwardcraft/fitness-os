@@ -33,6 +33,7 @@ async function loadSessionDetail(db: Db, sessionId: string) {
       targetRestSec: exerciseLogs.targetRestSec,
       targetWeightKg: exerciseLogs.targetWeightKg,
       notes: exerciseLogs.notes,
+      equipmentRequired: exercisesTable.equipmentRequired,
     })
     .from(exerciseLogs)
     .innerJoin(exercisesTable, eq(exercisesTable.id, exerciseLogs.exerciseId))
@@ -160,7 +161,7 @@ app.post("/:id/sets", async (c) => {
   const db = createDb(c.env.DB);
   const parsed = SetLogSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
-  const { exerciseLogId, setIndex, weightKg, reps, rpe, isWarmup, isCompleted } = parsed.data;
+  const { exerciseLogId, setIndex, weightKg, reps, rpe, isWarmup, isCompleted, setType } = parsed.data;
 
   const log = await loadOwnedExerciseLog(db, userId, exerciseLogId);
   if (!log) return c.json({ error: "not_found" }, 404);
@@ -178,11 +179,12 @@ app.post("/:id/sets", async (c) => {
       rpe: rpe ?? null,
       isWarmup: !!isWarmup,
       isCompleted: !!isCompleted,
+      setType: setType ?? "normal",
       performedAt: now,
     })
     .onConflictDoUpdate({
       target: [setLogs.exerciseLogId, setLogs.setIndex],
-      set: { weightKg, reps, rpe: rpe ?? null, isWarmup: !!isWarmup, isCompleted: !!isCompleted, performedAt: now },
+      set: { weightKg, reps, rpe: rpe ?? null, isWarmup: !!isWarmup, isCompleted: !!isCompleted, setType: setType ?? "normal", performedAt: now },
     });
 
   const [set] = await db

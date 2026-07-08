@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
+import { localDateString } from "@/lib/dates";
 
 export interface RoutineItem {
   id: string;
@@ -24,11 +25,7 @@ export interface Streak {
   bestCount: number;
 }
 
-function today(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-export function useRoutine(date: string = today()) {
+export function useRoutine(date: string = localDateString()) {
   return useQuery({
     queryKey: ["lifestyle", "routine", date],
     queryFn: () => apiGet<{ logDate: string; items: RoutineItem[]; score: DailyScore | null }>(`/api/lifestyle/routine?date=${date}`),

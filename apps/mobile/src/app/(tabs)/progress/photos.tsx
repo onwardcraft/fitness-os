@@ -48,7 +48,14 @@ export default function ProgressPhotos() {
           {(data?.photos ?? []).map((photo) => (
             <PhotoTile key={photo.id} photo={photo} />
           ))}
-          <Pressable style={[s.tile, s.addTile]} onPress={onPick} disabled={upload.isPending}>
+          <Pressable
+            style={[s.tile, s.addTile]}
+            onPress={onPick}
+            disabled={upload.isPending}
+            accessibilityRole="button"
+            accessibilityLabel="Add progress photo"
+            accessibilityState={{ busy: upload.isPending }}
+          >
             {upload.isPending ? <ActivityIndicator color={color.accent} /> : <Icon name="camera" color={color.faint} size={22} />}
           </Pressable>
         </View>

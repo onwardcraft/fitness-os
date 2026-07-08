@@ -115,6 +115,8 @@ export const ProfileUpdateSchema = z
 
 /** Bounds are generous (world-record-adjacent) — the goal is rejecting
  * garbage/NaN input, not policing realistic training numbers. */
+export const SetTypeSchema = z.enum(["normal", "drop", "amrap", "failure"]);
+
 export const SetLogSchema = z.object({
   exerciseLogId: z.string().min(1),
   setIndex: z.number().int().min(0).max(50),
@@ -123,6 +125,7 @@ export const SetLogSchema = z.object({
   rpe: z.number().min(1).max(10).optional().nullable(),
   isWarmup: z.boolean().optional(),
   isCompleted: z.boolean().optional(),
+  setType: SetTypeSchema.optional(),
 });
 
 export const WeightLogSchema = z.object({

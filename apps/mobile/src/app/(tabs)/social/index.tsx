@@ -23,7 +23,13 @@ export default function SocialHome() {
           <View style={{ flex: 1 }}>
             <Heading style={{ marginBottom: 0 }}>What you're chasing</Heading>
           </View>
-          <Pressable style={s.addBtn} onPress={() => router.push("/(tabs)/social/add-goal")}>
+          <Pressable
+            style={s.addBtn}
+            onPress={() => router.push("/(tabs)/social/add-goal")}
+            accessibilityRole="button"
+            accessibilityLabel="Add goal"
+            hitSlop={8}
+          >
             <Icon name="plus" color={color.sub} size={16} />
           </Pressable>
         </View>

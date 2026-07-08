@@ -4,6 +4,7 @@ import { Screen, Heading, Subtext, TrendChart, StreakBars, Reveal } from "@/comp
 import { Icon } from "@/components/icons";
 import { useWeightLogs, useStrength } from "@/features/progress/api";
 import { useDailyScoreHistory } from "@/features/lifestyle/api";
+import { localDateString } from "@/lib/dates";
 import { color, font, glow, radius, spacing } from "@/lib/theme";
 
 function last7DayLabels(): string[] {
@@ -20,7 +21,7 @@ function last7DayPcts(rows: { logDate: string; pct: number }[]): number[] {
   return Array.from({ length: 7 }).map((_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (6 - i));
-    const key = d.toISOString().slice(0, 10);
+    const key = localDateString(d);
     return (byDate.get(key) ?? 0) / 100;
   });
 }

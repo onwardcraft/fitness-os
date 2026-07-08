@@ -5,12 +5,15 @@ import { Screen, RingProgress, CountUpNumber, Reveal } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { useRoutine, useCheckRoutineItem } from "@/features/lifestyle/api";
 import { useAddWater } from "@/features/nutrition/api";
+import { localDateString } from "@/lib/dates";
 import { color, font, glow, radius, spacing } from "@/lib/theme";
-
-const today = new Date().toISOString().slice(0, 10);
 
 export default function Today() {
   const { data: session } = useSession();
+  // Computed per-mount, not a module-level constant — a constant frozen at
+  // bundle-load time would never advance to the next day for a session left
+  // open overnight.
+  const today = localDateString();
   const { data } = useRoutine(today);
   const check = useCheckRoutineItem();
   const addWater = useAddWater();
