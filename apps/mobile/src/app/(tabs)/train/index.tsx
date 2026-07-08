@@ -1,12 +1,13 @@
 import { View, Text, StyleSheet, ActivityIndicator, ScrollView, Pressable } from "react-native";
 import { router } from "expo-router";
-import { Screen, Heading, Subtext, SmallButton, Reveal } from "@/components/ui";
+import { Screen, Heading, Subtext, SmallButton, GhostButton, Reveal } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { useActiveProgram, useActiveSession, useStartSession, useWorkoutHistory } from "@/features/training/api";
+import { ApiError } from "@/lib/api";
 import { color, font, glow, radius, spacing } from "@/lib/theme";
 
 export default function TrainHome() {
-  const { data: programData, isLoading: loadingProgram } = useActiveProgram();
+  const { data: programData, isLoading: loadingProgram, isError: programError, error, refetch } = useActiveProgram();
   const { data: sessionData } = useActiveSession();
   const { data: historyData } = useWorkoutHistory();
   const startSession = useStartSession();
@@ -19,6 +20,26 @@ export default function TrainHome() {
       <Screen>
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
           <ActivityIndicator color={color.accent} />
+        </View>
+      </Screen>
+    );
+  }
+
+  if (programError) {
+    const isAuthError = error instanceof ApiError && error.status === 401;
+    return (
+      <Screen>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.md, paddingHorizontal: spacing.xl }}>
+          <Icon name="alert" color={color.rose} size={28} />
+          <Text style={s.errorTitle}>{isAuthError ? "You've been signed out" : "Couldn't load your program"}</Text>
+          <Text style={s.errorSub}>
+            {isAuthError ? "Log back in to keep training." : "Check your connection and try again."}
+          </Text>
+          {isAuthError ? (
+            <SmallButton label="Log in" onPress={() => router.replace("/(auth)/log-in")} />
+          ) : (
+            <GhostButton label="Try again" onPress={() => refetch()} />
+          )}
         </View>
       </Screen>
     );
@@ -112,6 +133,8 @@ export default function TrainHome() {
 }
 
 const s = StyleSheet.create({
+  errorTitle: { fontFamily: font.bodyBold, fontSize: 16, color: color.text, textAlign: "center" },
+  errorSub: { fontFamily: font.body, fontSize: 13, color: color.sub, textAlign: "center" },
   headRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   kicker: { fontFamily: font.bodySemibold, fontSize: 11, color: color.accent, letterSpacing: 1, textTransform: "uppercase" },
   sectionTitle: { fontFamily: font.bodyBold, fontSize: 15, color: color.text, marginTop: spacing.xl, marginBottom: spacing.md },

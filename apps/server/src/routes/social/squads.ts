@@ -88,15 +88,30 @@ app.post("/", async (c) => {
   return c.json({ squad: await loadSquadDetail(db, id) });
 });
 
+async function isSquadMember(db: Db, squadId: string, userId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: squadMembers.id })
+    .from(squadMembers)
+    .where(and(eq(squadMembers.squadId, squadId), eq(squadMembers.userId, userId)))
+    .limit(1);
+  return !!row;
+}
+
 app.get("/:id", async (c) => {
-  const detail = await loadSquadDetail(createDb(c.env.DB), c.req.param("id"));
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const squadId = c.req.param("id");
+  if (!(await isSquadMember(db, squadId, userId))) return c.json({ error: "not_found" }, 404);
+  const detail = await loadSquadDetail(db, squadId);
   if (!detail) return c.json({ error: "not_found" }, 404);
   return c.json({ squad: detail });
 });
 
 app.post("/:id/goals", async (c) => {
+  const userId = c.get("userId");
   const db = createDb(c.env.DB);
   const squadId = c.req.param("id");
+  if (!(await isSquadMember(db, squadId, userId))) return c.json({ error: "not_found" }, 404);
   const { title, metricType, targetValue, periodStart, periodEnd } = await c.req.json();
   await db.insert(squadGoals).values({ id: ulid(), squadId, title, metricType, targetValue, periodStart, periodEnd });
   return c.json({ squad: await loadSquadDetail(db, squadId) });
@@ -106,6 +121,7 @@ app.post("/:id/cheer", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
   const squadId = c.req.param("id");
+  if (!(await isSquadMember(db, squadId, userId))) return c.json({ error: "not_found" }, 404);
   const members = await db.select().from(squadMembers).where(eq(squadMembers.squadId, squadId));
   const others = members.filter((m) => m.userId !== userId);
   if (others.length > 0) {

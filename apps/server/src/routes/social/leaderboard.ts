@@ -21,6 +21,7 @@ app.get("/", async (c) => {
   if (scope === "squad" && squadId) {
     const rows = await db.select().from(squadMembers).where(eq(squadMembers.squadId, squadId));
     memberIds = rows.map((r) => r.userId);
+    if (!memberIds.includes(userId)) return c.json({ entries: [] });
   } else {
     // "Friends" scope stands in for a global board — ranking against every
     // account on the platform isn't meaningful (or private-by-default sound)

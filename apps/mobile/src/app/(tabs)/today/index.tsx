@@ -44,10 +44,20 @@ export default function Today() {
             <Text style={s.hdrName}>Morning, {session?.user.name ?? "there"}</Text>
           </View>
           <View style={{ flexDirection: "row", gap: 8 }}>
-            <Pressable style={s.iconBtn} onPress={() => router.push("/(tabs)/today/quick-add")}>
+            <Pressable
+              style={s.iconBtn}
+              onPress={() => router.push("/(tabs)/today/quick-add")}
+              accessibilityRole="button"
+              accessibilityLabel="Quick add"
+            >
               <Icon name="plus" color={color.sub} size={16} />
             </Pressable>
-            <Pressable style={s.iconBtn} onPress={() => router.push("/settings")}>
+            <Pressable
+              style={s.iconBtn}
+              onPress={() => router.push("/settings")}
+              accessibilityRole="button"
+              accessibilityLabel="Settings"
+            >
               <Icon name="gear" color={color.sub} size={16} />
             </Pressable>
           </View>

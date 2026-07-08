@@ -113,6 +113,36 @@ export const ProfileUpdateSchema = z
   })
   .refine((v) => Object.keys(v).length > 0, { message: "No fields to update." });
 
+/** Bounds are generous (world-record-adjacent) — the goal is rejecting
+ * garbage/NaN input, not policing realistic training numbers. */
+export const SetLogSchema = z.object({
+  exerciseLogId: z.string().min(1),
+  setIndex: z.number().int().min(0).max(50),
+  weightKg: z.number().min(0).max(500),
+  reps: z.number().int().min(0).max(200),
+  rpe: z.number().min(1).max(10).optional().nullable(),
+  isWarmup: z.boolean().optional(),
+  isCompleted: z.boolean().optional(),
+});
+
+export const WeightLogSchema = z.object({
+  logDate: z.string().date(),
+  weightKg: z.number().min(20).max(400),
+  bodyFatPct: z.number().min(1).max(70).optional().nullable(),
+});
+
+export const MealEntrySchema = z.object({
+  logDate: z.string().date(),
+  mealType: z.enum(["breakfast", "lunch", "dinner", "snack"]),
+  foodId: z.string().min(1),
+  quantity: z.number().min(0.01).max(100),
+});
+
+export const WaterLogSchema = z.object({
+  logDate: z.string().date().optional(),
+  amountMl: z.number().min(1).max(5000),
+});
+
 export type SignUpInput = z.infer<typeof SignUpSchema>;
 export type LoginInput = z.infer<typeof LoginSchema>;
 export type OnboardingAnswersInput = z.infer<typeof OnboardingAnswersSchema>;

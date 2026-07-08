@@ -31,6 +31,8 @@ const RICH_POOL: Exercise[] = [
   ex({ id: "lunge-db", name: "Dumbbell Lunge", category: "legs", movementPattern: "lunge", equipmentRequired: ["dumbbells"], contraindications: ["knee"] }),
   ex({ id: "lunge-bw", name: "Bodyweight Lunge", category: "legs", movementPattern: "lunge", equipmentRequired: ["bodyweight"], contraindications: ["knee"] }),
   ex({ id: "legcurl", name: "Leg Curl Machine", category: "legs", movementPattern: "isolation_legs", equipmentRequired: ["leg_press"], isCompound: false }),
+  ex({ id: "calfraise-db", name: "Dumbbell Calf Raise", category: "legs", movementPattern: "isolation_legs", equipmentRequired: ["dumbbells"], isCompound: false }),
+  ex({ id: "triceppushdown", name: "Cable Tricep Pushdown", category: "arms", movementPattern: "isolation_arms", equipmentRequired: ["cable_machine"], isCompound: false }),
   ex({ id: "plank", name: "Plank", category: "core", movementPattern: "core", equipmentRequired: ["bodyweight"], isCompound: false }),
   ex({ id: "chestfly", name: "Cable Chest Fly", category: "chest", movementPattern: "isolation_chest", equipmentRequired: ["cable_machine"], isCompound: false }),
   ex({ id: "latraise", name: "Dumbbell Lateral Raise", category: "shoulders", movementPattern: "isolation_shoulders", equipmentRequired: ["dumbbells"], isCompound: false }),
@@ -66,14 +68,28 @@ function baseAnswers(overrides: Partial<OnboardingAnswers> = {}): OnboardingAnsw
 }
 
 describe("generateProgram — happy path (well-equipped gym)", () => {
-  it("builds 4 upper/lower days with no fallback needed", () => {
+  it("builds 4 upper/lower days, each internally exercise-unique, with no fallback needed on the first pass of each day type", () => {
     const program = generateProgram(baseAnswers(), RICH_POOL);
     expect(program.splitType).toBe("upper_lower");
     expect(program.days).toHaveLength(4);
     program.days.forEach((day) => {
       expect(day.exercises.length).toBeGreaterThan(0);
-      expect(day.exercises.every((e) => !e.isFallback)).toBe(true);
+      // A day should never list the same exercise twice (e.g. two identical
+      // "isolation_arms" slots silently both resolving to "Dumbbell Curl") —
+      // this is the invariant that actually matters, and holds regardless of
+      // how thin the pool is.
+      const ids = day.exercises.map((e) => e.exerciseId);
+      expect(new Set(ids).size).toBe(ids.length);
     });
+    // Upper A / Lower A hit a genuinely fresh pool for every slot, so the
+    // first occurrence of each day type should need no fallback tier at all.
+    // The repeat day (Upper B / Lower B) legitimately reuses some exercises
+    // for pattern-level variety once the small test pool is exhausted — that
+    // reuse is expected and correctly flagged, not a bug.
+    const upperA = program.days.find((d) => d.name === "Upper A")!;
+    const lowerA = program.days.find((d) => d.name === "Lower A")!;
+    expect(upperA.exercises.every((e) => !e.isFallback)).toBe(true);
+    expect(lowerA.exercises.every((e) => !e.isFallback)).toBe(true);
   });
 });
 
@@ -119,6 +135,31 @@ describe("generateProgram — tier-3 category fallback and graceful empty slots"
     expect(() => generateProgram(answers, [])).not.toThrow();
     const program = generateProgram(answers, []);
     program.days.forEach((day) => expect(day.exercises).toHaveLength(0));
+  });
+});
+
+describe("generateProgram — duplicate-slot regression (reported bug)", () => {
+  it("resolves two identical isolation_legs slots to two different exercises instead of duplicating", () => {
+    // Mirrors the real bug: a home/bodyweight-only user whose isolation_legs
+    // pool has exactly one tier-0 match ("Calf Raise") for BOTH of LOWER_SLOTS'
+    // isolation_legs slots. Before the fix, the second slot silently reused
+    // the first slot's exercise instead of widening to a fallback tier.
+    const answers = baseAnswers({ trainingLocation: "home", gymEquipment: [], homeEquipment: [], frequencyDaysPerWeek: 4 });
+    const pool: Exercise[] = [
+      ex({ id: "squat-bw", name: "Bodyweight Squat", category: "legs", movementPattern: "squat", equipmentRequired: ["bodyweight"] }),
+      ex({ id: "hinge-bw", name: "Glute Bridge", category: "legs", movementPattern: "hinge", equipmentRequired: ["bodyweight"] }),
+      ex({ id: "lunge-bw", name: "Bodyweight Lunge", category: "legs", movementPattern: "lunge", equipmentRequired: ["bodyweight"] }),
+      ex({ id: "calf-bw", name: "Calf Raise", category: "legs", movementPattern: "isolation_legs", equipmentRequired: ["bodyweight"] }),
+      ex({ id: "legcurl-machine", name: "Leg Curl Machine", category: "legs", movementPattern: "isolation_legs", equipmentRequired: ["leg_press"] }),
+      ex({ id: "plank", name: "Plank", category: "core", movementPattern: "core", equipmentRequired: ["bodyweight"] }),
+    ];
+    const program = generateProgram(answers, pool);
+    const lowerDay = program.days.find((d) => d.name.startsWith("Lower"))!;
+    const ids = lowerDay.exercises.map((e) => e.exerciseId);
+    expect(new Set(ids).size).toBe(ids.length);
+    // The second isolation_legs slot should have widened to the fallback tier
+    // to pick up "Leg Curl Machine" rather than repeating "Calf Raise".
+    expect(ids).toContain("legcurl-machine");
   });
 });
 

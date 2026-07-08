@@ -19,7 +19,10 @@ export const color = {
   lineLite: "#323238",
   text: "#F4F4F6",
   sub: "#9A9AA4",
-  faint: "#6A6A73",
+  // Lightened from #6A6A73 — the original failed WCAG AA (2.9-3.7:1) at every
+  // small-text size it's actually used at, across all 4 card surfaces. This
+  // value clears 4.5:1 even against card3, the lightest/worst-case surface.
+  faint: "#8B8B94",
   accent: "#FF7A3D",
   accentLite: "#FF9D63",
   accentDeep: "#F2622E",

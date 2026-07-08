@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { and, desc, eq } from "drizzle-orm";
 import { ulid } from "ulid";
-import { sessionVolume } from "@fitness-os/shared";
+import { sessionVolume, SetLogSchema } from "@fitness-os/shared";
 import { createDb, type Db } from "../lib/db";
 import { requireAuth, type AuthedVariables } from "../lib/require-auth";
 import { recomputeOverloadForExercise } from "../lib/overload";
@@ -125,17 +125,44 @@ app.get("/", async (c) => {
 });
 
 app.get("/:id", async (c) => {
-  const session = await loadSessionDetail(createDb(c.env.DB), c.req.param("id"));
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const sessionId = c.req.param("id");
+  const [owned] = await db
+    .select({ id: workoutSessions.id })
+    .from(workoutSessions)
+    .where(and(eq(workoutSessions.id, sessionId), eq(workoutSessions.userId, userId)))
+    .limit(1);
+  if (!owned) return c.json({ error: "not_found" }, 404);
+  const session = await loadSessionDetail(db, sessionId);
   if (!session) return c.json({ error: "not_found" }, 404);
   return c.json({ session });
 });
 
-app.post("/:id/sets", async (c) => {
-  const db = createDb(c.env.DB);
-  const body = await c.req.json();
-  const { exerciseLogId, setIndex, weightKg, reps, rpe, isWarmup, isCompleted } = body;
+// exerciseLogs don't carry userId directly — ownership is derived by joining
+// up to the parent workout session, which does.
+async function loadOwnedExerciseLog(db: Db, userId: string, exerciseLogId: string) {
+  const [log] = await db
+    .select({
+      id: exerciseLogs.id,
+      exerciseId: exerciseLogs.exerciseId,
+      sessionId: exerciseLogs.sessionId,
+    })
+    .from(exerciseLogs)
+    .innerJoin(workoutSessions, eq(workoutSessions.id, exerciseLogs.sessionId))
+    .where(and(eq(exerciseLogs.id, exerciseLogId), eq(workoutSessions.userId, userId)))
+    .limit(1);
+  return log ?? null;
+}
 
-  const [log] = await db.select().from(exerciseLogs).where(eq(exerciseLogs.id, exerciseLogId)).limit(1);
+app.post("/:id/sets", async (c) => {
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const parsed = SetLogSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  const { exerciseLogId, setIndex, weightKg, reps, rpe, isWarmup, isCompleted } = parsed.data;
+
+  const log = await loadOwnedExerciseLog(db, userId, exerciseLogId);
   if (!log) return c.json({ error: "not_found" }, 404);
 
   const now = new Date();
@@ -167,9 +194,12 @@ app.post("/:id/sets", async (c) => {
 });
 
 app.patch("/exercise-logs/:id", async (c) => {
+  const userId = c.get("userId");
   const db = createDb(c.env.DB);
+  const log = await loadOwnedExerciseLog(db, userId, c.req.param("id"));
+  if (!log) return c.json({ error: "not_found" }, 404);
   const { notes } = await c.req.json();
-  await db.update(exerciseLogs).set({ notes }).where(eq(exerciseLogs.id, c.req.param("id")));
+  await db.update(exerciseLogs).set({ notes }).where(eq(exerciseLogs.id, log.id));
   return c.json({ ok: true });
 });
 

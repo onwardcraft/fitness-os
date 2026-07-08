@@ -114,6 +114,7 @@ function resolveSlot(
   experience: OnboardingAnswers["experienceLevel"],
   injuryFlags: OnboardingAnswers["injuryFlags"],
   usedExerciseIds: Set<string>,
+  usedThisDayIds: Set<string>,
 ): SlotResolution | null {
   const notContraindicated = (e: Exercise) => e.contraindications.every((f) => !injuryFlags.includes(f));
 
@@ -146,22 +147,38 @@ function resolveSlot(
     },
   ];
 
-  for (const tier of tiers) {
-    const candidates = pool.filter(tier.filter).sort((a, b) => {
+  const candidatesByTier = tiers.map((tier) => ({
+    isFallback: tier.isFallback,
+    candidates: pool.filter(tier.filter).sort((a, b) => {
       const rankDiff = primaryEquipmentRank(a) - primaryEquipmentRank(b);
       if (rankDiff !== 0) return rankDiff;
       return a.name.localeCompare(b.name);
-    });
-    if (candidates.length === 0) continue;
+    }),
+  }));
 
-    // Prefer a candidate not already used elsewhere in this program for variety
-    // across repeated day types (e.g. Upper A vs Upper B).
+  // Pass 1: a candidate never used anywhere in the program yet, preferring the
+  // tightest tier. A tier with exactly one candidate that's already used must
+  // widen to the next tier rather than immediately reusing it, or two
+  // structurally-identical slots (e.g. two isolation-leg slots in one day)
+  // would silently resolve to the same exercise.
+  for (const { isFallback, candidates } of candidatesByTier) {
     const fresh = candidates.find((c) => !usedExerciseIds.has(c.id));
-    const chosen = fresh ?? candidates[0];
-    return { exercise: chosen, isFallback: tier.isFallback };
+    if (fresh) return { exercise: fresh, isFallback };
   }
 
-  return null;
+  // Pass 2: nothing in the whole pool is unused anymore (a small library run
+  // across a multi-day program) — that's fine for VARIETY across different
+  // days, but a duplicate WITHIN one day still reads as a bug. Prefer a
+  // candidate merely unused *today*, even if it repeats an earlier day.
+  for (const { candidates } of candidatesByTier) {
+    const freshToday = candidates.find((c) => !usedThisDayIds.has(c.id));
+    if (freshToday) return { exercise: freshToday, isFallback: true };
+  }
+
+  // Pass 3: the pool is exhausted even for today's slots already filled —
+  // truly last resort, accept a same-day duplicate rather than an empty slot.
+  const firstNonEmptyTier = candidatesByTier.find((t) => t.candidates.length > 0);
+  return firstNonEmptyTier ? { exercise: firstNonEmptyTier.candidates[0], isFallback: true } : null;
 }
 
 function buildDay(
@@ -178,6 +195,7 @@ function buildDay(
   const restSec = restSecondsFor(answers.goal);
 
   const exercises: GeneratedDayExercise[] = [];
+  const usedThisDayIds = new Set<string>();
   slots.forEach((slot, index) => {
     const resolution = resolveSlot(
       slot,
@@ -186,9 +204,11 @@ function buildDay(
       answers.experienceLevel,
       answers.injuryFlags,
       usedExerciseIds,
+      usedThisDayIds,
     );
     if (!resolution) return; // exercise library too sparse for this slot — skip rather than crash
     usedExerciseIds.add(resolution.exercise.id);
+    usedThisDayIds.add(resolution.exercise.id);
     exercises.push({
       exerciseId: resolution.exercise.id,
       exerciseName: resolution.exercise.name,

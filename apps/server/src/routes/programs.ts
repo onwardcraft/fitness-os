@@ -65,7 +65,16 @@ app.get("/", async (c) => {
 });
 
 app.get("/:id", async (c) => {
-  const program = await loadProgramWithDays(createDb(c.env.DB), c.req.param("id"));
+  const userId = c.get("userId");
+  const db = createDb(c.env.DB);
+  const programId = c.req.param("id");
+  const [owned] = await db
+    .select({ id: workoutPrograms.id })
+    .from(workoutPrograms)
+    .where(and(eq(workoutPrograms.id, programId), eq(workoutPrograms.userId, userId)))
+    .limit(1);
+  if (!owned) return c.json({ error: "not_found" }, 404);
+  const program = await loadProgramWithDays(db, programId);
   if (!program) return c.json({ error: "not_found" }, 404);
   return c.json({ program });
 });

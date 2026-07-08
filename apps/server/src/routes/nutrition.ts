@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { and, desc, eq, isNull, or } from "drizzle-orm";
 import { ulid } from "ulid";
-import { ageFromBirthDate, suggestTargets, type ActivityLevel, type Goal, type Sex } from "@fitness-os/shared";
+import { ageFromBirthDate, suggestTargets, MealEntrySchema, WaterLogSchema, type ActivityLevel, type Goal, type Sex } from "@fitness-os/shared";
 import { createDb } from "../lib/db";
 import { requireAuth, type AuthedVariables } from "../lib/require-auth";
 import type { Bindings } from "../index";
@@ -89,8 +89,9 @@ app.get("/foods/:id", async (c) => {
 app.post("/meals/entries", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const body = await c.req.json();
-  const { logDate, mealType, foodId, quantity } = body;
+  const parsed = MealEntrySchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  const { logDate, mealType, foodId, quantity } = parsed.data;
 
   const [food] = await db.select().from(foods).where(eq(foods.id, foodId)).limit(1);
   if (!food) return c.json({ error: "food_not_found" }, 404);
@@ -122,8 +123,19 @@ app.post("/meals/entries", async (c) => {
 });
 
 app.delete("/meals/entries/:id", async (c) => {
+  const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  await db.delete(mealEntries).where(eq(mealEntries.id, c.req.param("id")));
+  const entryId = c.req.param("id");
+  // mealEntries has no userId of its own — ownership is derived by joining
+  // up to the parent meal, which does.
+  const [owned] = await db
+    .select({ id: mealEntries.id })
+    .from(mealEntries)
+    .innerJoin(meals, eq(meals.id, mealEntries.mealId))
+    .where(and(eq(mealEntries.id, entryId), eq(meals.userId, userId)))
+    .limit(1);
+  if (!owned) return c.json({ error: "not_found" }, 404);
+  await db.delete(mealEntries).where(eq(mealEntries.id, entryId));
   return c.json({ ok: true });
 });
 
@@ -192,13 +204,14 @@ app.get("/day", async (c) => {
 app.post("/water", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const body = await c.req.json();
-  const logDate: string = body.logDate ?? new Date().toISOString().slice(0, 10);
+  const parsed = WaterLogSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  const logDate: string = parsed.data.logDate ?? new Date().toISOString().slice(0, 10);
   await db.insert(waterLogs).values({
     id: ulid(),
     userId,
     logDate,
-    amountMl: body.amountMl,
+    amountMl: parsed.data.amountMl,
     loggedAt: new Date(),
   });
   const rows = await db.select().from(waterLogs).where(and(eq(waterLogs.userId, userId), eq(waterLogs.logDate, logDate)));

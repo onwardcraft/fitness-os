@@ -302,17 +302,26 @@ export function SectionTitle({ children }: { children: React.ReactNode }) {
 
 // ---------- buttons ----------
 
+type A11yProps = {
+  accessibilityRole?: React.ComponentProps<typeof Pressable>["accessibilityRole"];
+  accessibilityLabel?: string;
+  accessibilityState?: React.ComponentProps<typeof Pressable>["accessibilityState"];
+};
+
 function PressableScale({
   children,
   onPress,
   disabled,
   style,
+  accessibilityRole = "button",
+  accessibilityLabel,
+  accessibilityState,
 }: {
   children: React.ReactNode;
   onPress?: () => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
-}) {
+} & A11yProps) {
   const scale = useSharedValue(1);
   const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
@@ -323,6 +332,9 @@ function PressableScale({
         onPressOut={() => (scale.value = withSpring(1, { damping: 14, stiffness: 260 }))}
         onPress={onPress}
         style={style}
+        accessibilityRole={accessibilityRole}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ disabled: !!disabled, ...accessibilityState }}
       >
         {children}
       </Pressable>
@@ -342,7 +354,13 @@ export function BigButton({
   loading?: boolean;
 }) {
   return (
-    <PressableScale onPress={onPress} disabled={disabled || loading} style={[s.bigBtn, disabled && s.bigBtnDisabled]}>
+    <PressableScale
+      onPress={onPress}
+      disabled={disabled || loading}
+      style={[s.bigBtn, disabled && s.bigBtnDisabled]}
+      accessibilityLabel={label}
+      accessibilityState={{ busy: !!loading }}
+    >
       <Text style={s.bigBtnLabel}>{loading ? "…" : label}</Text>
     </PressableScale>
   );
@@ -360,7 +378,13 @@ export function GhostButton({
   loading?: boolean;
 }) {
   return (
-    <PressableScale onPress={onPress} disabled={disabled || loading} style={[s.ghostBtn, disabled && s.bigBtnDisabled]}>
+    <PressableScale
+      onPress={onPress}
+      disabled={disabled || loading}
+      style={[s.ghostBtn, disabled && s.bigBtnDisabled]}
+      accessibilityLabel={label}
+      accessibilityState={{ busy: !!loading }}
+    >
       <Text style={s.ghostBtnLabel}>{loading ? "…" : label}</Text>
     </PressableScale>
   );
@@ -383,15 +407,22 @@ export function SmallButton({
       onPress={onPress}
       disabled={disabled}
       style={[s.smallBtn, variant === "ghost" && s.smallBtnGhost, disabled && s.bigBtnDisabled]}
+      accessibilityLabel={label}
     >
       <Text style={[s.smallBtnLabel, variant === "ghost" && s.smallBtnLabelGhost]}>{label}</Text>
     </PressableScale>
   );
 }
 
-export function BackButton({ onPress }: { onPress?: () => void }) {
+export function BackButton({ onPress, accessibilityLabel = "Go back" }: { onPress?: () => void; accessibilityLabel?: string }) {
   return (
-    <Pressable onPress={onPress} style={s.backBtn} hitSlop={10}>
+    <Pressable
+      onPress={onPress}
+      style={s.backBtn}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+    >
       <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
         <Path d="M15 6l-6 6 6 6" stroke={color.text} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
@@ -458,11 +489,16 @@ export function TextField({
           <TextInput
             placeholderTextColor={color.faint}
             style={[s.fieldInput, style as any]}
+            accessibilityLabel={label}
             {...props}
           />
         </View>
       </View>
-      {error ? <Text style={s.fieldError}>{error}</Text> : null}
+      {error ? (
+        <Text style={s.fieldError} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -481,7 +517,13 @@ export function ChoiceCard({
   onPress?: () => void;
 }) {
   return (
-    <PressableScale onPress={onPress} style={[s.choice, selected && s.choiceSel]}>
+    <PressableScale
+      onPress={onPress}
+      style={[s.choice, selected && s.choiceSel]}
+      accessibilityRole="radio"
+      accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
+      accessibilityState={{ selected: !!selected }}
+    >
       <View style={{ flex: 1 }}>
         <Text style={s.choiceTitle}>{title}</Text>
         {subtitle ? <Text style={s.choiceSubtitle}>{subtitle}</Text> : null}
@@ -518,7 +560,13 @@ export function ToggleRow({
   }));
 
   return (
-    <Pressable style={s.row} onPress={() => onChange(!value)}>
+    <Pressable
+      style={s.row}
+      onPress={() => onChange(!value)}
+      accessibilityRole="switch"
+      accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
+      accessibilityState={{ checked: value }}
+    >
       <View style={{ flex: 1 }}>
         <Text style={s.rowTitle}>{title}</Text>
         {subtitle ? <Text style={s.rowSubtitle}>{subtitle}</Text> : null}
@@ -544,7 +592,13 @@ export function EquipmentCard({
   onPress?: () => void;
 }) {
   return (
-    <PressableScale onPress={onPress} style={[s.eqCard, selected && s.eqCardSel]}>
+    <PressableScale
+      onPress={onPress}
+      style={[s.eqCard, selected && s.eqCardSel]}
+      accessibilityRole="checkbox"
+      accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
+      accessibilityState={{ checked: !!selected }}
+    >
       <View style={[s.eqTick, selected && s.eqTickSel]}>
         {selected ? (
           <Svg width={11} height={11} viewBox="0 0 24 24" fill="none">
@@ -576,7 +630,13 @@ export function Chip({
   onPress?: () => void;
 }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, selected && s.chipSel]}>
+    <Pressable
+      onPress={onPress}
+      style={[s.chip, selected && s.chipSel]}
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: !!selected }}
+    >
       <Text style={[s.chipLabel, selected && s.chipLabelSel]}>{label}</Text>
     </Pressable>
   );
@@ -605,7 +665,14 @@ export function SegmentedControl<T extends string>({
     <View style={s.seg} onLayout={(e) => setWidth(e.nativeEvent.layout.width - 8)}>
       {width > 0 ? <Animated.View style={[s.segPill, pillStyle]} /> : null}
       {options.map((o) => (
-        <Pressable key={o.value} style={s.segBtn} onPress={() => onChange(o.value)}>
+        <Pressable
+          key={o.value}
+          style={s.segBtn}
+          onPress={() => onChange(o.value)}
+          accessibilityRole="tab"
+          accessibilityLabel={o.label}
+          accessibilityState={{ selected: o.value === value }}
+        >
           <Text style={[s.segLabel, o.value === value && s.segLabelOn]}>{o.label}</Text>
         </Pressable>
       ))}

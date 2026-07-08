@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { ulid } from "ulid";
+import { WeightLogSchema } from "@fitness-os/shared";
 import { createDb } from "../lib/db";
 import { requireAuth, type AuthedVariables } from "../lib/require-auth";
 import type { Bindings } from "../index";
@@ -22,7 +23,9 @@ app.use("*", requireAuth);
 app.post("/weight", async (c) => {
   const userId = c.get("userId");
   const db = createDb(c.env.DB);
-  const { logDate, weightKg, bodyFatPct } = await c.req.json();
+  const parsed = WeightLogSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: "invalid_input", issues: parsed.error.issues }, 400);
+  const { logDate, weightKg, bodyFatPct } = parsed.data;
   await db
     .insert(weightLogs)
     .values({ id: ulid(), userId, logDate, weightKg, bodyFatPct: bodyFatPct ?? null })
