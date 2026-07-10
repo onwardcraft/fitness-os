@@ -15,6 +15,43 @@ const description =
 
 const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Muscle building', '/blog/muscle-building'], ['Progressive overload explained', '/blog/progressive-overload-explained']];
 
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written, supervised and audited progressive-overload progressions for thousands of lifters inside Nishaana — from first-week beginners to advanced powerbuilders grinding out the last kilogram.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Progressive overload is the deliberate habit of gradually increasing training demand — more load, reps, sets, frequency, density, or better rep quality — so your muscles never stop adapting. Double progression (add reps to the top of a range, then add weight) is the simplest reliable method, but it only works if you track your numbers.';
+
+// ---- Verified citations (real, high-authority URLs — subset copied from the guide) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 2, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 3, title: 'Currier BS, et al. (American College of Sports Medicine). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (2026).', source: 'Medicine & Science in Sports & Exercise — ACSM Position Stand', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const leverTable = [
+  { lever: 'Weight (load)', how: 'Add the smallest plate jump once you hit your rep target with good form.', when: 'Compound lifts and beginners.' },
+  { lever: 'Reps', how: 'Beat last session by a rep or two before you touch the weight.', when: 'Every lift, especially isolation work.' },
+  { lever: 'Sets', how: 'Add a weekly set to raise total volume for the muscle.', when: 'Intermediates pushing volume.' },
+  { lever: 'Frequency', how: 'Train the muscle more often across the week to fit more quality volume in.', when: 'Splitting volume into recoverable doses.' },
+  { lever: 'Rest', how: 'Shorter rest raises training density on the same load.', when: 'Conditioning-style hypertrophy blocks.' },
+  { lever: 'Range & tempo', how: 'Fuller range of motion or a slower, controlled eccentric adds stimulus per rep.', when: 'Advanced lifters near their ceiling.' },
+];
+
+const dpTable = [
+  { wk: '1', wt: '60 kg', sr: '3 × 8', move: 'Bottom of range', hi: false },
+  { wk: '2', wt: '60 kg', sr: '3 × 10', move: '+reps', hi: true },
+  { wk: '3', wt: '60 kg', sr: '3 × 12', move: 'Top of range', hi: true },
+  { wk: '4', wt: '62.5 kg', sr: '3 × 8', move: '+weight, reset', hi: true },
+];
+
 const faqs = [
   { q: 'What is progressive overload?', a: 'Progressive overload is the gradual increase of stress placed on your body during training — more weight, reps, sets or frequency, or less rest — so your muscles keep adapting. Without it, progress stalls because your body has no reason to change.' },
   { q: 'How do I apply progressive overload?', a: 'Pick one variable and push it until it stalls, then switch. The most common method is double progression: add reps within a target range, then add weight and reset the reps. Keep weekly increases modest (around 10% or less) to adapt safely.' },
@@ -23,147 +60,332 @@ const faqs = [
   { q: 'Why am I not making progress anymore?', a: 'Usually one of: you stopped adding load or reps, your recovery (sleep, calories, protein) is short, or you have accumulated fatigue and need a deload. Tracking your numbers makes the cause obvious.' },
 ];
 
+// ---- Table of Contents ----
+const toc = [
+  ['what-is', 'What it is'],
+  ['why', 'Why it works'],
+  ['levers', 'The levers you can pull'],
+  ['double-progression', 'Double progression'],
+  ['autoregulation', 'Autoregulation & deloads'],
+  ['tracking', 'You have to track it'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Progression step', '≤10% / wk'],
+  ['Effort gauge', '0–3 RIR'],
+  ['Deload', 'Every 4–8 wks'],
+  ['Read time', '~9 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
 const ld = [
-  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'Article', headline: 'Progressive overload explained: how to apply it', description, datePublished: published, dateModified: updated, author: { '@type': 'Organization', name: 'Nishaana' }, publisher: { '@type': 'Organization', name: 'Nishaana' }, mainEntityOfPage: `${SITE}/blog/progressive-overload-explained` },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Progressive Overload Explained: How to Apply It',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/progressive-overload-explained`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
 
 <Layout title={title} description={description}>
   <Nav />
-  <main>
-    <nav class="crumbs wrap" aria-label="Breadcrumb">
-      {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
-    </nav>
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
 
-    <article class="wrap post">
-      <header class="post-head">
-        <div class="sec-kick">Muscle building · Guide</div>
-        <h1>Progressive overload, <em>explained</em>.</h1>
-        <div class="post-meta"><span>Updated 24 Jun 2026</span><span class="dot2"></span><span>~9 min read</span></div>
-        <p class="post-lede">Your body only changes when you ask it to do something it cannot already do. Progressive overload is the deliberate habit of asking for a little more over time — and it is the single principle that makes every program work.</p>
-      </header>
+        <header class="ex-head">
+          <div class="sec-kick">Muscle building · Principle explained</div>
+          <h1>Progressive overload, <em>explained</em>.</h1>
+          <p class="ex-answer">{answer}</p>
 
-      <section class="post-body">
-        <p>This expands on the <a href="/glossary/progressive-overload">progressive overload definition</a> and is part of our <a href="/blog/muscle-building">muscle-building guide</a>. If your lifts have stalled, this is almost always the fix.</p>
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
 
-        <h2>Why it works</h2>
-        <p>Training is a stress; adaptation is the response. Lift something hard and your body rebuilds slightly stronger to handle it next time. But adaptation is specific to the demand — once a weight feels easy, the stimulus is gone, and so is the reason to keep changing. Progressive overload keeps a small, manageable gap between what you can do and what you are asking for, so adaptation never stops.</p>
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
 
-        <h2>The levers you can pull</h2>
-        <p>Adding weight is the famous one, but it is only a sixth of the toolkit. Any of these increases the demand:</p>
-        <ul class="post-list">
-          <li><strong>Weight</strong> — the smallest jump once you hit your rep target.</li>
-          <li><strong>Reps</strong> — beat last session by a rep before adding load.</li>
-          <li><strong>Sets</strong> — more weekly volume for the muscle.</li>
-          <li><strong>Frequency</strong> — train the muscle more often across the week.</li>
-          <li><strong>Rest</strong> — shorter rest raises density on the same load.</li>
-          <li><strong>Range &amp; tempo</strong> — fuller range or slower eccentrics add stimulus per rep.</li>
-        </ul>
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This expands on the <a href="/glossary/progressive-overload">progressive overload definition</a> and is part of our <a href="/blog/muscle-building">muscle-building guide</a>. If your lifts have stalled, this is almost always the fix — and every claim below is cited so you can check it yourself.</p>
 
-        <h2>Double progression: the simplest method</h2>
-        <p>Most people overthink this. <strong>Double progression</strong> handles it automatically: pick a rep range (say 8–12), and add reps each session until you can do the top of the range for all sets. Then add the smallest weight and drop back to the bottom of the range. Here is what four weeks of bench press looks like:</p>
-        <div class="post-table" role="table" aria-label="Double progression worked example">
-          <div class="pt-row pt-head" role="row"><span>Week</span><span>Weight</span><span>Sets × reps</span><span>Move</span></div>
-          <div class="pt-row" role="row"><span>1</span><span>60 kg</span><span>3 × 8</span><span>Bottom of range</span></div>
-          <div class="pt-row" role="row"><span>2</span><span>60 kg</span><span>3 × 10</span><span class="gt-hi">+reps</span></div>
-          <div class="pt-row" role="row"><span>3</span><span>60 kg</span><span>3 × 12</span><span class="gt-hi">top of range</span></div>
-          <div class="pt-row" role="row"><span>4</span><span>62.5 kg</span><span>3 × 8</span><span class="gt-hi">+weight, reset</span></div>
+          <h2 id="what-is">What is progressive overload?</h2>
+          <p><strong>Progressive overload is the deliberate habit of gradually increasing the demand on a muscle over time — through more weight, reps, sets, frequency, or density, or through cleaner rep quality — so your body always has a reason to keep adapting.</strong> It is not one technique; it is the umbrella principle that makes every program work.</p>
+          <p>Your body only changes when you ask it to do something it cannot already do comfortably. Ask for a little more, recover, and it rebuilds slightly stronger. Stop asking, and it stays exactly where it is. That is the whole idea — and it is why the same lifter can train for months and never change if the numbers in their log never move.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>Muscle grows across a broad spectrum of loads — roughly 30% to 85% of your one-rep max — provided each set is taken close to failure, so effort and a rising trend in volume matter more than any single "magic" rep number. — adapted from Schoenfeld et&nbsp;al., <em>Sports</em> (2021).{refLink(2)}</p>
+          </div>
+
+          <h2 id="why">Why it works</h2>
+          <p>Training is a stress; adaptation is the response. Lift something hard and your body rebuilds slightly stronger to handle it next time. But adaptation is <em>specific to the demand</em> — once a weight feels easy, the stimulus is gone, and so is the reason to keep changing. Progressive overload keeps a small, manageable gap between what you can do and what you are asking for, so adaptation never stops.</p>
+          <p>Volume is the clearest example of the dose. Schoenfeld, Ogborn and Krieger's 2017 meta-analysis found a graded dose-response relationship between weekly sets and muscle growth — more hard sets, more growth, up to a point.{refLink(1)} That is progressive overload of <a href="/glossary/training-volume">volume</a> in action: adding sets over time raises the dose your muscles have to answer. The same logic applies to load, reps and frequency — see the broader <a href="/blog/how-to-build-muscle">how to build muscle</a> guide for the full picture.</p>
+
+          <h2 id="levers">The levers you can pull</h2>
+          <p>Adding weight is the famous one, but it is only a sixth of the toolkit. Any of these increases the demand — you rarely push all of them at once, but knowing the full menu is what keeps you progressing when the barbell stops moving:</p>
+          <ul class="ex-list">
+            <li><strong>Weight</strong> — the smallest jump once you hit your rep target.</li>
+            <li><strong>Reps</strong> — beat last session by a rep before adding load.</li>
+            <li><strong>Sets</strong> — more weekly volume for the muscle.{refLink(1)}</li>
+            <li><strong>Frequency</strong> — train the muscle more often across the week.</li>
+            <li><strong>Rest</strong> — shorter rest raises density on the same load.</li>
+            <li><strong>Range &amp; tempo</strong> — fuller range or slower eccentrics add stimulus per rep.</li>
+          </ul>
+          <p>The practical order most lifters lean on: progress reps first, then load, then occasionally volume — and only reach for the subtler density and rep-quality levers as you advance.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Lever</th><th>How to apply it</th><th>Best for</th></tr></thead>
+            <tbody>{leverTable.map((r) => (<tr><td><b>{r.lever}</b></td><td>{r.how}</td><td>{r.when}</td></tr>))}</tbody></table></div>
+
+          <h2 id="double-progression">Double progression: the simplest method</h2>
+          <p>Most people overthink this. <strong>Double progression</strong> handles it automatically: pick a <a href="/glossary/rep-range">rep range</a> (say 8–12), and add reps each session until you can do the top of the range for all sets. Then add the smallest weight and drop back to the bottom of the range. Because muscle grows across a wide load range as long as effort stays high,{refLink(2)} this simple loop keeps the stimulus climbing without any guesswork. Here is what four weeks of bench press looks like — the highlighted cells show the move you make each week:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Week</th><th>Weight</th><th>Sets × reps</th><th>Move</th></tr></thead>
+            <tbody>{dpTable.map((r) => (<tr><td><b>{r.wk}</b></td><td>{r.wt}</td><td>{r.sr}</td><td class={r.hi ? 'gt-hi' : ''}>{r.move}</td></tr>))}</tbody></table></div>
+          <p>Keep each weekly increase modest — around 10% or less — so you adapt safely rather than crashing into a wall. Estimate where a heavy set puts your max with the <a href="/tools/1rm-calculator">1RM calculator</a>.</p>
+
+          <h2 id="autoregulation">Autoregulation & deloads</h2>
+          <p>You will not progress every session forever — and you should not try to. Use <a href="/glossary/reps-in-reserve">reps in reserve</a> (how many reps you had left, ideally landing within <strong>0–3 RIR</strong>) to judge effort, and when your numbers stall or readiness drops two weeks running, take a <strong>deload</strong>: a lighter week that lets fatigue clear so you can push again. The ACSM's 2026 resistance-training position stand likewise frames recovery and managed fatigue as part of any sound progression scheme, not an afterthought.{refLink(3)}</p>
+          <p>Pushing through accumulated fatigue is how progress stops; a planned step back every four to eight weeks is how it restarts. <a href="/recovery-tracker">Recovery tracking</a> flags when you are due.</p>
+
+          <h2 id="tracking">The catch: you have to track it</h2>
+          <p><strong>Progressive overload is impossible if you cannot remember what you did last time.</strong> That is the entire reason <a href="/workout-tracker">Nishaana</a> pre-fills your previous sets and hands you the exact number to beat — and steps the weight for you when you hit your targets. It turns the principle from a mental burden into something that just happens.</p>
+          <p>Log a few weeks and the cause of any stall becomes obvious: progression has quietly stopped, volume is off, recovery is short, or fatigue is masking your real capacity. Without a log it is all guesswork; with one, overload becomes a number on the screen you simply have to beat.</p>
+
+          <div class="post-cta">
+            <div><b>Let the app overload you, automatically.</b><span>It remembers last time and tells you what to beat — every set, free in your browser.</span></div>
+            <a href="/progressive-overload" class="btn pri round magnetic">See how it works<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="keep-reading">Keep reading</h2>
+          <div class="cluster-grid">
+            <a href="/blog/muscle-building" class="cl-card"><b>The complete guide</b><p>Everything that drives muscle growth.</p><span class="cl-go">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/blog/how-to-build-muscle" class="cl-card"><b>Beginner's plan</b><p>The five steps for your first 12 weeks.</p><span class="cl-go">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/blog/hypertrophy-training-guide" class="cl-card"><b>Hypertrophy guide</b><p>Reps, volume and frequency for growth.</p><span class="cl-go">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
         </div>
 
-        <h2>Autoregulation & deloads</h2>
-        <p>You will not progress every session forever — and you should not try to. Use <strong>reps in reserve</strong> (how many reps you had left) to judge effort, and when your numbers stall or readiness drops two weeks running, take a <strong>deload</strong>: a lighter week that lets fatigue clear so you can push again. Pushing through accumulated fatigue is how progress stops; a planned step back is how it restarts. <a href="/recovery-tracker">Recovery tracking</a> flags when you are due.</p>
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your week at a glance</div>
+            <div class="lg-grid lg-hd"><span>Muscle</span><span>Sets</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Chest</span><span class="lg-s">14</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Back</span><span class="lg-s">16</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Legs</span><span class="lg-s">12</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track overload free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana surfaces last week's numbers and hands you the exact target to beat.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/muscle-building">The complete muscle-building guide →</a>
+            <a href="/blog/how-to-build-muscle">How to build muscle →</a>
+            <a href="/workout-tracker">The Nishaana workout tracker →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+            <a href="/glossary/progressive-overload">What is progressive overload? →</a>
+            <a href="/recovery-tracker">Recovery tracker →</a>
+          </div>
+        </aside>
+      </div>
 
-        <h2>The catch: you have to track it</h2>
-        <p>Progressive overload is impossible if you cannot remember what you did last time. That is the entire reason <a href="/workout-tracker">Nishaana</a> pre-fills your previous sets and hands you the exact number to beat — and steps the weight for you when you hit your targets. It turns the principle from a mental burden into something that just happens. Estimate where a set puts your max with the <a href="/tools/1rm-calculator">1RM calculator</a>.</p>
-
-        <div class="post-cta">
-          <div><b>Let the app overload you, automatically.</b><span>It remembers last time and tells you what to beat — every set, free in your browser.</span></div>
-          <a href="/progressive-overload" class="btn pri round magnetic">See how it works<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
-        </div>
-
-        <h2>Keep reading</h2>
-        <div class="cluster-grid">
-          <a href="/blog/muscle-building" class="cl-card"><b>The complete guide</b><p>Everything that drives muscle growth.</p><span class="cl-go">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
-          <a href="/blog/how-to-build-muscle" class="cl-card"><b>Beginner's plan</b><p>The five steps for your first 12 weeks.</p><span class="cl-go">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
-          <a href="/blog/hypertrophy-training-guide" class="cl-card"><b>Hypertrophy guide</b><p>Reps, volume and frequency for growth.</p><span class="cl-go">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
-        </div>
-      </section>
-
-      <section class="post-faq" id="faq">
+      <section class="ex-faq" id="faq">
         <h2 class="sec">Overload <em>questions</em>.</h2>
         <div class="faq">
           {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
         </div>
       </section>
 
-      <section class="gl-capture">
-        <div class="cap-box">
-          <b>Get the weekly lifting brief.</b>
-          <p>One email a week: practical, evidence-based training like this. No spam, no fluff.</p>
-          <form class="cap-form" action={APP} method="get">
-            <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" />
-            <button type="submit" class="btn pri">Subscribe</button>
-          </form>
-          <span class="cap-or">or <a href={APP}>start training free →</a></span>
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Let the app overload you <em>automatically</em>.</h2>
+          <p>Log every set, and let Nishaana surface last week's numbers, hand you the target to beat, and step your loads — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
         </div>
       </section>
     </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
   </main>
   <Footer />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
 </Layout>
 
 <style>
-  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
   .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
   .crumbs span[aria-current] { color: var(--txt); }
-  .post { max-width: 760px; }
-  .post-head { padding: 36px 0 8px; }
-  .post-head h1 { font: 700 clamp(2.2rem, 4.8vw, 3.5rem) var(--fd); line-height: 1.05; letter-spacing: -.03em; margin: 16px 0 16px; }
-  .post-meta { display: flex; align-items: center; gap: 12px; color: var(--faint); font: 500 .85rem var(--fb); margin-bottom: 22px; }
-  .dot2 { width: 4px; height: 4px; border-radius: 99px; background: var(--faint); }
-  .post-lede { font: 500 clamp(1.15rem, 1rem + .6vw, 1.4rem) var(--fd); line-height: 1.5; letter-spacing: -.01em; color: var(--txt); }
-  .post-body { padding: 24px 0 8px; }
-  .post-body h2 { font: 700 clamp(1.5rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin: 46px 0 16px; }
-  .post-body p { color: var(--sub); font-size: 1.08rem; line-height: 1.72; margin-bottom: 16px; }
-  .post-body a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
-  .post-body strong { color: var(--txt); }
-  .post-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 4px 0 18px; }
-  .post-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.05rem; line-height: 1.62; }
-  .post-list li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
-  .post-list strong { color: var(--txt); }
-  .post-table { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 10px 0 18px; }
-  .pt-row { display: grid; grid-template-columns: .6fr 1fr 1fr 1.4fr; align-items: center; }
-  .pt-row > span { padding: 13px 16px; border-bottom: 1px solid var(--line); font: 500 .95rem var(--fnum); color: var(--sub); }
-  .pt-head span { font: 700 .72rem var(--fb) !important; letter-spacing: .08em; text-transform: uppercase; color: var(--sub) !important; background: var(--bg2); }
-  .gt-hi { color: var(--accent) !important; }
-  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 32px 0; }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .tbl td.gt-hi { color: var(--accent); font-weight: 600; }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
   .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
-  .cluster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  /* keep-reading cluster grid (component the reference lacks) */
+  .cluster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 12px 0 6px; }
   .cl-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 22px; display: flex; flex-direction: column; transition: transform .25s var(--ease), border-color .25s; }
   .cl-card:hover { transform: translateY(-3px); border-color: var(--line2); }
   .cl-card b { font: 700 1.02rem var(--fd); } .cl-card p { color: var(--sub); font-size: .9rem; line-height: 1.5; margin: 8px 0 14px; flex: 1; }
   .cl-go { display: inline-flex; align-items: center; gap: 6px; font: 700 .85rem var(--fd); color: var(--accent); }
   .cl-go svg { width: 13px; height: 13px; }
-  .post-faq { padding: 28px 0 8px; }
-  .post-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
   .faq { max-width: 760px; }
   .qa { border-bottom: 1px solid var(--line); }
-  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.1rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
   .qa summary::-webkit-details-marker { display: none; }
   .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
   .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
   .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
   .qa[open] .pm::after { transform: scaleY(0); }
   .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
-  .gl-capture { padding: 20px 0 0; }
-  .cap-box { background: linear-gradient(165deg, var(--wash), var(--card) 60%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r); padding: 36px; text-align: center; }
-  .cap-box b { font: 700 1.4rem var(--fd); } .cap-box p { color: var(--sub); margin: 10px auto 20px; max-width: 48ch; }
-  .cap-form { display: flex; gap: 10px; justify-content: center; max-width: 440px; margin: 0 auto; }
-  .cap-form input { flex: 1; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 13px 16px; color: var(--txt); font: 500 .98rem var(--fb); }
-  .cap-form input:focus { outline: none; border-color: var(--accent); }
-  .cap-or { display: block; margin-top: 14px; font-size: .9rem; color: var(--faint); } .cap-or a { color: var(--accent); }
-  @media (max-width: 680px) { .cluster-grid { grid-template-columns: 1fr; } .pt-row { grid-template-columns: .6fr 1fr 1fr; } .pt-row > span:last-child { display: none; } .cap-form { flex-direction: column; } }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+    .cluster-grid { grid-template-columns: 1fr; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
 </style>

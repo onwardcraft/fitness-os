@@ -7,6 +7,13 @@ const links = [
   { href: '/compare', label: 'Compare' },
   { href: '/pricing', label: 'Pricing' },
 ];
+const moreLinks = [
+  { href: '/glossary', label: 'Glossary' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/community', label: 'Community' },
+  { href: '/gyms', label: 'Gyms' },
+  { href: '/influencers', label: 'Influencers' },
+];
 const APP = '/waitlist';
 ---
 
@@ -19,6 +26,15 @@ const APP = '/waitlist';
 
     <nav class="navlinks">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <div class="nav-more" id="navMore">
+        <button class="more-btn" id="moreBtn" aria-haspopup="true" aria-expanded="false">
+          More
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="more-menu" role="menu">
+          {moreLinks.map((l) => <a href={l.href} role="menuitem">{l.label}</a>)}
+        </div>
+      </div>
     </nav>
 
     <div class="navcta">
@@ -31,8 +47,7 @@ const APP = '/waitlist';
 
   <div class="mobile-menu" id="mobileMenu">
     {links.map((l) => <a href={l.href}>{l.label}</a>)}
-    <a href="/blog">Blog</a>
-    <a href="/glossary">Glossary</a>
+    {moreLinks.map((l) => <a href={l.href}>{l.label}</a>)}
     <a href={APP} class="btn pri lg" style="justify-content:center;margin-top:10px;">Join the waitlist</a>
   </div>
 </div>
@@ -59,6 +74,21 @@ const APP = '/waitlist';
   .navlinks{display:flex;align-items:center;gap:28px;}
   .navlinks a{font:600 14px var(--fb);color:var(--sub);transition:color .2s;white-space:nowrap;}
   .navlinks a:hover{color:var(--txt);}
+
+  .nav-more{position:relative;}
+  .more-btn{display:flex;align-items:center;gap:5px;font:600 14px var(--fb);color:var(--sub);
+    background:transparent;border:0;cursor:pointer;padding:0;transition:color .2s;}
+  .more-btn:hover{color:var(--txt);}
+  .more-btn svg{transition:transform .18s var(--ease);}
+  .nav-more.open .more-btn svg{transform:rotate(180deg);}
+  .more-menu{display:none;position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);
+    min-width:170px;background:rgba(12,11,14,.96);border:1px solid var(--line);border-radius:16px;
+    padding:8px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 20px 44px -16px rgba(0,0,0,.7);}
+  .more-menu a{display:block;padding:10px 12px;border-radius:10px;font:600 14px var(--fb);color:var(--sub);white-space:nowrap;}
+  .more-menu a:hover{color:var(--txt);background:rgba(255,255,255,.06);}
+  .nav-more.open .more-menu,
+  .nav-more:hover .more-menu{display:block;}
 
   .navcta{display:flex;align-items:center;gap:8px;flex:none;}
   .login{font:600 14px var(--fb);color:var(--sub);padding:0 8px;transition:color .2s;}
@@ -102,4 +132,23 @@ const APP = '/waitlist';
   document.getElementById('mobileMenu')?.querySelectorAll('a').forEach((a) =>
     a.addEventListener('click', () => nav?.classList.remove('open'))
   );
+
+  const navMore = document.getElementById('navMore');
+  const moreBtn = document.getElementById('moreBtn');
+  moreBtn?.addEventListener('click', () => {
+    const open = navMore?.classList.toggle('open');
+    moreBtn.setAttribute('aria-expanded', String(!!open));
+  });
+  document.addEventListener('click', (e) => {
+    if (navMore && !navMore.contains(e.target as Node)) {
+      navMore.classList.remove('open');
+      moreBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      navMore?.classList.remove('open');
+      moreBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
 </script>

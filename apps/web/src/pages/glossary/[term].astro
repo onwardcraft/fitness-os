@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import glossary from '../../data/glossary.json';
+import content from '../../data/glossary-content.json';
 
 const APP = '/waitlist';
 const SITE = 'https://nishaana.com';
@@ -26,89 +27,342 @@ export function getStaticPaths() {
 const { entry, related } = Astro.props;
 const { term, shortDef, domain } = entry;
 
+// Enriched record, if this slug has been upgraded past the thin fallback.
+const rich = (content as Record<string, any>)[entry.slug];
+const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
 // Keep titles within ~60 chars: add as much detail + brand as fits.
 const brand = ' | Nishaana';
 const full = `What is ${term}? Definition & meaning`;
 const mid = `What is ${term}? Definition`;
 const short = `What is ${term}?`;
-const title = (full + brand).length <= 60 ? full + brand
+const thinTitle = (full + brand).length <= 60 ? full + brand
   : full.length <= 60 ? full
   : (mid + brand).length <= 60 ? mid + brand
   : mid.length <= 60 ? mid
   : short;
-const description = `${term}: ${shortDef}`.slice(0, 155);
+const thinDescription = `${term}: ${shortDef}`.slice(0, 155);
+
+const richTitle = rich?.titleTag ? ((rich.titleTag + brand).length <= 60 ? rich.titleTag + brand : rich.titleTag) : thinTitle;
+const title = rich ? richTitle : thinTitle;
+const description = rich?.metaDescription ? rich.metaDescription.slice(0, 155) : thinDescription;
 const breadcrumb = [['Home', '/'], ['Glossary', '/glossary'], [term, `/glossary/${entry.slug}`]];
 
-const faqs = [
+const thinFaqs = [
   { q: `What does ${term.toLowerCase()} mean?`, a: shortDef },
   { q: `What category does ${term.toLowerCase()} belong to?`, a: `${term} is a term from ${domain.toLowerCase()} in strength and fitness training. Browse more ${domain.toLowerCase()} terms in the Nishaana glossary.` },
   { q: `Why does ${term.toLowerCase()} matter for training?`, a: `Understanding ${term.toLowerCase()} helps you train and program more deliberately — it is one of the ideas that separates guessing from a real, repeatable system.` },
 ];
 
-const ld = [
-  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'DefinedTerm', name: term, description: shortDef, inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Nishaana Glossary', url: `${SITE}/glossary` } },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
-];
+let ld: any;
+if (rich) {
+  const url = `${SITE}/glossary/${entry.slug}`;
+  const graph: any[] = [
+    {
+      '@type': 'DefinedTerm', '@id': `${url}#term`,
+      name: rich.term || term, description: rich.definition, url,
+      inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Nishaana Fitness Glossary', url: `${SITE}/glossary` },
+    },
+  ];
+  if (rich.citations?.length) {
+    graph.push({
+      '@type': 'Article', '@id': `${url}#article`,
+      headline: title, description, datePublished: rich.datePublished, dateModified: rich.dateModified,
+      author: { '@type': 'Organization', name: rich.author?.name || 'Nishaana Coaching Team', url: `${SITE}${rich.author?.url || '/about'}` },
+      ...(rich.reviewer ? { reviewedBy: { '@type': 'Person', name: rich.reviewer.name, jobTitle: rich.reviewer.credentials } } : {}),
+      publisher: { '@type': 'Organization', name: 'Nishaana' },
+      mainEntityOfPage: url,
+      about: { '@id': `${url}#term` },
+      citation: rich.citations.map((c: any) => c.title),
+    });
+  }
+  if (rich.faq?.length) {
+    graph.push({ '@type': 'FAQPage', mainEntity: rich.faq.map((f: any) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+  }
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({
+      '@type': 'ListItem', position: i + 1, name,
+      ...(i < breadcrumb.length - 1 ? { item: `${SITE}${item === '/' ? '' : item}` } : {}),
+    })),
+  });
+  ld = { '@context': 'https://schema.org', '@graph': graph };
+} else {
+  ld = [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+    { '@context': 'https://schema.org', '@type': 'DefinedTerm', name: term, description: shortDef, inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Nishaana Glossary', url: `${SITE}/glossary` } },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: thinFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  ];
+}
+
+// Scroll-spy TOC for the rich layout — only sections the record actually has.
+const toc: [string, string][] = [];
+if (rich) {
+  toc.push(['what', `What is ${rich.term || term}?`]);
+  if (rich.howItWorks) toc.push(['how', 'How it works']);
+  if (rich.formula) toc.push(['formula', rich.formula.expression ? 'The formula' : 'The scale']);
+  if (rich.methods?.length) toc.push(['methods', 'How to apply it']);
+  if (rich.types?.length) toc.push(['types', 'Types']);
+  if (rich.workedExample) toc.push(['example', 'Worked example']);
+  if (rich.comparison) toc.push(['comparison', rich.comparison.title || 'Comparison']);
+  if (rich.byGoal?.length) toc.push(['bygoal', 'By goal']);
+  if (rich.misconceptions?.length) toc.push(['misconceptions', 'Common misconceptions']);
+  toc.push(['related', 'Related terms']);
+  if (rich.faq?.length) toc.push(['faq', 'FAQ']);
+  if (rich.citations?.length) toc.push(['references', 'References']);
+}
 ---
 
 <Layout title={title} description={description}>
   <Nav />
-  <main>
-    <nav class="crumbs wrap" aria-label="Breadcrumb">
-      {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
-    </nav>
 
-    <article class="wrap gl">
-      <header class="gl-head">
-        <div class="sec-kick">Glossary · {domain}</div>
-        <h1>What is <em>{term}</em>?</h1>
-        <p class="gl-def">{shortDef}</p>
-      </header>
+  {rich ? (
+    <main class="theme-light">
+      <section class="band-dark hero-band">
+        <div class="wrap">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+          </nav>
 
-      <section class="gl-body">
-        <h2>In context</h2>
-        <p><strong>{term}</strong> is a key concept in {domain.toLowerCase()}. {shortDef} Knowing what it means — and how it connects to the rest of your training — turns it from jargon into something you can actually use in the gym.</p>
-        <p>Nishaana is built around ideas like this: it tracks the numbers behind them automatically, so the theory shows up as real progress in your logbook rather than staying abstract.</p>
+          <header class="gl-head">
+            <div class="sec-kick">Glossary · {rich.domain || domain}</div>
+            <h1>What is <em>{rich.term || term}</em>?</h1>
+            <p class="gl-def">{rich.definition}</p>
 
-        <div class="gl-cta">
-          <div><b>Put the theory to work.</b><span>Track your training and watch concepts like this turn into measurable progress — free in your browser.</span></div>
-          <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            {(rich.author || rich.reviewer || rich.dateModified) && (
+              <div class="cred">
+                <div class="cred-row">
+                  {rich.author && <span class="cred-by">By <a href={rich.author.url || '/about'}>{rich.author.name}</a></span>}
+                  {rich.author?.credentials && <span class="cred-tag">{rich.author.credentials}</span>}
+                  {rich.dateModified && <span class="cred-date">Updated {fmtDate(rich.dateModified)}</span>}
+                </div>
+                {rich.reviewer && (
+                  <div class="cred-row rev">
+                    {rich.reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>Expert verified</span>}
+                    <span>Reviewed by <b>{rich.reviewer.name}</b>{rich.reviewer.credentials ? `, ${rich.reviewer.credentials}` : ''}</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {rich.keyFacts?.length > 0 && (
+              <aside class="facts" aria-label="Key facts">
+                <div class="facts-k">Key facts</div>
+                <dl>
+                  {rich.keyFacts.map(([k, v]: [string, string]) => (<div class="fact-row"><dt>{k}</dt><dd>{v}</dd></div>))}
+                </dl>
+              </aside>
+            )}
+          </header>
         </div>
+      </section>
 
-        {related.length > 0 && (
-          <>
-            <h2>Related {domain.toLowerCase()} terms</h2>
+      <article class="wrap gl">
+        <div class="gl-layout">
+          <div class="gl-body">
+            <h2 id="what">What is {rich.term || term}?</h2>
+            <p>{rich.whatIs || rich.definition}</p>
+
+            {rich.howItWorks && (<><h2 id="how">How it works</h2><p>{rich.howItWorks}</p></>)}
+
+            {rich.formula && (
+              <>
+                <h2 id="formula">{rich.formula.expression ? 'The formula' : 'The scale'}</h2>
+                {rich.formula.expression && <p class="formula-expr"><code>{rich.formula.expression}</code></p>}
+                {rich.formula.rows?.length > 0 && (
+                  <div class="tbl-wrap"><table class="tbl"><tbody>
+                    {rich.formula.rows.map((r: any) => (<tr><td><b>{r.k}</b></td><td>{r.v}</td></tr>))}
+                  </tbody></table></div>
+                )}
+                {rich.formula.note && <p class="gl-note">{rich.formula.note}</p>}
+              </>
+            )}
+
+            {rich.methods?.length > 0 && (
+              <>
+                <h2 id="methods">How to apply it</h2>
+                <ul class="gl-list">{rich.methods.map((m: any) => (<li><strong>{m.k}:</strong> {m.d}</li>))}</ul>
+              </>
+            )}
+
+            {rich.types?.length > 0 && (
+              <>
+                <h2 id="types">Types</h2>
+                <div class="split">
+                  {rich.types.map((t: any) => (<div class="split-card"><h3>{t.name}</h3><p>{t.note}</p></div>))}
+                </div>
+              </>
+            )}
+
+            {rich.workedExample && (
+              <>
+                <h2 id="example">Worked example</h2>
+                {rich.workedExample.intro && <p>{rich.workedExample.intro}</p>}
+                {rich.workedExample.columns?.length > 0 && rich.workedExample.rows?.length > 0 && (
+                  <div class="tbl-wrap"><table class="tbl">
+                    <thead><tr>{rich.workedExample.columns.map((c: string) => <th>{c}</th>)}</tr></thead>
+                    <tbody>{rich.workedExample.rows.map((row: string[]) => (<tr>{row.map((cell, i) => i === 0 ? <td><b>{cell}</b></td> : <td>{cell}</td>)}</tr>))}</tbody>
+                  </table></div>
+                )}
+                {rich.workedExample.note && <p class="gl-note">{rich.workedExample.note}</p>}
+              </>
+            )}
+
+            {rich.comparison && (
+              <>
+                <h2 id="comparison">{rich.comparison.title || 'Comparison'}</h2>
+                {rich.comparison.columns?.length > 0 && rich.comparison.rows?.length > 0 && (
+                  <div class="tbl-wrap"><table class="tbl">
+                    <thead><tr>{rich.comparison.columns.map((c: string) => <th>{c}</th>)}</tr></thead>
+                    <tbody>{rich.comparison.rows.map((row: string[]) => (<tr>{row.map((cell, i) => i === 0 ? <td><b>{cell}</b></td> : <td>{cell}</td>)}</tr>))}</tbody>
+                  </table></div>
+                )}
+                {rich.comparison.note && <p class="gl-note">{rich.comparison.note}</p>}
+              </>
+            )}
+
+            {rich.byGoal?.length > 0 && (
+              <>
+                <h2 id="bygoal">By goal</h2>
+                <ul class="gl-list">{rich.byGoal.map((g: any) => (<li><strong>{g.who}:</strong> {g.advice}</li>))}</ul>
+              </>
+            )}
+
+            {rich.misconceptions?.length > 0 && (
+              <>
+                <h2 id="misconceptions">Common misconceptions</h2>
+                <ul class="gl-list">{rich.misconceptions.map((m: any) => (<li><strong>"{m.claim}"</strong> {m.reality}</li>))}</ul>
+              </>
+            )}
+
+            {rich.cta && (
+              <div class="gl-cta">
+                <div><b>{rich.cta.heading}</b><span>{rich.cta.sub}</span></div>
+                <a href={APP} class="btn ink round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+              </div>
+            )}
+
+            <h2 id="related">Related terms</h2>
             <div class="gl-rel">
-              {related.map((r) => <a href={`/glossary/${r.slug}`} class="gl-pill">{r.term}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
+              {rich.relatedTerms?.map((r: any) => <a href={`/glossary/${r.slug}`} class="gl-pill">{r.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
+              {rich.demonstratedBy && <a href={rich.demonstratedBy.url} class="gl-pill">{rich.demonstratedBy.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>}
+              {rich.blogPillar && <a href={rich.blogPillar.url} class="gl-pill">{rich.blogPillar.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>}
               <a href="/glossary" class="gl-pill">All terms<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
             </div>
-          </>
-        )}
-      </section>
 
-      <section class="gl-faq" id="faq">
-        <h2 class="sec">Common <em>questions</em>.</h2>
-        <div class="faq">
-          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
-        </div>
-      </section>
+            {rich.faq?.length > 0 && (
+              <section id="faq">
+                <h2>{rich.term || term} FAQ</h2>
+                <div class="faq">
+                  {rich.faq.map((f: any) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+                </div>
+              </section>
+            )}
 
-      <section class="gl-capture">
-        <div class="cap-box">
-          <b>Get the weekly lifting brief.</b>
-          <p>One email a week: a training principle, broken down with real numbers. No spam.</p>
-          <form class="cap-form" action={APP} method="get">
-            <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" />
-            <button type="submit" class="btn pri">Subscribe</button>
-          </form>
-          <span class="cap-or">or <a href={APP}>start training free →</a></span>
+            {rich.citations?.length > 0 && (
+              <>
+                <h2 id="references">References</h2>
+                <ol class="refs">
+                  {rich.citations.map((r: any) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}
+                </ol>
+              </>
+            )}
+          </div>
+
+          <aside class="gl-side">
+            <nav class="toc" aria-label="On this page">
+              <div class="toc-k">On this page</div>
+              <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+            </nav>
+            <div class="side-cta">
+              <div class="sc-k">Train smarter</div>
+              <p>Nishaana tracks the numbers behind this automatically — free in your browser.</p>
+              <a href={APP} class="btn ink round magnetic sc-btn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+              <span class="sc-note">Free in your browser. No download.</span>
+            </div>
+          </aside>
         </div>
-      </section>
-    </article>
-  </main>
+
+        <section class="gl-band">
+          <div class="cta-box">
+            <h2>Stop guessing. Start <em>tracking</em>.</h2>
+            <p>Nishaana logs the numbers behind {rich.term || term} automatically — free in your browser.</p>
+            <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+        </section>
+      </article>
+    </main>
+  ) : (
+    <main>
+      <nav class="crumbs wrap" aria-label="Breadcrumb">
+        {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+      </nav>
+
+      <article class="wrap gl">
+        <header class="gl-head">
+          <div class="sec-kick">Glossary · {domain}</div>
+          <h1>What is <em>{term}</em>?</h1>
+          <p class="gl-def">{shortDef}</p>
+        </header>
+
+        <section class="gl-body">
+          <h2>In context</h2>
+          <p><strong>{term}</strong> is a key concept in {domain.toLowerCase()}. {shortDef} Knowing what it means — and how it connects to the rest of your training — turns it from jargon into something you can actually use in the gym.</p>
+          <p>Nishaana is built around ideas like this: it tracks the numbers behind them automatically, so the theory shows up as real progress in your logbook rather than staying abstract.</p>
+
+          <div class="gl-cta">
+            <div><b>Put the theory to work.</b><span>Track your training and watch concepts like this turn into measurable progress — free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          {related.length > 0 && (
+            <>
+              <h2>Related {domain.toLowerCase()} terms</h2>
+              <div class="gl-rel">
+                {related.map((r) => <a href={`/glossary/${r.slug}`} class="gl-pill">{r.term}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
+                <a href="/glossary" class="gl-pill">All terms<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+              </div>
+            </>
+          )}
+        </section>
+
+        <section class="gl-faq" id="faq">
+          <h2 class="sec">Common <em>questions</em>.</h2>
+          <div class="faq">
+            {thinFaqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+          </div>
+        </section>
+
+        <section class="gl-capture">
+          <div class="cap-box">
+            <b>Get the weekly lifting brief.</b>
+            <p>One email a week: a training principle, broken down with real numbers. No spam.</p>
+            <form class="cap-form" action={APP} method="get">
+              <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" />
+              <button type="submit" class="btn pri">Subscribe</button>
+            </form>
+            <span class="cap-or">or <a href={APP}>start training free →</a></span>
+          </div>
+        </section>
+      </article>
+    </main>
+  )}
+
   <Footer />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  {rich && (
+    <script>
+      // Scroll-spy TOC (rich layout only)
+      const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+      if (links.length) {
+        const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+        const spy = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+        }, { rootMargin: '-20% 0px -70% 0px' });
+        links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+      }
+    </script>
+  )}
 </Layout>
 
 <style>
@@ -148,4 +402,69 @@ const ld = [
   .cap-form input:focus { outline: none; border-color: var(--accent); }
   .cap-or { display: block; margin-top: 14px; font-size: .9rem; color: var(--faint); } .cap-or a { color: var(--accent); }
   @media (max-width: 680px) { .cap-form { flex-direction: column; } }
+
+  /* ---- rich layout (mirrors hypertrophy.astro) ---- */
+  .hero-band { padding: 104px 0 44px; }
+  .gl-layout { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .facts { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px 24px; margin: 26px 0 4px; }
+  .facts-k { font: 600 .68rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+  .facts dl { display: grid; gap: 0; }
+  .fact-row { display: grid; grid-template-columns: 200px 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .fact-row:last-child { border-bottom: 0; }
+  .fact-row dt { font: 600 .82rem var(--fb); letter-spacing: .04em; text-transform: uppercase; color: var(--faint); }
+  .fact-row dd { margin: 0; color: var(--txt); font: 600 .98rem var(--fb); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 8px 0 4px; }
+  .split-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 20px 22px; }
+  .split-card h3 { margin: 0 0 8px; font: 700 1.05rem var(--fd); color: var(--txt); }
+  .split-card p { font-size: .96rem; line-height: 1.58; margin: 0; }
+  .gl-list { list-style: none; display: flex; flex-direction: column; gap: 11px; margin: 8px 0 14px; padding: 0; max-width: 72ch; }
+  .gl-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.04rem; line-height: 1.6; }
+  .gl-list li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .gl-list strong { color: var(--txt); }
+  .gl-note { font-size: .92rem !important; color: var(--faint) !important; font-style: italic; border-left: 2px solid var(--line2); padding-left: 14px; }
+  .formula-expr { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r3); padding: 16px 20px; margin: 10px 0; }
+  .formula-expr code { font: 700 1.05rem var(--fnum); color: var(--accent); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 8px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accent); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+  .gl-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .side-cta { background: linear-gradient(165deg, var(--wash), var(--card) 60%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r2); padding: 22px; }
+  .sc-k { font: 700 1.05rem var(--fd); color: var(--txt); margin-bottom: 8px; }
+  .side-cta p { color: var(--sub); font-size: .92rem; line-height: 1.55; margin-bottom: 16px; }
+  .sc-btn { width: 100%; justify-content: center; }
+  .sc-note { display: block; margin-top: 12px; font: 400 .8rem var(--fb); color: var(--faint); text-align: center; }
+  .gl-band { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 52ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+  @media (max-width: 880px) {
+    .gl-layout { grid-template-columns: 1fr; }
+    .gl-side { position: static; }
+    .toc { display: none; }
+    .split { grid-template-columns: 1fr; }
+    .fact-row { grid-template-columns: 1fr; gap: 2px; }
+  }
 </style>

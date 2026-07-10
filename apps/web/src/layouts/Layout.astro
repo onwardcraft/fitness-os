@@ -27,6 +27,10 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0B0A0C" />
 
+    {Astro.url.pathname === '/' && (
+      <link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high" />
+    )}
+
     <link rel="icon" type="image/png" sizes="32x32" href="/logos/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/logos/favicon-16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/logos/apple-touch-icon.png" />
@@ -42,11 +46,16 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Fonts: Instrument Sans (display + numerals) · Inter (body/UI) -->
+    <!-- Fonts: Big Shoulders Display (condensed headlines + numerals) · Inter (body/UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=Inter:wght@400;500;600;700&display=swap"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -63,10 +72,17 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     })} />
   </head>
   <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
     <div class="grain" aria-hidden="true"></div>
     <slot />
 
     <script>
+      const main = document.querySelector('main');
+      if (main && !main.id) {
+        main.id = 'main-content';
+        main.tabIndex = -1;
+      }
+
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // sticky nav border
