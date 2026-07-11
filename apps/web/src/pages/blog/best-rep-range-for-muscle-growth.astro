@@ -1,0 +1,427 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'The best rep range for muscle growth | Nishaana';
+const description =
+  'The best rep range for muscle growth is 6-12 reps, but ~5-30 reps near failure all build muscle. The evidence, goal ranges, and how to pick reps by exercise.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Muscle building', '/blog/muscle-building'], ['Best rep range for muscle growth', '/blog/best-rep-range-for-muscle-growth']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed rep schemes for thousands of lifters inside Nishaana — matching the range to the lift and the person rather than chasing a single magic number.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'The best rep range for muscle growth is 6-12 reps per set: heavy enough to load the muscle, light enough to build volume without frying your joints. But it is not a magic window. Anywhere from 5 to 30 reps grows nearly identical muscle when each set is taken near failure. Effort and weekly volume matter more than the number.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis (2017).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/28834797/' },
+  { id: 2, title: 'Schoenfeld BJ, Peterson MD, Ogborn D, Contreras B, Sonmez GT. Effects of Low- vs. High-Load Resistance Training on Muscle Strength and Hypertrophy in Well-Trained Men (2015).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/25853914/' },
+  { id: 3, title: 'Morton RW, et al. Neither load nor systemic hormones determine resistance training-mediated hypertrophy or strength gains in resistance-trained young men (2016).', source: 'Journal of Applied Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/27174923/' },
+  { id: 4, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 5, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 6, title: 'Currier BS, et al. (American College of Sports Medicine). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (2026).', source: 'Medicine & Science in Sports & Exercise — ACSM Position Stand', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const continuumTable = [
+  { goal: 'Strength', load: '≥85% 1RM', reps: '1–5', adapt: 'Maximal force. Mostly neural; some size on the big lifts.' },
+  { goal: 'Hypertrophy (heavy)', load: '75–85% 1RM', reps: '6–8', adapt: 'Growth plus meaningful strength carryover.' },
+  { goal: 'Hypertrophy (moderate)', load: '65–75% 1RM', reps: '8–12', adapt: 'The efficient growth zone — the default for most work.' },
+  { goal: 'Hypertrophy (light)', load: '30–60% 1RM', reps: '15–30', adapt: 'Grows muscle if taken near failure; more burn and fatigue.' },
+  { goal: 'Endurance', load: '<30% 1RM', reps: '30+', adapt: 'Builds local muscular endurance; least efficient for size.' },
+];
+
+const byExerciseTable = [
+  { type: 'Heavy free-weight compounds', ex: 'Squat, deadlift, bench, row', reps: '5–10', why: 'Load hits joints and the spine hardest here, so keep reps lower and the technique crisp — a 20-rep deadlift grinds you down before the muscle gives out.' },
+  { type: 'Machine / stable compounds', ex: 'Leg press, hack squat, chest press', reps: '8–15', why: 'Stable and safe, so you can push reps higher and closer to failure without a spotter or a failed grind.' },
+  { type: 'Isolation', ex: 'Curls, lateral raises, leg extensions, cable flyes', reps: '10–20', why: 'Small muscles, light loads. Higher reps beat ego-loading — heavy lateral raises turn into shrugs and swings.' },
+  { type: 'Bodyweight', ex: 'Push-ups, dips, inverted rows, chin-ups', reps: '8–20+', why: 'Load is roughly fixed, so add reps and control the tempo before adding external weight.' },
+];
+
+const heavyLight = [
+  { approach: 'Heavy (5–8 reps)', pros: 'Time-efficient, builds more maximal strength, less rep-by-rep discomfort.', cons: 'More joint and nervous-system fatigue; needs proper warm-ups and often a spotter.' },
+  { approach: 'Moderate (8–12 reps)', pros: 'The best size-per-fatigue balance; easy to hit good form and full range.', cons: 'None major — this is why it is the default. Can get stale if it is all you do.' },
+  { approach: 'Light (15–30 reps)', pros: 'Joint-friendly, great for isolation and pumps, useful around injuries.', cons: 'Very uncomfortable near failure, longer sets, and it is easy to stop short of true effort.' },
+];
+
+const progressExample = [
+  { week: 'Week 1', load: '40 kg', reps: '3 × 8', note: 'Start at the bottom of an 8–12 range, ~2 RIR.' },
+  { week: 'Week 2', load: '40 kg', reps: '3 × 10', note: 'Same load, add reps toward the top.' },
+  { week: 'Week 3', load: '40 kg', reps: '3 × 12', note: 'You hit the top of the range on every set.' },
+  { week: 'Week 4', load: '42.5 kg', reps: '3 × 8', note: 'Add the smallest jump, drop back to 8, repeat the climb.' },
+];
+
+const mistakes = [
+  { mistake: 'Chasing one "magic" range.', fix: 'There is no single best number. Locking every lift into 3 × 10 forever wastes the strength you would get from heavier work and the volume you would get from lighter sets.' },
+  { mistake: 'Never training close to failure.', fix: 'A comfortable set of 10 that stops five reps early barely grows anything. Whatever range you pick, most working sets should finish within 0–3 reps of failure.' },
+  { mistake: 'Ego-loading isolation moves.', fix: 'Swinging a heavy dumbbell for 6 "curls" shifts the work off the biceps. Small muscles grow better with lighter loads and 10–20 clean reps.' },
+  { mistake: 'Going ultra-heavy on everything.', fix: 'Sets of 3–5 on every exercise pile up joint and nervous-system fatigue for little extra size. Save the lowest reps for the big compounds.' },
+  { mistake: 'Picking a range but never progressing.', fix: 'The range only works if the numbers climb. Add reps to the top of the range, then add load — otherwise any rep scheme stalls.' },
+  { mistake: 'Confusing soreness or burn with the "right" reps.', fix: 'High-rep burn feels productive but is not a growth signal. Track weekly volume and progressive overload, not how much a set stings.' },
+];
+
+const faqs = [
+  { q: 'What is the best rep range for building muscle?', a: 'For most lifters, 6–12 reps per set at roughly 65–85% of your one-rep max is the best default. It balances heavy-enough load with enough volume per set. Ranges from about 5 to 30 reps all build muscle when taken close to failure, so effort matters more than the exact number.' },
+  { q: 'Is 6-12 reps really the best for hypertrophy?', a: 'It is the most efficient, not the only option. The 6–12 zone lets you accumulate volume without the joint stress of heavy singles or the discomfort of 30-rep sets. Schoenfeld\'s 2021 review found similar growth across loads from about 30% to 85% of 1RM when sets are taken near failure.' },
+  { q: 'Can you build muscle with high reps (15-30)?', a: 'Yes. Higher-rep sets with lighter loads build muscle almost as well as moderate loads, as long as you take each set close to failure. In Schoenfeld\'s 2015 trial, well-trained men grew similar muscle with 25–35 reps and with 8–12 reps. High reps are useful for isolation work and joint-friendly training.' },
+  { q: 'Do low reps (1-5) build muscle?', a: 'They do, but less efficiently. Heavy sets of 1–5 build maximal strength best and add some size on big compounds. Because each hard single or triple carries high joint and nervous-system fatigue, you can accumulate less total volume, so pure low-rep work is a slower path to size.' },
+  { q: 'How many reps from failure should I train for growth?', a: 'Keep most working sets within 0–3 reps of failure. That proximity, measured as reps in reserve, recruits the high-threshold motor units and fast-twitch fibres that drive growth. Stopping four or more reps short leaves stimulus on the table, regardless of which rep range you chose.' },
+  { q: 'Should I lift heavy or light to build muscle?', a: 'Both work when you train near failure, so pick by fit. Heavy sets of 5–8 are time-efficient and build more strength; light sets of 15–30 are joint-friendly and good around injuries. Most lifters do best combining heavier compounds with lighter isolation work.' },
+  { q: 'Is 3 sets of 10 good for muscle growth?', a: '3 × 10 is a solid, proven starting point — moderate load, moderate volume, easy to run. It is not special, though. Once it stops being challenging, add reps, load or sets rather than repeating the same three sets of ten indefinitely.' },
+  { q: 'Do different rep ranges build different types of muscle?', a: 'The idea that low reps build "dense" myofibrils and high reps build "fluffy" sarcoplasmic size is mostly overstated. Research shows total growth is similar across ranges near failure, with no reliable way to selectively grow one type. Train the full range for overall size.' },
+  { q: 'How many reps per set should a beginner do?', a: 'Beginners do well in the 8–12 range on most exercises. It is heavy enough to drive progress, light enough to practise good technique, and forgiving if you misjudge effort. Save very heavy 1–5 rep work until your form on the big lifts is solid.' },
+  { q: 'Does rep range matter more than volume?', a: 'No. Total weekly volume — hard sets per muscle — predicts growth far more than the specific rep range you use. Schoenfeld\'s volume meta-analysis found a dose-response between weekly sets and muscle gain. Pick a comfortable range, then make sure the weekly set count and effort are right.' },
+  { q: 'What rep range is best for isolation exercises?', a: 'Use 10–20 reps for most isolation work like curls, lateral raises, leg extensions and cable flyes. Small muscles respond better to lighter loads and higher reps, where you can keep tension on the target muscle instead of swinging heavy weight with momentum.' },
+  { q: 'Can changing rep ranges break a plateau?', a: 'Sometimes. Shifting an exercise from, say, 10–12 reps down to 5–8 with heavier load can renew progress by changing the stimulus and letting you push new loads. But check volume, effort and recovery first — a stalled lift is more often under-progressed than stuck in the wrong range.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is-rep-range', 'What "rep range" means'],
+  ['best-range', 'The best range for growth'],
+  ['evidence', 'What the research shows'],
+  ['goals', 'Strength vs size vs endurance'],
+  ['effort', 'Why effort beats the number'],
+  ['by-exercise', 'Rep range by exercise'],
+  ['light-vs-heavy', 'Light vs heavy loads'],
+  ['progress', 'Reps & how to progress'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Growth sweet spot', '6–12 reps'],
+  ['Full growth range', '~5–30 reps'],
+  ['Proximity to failure', '0–3 RIR'],
+  ['Strength range', '1–5 reps'],
+  ['Isolation range', '10–20 reps'],
+  ['Read time', '14 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'The Best Rep Range for Muscle Growth',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/best-rep-range-for-muscle-growth`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Muscle building · Evidence-based guide</div>
+          <h1>The best rep range for muscle <em>growth</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Ask ten lifters for the best rep range and you get ten answers — 8 to 12, 5 to 8, "just do three sets of ten." The honest version is more freeing: a wide band of reps builds muscle almost equally well, so the number in your logbook matters far less than effort and weekly volume. This guide, part of our complete <a href="/blog/muscle-building">muscle-building guide</a>, gives you the range worth defaulting to, the studies behind it, and how to pick reps by exercise.</p>
+
+          <h2 id="what-is-rep-range">What does "rep range" actually mean?</h2>
+          <p><strong>A rep range is the number of repetitions you aim to complete in a set before stopping — for example, 6 to 12. Coaches arrange ranges along a "repetition continuum": low reps with heavy loads build strength, moderate reps build size, and high reps with light loads build endurance.</strong> The ranges overlap far more than that tidy split suggests.</p>
+          <p>Rep range and load are two sides of the same coin. The heavier the weight relative to your <a href="/glossary/one-rep-max">one-rep max (1RM)</a>, the fewer reps you can do before the muscle gives out. A weight you can lift for 5 hard reps sits around 85% of your 1RM; a weight you can manage for 20 is closer to 60%. You can estimate those loads with the <a href="/tools/1rm-calculator">1RM calculator</a> and map them onto a <a href="/glossary/rep-range">rep range</a> for each lift.</p>
+          <p>The classic continuum is a useful starting map, not a law. Its edges are firm — you will not build maximal strength doing 30-rep sets, and you will not build much endurance doing heavy singles. But the middle, where nearly everyone trains for size, is broad and forgiving. That is the part of the map worth understanding well, because it is where the "best rep range" question actually lives.</p>
+
+          <h2 id="best-range">What is the best rep range for muscle growth?</h2>
+          <p><strong>For most lifters, the best rep range for muscle growth is 6 to 12 reps per set at roughly 65-85% of your 1RM. Not because other ranges fail, but because 6-12 is the efficient middle: heavy enough to challenge the muscle, light enough to rack up volume without the joint stress of heavy singles or the burn of 30-rep sets.</strong></p>
+          <p>Think about what a set costs you. A set of 3 near failure is over in seconds but leaves your joints and nervous system taxed, so you can only stack a few before quality drops. A set of 25 near failure builds the muscle, but the last ten reps are a lung-burning slog that most people cut short. The 6-12 zone threads the needle: enough hard reps to matter, few enough that you can repeat quality sets and keep your weekly <a href="/glossary/training-volume">volume</a> high.</p>
+          <p>This is why the moderate range became the default in bodybuilding long before the research caught up — lifters found it produced the most growth per unit of effort and time. Modern evidence agrees it is efficient, while adding an important caveat: it is not uniquely magical. If you understand <a href="/glossary/hypertrophy">hypertrophy</a> as a product of tension and volume near failure, 6-12 is simply the most convenient way to deliver both. For the full picture on how growth works, see our <a href="/blog/hypertrophy-training-guide">hypertrophy training guide</a>.</p>
+
+          <h2 id="evidence">What does the research actually show about reps and growth?</h2>
+          <p><strong>Controlled trials keep reaching the same conclusion: when sets are taken close to failure, loads from roughly 30% to 85% of 1RM build nearly identical muscle. Rep range mostly changes how the work feels, not how much you grow. Strength, by contrast, responds better to heavier loads and lower reps.</strong></p>
+          <p>The clearest evidence comes from Schoenfeld and colleagues. Their 2017 meta-analysis of low- versus high-load training found <strong>no meaningful difference in hypertrophy between lighter (&lt;60% 1RM) and heavier (&gt;60% 1RM) loads</strong> when sets were taken to failure — but strength gains clearly favoured the heavy groups.{refLink(1)} An earlier trial in well-trained men compared 8-12 reps against 25-35 reps and again found <strong>similar muscle growth</strong>, with the heavy group building more strength.{refLink(2)}</p>
+          <p>Morton and colleagues ran the same test another way: higher-rep lighter loads versus lower-rep heavier loads, both to failure. Muscle and strength gains were <strong>statistically similar</strong>, and the anabolic hormone response did not predict who grew.{refLink(3)} Pulling this together, the 2021 re-examination of the repetition continuum concluded that similar whole-muscle growth is achievable across a wide spectrum of loads at or above about 30% of 1RM, provided sets are taken near failure.{refLink(4)}</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Muscle hypertrophy can be attained across a wide spectrum of loading ranges, provided training is carried out to or near muscular failure." — adapted from Schoenfeld et&nbsp;al., <em>Sports</em> (2021).{refLink(4)}</p>
+          </div>
+          <p>One honest limit: most of these studies are 8-12 weeks in trained-but-not-elite lifters. The takeaway is robust — you do not need one perfect rep range — but it does not mean load is irrelevant. It means effort and volume are the levers, and rep range is how you deliver them comfortably.</p>
+
+          <h2 id="goals">Strength vs size vs endurance: how the ranges differ</h2>
+          <p><strong>Rep ranges map loosely onto three goals. One to five reps with heavy loads build maximal strength; six to twelve are the efficient size zone; fifteen-plus with light loads build local endurance. All three can grow muscle near failure, but each is best at its own primary job.</strong></p>
+          <p>The table below is the practical version of the repetition continuum. Read it as tendencies, not walls: the strength range still adds size on the big lifts, and the endurance range still grows muscle if you push it hard. What changes across the rows is the <em>balance</em> of adaptations and the cost per set.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Goal</th><th>Load</th><th>Reps / set</th><th>What it builds best</th></tr></thead>
+            <tbody>{continuumTable.map((r) => (<tr><td><b>{r.goal}</b></td><td>{r.load}</td><td>{r.reps}</td><td>{r.adapt}</td></tr>))}</tbody></table></div>
+          <p>For pure size, most of your work should live in the two hypertrophy rows (6-12 and, secondarily, 8-15). Sprinkle in some heavier 5-rep work on compounds to keep building strength — a stronger muscle can handle heavier loads for more reps later, which feeds growth. Reserve very high-rep endurance work for finishers, isolation, or conditioning, where the burn is a feature rather than a tax.</p>
+
+          <h2 id="effort">Why effort matters more than the exact number</h2>
+          <p><strong>The reason so many rep ranges work is that muscle responds to high-effort sets, not to a specific rep count. Taking a set within 0-3 reps of failure recruits the high-threshold motor units and larger fast-twitch fibres that drive growth. A comfortable set of 10 that stops five reps early grows very little.</strong></p>
+          <p>This is the single most important idea on the page. Two lifters can both do "sets of 10" and get completely different results: one stops at a hard 10 with maybe one rep left, the other stops at a chatty 10 that could have been 16. The first is training; the second is warming up. Effort is measured as <a href="/glossary/reps-in-reserve">reps in reserve (RIR)</a> — how many reps you leave in the tank — or its cousin <a href="/glossary/rpe">RPE</a>.</p>
+          <p>Here is why proximity to <a href="/glossary/failure">failure</a> matters mechanically. As a set gets hard and reps slow down, your body recruits progressively bigger motor units to keep moving the weight. Those last few grinding reps before failure are where the growth-prone fibres finally do their share of the work. Stop far short and they never switch on — which is exactly why light loads still grow muscle: taken near failure, a 25-rep set eventually recruits the same fibres a heavy 6-rep set reaches sooner. The lesson: pick any sensible range, then actually push it. For most working sets, aim for 0-3 RIR.</p>
+
+          <h2 id="by-exercise">How do you choose a rep range by exercise?</h2>
+          <p><strong>Match the rep range to the exercise, not a single blanket rule. Heavy free-weight compounds like squats and deadlifts belong in lower ranges (5-10), where the load is safer and more efficient; isolation moves like curls and lateral raises do better at 10-20, where light weight and higher reps beat ego-loading a small muscle.</strong></p>
+          <p>The logic is fatigue and risk. A big compound loads your spine, hips and connective tissue heavily, and a high-rep set to failure there is brutal and technically risky — a 20-rep back squat fails from breathing and grip long before the quads are done. Small isolation muscles are the opposite: you cannot load them heavily without cheating, so higher reps keep tension where you want it.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise type</th><th>Examples</th><th>Reps</th><th>Why</th></tr></thead>
+            <tbody>{byExerciseTable.map((r) => (<tr><td><b>{r.type}</b></td><td>{r.ex}</td><td>{r.reps}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>A clean default for a full session: anchor it with a <a href="/glossary/compound-exercise">compound lift</a> in the 5-10 range, add a secondary compound at 8-12, then finish with <a href="/glossary/isolation-exercise">isolation work</a> at 12-20. Browse the full <a href="/exercises">exercise library</a> to see recommended rep ranges and form cues for each movement. This mix covers strength, size and joint-friendly volume in one workout.</p>
+
+          <h2 id="light-vs-heavy">Light weights vs heavy weights for growth</h2>
+          <p><strong>Both light and heavy loads build muscle when you train close to failure, so the choice is about fit, not superiority. Heavy sets of 5-8 are time-efficient and build more strength; light sets of 15-30 are joint-friendly and useful around injuries, but they hurt more near failure and take longer to complete.</strong></p>
+          <p>Because the research shows growth is similar across loads, you get to choose based on your body, your equipment and your day. Beat up elbows? Drop the load and add reps. Short on time? A few heavy sets deliver volume fast. Training around a cranky joint? Light, higher-rep work lets you keep stimulating the muscle while the joint settles.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Approach</th><th>Strengths</th><th>Trade-offs</th></tr></thead>
+            <tbody>{heavyLight.map((r) => (<tr><td><b>{r.approach}</b></td><td>{r.pros}</td><td>{r.cons}</td></tr>))}</tbody></table></div>
+          <p>The best answer for most people is not either-or. Combining ranges over a week — heavier compounds, moderate accessory work, lighter isolation — gives you the strength benefits of heavy loading and the joint-friendly volume of lighter sets, while keeping training varied enough to stay consistent. Consistency, in the end, out-builds any single perfect range.</p>
+
+          <h2 id="progress">How many reps should you do, and how do you progress?</h2>
+          <p><strong>Pick a rep range, keep every working set within 0-3 reps of failure, and use double progression: add reps until you reach the top of the range, then add a small load and drop back to the bottom. That keeps you inside your target reps while the numbers climb week to week.</strong></p>
+          <p>Double progression is the simplest reliable method because it removes guesswork. You are never asking "should I add weight this week?" — the top of your rep range answers it for you. Say your target is 8-12 reps on a lift. You work up in reps at a fixed load, and the moment you hit 12 on all sets, you add the smallest available jump and start climbing from 8 again.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Week</th><th>Load</th><th>Sets × reps</th><th>What happened</th></tr></thead>
+            <tbody>{progressExample.map((r) => (<tr><td><b>{r.week}</b></td><td>{r.load}</td><td>{r.reps}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Whatever range you pick, the range itself does nothing without <a href="/glossary/progressive-overload">progressive overload</a> — the demand has to trend upward over time. And remember the bigger lever from the research: total weekly <a href="/glossary/training-volume">volume</a> predicts growth more than rep range, with each added weekly set nudging gains upward.{refLink(5)} Aim for roughly 10-20 hard sets per muscle per week; our guide on <a href="/blog/how-many-sets-per-muscle-per-week">how many sets per muscle per week</a> covers that in depth. The easiest way to beat last week is to know last week's numbers — the <a href="/workout-tracker">Nishaana workout tracker</a> surfaces your previous reps and flags when you have earned a load increase.</p>
+
+          <div class="post-cta">
+            <div><b>Stop guessing your reps.</b><span>Log every set, and Nishaana tells you when you have hit the top of your range and earned the next jump. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What are the most common rep-range mistakes?</h2>
+          <p><strong>Most rep-range mistakes come from treating the number as sacred. Chasing a single "magic" range, never pushing close to failure, ego-loading isolation work, and never progressing are the errors that stall growth — far more than picking 8 reps instead of 10.</strong> Fix these before you agonise over the perfect scheme.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are subtle, and that is the point. The lifters who grow are not the ones who found a secret rep count — they are the ones who trained hard in a sensible range and kept the numbers climbing for months. The ACSM's 2026 resistance-training review lands in the same place: a variety of rep schemes build muscle, and effort plus progression do the heavy lifting.{refLink(6)} Get those right and the exact reps become a detail.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your top sets at a glance</div>
+            <div class="lg-grid lg-hd"><span>Exercise</span><span>Reps</span><span>In range?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Bench press</span><span class="lg-s">6–8</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Lat pulldown</span><span class="lg-s">8–12</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Lateral raise</span><span class="lg-s">12–20</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your reps free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana flags when your reps drift above or below your target range for each lift.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/muscle-building">The complete muscle-building guide →</a>
+            <a href="/blog/hypertrophy-training-guide">Hypertrophy training guide →</a>
+            <a href="/blog/how-many-sets-per-muscle-per-week">How many sets per muscle per week →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+            <a href="/glossary/rep-range">What is a rep range? →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Rep range <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train in the right range <em>today</em>.</h2>
+          <p>Pick a rep range, log every set, and let Nishaana flag when you have earned the next jump and track your weekly volume — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

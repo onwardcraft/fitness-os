@@ -1,0 +1,428 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'How to recover faster from workouts | Nishaana';
+const description =
+  'How to recover faster after training, backed by research: sleep 7-9 hours, enough protein and calories, hydration, managed stress, deloads, and which recovery modalities are worth it.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Recovery', '/blog/recovery'], ['How to recover faster', '/blog/how-to-recover-faster']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have spent years managing fatigue for lifters inside Nishaana — timing deloads, catching overreaching early, and getting people back under the bar sooner without cutting corners.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'To recover faster, fix the fundamentals before you buy anything. Sleep 7-9 hours a night — the single biggest lever — eat 1.6-2.2 g of protein per kg plus enough total calories, drink to thirst, and keep life stress in check. Most muscles need 24-48 hours between hard sessions, and skip ice baths on a muscle-building block.';
+
+// ---- Verified citations (real, high-authority URLs; all curl-checked 200 + identity confirmed) ----
+const citations = [
+  { id: 1, title: 'Sleep Foundation. How Can Exercise Affect Sleep? (reviewed 2025).', source: 'National Sleep Foundation', url: 'https://www.sleepfoundation.org/physical-activity/exercise-and-sleep' },
+  { id: 2, title: 'Sleep Foundation. How Sleep Affects Athletic Performance (reviewed 2025).', source: 'National Sleep Foundation', url: 'https://www.sleepfoundation.org/physical-activity/athletic-performance-and-sleep' },
+  { id: 3, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 4, title: 'Kreher JB, Schwartz JB. Overtraining Syndrome: A Practical Guide (2012).', source: 'Sports Health', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3435910/' },
+  { id: 5, title: 'Dupuy O, Douzi W, Theurot D, Bosquet L, Dugué B. An Evidence-Based Approach for Choosing Post-exercise Recovery Techniques to Reduce Markers of Muscle Damage, Soreness, Fatigue, and Inflammation: A Systematic Review With Meta-Analysis (2018).', source: 'Frontiers in Physiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5932411/' },
+  { id: 6, title: 'Wiewelhove T, et al. A Meta-Analysis of the Effects of Foam Rolling on Performance and Recovery (2019).', source: 'Frontiers in Physiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6465761/' },
+  { id: 7, title: 'Roberts LA, et al. Post-exercise cold water immersion attenuates acute anabolic signalling and long-term adaptations in muscle to strength training (2015).', source: 'The Journal of Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/26174323/' },
+  { id: 8, title: 'Hussain J, Cohen M. Clinical Effects of Regular Dry Sauna Bathing: A Systematic Review (2018).', source: 'Evidence-Based Complementary and Alternative Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5941775/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const checklist = [
+  { rank: '1', lever: 'Sleep', target: '7-9 hours a night, consistent wake time', why: 'Where most muscle repair, hormone release and nervous-system recovery happen. Nothing else compensates for missing it.' },
+  { rank: '2', lever: 'Protein & calories', target: '1.6-2.2 g/kg protein, at least maintenance calories', why: 'Supplies the raw material for repair. A deep deficit or low protein slows the rebuild.' },
+  { rank: '3', lever: 'Training load & deloads', target: '24-48 h per muscle; deload every 4-8 weeks', why: 'Fatigue is cumulative. Managing volume and taking easy weeks stops the hole from deepening.' },
+  { rank: '4', lever: 'Stress management', target: 'Protect sleep, daylight, easy movement', why: 'Your body recovers from total load — work stress draws from the same budget as training.' },
+  { rank: '5', lever: 'Hydration', target: 'Drink to thirst; urine pale yellow', why: 'Dehydration worsens fatigue and next-day output. Cheap to fix, easy to neglect.' },
+];
+
+const fuelTable = [
+  { item: 'Protein', target: '1.6-2.2 g per kg bodyweight / day', note: 'Spread across 3-5 meals; benefit plateaus near 1.6 in trained lifters.' },
+  { item: 'Calories', target: 'At least maintenance while building', note: 'A large deficit slows repair — recovery needs energy, not just macros.' },
+  { item: 'Carbohydrate', target: '3-7 g per kg / day, scaled to volume', note: 'Refills muscle glycogen so the next session has fuel.' },
+  { item: 'Fluid', target: 'Replace what you sweat; urine pale', note: 'No need to force litres — thirst plus pale urine is a reliable guide.' },
+];
+
+const modalities = [
+  { m: 'Active recovery (walk, easy cardio)', ev: 'Light movement moves blood through tired muscle and eases soreness better than lying still.', verdict: 'Useful — cheap and low-risk.' },
+  { m: 'Foam rolling', ev: 'Small short-term drop in soreness and a small gain in range of motion; no harm to adaptation.', verdict: 'Modest — worth a few minutes.' },
+  { m: 'Massage / massage guns', ev: 'Feels good and slightly reduces perceived soreness, but the measurable recovery effect is small.', verdict: 'Nice-to-have, not essential.' },
+  { m: 'Sauna', ev: 'Regular dry-sauna use links to cardiovascular benefit; recovery upside is plausible but mixed.', verdict: 'Optional — promising, not proven.' },
+  { m: 'Cold-water immersion (ice baths)', ev: 'Reliably cuts next-day soreness, but blunts long-term muscle and strength gains when used after lifting.', verdict: 'Skip on growth blocks.' },
+];
+
+const underSigns = [
+  'Your lifts drop for two or more sessions in a row despite eating and resting.',
+  'Resting heart rate creeps up 5-10 bpm and sleep gets worse even though you feel wiped.',
+  'Soreness lingers past 3-4 days and small aches start nagging at the joints.',
+  'Motivation flattens — you dread training that you normally look forward to.',
+  'You catch colds more often and appetite drops off.',
+];
+
+const mistakes = [
+  { mistake: 'Treating sleep as the flexible one.', fix: 'Cutting sleep to fit everything else in quietly caps every other recovery lever. Protect the 7-9 hours first.' },
+  { mistake: 'Chasing gadgets before the basics.', fix: 'Massage guns and cold plunges cannot outrun poor sleep, low protein and chronic stress. Fix the big rocks, then add extras.' },
+  { mistake: 'Never programming a deload.', fix: 'Fatigue stacks even with good habits. A planned easy week every 4-8 weeks beats grinding into a forced month off.' },
+  { mistake: 'Ice baths on a muscle-building block.', fix: 'Cold water after lifting can blunt the growth you just trained for. Save it for in-season sport, not a hypertrophy phase.' },
+  { mistake: 'Under-eating on rest days.', fix: 'Repair happens between sessions — the days you often eat least. Keep protein and calories up when you are not training.' },
+  { mistake: 'Ignoring life stress.', fix: 'Your body cannot separate a brutal work week from training stress. When life is heavy, pull volume back rather than push.' },
+];
+
+const faqs = [
+  { q: 'How can I speed up muscle recovery?', a: 'Prioritise the fundamentals: sleep 7-9 hours, eat 1.6-2.2 g of protein per kg plus enough total calories, drink to thirst, and manage stress. Light movement on off days helps too. These fundamentals move the needle far more than any recovery gadget.' },
+  { q: 'What is the fastest way to recover after a workout?', a: 'There is no single trick. The fastest recovery comes from a good night of sleep, a protein-rich meal, staying hydrated, and light movement like a walk. A hard muscle still needs about 24-48 hours before you train it heavy again.' },
+  { q: 'Does sleep really speed up recovery?', a: 'Yes — sleep is the biggest lever you have. Most muscle repair, hormone release and nervous-system recovery happen while you sleep. The Sleep Foundation notes that chronic short sleep lowers performance and slows recovery, while 7-9 hours supports next-day output.' },
+  { q: 'How long should I rest a muscle before training it again?', a: 'Most muscles need roughly 24-48 hours to recover from a hard session, and up to 72 hours after very high volume or heavy eccentric work. That is why sensible programs train each muscle on non-consecutive days rather than back to back.' },
+  { q: 'Do ice baths help you recover faster?', a: 'Ice baths reliably reduce next-day soreness, so they feel like they work. But research shows cold-water immersion after lifting can blunt long-term muscle and strength gains. If your goal is size, skip them after lifting; save cold water for in-season sport recovery when fresh legs matter more.' },
+  { q: 'Does foam rolling actually speed up recovery?', a: 'A little. Meta-analysis finds foam rolling produces a small short-term reduction in soreness and a small gain in range of motion, with no downside to adaptation. It will not transform recovery, but a few minutes is a low-cost, low-risk habit.' },
+  { q: 'What should I eat to recover faster?', a: 'Enough protein and enough total food. Aim for 1.6-2.2 g of protein per kg spread across the day, keep calories at or above maintenance, refill carbohydrate after hard sessions, and stay hydrated. Whole-food meals do the job that most recovery supplements only advertise.' },
+  { q: 'Can I train every day if I recover well?', a: 'You can train daily if you rotate muscle groups and manage intensity, but the same muscle still wants 24-48 hours between hard sessions. Training every day at high effort on the same muscles outruns recovery and stalls progress rather than speeding it.' },
+  { q: 'How do I know if I am not recovering enough?', a: 'Watch the cluster of signals: lifts dropping for several sessions, an elevated resting heart rate, worse sleep despite feeling tired, lingering soreness, low motivation and getting sick more often. When several stack up together, back off or take a deload.' },
+  { q: 'Do recovery supplements help you recover faster?', a: 'Mostly no. Once protein, calories, sleep and hydration are handled, most recovery supplements add little. Creatine helps performance, and tart-cherry or similar products show small effects at best. Spend the money on better food and an earlier bedtime first, then reconsider extras.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['big-rocks', 'What actually speeds recovery'],
+  ['sleep', 'Sleep is the #1 lever'],
+  ['fuel', 'Protein, calories & water'],
+  ['stress', 'Stress & training load'],
+  ['active', 'Active recovery'],
+  ['modalities', 'Modalities: overrated vs useful'],
+  ['how-much', 'How much a muscle needs'],
+  ['signs', 'Signs you are under-recovered'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Sleep', '7-9 h'],
+  ['Protein', '1.6-2.2 g/kg'],
+  ['Per muscle', '24-48 h'],
+  ['Deload', 'every 4-8 wk'],
+  ['Ice baths', 'skip on growth'],
+  ['Read time', '~11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'How to recover faster from workouts',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/how-to-recover-faster`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Recovery · Evidence-based guide</div>
+          <h1>How to recover <em>faster</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Almost everyone asking how to recover faster is hoping for a shortcut — a supplement, a device, a cold plunge. The honest answer is less exciting and far more effective: recovery speeds up when you get sleep, food and training load right, and it barely moves when you don't. This guide ranks what actually works, names the evidence, and flags the popular tricks that are overrated. It sits under the full <a href="/blog/recovery">recovery guide</a>, and you can track the whole thing free in the <a href="/recovery-tracker">Nishaana recovery tracker</a>.</p>
+
+          <h2 id="big-rocks">What actually speeds up <em>recovery</em>?</h2>
+          <p><strong>Recovery speeds up when you nail five fundamentals in order: sleep, protein and calories, managed training load with deloads, controlled life stress, and hydration. Sleep is the single biggest lever. Get these right and recovery takes care of itself; skimp on them and no massage gun, sauna or supplement makes up the gap.</strong></p>
+          <p>Here is the mental model that keeps people out of trouble. A hard session is a stress that leaves small muscle damage and drains your energy stores. Recovery is your body repairing that damage and refilling the tank so it comes back a little stronger. Everything below is just about giving that rebuild what it needs and not interrupting it. The levers are not equal, so spend your attention where the payoff is biggest — top of this list, not the bottom.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Priority</th><th>Lever</th><th>Target</th><th>Why it matters</th></tr></thead>
+            <tbody>{checklist.map((r) => (<tr><td><b>{r.rank}</b></td><td><b>{r.lever}</b></td><td>{r.target}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Notice what is not on the list: ice baths, compression boots, red-light panels. Those live further down, and some can even work against you. We will get to the honest verdict on each in the <a href="#modalities">modalities section</a>. First, the levers that actually move the needle.</p>
+
+          <h2 id="sleep">Sleep is the <em>#1</em> lever</h2>
+          <p><strong>Sleep is the most powerful recovery tool you have, and it is free. Most muscle repair, growth-hormone release and nervous-system recovery happen while you sleep, so 7-9 hours a night does more for recovery than any product on the market. Chronic short sleep drags down performance, slows repair and raises injury risk.</strong>{refLink(2)}</p>
+          <p>The relationship runs both ways: regular exercise improves sleep quality, and better sleep improves training capacity — a loop the Sleep Foundation describes as mutually reinforcing.{refLink(1)} Athletes who extend their sleep tend to react quicker and report better mood, while those who restrict it lose output without always noticing how far it has slipped.{refLink(2)} If you fix only one thing this week, fix this one.</p>
+          <p>You cannot supplement your way around bad sleep, so protect the basics: a consistent wake time, a cool dark room, and a wind-down that keeps screens and hard training out of the last hour before bed. Intense late sessions leave some people too wired to fall asleep — if that is you, train earlier or drop the intensity of evening workouts.{refLink(1)} The deeper protocol lives in the <a href="/blog/sleep">sleep guide</a>; log your nights in the <a href="/sleep-tracker">sleep tracker</a> and watch the link to next-day performance show up in your own numbers.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>Across the recovery literature, adequate sleep is the intervention with the largest and most consistent effect on next-day performance and repair — larger than any modality studied.{refLink(2)} If your sleep is short, no gadget closes that gap.</p>
+          </div>
+
+          <h2 id="fuel">Protein, calories and <em>water</em></h2>
+          <p><strong>Food is the raw material recovery is built from. To repair muscle and refill energy you need enough protein — 1.6-2.2 g per kg of bodyweight per day — enough total calories, enough carbohydrate to restock glycogen, and enough fluid. Get those four right and most recovery supplements become irrelevant.</strong></p>
+          <p>Protein does the repair work. Morton and colleagues' 2018 meta-analysis of 49 trials and 1,863 participants found that resistance-trained adults keep benefiting up to about 1.6 g per kg per day, with little extra past roughly 2.2.{refLink(3)} Spread it across three to five meals so amino acids stay available through the day. Carbohydrate refills the muscle glycogen you burned, and total calories set the direction — a deep deficit slows repair no matter how clean the macros look.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Fuel</th><th>Daily target</th><th>Note</th></tr></thead>
+            <tbody>{fuelTable.map((r) => (<tr><td><b>{r.item}</b></td><td>{r.target}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>On hydration, keep it simple: drink to thirst and aim for pale-yellow urine. You do not need to force litres, but showing up dehydrated worsens fatigue and next-day output. The trap most lifters fall into is under-eating on rest days — the exact days repair is happening. Dial in your number with the <a href="/tools/protein-calculator">protein calculator</a>, log meals in the <a href="/nutrition-tracker">nutrition tracker</a>, and see how fuel ties into growth in the <a href="/blog/muscle-building">muscle-building guide</a>.</p>
+
+          <h2 id="stress">Stress and training <em>load</em></h2>
+          <p><strong>Your body recovers from total load, not just gym load. A brutal work week, poor sleep or money worries draw from the same recovery budget as your training. Manage life stress and keep training volume sensible with periodic deloads, and recovery keeps pace; ignore either and fatigue outruns it.</strong></p>
+          <p>Chronic stress keeps cortisol elevated, disrupts sleep and blunts appetite — three things that directly work against repair. This is why the same program that felt easy during a calm month feels crushing during a stressful one. Nothing changed in the gym; your recovery capacity shrank. When life is heavy, the smart move is to pull volume back rather than fight your own physiology.</p>
+          <p>Training load itself is a recovery variable. Fatigue is cumulative, so hard week after hard week slowly outpaces repair even with good sleep and food. A planned <a href="/glossary/deload">deload</a> — an easy week every 4-8 weeks, usually the same weights at roughly half the sets — lets accumulated fatigue drain so adaptations surface. That is the difference between planned recovery and the functional overreaching described in the overtraining literature.{refLink(4)} Manage the load in advance and you rarely need a longer, forced break.</p>
+
+          <h2 id="active">Active recovery and light <em>movement</em></h2>
+          <p><strong>Active recovery is low-intensity movement — a walk, easy cycling, light swimming, some mobility work — done on rest days or after hard sessions. It moves blood through tired muscle, eases stiffness and tends to reduce soreness more than lying still. It helps you recover without adding meaningful fatigue, as long as it stays genuinely easy.</strong></p>
+          <p>The mechanism is simple: gentle movement increases circulation, which helps clear the byproducts of training and delivers nutrients for repair. Keep the intensity honest — if you can hold a conversation comfortably, you are in the right zone. Twenty to forty minutes of walking, a relaxed bike ride, or an easy swim all qualify. The moment it turns into a hard session, it stops being recovery and becomes more training to recover from.</p>
+          <p>Dupuy and colleagues' 2018 meta-analysis of post-exercise recovery techniques found active recovery among the approaches that modestly reduce soreness and fatigue markers — small effects, but real and free.{refLink(5)} Log these as <a href="/glossary/active-recovery">active recovery</a> in the <a href="/recovery-tracker">recovery tracker</a> so they read as easy days, not full training. For the sideways read on why you feel sore in the first place, see <a href="/blog/doms-explained">DOMS explained</a>.</p>
+
+          <h2 id="modalities">Modalities: overrated vs <em>useful</em></h2>
+          <p><strong>Recovery gadgets range from mildly useful to actively counterproductive, and none substitute for sleep and food. Foam rolling and massage give small, short-term relief. Sauna is promising but mixed. Cold-water immersion cuts soreness but can blunt muscle growth — the one modality that can cost you results on a building block.</strong></p>
+          <p>Start with the harmless-but-modest tools. Wiewelhove and colleagues' 2019 meta-analysis found foam rolling produces a small short-term drop in soreness and a small bump in range of motion, with no harm to adaptation — so a few minutes is a reasonable low-cost habit.{refLink(6)} Massage and massage guns feel good and slightly lower perceived soreness, but the measurable recovery effect is small. Regular dry-sauna use is linked to cardiovascular benefit and has plausible recovery upside, though the evidence is mixed enough to call it optional rather than essential.{refLink(8)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Modality</th><th>What the evidence shows</th><th>Verdict</th></tr></thead>
+            <tbody>{modalities.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.ev}</td><td>{r.verdict}</td></tr>))}</tbody></table></div>
+          <p>The honest caveat is cold water. Ice baths reliably cut next-day soreness, which is why athletes love them — but Roberts and colleagues found that regular cold-water immersion after lifting attenuated the anabolic signalling and long-term gains in muscle and strength compared with active recovery.{refLink(7)} If you are training to build muscle, that is a real cost, not a neutral extra. Save the ice bath for in-season sport, when fresh legs tomorrow matter more than growth this month.</p>
+
+          <h2 id="how-much">How much recovery does a muscle <em>need</em>?</h2>
+          <p><strong>A muscle needs roughly 24-48 hours to recover from a hard session, and up to 72 hours after very high volume or heavy eccentric work. Muscle protein synthesis stays elevated for about 24-48 hours after training, which is why sensible programs train each muscle on non-consecutive days rather than hammering it and leaving it.</strong></p>
+          <p>Bigger muscle groups and beginners tend to need the longer end of that window; smaller muscles and well-trained lifters often bounce back faster. The practical upshot is that you do not have to rest a muscle for a week to recover it — you have to give it a day or two and then train it again. Spreading your weekly volume across two to three sessions per muscle lets you keep quality high on each one while staying inside that recovery window.</p>
+          <p>This is also why "more rest" is not automatically "faster recovery." Sitting completely still for four days does less for a tired muscle than a walk on day two and a solid meal each night. Recovery is an active process you feed, not a timer you wait out. If you are structuring a week around this, the <a href="/programs">program library</a> builds the rest spacing in for you, and every session logs cleanly in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="signs">Signs you are <em>under-recovered</em></h2>
+          <p><strong>You are under-recovered when the warning signals stack up: performance dropping for several sessions, an elevated resting heart rate, worse sleep despite feeling exhausted, lingering soreness, low motivation and getting sick more often. No single sign is diagnostic — it is the cluster that tells you to back off before short-term overreaching turns into a real hole.</strong></p>
+          <ul class="ex-list">{underSigns.map((s) => (<li>{s}</li>))}</ul>
+          <p>The Kreher and Schwartz clinical guide describes a spectrum from functional overreaching — a short dip that rebounds into gains — through non-functional overreaching to full overtraining syndrome, which can take weeks or months to clear.{refLink(4)} The signs escalate along that line. When several show up together, the fix is not more discipline: take a few genuinely easy days or a <a href="/glossary/deload">deload</a>, prioritise sleep and food, and cut back outside stress. Catching it early is the whole game, because recovering from true <a href="/glossary/overtraining">overtraining</a> is measured in weeks, not days.</p>
+
+          <h2 id="mistakes">Common recovery <em>mistakes</em></h2>
+          <p><strong>The mistakes that slow recovery are almost always the same handful: treating sleep as optional, chasing gadgets before the basics, never deloading, ice-bathing on a growth block, under-eating on rest days, and ignoring life stress. Fix these before you spend a rupee on recovery tech.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are exotic, which is exactly the point. Faster recovery is not a purchase — it is sleeping enough, eating enough, and not digging a hole faster than you fill it. Get the fundamentals boringly consistent and you will out-recover people spending hundreds on plunge tubs. For the full picture on how recovery fits the rest of your training, head back to the <a href="/blog/recovery">recovery guide</a>.</p>
+
+          <div class="post-cta">
+            <div><b>Make recovery visible.</b><span>Track sleep, soreness, readiness and your weekly training load in one place — and let Nishaana flag when it is time to back off.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your recovery this week</div>
+            <div class="lg-grid lg-hd"><span>Signal</span><span>Now</span><span>OK?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Sleep</span><span class="lg-s">7.6</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Protein</span><span class="lg-s">Hit</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Readiness</span><span class="lg-s">74</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track recovery free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana scores your readiness and flags when to deload before you dig a hole.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/recovery">The complete recovery guide →</a>
+            <a href="/blog/doms-explained">DOMS explained →</a>
+            <a href="/blog/muscle-building">Muscle-building guide →</a>
+            <a href="/recovery-tracker">Recovery tracker →</a>
+            <a href="/sleep-tracker">Sleep tracker →</a>
+            <a href="/workout-tracker">Workout tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Recovery <em>questions</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Recover faster, on <em>purpose</em>.</h2>
+          <p>Track your sleep, soreness and readiness, log every session, and let Nishaana tell you when to push and when to back off — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

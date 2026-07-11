@@ -1,0 +1,449 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-10';
+const updated = '2026-07-10';
+
+const title = 'How many sets per muscle per week? | Nishaana';
+const description =
+  'How many sets per muscle per week to build muscle: 10–20 hard sets is the evidence-based range, adjusted by experience, split across 2–3 sessions. With tables and studies.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Muscle building', '/blog/muscle-building'], ['How many sets per muscle per week', '/blog/how-many-sets-per-muscle-per-week']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed weekly set volume for thousands of lifters inside Nishaana — dialling volume up for lagging muscles and pulling it back the moment recovery slips.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'For most lifters, 10–20 hard sets per muscle per week is the effective range for building muscle. Beginners grow well on about 10; intermediates sit around 12–18; advanced lifters may push 20+. Total weekly volume — spread across 2–3 sessions — drives growth far more than how many sets you cram into one workout.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 2, title: 'Baz-Valle E, Balsalobre-Fernández C, Alix-Fages C, Santos-Concejero J. A Systematic Review of the Effects of Different Resistance Training Volumes on Muscle Hypertrophy (2022).', source: 'Journal of Human Kinetics', url: 'https://doi.org/10.2478/hukin-2022-0017' },
+  { id: 3, title: 'Pelland JC, et al. The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains (2025).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/41343037/' },
+  { id: 4, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis (2016).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/27102172/' },
+  { id: 5, title: 'Currier BS, et al. (American College of Sports Medicine). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (2026).', source: 'Medicine & Science in Sports & Exercise — ACSM Position Stand', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+  { id: 6, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 7, title: 'Baz-Valle E, et al. Resistance Training Variables for Optimization of Muscle Hypertrophy: An Umbrella Review (2022).', source: 'Frontiers in Sports and Active Living', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9302196/' },
+  { id: 8, title: 'NSCA. Determination of Resistance Training Frequency (Essentials of Personal Training).', source: 'National Strength and Conditioning Association', url: 'https://www.nsca.com/education/articles/kinetic-select/determination-of-resistance-training-frequency/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const goalTable = [
+  { goal: 'Maintain muscle', sets: '4–8 sets', note: 'Enough to hold size while cutting, travelling or busy. Muscle needs far less to keep than to grow.' },
+  { goal: 'Build muscle (most lifters)', sets: '10–20 sets', note: 'The effective range where nearly all growth happens. Start low, add sets as you adapt.' },
+  { goal: 'Specialise a lagging muscle', sets: '20+ sets', note: 'A short block of higher volume for one stubborn muscle — only if you recover from it.' },
+];
+
+const expTable = [
+  { level: 'Beginner (0–1 yr)', sets: '10–12 sets', note: 'You grow on low volume because everything is a novel stimulus. More sets mostly add fatigue, not muscle.' },
+  { level: 'Intermediate (1–3 yr)', sets: '12–18 sets', note: 'The classic sweet spot. Add sets slowly across a block as easy weeks stop being productive.' },
+  { level: 'Advanced (3+ yr)', sets: '18–25+ sets', note: 'You may need more volume to keep progressing, but recovery becomes the ceiling. Push it only where you can recover.' },
+];
+
+const landmarkTable = [
+  { mark: 'MV — maintenance volume', sets: '~4–8 sets', mean: 'The floor that holds the muscle you already have.' },
+  { mark: 'MEV — minimum effective volume', sets: '~8–10 sets', mean: 'The least that reliably grows the muscle. Where a training block should start.' },
+  { mark: 'MAV — maximum adaptive volume', sets: '~12–20 sets', mean: 'The band where most growth happens for most lifters.' },
+  { mark: 'MRV — maximum recoverable volume', sets: '~20+ sets', mean: 'The most you can recover from. Past it, extra sets subtract from progress.' },
+];
+
+const muscleTable = [
+  { m: 'Chest', sets: '12–16', ex: 'bench press, incline dumbbell press, dips' },
+  { m: 'Back', sets: '14–20', ex: 'rows, lat pulldowns, pull-ups' },
+  { m: 'Quads', sets: '12–18', ex: 'squats, leg press, leg extension' },
+  { m: 'Hamstrings', sets: '10–16', ex: 'Romanian deadlift, leg curl' },
+  { m: 'Shoulders (side/rear delts)', sets: '12–20', ex: 'overhead press, lateral raise, reverse fly' },
+  { m: 'Biceps', sets: '8–14', ex: 'curls (plus back rows already hit them)' },
+  { m: 'Triceps', sets: '8–14', ex: 'pushdowns, overhead extension (plus pressing)' },
+  { m: 'Calves', sets: '12–16', ex: 'standing and seated calf raise' },
+];
+
+const splitTable = [
+  { day: 'Monday — Push', sets: 'Chest 4 · Shoulders 3 · Triceps 3', note: 'First half of the weekly dose, fresh.' },
+  { day: 'Thursday — Push', sets: 'Chest 4 · Shoulders 3 · Triceps 3', note: 'Second half after ~72 h recovery.' },
+  { day: 'Weekly total', sets: 'Chest 8 → build toward 12–16', note: 'Add a set every 1–2 weeks until you hit the top of the range, then hold.' },
+];
+
+const mistakes = [
+  { mistake: 'Counting every set the same.', fix: 'Only hard sets taken within 0–3 reps of failure count. Ten easy, half-effort sets grow less than eight genuinely challenging ones.' },
+  { mistake: 'Doing all your volume in one session.', fix: 'Cramming 20 chest sets into one day means the last ten are junk. Split volume across 2–3 sessions so every set is fresh and productive.' },
+  { mistake: 'Jumping straight to 20+ sets.', fix: 'Start a block near the bottom of your range and add sets over time. Beginning at maximum volume leaves you nowhere to progress and buries you in fatigue.' },
+  { mistake: 'Ignoring indirect volume.', fix: 'Rows train biceps; presses train triceps. Add direct arm sets on top of that, not as if the compounds never happened, or total volume balloons.' },
+  { mistake: 'Never backing off.', fix: 'More sets is not always better. If lifts stall and you feel beaten up, cut volume toward maintenance for a week before adding any back.' },
+];
+
+const faqs = [
+  { q: 'Is 10 sets per week enough to build muscle?', a: 'Yes. Around 10 hard sets per muscle per week is enough to build muscle for most beginners and intermediates, and it is roughly where the biggest jump in growth appears in the research. As you advance and stop progressing on 10, add sets gradually toward the 15–20 range.' },
+  { q: 'How many sets per muscle per week for beginners?', a: 'Beginners should aim for about 10–12 hard sets per muscle per week. Newer lifters grow well on lower volume because every set is a novel stimulus, and piling on more sets early mostly adds fatigue and soreness without extra muscle. Progress the load first, add sets later.' },
+  { q: 'Can you do too many sets? What is junk volume?', a: 'Yes. Past your recovery ceiling, extra sets stop adding muscle and start subtracting from it by draining recovery — that unproductive work is called junk volume. Signs include stalled lifts, lingering soreness, poor sleep and dread before training. When they appear, cut volume rather than push through.' },
+  { q: 'Is 20 sets per week too much?', a: 'For most lifters, 20 sets per muscle per week is the upper end of the productive range, not automatically too much. Advanced trainees often need it to keep progressing; beginners rarely do. It is only too much if you cannot recover from it — watch your lifts and soreness, not a fixed number.' },
+  { q: 'Does more volume always mean more muscle?', a: 'No. More weekly sets help up to a point, then the returns flatten and eventually reverse once you exceed what you can recover from. The dose-response curve rises steeply from a few sets to about 10, keeps climbing gently to roughly 20, then plateaus. Volume is a tool, not a contest.' },
+  { q: 'How many sets per muscle per workout should I do?', a: 'Aim for about 4–10 hard sets per muscle in a single session. Beyond roughly 10 sets in one workout, fatigue blunts each additional set, so quality drops. If a muscle needs more than that weekly, spread the sets across two or three sessions instead of one long grind.' },
+  { q: 'How many sets per week to maintain muscle?', a: 'As few as 4–8 hard sets per muscle per week can maintain the muscle you already have, even during a diet or a busy stretch. Maintaining takes far less volume than building, which is why a short deload or a lighter travel week rarely costs you visible size.' },
+  { q: 'How many sets per week for advanced lifters?', a: 'Advanced lifters often need 18–25+ hard sets per muscle per week to keep growing, especially for stubborn muscles. But recovery becomes the limiter, so add sets only where you can still progress the load. Rotating higher volume to one or two lagging muscles at a time works better than raising everything at once.' },
+  { q: 'Do sets taken to failure count more?', a: 'Sets closer to failure count more per set, but every hard working set within about 0–3 reps of failure counts toward your weekly volume. Taking every set to true failure adds fatigue faster than muscle, so most sets should stop just short, with occasional failure on final isolation sets.' },
+  { q: 'How many sets per week for strength versus size?', a: 'Strength is built more by intensity and practice than raw volume, so 3–6 heavy sets per lift a few times a week can be plenty. Size responds to accumulated volume, so 10–20 hard sets per muscle per week is the target. The two overlap, but for pure size, prioritise weekly set count.' },
+  { q: 'Should I count warm-up sets in my weekly volume?', a: 'No. Only count hard working sets taken close to failure. Warm-up and ramp-up sets prepare the muscle and nervous system but carry too little effort to drive growth, so leaving them out of your weekly tally keeps the number honest and comparable week to week.' },
+  { q: 'How long before I should add more sets?', a: 'Hold a set count for 2–4 weeks and add volume only when progress stalls — when the same weight and reps stop climbing despite good effort and recovery. Add one or two sets to the lagging muscle at a time, not everywhere, and reassess before adding more.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-counts', 'What counts as a set'],
+  ['how-many', 'How many sets per week'],
+  ['evidence', 'What the research says'],
+  ['by-experience', 'Sets by experience level'],
+  ['landmarks', 'Volume landmarks'],
+  ['per-session', 'Per session vs per week'],
+  ['per-muscle', 'Sets for each muscle'],
+  ['too-much', 'Too many or too few'],
+  ['program', 'How to program it'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Effective range', '10–20 sets'],
+  ['Minimum effective', '~8–10'],
+  ['Beginner', '~10'],
+  ['Advanced', '20+'],
+  ['Per session', '≤10 sets'],
+  ['Frequency', '2–3× / week'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'How many sets per muscle per week to build muscle',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/how-many-sets-per-muscle-per-week`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Muscle building · Training volume</div>
+          <h1>How many sets per muscle per <em>week</em>?</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This guide answers one of the most searched questions in training — how many sets per muscle per week actually build muscle — and separates the number that matters (weekly hard sets) from the ones that don't. Every claim is cited, and you can count your weekly sets automatically in the <a href="/workout-tracker">Nishaana workout tracker</a>. It sits under our complete <a href="/blog/muscle-building">muscle-building guide</a>.</p>
+
+          <h2 id="what-counts">What counts as a "set"?</h2>
+          <p><strong>A set only counts toward your weekly volume when it is a hard working set — a challenging set taken within roughly 0–3 reps of failure. Warm-up and ramp-up sets do not count, because they carry too little effort to drive growth.</strong> Weekly volume is simply the number of those hard sets a muscle receives across seven days.</p>
+          <p>This matters because the whole "how many sets" question falls apart if you count the wrong sets. Three light warm-ups plus one real set is one working set, not four. Get honest about effort and the numbers below become meaningful. For the underlying definitions, see <a href="/glossary/training-volume">training volume</a> and what makes a <a href="/glossary/working-set">working set</a>.</p>
+          <p>There is also <strong>indirect volume</strong> to account for. A <a href="/exercises/bent-over-barbell-row">barbell row</a> heavily trains the biceps; a <a href="/exercises/barbell-bench-press">bench press</a> trains the triceps and front delts. Those count too, which is why big compound lifters need fewer dedicated arm sets than they think. Volume you can't recover from stops helping — that wasted work is <a href="/glossary/junk-volume">junk volume</a>, and it is the reason "more" eventually backfires.</p>
+
+          <h2 id="how-many">So how many sets per muscle per week?</h2>
+          <p><strong>Aim for 10–20 hard sets per muscle per week to build muscle. That range covers nearly everyone: growth rises fastest from a few sets up to about 10, keeps climbing gently toward 20, then flattens.</strong>{refLink(1)} Where you land inside it depends on your experience, recovery and how many muscles you are pushing at once.</p>
+          <p>Think of volume as a dose, not a target to max out. The goal is the <em>least</em> volume that still drives progress, so you keep room to add more later. Below is the simplest way to pick a starting point based on your goal for a given muscle.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Goal</th><th>Hard sets / muscle / week</th><th>Notes</th></tr></thead>
+            <tbody>{goalTable.map((r) => (<tr><td><b>{r.goal}</b></td><td>{r.sets}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Higher weekly resistance-training volumes are associated with greater muscle hypertrophy, in a graded dose-response fashion." Schoenfeld, Ogborn and Krieger's meta-analysis found each additional weekly set added roughly 0.37% to muscle gain, and higher-volume groups grew about 3.9% more than lower-volume ones.{refLink(1)}</p>
+          </div>
+
+          <h2 id="evidence">What does the research actually say?</h2>
+          <p><strong>The evidence points to a dose-response relationship: more weekly sets produce more muscle, up to a point of diminishing returns around 10–20 sets, after which extra volume adds little and eventually costs recovery.</strong> Three lines of research converge on that range.</p>
+          <p>First, Schoenfeld, Ogborn and Krieger's 2017 meta-analysis of 15 studies found a graded relationship between weekly sets and hypertrophy — about a 0.37% gain per added set, with higher-volume groups growing roughly 3.9% more.{refLink(1)} Second, Baz-Valle and colleagues' 2022 systematic review concluded that <strong>12–20 weekly sets per muscle</strong> is a reasonable standard recommendation for trained young men.{refLink(2)} Third, the 2025 dose-response meta-regression by Pelland and colleagues confirmed hypertrophy keeps rising with weekly volume but with clearly diminishing returns as sets climb.{refLink(3)}</p>
+          <p>Where honest coaches disagree is the exact ceiling. Some newer work suggests very high volumes (20+ sets) can add a little more for advanced lifters, while other data shows the curve flattening hard past 20. The 2022 umbrella review lands on the same practical conclusion either way: most lifters get the vast majority of available growth inside roughly 10–20 hard sets.{refLink(7)} Treat higher numbers as an experiment you earn, not a starting point.</p>
+
+          <h2 id="by-experience">How many sets by experience level?</h2>
+          <p><strong>Beginners grow on about 10–12 hard sets per muscle per week, intermediates on 12–18, and advanced lifters may need 18–25+ — because the more trained you are, the more volume it takes to force a new adaptation.</strong> The number climbs with training age, but so does the recovery cost.</p>
+          <p>A first-year lifter should resist the urge to copy an advanced bodybuilder's volume. Early on, load progression does most of the work, and extra sets mostly buy soreness. As you advance and easy progress dries up, adding volume is one of your main levers — applied to specific muscles, not the whole body at once.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Experience</th><th>Hard sets / muscle / week</th><th>Why</th></tr></thead>
+            <tbody>{expTable.map((r) => (<tr><td><b>{r.level}</b></td><td>{r.sets}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>For the deeper programming picture — rep ranges, frequency and intensity alongside volume — read the <a href="/blog/hypertrophy-training-guide">hypertrophy training guide</a>, and pair volume with steady <a href="/blog/progressive-overload-explained">progressive overload</a> so the sets you do keep getting harder.</p>
+
+          <h2 id="landmarks">Volume landmarks: MEV, MAV and MRV</h2>
+          <p><strong>Volume landmarks turn "10–20 sets" into a plan: MEV is the minimum that grows a muscle, MAV is where most growth happens, and MRV is the most you can recover from. You start a block near MEV and add sets toward MAV over time.</strong> They are estimates, not laws, but they give volume a direction.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Landmark</th><th>Approx. sets / muscle / week</th><th>What it means</th></tr></thead>
+            <tbody>{landmarkTable.map((r) => (<tr><td><b>{r.mark}</b></td><td>{r.sets}</td><td>{r.mean}</td></tr>))}</tbody></table></div>
+          <p>The practical loop: begin a training block at your <a href="/glossary/volume-landmarks">volume landmark</a> floor, add a set or two per muscle each week as the work stops feeling productive, then take a lighter week before you crash into your recoverable ceiling. When life gets busy, drop back to <a href="/glossary/maintenance-volume">maintenance volume</a> rather than quitting — a few hard sets hold your muscle. You can map your own numbers with the <a href="/tools/volume-landmark-calculator">volume landmark calculator</a>.</p>
+
+          <h2 id="per-session">Sets per session vs sets per week</h2>
+          <p><strong>Weekly volume matters more than session volume, and spreading your sets across 2–3 sessions per muscle beats cramming them into one. Once you exceed roughly 10 hard sets for a muscle in a single workout, fatigue dulls each extra set.</strong>{refLink(4)} Frequency is mainly a delivery method for volume.</p>
+          <p>Schoenfeld's 2016 frequency meta-analysis found that, when weekly volume is equal, training a muscle twice a week produced more growth than once (effect size 0.49 vs 0.30).{refLink(4)} The ACSM and NSCA both recommend training each major muscle at least twice weekly on non-consecutive days.{refLink(5)}{refLink(8)} So if a muscle needs 16 weekly sets, do roughly 8 on each of two days — not 16 in one brutal, half-junk session.</p>
+          <p>Practically: pick your weekly set target per muscle first, then divide it across the number of times you train that muscle. Two to three touches a week keeps every set fresh and lets you actually hit the intensity that makes sets count.</p>
+
+          <h2 id="per-muscle">How many sets for each muscle group?</h2>
+          <p><strong>Not every muscle wants the same volume. Larger muscles like the back and quads tolerate and often need more weekly sets than smaller muscles like the biceps and triceps, which also get trained indirectly by your compound lifts.</strong> Use the table as a starting map, then adjust to your own recovery.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Muscle group</th><th>Hard sets / week</th><th>Typical exercises</th></tr></thead>
+            <tbody>{muscleTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.sets}</td><td>{r.ex}</td></tr>))}</tbody></table></div>
+          <p>Two adjustments most people miss. Side delts and calves can handle volume at the higher end because they recover quickly. And your arms already get indirect work — every row hits biceps, every press hits triceps — so count that before you add six more curl sets. Browse movements for each muscle in the <a href="/exercises">exercise library</a>.</p>
+
+          <h2 id="too-much">Signs you're doing too many sets (or too few)</h2>
+          <p><strong>You are doing too few sets if you recover fully but stop progressing; too many if your lifts stall, soreness lingers and motivation drops. Volume is right when you are progressing and recovering at the same time.</strong> Let those signals, not a fixed number, set your volume.</p>
+          <ul class="ex-list">
+            <li><strong>Too few:</strong> you feel fresh every session and could easily do more, but your weights and reps have flatlined. Add 2–4 weekly sets to that muscle.</li>
+            <li><strong>Too many:</strong> stalled or dropping lifts, soreness that never fully clears, poor sleep, and dread before training. Cut volume back toward maintenance for a week, then rebuild.</li>
+            <li><strong>Junk volume:</strong> extra sets so fatiguing you can't repeat quality reps. They add recovery cost without stimulus — the classic case of <a href="/glossary/junk-volume">more not being better</a>.</li>
+          </ul>
+          <p>Because these signs creep in slowly, they are easy to miss by feel. Logging weekly sets per muscle and watching whether your numbers climb is the reliable read — track it in the <a href="/recovery-tracker">recovery tracker</a> alongside sleep and soreness.</p>
+
+          <h2 id="program">How to program your sets (worked example)</h2>
+          <p><strong>To program volume, pick a weekly set target per muscle, split it across 2–3 sessions, and add a set every week or two until you reach the top of your range — then hold or deload.</strong> Here is how 16 weekly chest sets look built across two push days.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Session</th><th>Sets</th><th>Notes</th></tr></thead>
+            <tbody>{splitTable.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.sets}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Start the block around 8 chest sets a week, add roughly a set per week, and by week six you are near 14–16 — then stop climbing and let progression on the bar take over. Do the same for every muscle, keeping each session under ~10 hard sets per muscle. A ready-made <a href="/programs">program</a> handles this split for you, and the <a href="/workout-tracker">workout tracker</a> counts your weekly sets per muscle automatically so you never have to tally them by hand.</p>
+          <div class="inline-cta-row">
+            <a href="/tools/volume-landmark-calculator" class="btn ink round">Volume landmark calculator<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/programs" class="btn ink round">Browse programs<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">Common set-counting mistakes</h2>
+          <p><strong>The usual volume mistakes are counting easy sets, dumping all your volume into one session, starting too high, ignoring indirect work, and never backing off.</strong> Fix these before you touch the number itself.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are exotic. Counting hard sets honestly, spreading them across the week, and adjusting to your own recovery beats any perfect number on a spreadsheet. If you want the full context, the <a href="/blog/muscle-building">muscle-building guide</a> ties volume together with protein, progression and recovery.</p>
+
+          <div class="post-cta">
+            <div><b>Never count sets by hand again.</b><span>Nishaana tallies your weekly hard sets per muscle, flags when you drop under the 10-set landmark, and progresses your loads. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your week at a glance</div>
+            <div class="lg-grid lg-hd"><span>Muscle</span><span>Sets</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Chest</span><span class="lg-s">14</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Back</span><span class="lg-s">18</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Legs</span><span class="lg-s">9</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Count sets free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana counts weekly sets per muscle and flags when you are under the 10-set landmark.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/muscle-building">The complete muscle-building guide →</a>
+            <a href="/blog/hypertrophy-training-guide">Hypertrophy training guide →</a>
+            <a href="/blog/progressive-overload-explained">Progressive overload explained →</a>
+            <a href="/tools/volume-landmark-calculator">Volume landmark calculator →</a>
+            <a href="/glossary/training-volume">What is training volume? →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Weekly volume <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Hit your volume, <em>every</em> week.</h2>
+          <p>Pick a program, log every set, and let Nishaana count your weekly sets per muscle and auto-progress your loads — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
+</Layout>

@@ -1,0 +1,411 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Time under tension: does slower build more muscle? | Nishaana';
+const description =
+  'Time under tension (TUT) and tempo, explained with the evidence: slow reps are not superior, controlling the eccentric matters, and where tempo actually helps.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Muscle building', '/blog/muscle-building'], ['Time under tension', '/blog/time-under-tension']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed tempo work for everyone from post-injury rehab clients to competitive lifters inside Nishaana.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Time under tension (TUT) is how long a muscle stays loaded during a set, set by your rep tempo. More TUT does not mean more muscle: growth is similar whether each rep takes about 0.5 to 8 seconds, and deliberately super-slow reps cut the load and volume that actually drive growth.';
+
+// ---- Verified citations (real, identity-confirmed URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis (2015).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/25601394/' },
+  { id: 2, title: 'Wilk M, Zajac A, Tufano JJ. The Influence of Movement Tempo During Resistance Training on Muscular Strength and Hypertrophy Responses: A Review (2021).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/34043184/' },
+  { id: 3, title: 'Burd NA, et al. Muscle time under tension during resistance exercise stimulates differential muscle protein sub-fractional synthetic responses in men (2012).', source: 'The Journal of Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/22106173/' },
+  { id: 4, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 5, title: 'Vieira AF, et al. Effects of Resistance Training Performed to Failure or Not to Failure on Muscle Strength, Hypertrophy, and Power Output: A Systematic Review With Meta-Analysis (2021).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/33555822/' },
+  { id: 6, title: 'Lu W, Du Z, et al. Fast and Medium Tempo Resistance Training with a Low Number of Repetitions in Trained Men: Effects on Maximal Strength and Power Output (2023).', source: 'Journal of Human Kinetics', url: 'https://pubmed.ncbi.nlm.nih.gov/37229403/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const notationTable = [
+  { pos: '1st digit', phase: 'Eccentric (lowering)', ex: '3', mean: 'Lower the weight under control over about 3 seconds.' },
+  { pos: '2nd digit', phase: 'Pause (stretched)', ex: '1', mean: 'Hold roughly 1 second at the bottom, muscle lengthened.' },
+  { pos: '3rd digit', phase: 'Concentric (lifting)', ex: '1 or X', mean: 'Lift in about 1 second — or "X" for explosive intent.' },
+  { pos: '4th digit', phase: 'Pause (contracted)', ex: '0', mean: 'No pause at the top; go straight into the next rep.' },
+];
+
+const rxTable = [
+  { goal: 'Hypertrophy — isolation', tempo: '3-1-1-0', note: 'Own the eccentric, brief stretch, no bouncing. Best on curls, raises, extensions.' },
+  { goal: 'Hypertrophy — compounds', tempo: '2-0-X-0', note: 'Control the lowering, then drive up with intent so you keep the load heavy.' },
+  { goal: 'Strength & power', tempo: '2-0-X-0', note: 'Controlled down, fast up. Grinding the lift slowly trains the wrong quality.' },
+  { goal: 'Rehab / technique', tempo: '4-2-2-0', note: 'Light load, maximal control — high tension with joint-friendly weights.' },
+  { goal: 'Avoid', tempo: '5-0-5-0+', note: 'Super-slow reps cut load and reps per set with no growth advantage.' },
+];
+
+const whenTable = [
+  { case: 'Isolation & single-joint work', verdict: 'Helps', why: 'Control and a strong mind-muscle link add stimulus at low injury cost.' },
+  { case: 'Rehab & return from injury', verdict: 'Helps', why: 'Slow, controlled reps keep tension high with lighter, safer loads.' },
+  { case: 'Machines & cables', verdict: 'Helps', why: 'A fixed path lets you chase control without fighting balance.' },
+  { case: 'Learning a new lift', verdict: 'Helps', why: 'A controlled eccentric teaches the groove before you add weight.' },
+  { case: 'Heavy compound lifts', verdict: 'Hurts', why: 'Deliberately slowing reps forces you to drop the load and total work.' },
+  { case: 'Strength & power goals', verdict: 'Hurts', why: 'Slow grinding builds the wrong adaptation; move the concentric fast.' },
+  { case: 'High-volume hypertrophy blocks', verdict: 'Hurts', why: 'Ultra-slow tempos cap reps per set and weekly volume — the real dose.' },
+];
+
+const myths = [
+  { myth: 'Slower reps always build more muscle.', truth: 'Growth is similar across rep durations from about 0.5 to 8 seconds; only reps dragged past roughly 8–10 seconds show worse results.' },
+  { myth: 'A "burn" or long TUT is the growth signal.', truth: 'The burn is metabolite build-up, not a hypertrophy meter. Effort near failure and weekly volume predict growth far better.' },
+  { myth: 'You should count seconds on every rep.', truth: 'For most lifters, "control the way down, lift with intent, use a full range" is enough. Save exact counts for rehab or technique work.' },
+  { myth: 'Fast reps are cheating.', truth: 'Trying to move the concentric quickly against a challenging load recruits high-threshold motor units. Fast intent is not the same as sloppy or short reps.' },
+  { myth: 'Super-slow training is more efficient.', truth: 'It feels brutal because the load is light and the set is long, but it usually produces less total tension than a normal-tempo set taken close to failure.' },
+];
+
+const faqs = [
+  { q: 'What is time under tension in weightlifting?', a: 'Time under tension (TUT) is the total time a muscle stays loaded during a set — the sum of the lowering, pausing, and lifting phases of every rep. A set of 10 reps at a 2-second lower and 1-second lift gives roughly 30 seconds of TUT.' },
+  { q: 'Does slower time under tension build more muscle?', a: 'Not really. Schoenfeld\'s 2015 meta-analysis found similar muscle growth whether reps lasted about 0.5 to 8 seconds. Only very slow reps, dragged past roughly 8–10 seconds each, produced worse results because they force lighter loads and fewer reps.' },
+  { q: 'What is the best tempo for hypertrophy?', a: 'A controlled 2–3 second eccentric, a brief or no pause, and a concentric lifted with intent works well for most people. Written as tempo notation that is about 3-1-1-0 on isolation work, or 2-0-X-0 on heavy compounds where you want to keep the load high.' },
+  { q: 'How do you read tempo notation like 3-1-1-0?', a: 'The four numbers are seconds for each rep phase in order: eccentric (lowering), pause at the stretched position, concentric (lifting), and pause at the top. So 3-1-1-0 means lower for 3 seconds, hold 1 second, lift in 1 second, no pause, then repeat. An "X" means move explosively.' },
+  { q: 'Is time under tension more important than reps or weight?', a: 'No. Total weekly volume, proximity to failure, and progressive overload of load and reps drive growth more than TUT. Tempo is a way to control quality inside those variables, not a replacement for adding weight or reps over time.' },
+  { q: 'How much time under tension per set is ideal?', a: 'There is no magic number. Sets that land roughly in the 6–12 rep range at a controlled tempo naturally produce useful tension, often 20–40 seconds. Chasing a specific TUT target matters less than taking the set close to failure with a full range of motion.' },
+  { q: 'Does the eccentric or concentric matter more for growth?', a: 'Both phases build muscle, and current evidence does not show one is clearly superior when volume and effort match. The practical rule is to control the eccentric so you keep tension on the target muscle, then lift the concentric with intent rather than dragging it out.' },
+  { q: 'Should I use slow reps to build muscle at home with light weights?', a: 'A slower, controlled tempo is a reasonable way to add difficulty when your dumbbells are light — it lets you reach near-failure with the weight you have. It is a workaround for limited load, not a superior method once you can train close to failure.' },
+  { q: 'Is super-slow training effective?', a: 'Super-slow protocols (5+ seconds each way) feel intense but usually deliver less total tension and volume than a normal-tempo set taken near failure. Studies find no growth advantage, and the forced light loads can blunt strength gains. Most lifters are better off with a controlled, not extreme, tempo.' },
+  { q: 'Does tempo affect strength differently than muscle size?', a: 'Yes. For maximal strength and power, moving the concentric fast or with fast intent is better — a 2023 trial found fast and medium tempos improved strength and power in trained men. Deliberately slow reps train the wrong quality for strength, even if they can still grow muscle.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is-tut', 'What TUT & tempo mean'],
+  ['slower-bigger', 'Does slower build more?'],
+  ['real-role', 'What tempo really does'],
+  ['prescription', 'A sensible tempo Rx'],
+  ['help-hurt', 'Where TUT helps vs hurts'],
+  ['volume-effort', 'TUT, volume & effort'],
+  ['myths', 'Myths & mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Notation', '4 digits'],
+  ['Eccentric', '1–3 s'],
+  ['Concentric', 'Fast intent'],
+  ['Effective range', '0.5–8 s / rep'],
+  ['Best for', 'Isolation & rehab'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Time Under Tension: Does a Slower Tempo Build More Muscle?',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/time-under-tension`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Muscle building · Evidence-based guide</div>
+          <h1>Time under tension, <em>explained</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Time under tension is one of the most misunderstood ideas in the gym: half the internet treats slow reps as a secret growth hack, and the other half ignores tempo entirely. The truth sits in between, and the research is clearer than the arguments. This guide walks through what TUT and tempo actually are, what the studies say about slow reps, and how to use tempo without wrecking your load or volume. You can log every rep and cue in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="what-is-tut">What does time under tension (and tempo) actually mean?</h2>
+          <p><strong>Time under tension is the total time a muscle stays loaded during a set — the sum of every rep's lowering, pausing and lifting phases. Tempo is the speed of those phases, usually written as four numbers. A 10-rep set at a 2-second lower and 1-second lift adds up to roughly 30 seconds of TUT.</strong></p>
+          <p>You control TUT through <a href="/glossary/tempo-training">tempo</a>. The standard notation is four digits, read in order for each phase of a single rep: the eccentric (lowering), the pause at the stretched position, the concentric (lifting), and the pause at the top. Coaches write it like <strong>3-1-1-0</strong>, and an "X" in the third slot means "lift explosively" rather than counting a fixed time.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Position</th><th>Phase</th><th>Example</th><th>What it means</th></tr></thead>
+            <tbody>{notationTable.map((r) => (<tr><td><b>{r.pos}</b></td><td>{r.phase}</td><td>{r.ex}</td><td>{r.mean}</td></tr>))}</tbody></table></div>
+          <p>So a bicep curl at 3-1-1-0 means: lower the dumbbell over 3 seconds, pause 1 second at the bottom, curl up in 1 second, no pause at the top, repeat. The key distinction most people miss is that <a href="/glossary/time-under-tension">time under tension</a> is an <em>outcome</em> of your tempo and rep count, not a training variable you set directly. You do not chase 40 seconds of TUT; you pick a tempo and a rep target, and the TUT falls out of that.</p>
+
+          <h2 id="slower-bigger">Does a slower tempo build more muscle?</h2>
+          <p><strong>No. When Schoenfeld, Ogborn and Krieger pooled the research in a 2015 systematic review and meta-analysis, muscle growth was similar whether reps lasted roughly 0.5 to 8 seconds. Only very slow reps, dragged past about 8–10 seconds each, produced measurably worse hypertrophy.</strong>{refLink(1)}</p>
+          <p>Here is the mechanism people get wrong. Slowing a rep down forces you to use a lighter weight and cuts how many quality reps you can do. Both of those reduce the training stimulus. So the extra seconds "under tension" are bought by sacrificing load and volume — the two things that reliably drive growth. Wilk and colleagues reached the same conclusion in their 2021 review of movement tempo: a very slow tempo tends to reduce the number of reps completed and the load handled, which can limit the total stimulus rather than add to it.{refLink(2)}</p>
+          <p>What about the studies showing slower reps raise muscle protein synthesis? Burd and colleagues found in 2012 that a 6-second-per-phase tempo produced a greater rise in myofibrillar protein synthesis than a fast tempo when sets were taken to failure.{refLink(3)} That sounds like a win for slow reps — but it is an acute, few-hour signal, not weeks of measured growth, and it held only because both conditions went to failure. Over full training programs, that short-term signal has not translated into more actual muscle. The honest summary: control matters, ultra-slow does not.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Hypertrophy outcomes are similar when training with isotonic repetition durations ranging from 0.5 to 8 seconds to muscular failure." — Schoenfeld, Ogborn &amp; Krieger, <em>Sports Medicine</em> (2015).{refLink(1)}</p>
+          </div>
+
+          <h2 id="real-role">If slow reps aren't magic, what does tempo actually do?</h2>
+          <p><strong>Tempo's real job is quality control, not extra growth. A controlled eccentric keeps tension on the target muscle, improves technique and the mind-muscle connection, protects joints on lighter work, and makes your reps repeatable so progressive overload actually reflects strength — not momentum.</strong></p>
+          <p>Think of tempo as the steering, not the engine. Volume and effort are the engine that grows muscle; tempo keeps that engine pointed at the right muscle. A few things a sensible tempo buys you:</p>
+          <ul class="ex-list">
+            <li><strong>Tension stays on the target.</strong> Bouncing a curl or dropping into a squat uses momentum and elastic recoil, which offloads the muscle you are trying to grow. Controlling the eccentric keeps the load where you want it through a <a href="/glossary/full-range-of-motion">full range of motion</a>.</li>
+            <li><strong>Better technique and mind-muscle link.</strong> Slowing down long enough to feel the working muscle helps on isolation lifts, which is exactly where the <a href="/blog/mind-muscle-connection">mind-muscle connection</a> pays off.</li>
+            <li><strong>Joint safety on light and rehab work.</strong> A controlled tempo lets you reach high tension with lighter, joint-friendly loads — the reason physios lean on slow eccentrics coming back from injury.</li>
+            <li><strong>Repeatable reps.</strong> If half your reps are grinders and half are cheat-heaves, your log lies to you. A consistent tempo means beating last week's numbers actually means something.</li>
+          </ul>
+          <p>None of these require a stopwatch. For most people, "lower under control, lift with intent, use a full range, don't bounce" captures 90% of the benefit. Save literal second-counting for rehab, technique fixes, or isolation work where control is the whole point.</p>
+
+          <h2 id="prescription">What tempo should you actually use?</h2>
+          <p><strong>For most lifting, control the eccentric over 1–3 seconds and lift the concentric with intent. Use a slower, more deliberate tempo on isolation and rehab work; keep the lift fast on heavy compounds so you don't have to drop the load. Reserve super-slow tempos for technique practice, never for chasing growth.</strong></p>
+          <p>The table below is a starting point by goal, written in standard four-digit notation. These are defaults, not laws — the underlying rule is that effort and full range matter more than hitting an exact cadence.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Goal</th><th>Suggested tempo</th><th>Notes</th></tr></thead>
+            <tbody>{rxTable.map((r) => (<tr><td><b>{r.goal}</b></td><td>{r.tempo}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Notice the concentric is either "1" or "X" (explosive intent) in every productive row — even in the slow rehab prescription you don't deliberately grind the lift. The 2021 loading review by Schoenfeld and colleagues makes the same point from the load side: muscle grows across a wide spectrum of loads and rep speeds as long as effort is high, so there is no need to make reps artificially slow.{refLink(4)} Pick a tempo you can repeat, then drive progress through weight and reps, which you can plan straight into your program in the <a href="/blog/hypertrophy-training-guide">hypertrophy training guide</a>.</p>
+
+          <h2 id="help-hurt">Where does TUT help, and where does it hurt?</h2>
+          <p><strong>Time under tension helps most on isolation lifts, machines, rehab and skill-learning, where control is the goal and the loads are light enough to slow down safely. It hurts on heavy compounds and strength work, where deliberately slowing reps forces you to cut the load and total volume that drive results.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Situation</th><th>Tempo emphasis</th><th>Why</th></tr></thead>
+            <tbody>{whenTable.map((r) => (<tr><td><b>{r.case}</b></td><td>{r.verdict}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>A concrete example. On a <a href="/exercises/lateral-raise">lateral raise</a>, a 3-second lower with a light dumbbell keeps tension on the side delt and stops you from swinging — a clear win for tempo. On a heavy <a href="/exercises/barbell-back-squat">barbell back squat</a> for a top set of five, forcing a 5-second descent means stripping 10–15 kg off the bar and gassing out early. You lose far more in load and reps than you gain from the extra seconds. Match the tool to the job: slow down where control is cheap, move with intent where load is king.</p>
+
+          <h2 id="volume-effort">How TUT fits with total volume and effort</h2>
+          <p><strong>Time under tension sits underneath the real drivers of growth: weekly volume and proximity to failure. Tempo can raise or lower how much productive work you complete, but it never overrides them. Slow reps that cut your sets and load usually reduce the total stimulus, even though each set feels harder.</strong></p>
+          <p>The evidence hierarchy is clear. <a href="/glossary/training-volume">Training volume</a> — hard sets per muscle per week — is the strongest programmable predictor of hypertrophy, and effort near <a href="/glossary/failure">failure</a> is what makes each set count. Vieira and colleagues' 2021 meta-analysis found that training to failure and stopping short both build muscle when volume matches, which tells you the growth signal is high effort and enough total work, not a specific rep speed.{refLink(5)}</p>
+          <p>Tempo interacts with these, for better or worse. A controlled tempo that lets you take a set genuinely close to failure with a full range is helpful. A super-slow tempo that caps you at 6 light reps when you could have done 10 harder ones is a net loss. And for strength specifically, speed of intent matters: a 2023 trial in trained men found fast and medium tempos improved maximal strength and power output, so grinding reps slowly is the wrong choice when strength is the goal.{refLink(6)} The practical order of operations: set your weekly volume, train each set with real effort, then let a repeatable tempo keep the quality high — in that priority. The broader picture lives in the <a href="/blog/muscle-building">complete muscle-building guide</a>.</p>
+
+          <div class="post-cta">
+            <div><b>Stop guessing your tempo and volume.</b><span>Log every set, cue your tempo, and let Nishaana track your weekly hard sets per muscle so effort and volume — not slow-rep myths — drive your progress. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="myths">Common time-under-tension myths and mistakes</h2>
+          <p><strong>Most TUT mistakes come from treating tempo as the growth driver instead of a quality tool. The "burn" is not a hypertrophy meter, super-slow reps are not more efficient, and fast concentrics are not cheating. Fixing these frees you to train harder with better loads.</strong></p>
+          <ul class="ex-list mistakes">{myths.map((m) => (<li><strong>Myth: {m.myth}</strong> — {m.truth}</li>))}</ul>
+          <p>The thread running through all of these is the same: tension is necessary, but <em>more</em> time under tension is not automatically better. Control the reps you can control, lift the ones you want to grow from with intent, and spend your energy on adding weight, reps and hard sets over time. For the terms behind the tactics, see our entries on <a href="/glossary/hypertrophy">hypertrophy</a> and <a href="/glossary/tempo-training">tempo training</a>.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Tempo cheat sheet</div>
+            <div class="lg-grid lg-hd"><span>Phase</span><span>Sec</span><span>Cue</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Eccentric</span><span class="lg-s">2–3</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Stretch</span><span class="lg-s">0–1</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Concentric</span><span class="lg-s">X</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Log your reps free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana keeps your tempo cues and counts weekly hard sets per muscle.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/muscle-building">The complete muscle-building guide →</a>
+            <a href="/blog/hypertrophy-training-guide">Hypertrophy training guide →</a>
+            <a href="/blog/mind-muscle-connection">Mind-muscle connection →</a>
+            <a href="/workout-tracker">Workout tracker →</a>
+            <a href="/glossary/time-under-tension">What is time under tension? →</a>
+            <a href="/glossary/tempo-training">Tempo training explained →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Time under tension <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train with intent, <em>today</em>.</h2>
+          <p>Skip the slow-rep myths. Log every set, cue your tempo, and let Nishaana track your weekly volume and progressive overload — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

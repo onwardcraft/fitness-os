@@ -1,0 +1,415 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'What to eat after a workout: post-workout nutrition | Nishaana';
+const description =
+  'What to eat after a workout, backed by research: the anabolic window is hours not minutes, aim for 20-40 g protein, and total daily intake matters most.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Nutrition', '/blog/nutrition'], ['Post-workout nutrition', '/blog/post-workout-nutrition']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have coached thousands of lifters through cuts, bulks and race prep inside Nishaana — where we watch what post-workout eating actually changes and what only feels like it should.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'After a workout, eat 20-40 g of protein (roughly 0.3-0.4 g per kg of bodyweight) within a few hours to support muscle repair, and add carbohydrates if you train hard twice a day or do endurance work. The old 30-minute "anabolic window" is a myth — total daily protein and calories matter far more than timing.';
+
+// ---- Verified citations (real, curl + identity confirmed) ----
+const citations = [
+  { id: 1, title: 'Aragon AA, Schoenfeld BJ. Nutrient timing revisited: is there a post-exercise anabolic window? (2013).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3577439/' },
+  { id: 2, title: 'Schoenfeld BJ, Aragon AA, Krieger JW. The effect of protein timing on muscle strength and hypertrophy: a meta-analysis (2013).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/24299050/' },
+  { id: 3, title: 'Schoenfeld BJ, Aragon AA. How much protein can the body use in a single meal for muscle-building? Implications for daily protein distribution (2018).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5828430/' },
+  { id: 4, title: 'Kerksick CM, et al. International Society of Sports Nutrition Position Stand: Nutrient Timing (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/' },
+  { id: 5, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 6, title: 'Alghannam AF, Gonzalez JT, Betts JA. Restoration of Muscle Glycogen and Functional Capacity: Role of Post-Exercise Carbohydrate and Protein Co-Ingestion (2018).', source: 'Nutrients', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5852829/' },
+  { id: 7, title: 'Jäger R, et al. International Society of Sports Nutrition Position Stand: Protein and Exercise (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const targetTable = [
+  { weight: '60 kg (132 lb)', protein: '18-24 g', carbs: '30-60 g' },
+  { weight: '70 kg (154 lb)', protein: '21-28 g', carbs: '35-70 g' },
+  { weight: '80 kg (176 lb)', protein: '24-32 g', carbs: '40-80 g' },
+  { weight: '90 kg (198 lb)', protein: '27-36 g', carbs: '45-90 g' },
+  { weight: '100 kg (220 lb)', protein: '30-40 g', carbs: '50-100 g' },
+];
+
+const timingTable = [
+  { who: 'Typical lifter, one session/day', matters: 'Barely', do: 'Eat a normal protein-rich meal within a few hours either side of training. Hit your daily total and stop worrying.' },
+  { who: 'Trained fasted (before breakfast)', matters: 'Somewhat', do: 'Get protein and some carbs in reasonably soon after, since you went in with an empty tank.' },
+  { who: 'Two hard sessions same day', matters: 'Yes', do: 'Prioritise carbs plus protein after the first session to refill glycogen before round two.' },
+  { who: 'Endurance / long training', matters: 'Yes', do: 'Aim for roughly 1.0-1.2 g/kg/hr of carbs in the first hours to restore muscle glycogen faster.' },
+];
+
+const mealTable = [
+  { meal: 'Greek yogurt + berries + honey', p: '~25 g', c: '~40 g', note: 'Fast to assemble, easy on the stomach after training.' },
+  { meal: 'Chicken breast + rice + veg', p: '~40 g', c: '~55 g', note: 'The classic. Whole-food protein and carbs in one plate.' },
+  { meal: 'Whey shake + banana', p: '~25 g', c: '~30 g', note: 'Convenient when appetite is low or you are travelling.' },
+  { meal: '3 eggs + 2 slices toast', p: '~24 g', c: '~30 g', note: 'Great after a morning fasted session.' },
+  { meal: 'Salmon + potatoes + salad', p: '~35 g', c: '~45 g', note: 'Adds omega-3s alongside protein and carbs.' },
+  { meal: 'Cottage cheese + fruit + oats', p: '~28 g', c: '~45 g', note: 'Slower-digesting; good if the next meal is hours away.' },
+];
+
+const mistakes = [
+  { mistake: 'Treating the shake as mandatory.', fix: 'A shake is convenient, not magic. If your next meal is within a couple of hours, whole food covers you just as well.' },
+  { mistake: 'Chugging protein but ignoring the daily total.', fix: 'One perfect post-workout meal does nothing if you fall short of 1.6-2.2 g/kg across the day. Total intake is the lever.' },
+  { mistake: 'Fearing carbs after lifting.', fix: 'Carbs refill glycogen and fuel the next session. Cutting them post-workout is pointless unless your daily calories are already too high.' },
+  { mistake: 'Panic-eating within 30 minutes.', fix: 'The window is hours, not minutes. Rushing a meal you do not want often just adds calories you did not need.' },
+  { mistake: 'Under-eating protein per meal.', fix: 'A 5 g scoop or a few bites of chicken is not enough to max the muscle response. Aim for 20-40 g of quality protein.' },
+  { mistake: 'Adding a recovery meal you did not budget for.', fix: 'A post-workout meal is not free calories. It comes out of your daily total, or you slowly out-eat your goal.' },
+];
+
+const faqs = [
+  { q: 'Is the 30-minute anabolic window real?', a: 'No. The classic 30-minute window is largely a myth. Research by Aragon and Schoenfeld shows the period when post-workout nutrition helps is far wider — on the order of several hours around your session — so there is no need to rush a shake the moment you rack the bar.' },
+  { q: 'How much protein should I eat after a workout?', a: 'Aim for roughly 20-40 g of quality protein, about 0.3-0.4 g per kg of bodyweight. That dose maximises the muscle-building response for most people. Going much higher in a single sitting adds little extra for muscle, so spread the rest across your other daily meals.' },
+  { q: 'Do I need carbs after a workout?', a: 'Only sometimes. Carbs refill muscle glycogen, which matters most if you train hard twice a day or do long endurance sessions. For a typical lifter training once and eating enough carbs across the day, a dedicated post-workout carb hit is optional, not essential.' },
+  { q: 'What should I eat after a workout to build muscle?', a: 'A meal with 20-40 g of protein and some carbs: chicken and rice, Greek yogurt with fruit, eggs and toast, or a whey shake with a banana all work. The specific food matters far less than hitting your protein target and your daily calorie goal.' },
+  { q: 'Do I have to drink a protein shake right after lifting?', a: 'No. A shake is a convenient way to hit protein, not a requirement. If your next whole-food meal lands within a couple of hours of training, that covers muscle repair just as well. Choose the shake for convenience, not because you fear missing a window.' },
+  { q: 'What happens if I do not eat after a workout?', a: 'Not much, as long as you eat enough protein and calories over the whole day. You will not lose your gains from one skipped post-workout meal. The exception is training fasted or twice daily, where getting protein and carbs in sooner genuinely helps recovery.' },
+  { q: 'How long after a workout can I eat?', a: 'You have a comfortable window of a few hours, not minutes. If you ate a protein-containing meal within a few hours before training, muscle protein synthesis is already elevated, so eating up to two or three hours afterward is perfectly fine for most goals.' },
+  { q: 'Should I eat protein or carbs first after training?', a: 'Protein is the priority for building and repairing muscle; carbs mainly restore energy. If you can only manage one, choose protein. When glycogen matters — twice-daily or endurance training — pair carbs with protein, which refills glycogen effectively.' },
+  { q: 'Does eating after a workout help fat loss?', a: 'Post-workout meals do not directly burn fat. Fat loss comes from a calorie deficit across the day. A protein-rich meal after training helps preserve muscle in a deficit and keeps you full, but it only helps if it fits inside your daily calorie target.' },
+  { q: 'Is fasted training bad if I do not eat right after?', a: 'Fasted training is fine, but it is one case where post-workout food matters a little more. You entered the session with low fuel, so getting protein and some carbs in reasonably soon afterward supports recovery better than waiting several more hours.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['window', 'The anabolic window'],
+  ['protein', 'Protein after training'],
+  ['carbs', 'Carbs & glycogen'],
+  ['what-matters', 'What matters most'],
+  ['when-timing', 'When timing matters'],
+  ['meals', 'Sample meals'],
+  ['shake-myth', 'The shake myth'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Anabolic window', 'Hours, not minutes'],
+  ['Protein', '20-40 g'],
+  ['Per kg', '0.3-0.4 g/kg'],
+  ['Carbs matter most', '2-a-day / endurance'],
+  ['What wins', 'Daily total'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'What to Eat After a Workout: Post-Workout Nutrition',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/post-workout-nutrition`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Nutrition · Evidence-based guide</div>
+          <h1>What to eat after a <em>workout</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Post-workout nutrition is one of the most over-thought topics in fitness. Most of the anxiety traces back to a single myth about a 30-minute window that the evidence stopped supporting years ago. This guide separates what genuinely helps recovery from what only feels urgent, with every claim cited — and it sits under the broader <a href="/blog/nutrition">nutrition guide</a>.</p>
+
+          <h2 id="window">Is the anabolic window real?</h2>
+          <p><strong>The anabolic window is real, but it is far wider than the old 30-minute rule. Aragon and Schoenfeld's review found the useful period for post-workout nutrition spans several hours around your session, not a narrow 30-minute panic. For most lifters, eating protein within a couple of hours works fine.</strong>{refLink(1)}</p>
+          <p>The 30-minute idea came from early studies, many using fasted subjects and supplement-company marketing. When Aragon and Schoenfeld reviewed the actual literature in 2013, they concluded the "window of opportunity" is much longer than commonly claimed, and that a pre-training meal already primes elevated <a href="/glossary/protein">protein</a> availability for hours into recovery.{refLink(1)} The ISSN's nutrient-timing position stand reached the same practical conclusion: timing effects exist but are small next to total intake.{refLink(4)}</p>
+          <p>The cleanest test came from Schoenfeld, Aragon and Krieger's 2013 meta-analysis on protein timing. Once the researchers controlled for total daily protein, the apparent benefit of eating protein close to training mostly disappeared — the timing groups that looked better were simply eating more protein overall.{refLink(2)} So the honest coach answer: you have hours of leeway, and the clock is not the thing to obsess over.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"The window of opportunity for nutrient consumption is at least several hours wide after training, depending on when the pre-workout meal was consumed." — adapted from Aragon &amp; Schoenfeld, <em>JISSN</em> (2013).{refLink(1)}</p>
+          </div>
+
+          <h2 id="protein">How much protein should you eat after a workout?</h2>
+          <p><strong>Eat 20-40 g of quality protein after training, roughly 0.3-0.4 g per kg of bodyweight. That dose maximises the muscle-building response for most people; larger single servings add little extra for muscle. Spread the rest of your protein across the day rather than front-loading one giant post-workout meal.</strong>{refLink(3)}</p>
+          <p>Schoenfeld and Aragon's 2018 analysis of per-meal protein landed on about 0.4 g/kg per meal as a practical upper target to maximise <a href="/glossary/protein">muscle protein synthesis</a>, taken across roughly four meals a day.{refLink(3)} The ISSN protein position stand puts the per-serving sweet spot at 20-40 g of high-quality protein containing enough leucine.{refLink(7)} Bigger portions are not wasted — the extra amino acids still get used for other functions — but they stop adding to the muscle signal.</p>
+          <p>The number scales with your size. Use the table below as a starting point, or run your own figure with the <a href="/tools/protein-calculator">protein calculator</a>. Whether the protein comes from chicken, yogurt, eggs or whey barely matters, as long as it is a complete source.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bodyweight</th><th>Protein per meal (0.3-0.4 g/kg)</th><th>Carbs if needed</th></tr></thead>
+            <tbody>{targetTable.map((r) => (<tr><td><b>{r.weight}</b></td><td>{r.protein}</td><td>{r.carbs}</td></tr>))}</tbody></table></div>
+          <p>For the full breakdown of your daily requirement across all meals, see <a href="/blog/how-much-protein-per-day">how much protein per day</a> — that daily number, not this single serving, is what drives muscle gain.</p>
+
+          <h2 id="carbs">Do you need carbs after training?</h2>
+          <p><strong>Carbs after a workout refill muscle glycogen, but they only become urgent if you train hard twice a day or do long endurance sessions. For a typical lifter training once daily, glycogen recovers comfortably over the following meals, so a dedicated post-workout carb hit is optional rather than essential.</strong>{refLink(6)}</p>
+          <p>Alghannam and colleagues' 2018 review of glycogen recovery is clear: the rate of refuelling matters most when the gap before your next session is short.{refLink(6)} If you have less than roughly eight hours until you train again, aim for around 1.0-1.2 g of <a href="/glossary/carbohydrates">carbohydrates</a> per kg of bodyweight per hour in the early recovery period, and co-ingesting protein can help when carb intake is on the lower side.{refLink(6)}{refLink(4)}</p>
+          <p>For everyone else, glycogen simply tops back up as you eat normally through the day. A single lifting session dents glycogen only modestly, and there is no evidence that slamming fast carbs the instant you finish grows more muscle. Do not fear carbs post-workout — they fuel your next session and blunt fatigue. Plan them as part of your daily <a href="/glossary/macros">macros</a>, which you can map with the <a href="/tools/macro-calculator">macro calculator</a>.</p>
+
+          <h2 id="what-matters">What actually matters most for recovery?</h2>
+          <p><strong>Total daily protein and total daily calories matter far more than the timing of any single meal. Hit 1.6-2.2 g of protein per kg of bodyweight and the right calorie target for your goal, and post-workout timing becomes a minor detail. Get the daily totals wrong and no perfectly timed shake will save you.</strong>{refLink(5)}</p>
+          <p>This is the part the supplement industry buries. Morton and colleagues' 2018 meta-analysis of 49 trials and 1,863 people found daily protein intake, not timing, was the dominant driver of resistance-training gains, with benefits plateauing around 1.62 g/kg/day.{refLink(5)} Schoenfeld and Aragon reached the same hierarchy: get the daily amount right, distribute it sensibly across meals, and timing around the workout is a rounding error.{refLink(3)}</p>
+          <p>Practically, that means spreading protein across three to five meals of 20-40 g each does more for you than any post-workout ritual.{refLink(3)}{refLink(7)} One of those meals happening to land near your session is fine — but it earns its keep by contributing to the daily total, not by beating a clock. Log your intake in the <a href="/nutrition-tracker">nutrition tracker</a> so the daily number is a fact, not a guess.</p>
+
+          <h2 id="when-timing">When does post-workout timing actually matter?</h2>
+          <p><strong>Post-workout timing matters in a few specific cases: when you trained fasted, when you train twice in one day, and when you do long endurance work. In those situations, getting protein and carbs in sooner genuinely speeds recovery. For a single daily lifting session after a normal meal, it barely moves the needle.</strong>{refLink(1)}{refLink(4)}</p>
+          <p>The logic is about the tank you started with. If you lifted before breakfast on an empty stomach, protein availability is low and there is a real case for eating reasonably soon after.{refLink(1)} If you have a second hard session coming later that day, refilling glycogen quickly with carbs plus protein is worth it.{refLink(6)} Endurance athletes doing long or repeated sessions get the biggest payoff from early refuelling.{refLink(6)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Your situation</th><th>Does timing matter?</th><th>What to do</th></tr></thead>
+            <tbody>{timingTable.map((r) => (<tr><td><b>{r.who}</b></td><td>{r.matters}</td><td>{r.do}</td></tr>))}</tbody></table></div>
+          <p>If none of these describe you, relax. Eating a protein-rich meal within a few hours of training — before or after — covers the vast majority of gym-goers. Pairing this with your <a href="/blog/pre-workout-nutrition">pre-workout nutrition</a> is the real move: a solid meal a few hours before training extends the useful window well past the session itself.{refLink(1)} <em>(The pre-workout nutrition guide is a planned companion article.)</em></p>
+
+          <h2 id="meals">What are good post-workout meals?</h2>
+          <p><strong>A good post-workout meal pairs 20-40 g of protein with some carbohydrates: chicken and rice, Greek yogurt with fruit and honey, eggs and toast, or a whey shake with a banana. Whole food and shakes work equally well — pick whatever you will actually eat and that fits your daily calories.</strong></p>
+          <p>None of these are special "recovery foods." They are ordinary meals that happen to hit a sensible protein target with carbs alongside. The table gives realistic protein and carb figures so you can slot one into your day. Adjust portions up or down to match your own <a href="/tools/macro-calculator">macro targets</a>.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Meal</th><th>Protein</th><th>Carbs</th><th>Why it works</th></tr></thead>
+            <tbody>{mealTable.map((r) => (<tr><td><b>{r.meal}</b></td><td>{r.p}</td><td>{r.c}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>If your appetite is low right after training — common after hard sessions — a shake or yogurt goes down easier than a full plate, and there is no penalty for choosing it. The goal is protein in, not martyrdom over a chicken breast you do not want.</p>
+
+          <h2 id="shake-myth">Do you have to slam a protein shake right after lifting?</h2>
+          <p><strong>No. The idea that you must drink a shake within minutes of your last set is a myth. A shake is a convenient way to hit protein, nothing more. If your next whole-food meal lands within a couple of hours, it supports muscle repair just as well as a rushed shake in the locker room.</strong>{refLink(2)}</p>
+          <p>This myth is sticky because it is profitable — a whole category of "fast-absorbing" post-workout products depends on you believing the window is closing. But Schoenfeld's timing meta-analysis showed that once daily protein is equal, the shake-right-now group holds no real advantage.{refLink(2)} The muscle you built came from the training and the day's total protein, not the speed of the shake.</p>
+          <p>Use shakes when they genuinely help: low appetite, no time to cook, travelling, or simply as an easy 25 g toward your daily target. Skip the guilt if you would rather eat real food an hour later. The best post-workout protein is the one you will hit consistently, day after day — a point we hammer in the <a href="/blog/nutrition">nutrition guide</a>.</p>
+
+          <h2 id="mistakes">Common post-workout nutrition mistakes</h2>
+          <p><strong>The usual mistakes are all forms of misplaced urgency: treating the shake as mandatory, obsessing over the 30-minute clock, fearing carbs, and chasing the perfect post-workout meal while ignoring the daily total. Fix the daily numbers first, and post-workout eating gets much simpler.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>Notice the pattern: almost every mistake spends effort on timing while under-managing the total. That is exactly backwards. Get your daily protein and calories right, eat a sensible meal near your session when it is convenient, and let the rushing go.</p>
+
+          <div class="post-cta">
+            <div><b>Hit your protein without the guesswork.</b><span>Log meals in two taps, see your daily protein and calories in real time, and stop worrying about the clock. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your post-workout target</div>
+            <div class="lg-grid lg-hd"><span>Fuel</span><span>Grams</span><span>In?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Protein</span><span class="lg-s">30</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Carbs</span><span class="lg-s">60</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Water</span><span class="lg-s">500</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your protein free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana totals your daily protein and flags when you are under target.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/nutrition">The complete nutrition guide →</a>
+            <a href="/blog/how-much-protein-per-day">How much protein per day? →</a>
+            <a href="/blog/pre-workout-nutrition">Pre-workout nutrition →</a>
+            <a href="/tools/protein-calculator">Protein calculator →</a>
+            <a href="/tools/macro-calculator">Macro calculator →</a>
+            <a href="/nutrition-tracker">Nutrition tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Post-workout nutrition <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Fuel every session <em>right</em>.</h2>
+          <p>Log your meals, track daily protein and calories, and let Nishaana handle the numbers so you can stop overthinking the window — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

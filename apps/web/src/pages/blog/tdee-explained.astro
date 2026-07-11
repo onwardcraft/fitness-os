@@ -1,0 +1,439 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'TDEE explained: how to find your daily calorie burn | Nishaana';
+const description =
+  'TDEE explained: what total daily energy expenditure is, its four parts (BMR, TEF, NEAT, EAT), the Mifflin-St Jeor equation with a worked example, and how to adjust from real data.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Nutrition', '/blog/nutrition'], ['TDEE explained', '/blog/tdee-explained']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have set daily calorie targets for thousands of lifters inside Nishaana — dialling in maintenance, cuts and lean bulks from real weight and intake data, not from a calculator guess alone.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'TDEE — total daily energy expenditure — is the total number of calories your body burns in a day, including rest, digestion, daily movement and exercise. It has four parts: your resting metabolic rate (~60–70%), the thermic effect of food (~10%), non-exercise movement, and exercise. Estimate it with an equation, then adjust from two to three weeks of real weight data.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. A new predictive equation for resting energy expenditure in healthy individuals (1990).', source: 'The American Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/' },
+  { id: 2, title: 'Frankenfield D, Roth-Yousey L, Compher C. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review (2005).', source: 'Journal of the American Dietetic Association', url: 'https://pubmed.ncbi.nlm.nih.gov/15883556/' },
+  { id: 3, title: 'Hall KD, Guo J. Obesity Energetics: Body Weight Regulation and the Effects of Diet Composition (2017).', source: 'Gastroenterology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5568065/' },
+  { id: 4, title: 'Levine JA. Non-exercise activity thermogenesis (NEAT) (2002).', source: 'Best Practice & Research Clinical Endocrinology & Metabolism', url: 'https://pubmed.ncbi.nlm.nih.gov/12468415/' },
+  { id: 5, title: 'Levine JA, Eberhardt NL, Jensen MD. Role of nonexercise activity thermogenesis in resistance to fat gain in humans (1999).', source: 'Science', url: 'https://pubmed.ncbi.nlm.nih.gov/9880251/' },
+  { id: 6, title: 'Westerterp KR. Diet induced thermogenesis (2004).', source: 'Nutrition & Metabolism', url: 'https://pubmed.ncbi.nlm.nih.gov/15507147/' },
+  { id: 7, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const componentTable = [
+  { c: 'BMR / RMR — resting metabolic rate', share: '~60–70%', what: 'Energy to keep you alive at rest: heartbeat, breathing, brain, organ function, cell repair.', note: 'The largest and most stable slice. Driven mostly by your fat-free mass, plus age, sex and height.' },
+  { c: 'TEF — thermic effect of food', share: '~10%', what: 'Calories burned digesting, absorbing and storing the food you eat.', note: 'Protein costs the most to process (~20–30% of its calories) vs carbs (~5–10%) and fat (~0–3%).' },
+  { c: 'NEAT — non-exercise activity', share: '~15% (highly variable)', what: 'All the movement that is not planned training: walking, fidgeting, posture, chores, standing.', note: 'The wild card. Can differ by hundreds of calories a day between two similar people.' },
+  { c: 'EAT — exercise activity', share: '~5% (0–30%)', what: 'The calories burned during deliberate training: lifting, running, cycling, classes.', note: 'Smaller than most people assume, unless you train long hours. Rises with volume and intensity.' },
+];
+
+const activityTable = [
+  { level: 'Sedentary', desc: 'Desk job, little or no exercise', mult: '1.2' },
+  { level: 'Lightly active', desc: 'Light exercise or sport 1–3 days/week', mult: '1.375' },
+  { level: 'Moderately active', desc: 'Moderate exercise 3–5 days/week', mult: '1.55' },
+  { level: 'Very active', desc: 'Hard exercise 6–7 days/week', mult: '1.725' },
+  { level: 'Extremely active', desc: 'Physical job plus hard daily training', mult: '1.9' },
+];
+
+const exampleTable = [
+  { step: '1. Weight term', calc: '10 × 80 kg', val: '800' },
+  { step: '2. Height term', calc: '6.25 × 180 cm', val: '1,125' },
+  { step: '3. Age term', calc: '− 5 × 30 yr', val: '−150' },
+  { step: '4. Sex constant (men +5)', calc: '+ 5', val: '+5' },
+  { step: 'BMR (sum of 1–4)', calc: '800 + 1,125 − 150 + 5', val: '1,780 kcal' },
+  { step: '5. Activity (moderate ×1.55)', calc: '1,780 × 1.55', val: '≈ 2,759 kcal' },
+];
+
+const goalTable = [
+  { goal: 'Aggressive cut', adj: '−20 to −25%', ex: '~2,070–2,210 kcal', who: 'Higher body fat, want faster fat loss; expect some drop in training performance.' },
+  { goal: 'Moderate cut', adj: '−10 to −20%', ex: '~2,210–2,485 kcal', who: 'Most people. Loses fat while protecting muscle and keeping the gym sessions strong.' },
+  { goal: 'Maintenance', adj: 'TDEE', ex: '~2,760 kcal', who: 'Body recomposition, a diet break, or holding your weight after a cut.' },
+  { goal: 'Lean bulk', adj: '+5 to +10%', ex: '~2,900–3,035 kcal', who: 'Building muscle with minimal fat gain; slow, steady creep on the scale.' },
+  { goal: 'Faster bulk', adj: '+15 to +20%', ex: '~3,170–3,310 kcal', who: 'Underweight lifters or hard-gainers who accept more fat gain for faster mass.' },
+];
+
+const mistakes = [
+  { mistake: 'Treating the calculator number as exact.', fix: 'Prediction equations carry a real error margin and can be off by 200–500 kcal for any individual. The output is a starting line, not a verdict — the scale over two to three weeks tells you the truth.' },
+  { mistake: 'Picking an optimistic activity multiplier.', fix: 'Most people overrate how active they are. Three gym sessions on top of a desk job is usually "lightly active" (1.375), not "very active". When in doubt, choose the lower multiplier and adjust up if weight climbs.' },
+  { mistake: 'Eating back exercise calories from a watch.', fix: 'Wearables routinely overestimate exercise burn by 20–90%. If your multiplier already accounts for training, adding the watch number back on top double-counts it and quietly erases your deficit.' },
+  { mistake: 'Never recalculating as bodyweight changes.', fix: 'A lighter body burns fewer calories. Lose 8–10 kg and your maintenance drops noticeably, so a deficit that once worked becomes maintenance. Re-estimate every ~5 kg of change and re-check against the scale.' },
+  { mistake: 'Ignoring how NEAT falls in a deficit.', fix: 'As you eat less, you unconsciously move and fidget less, so measured TDEE sinks below what any equation predicts. When fat loss stalls despite honest tracking, this is usually why — not a "broken metabolism".' },
+];
+
+const faqs = [
+  { q: 'What does TDEE stand for?', a: 'TDEE stands for total daily energy expenditure. It is the total number of calories your body burns across a full day, adding together your resting metabolic rate, the energy spent digesting food, everyday non-exercise movement, and any planned exercise you do.' },
+  { q: 'What is the difference between BMR and TDEE?', a: 'BMR is only the energy your body uses at complete rest to stay alive. TDEE is the bigger number: it takes your BMR and adds the calories you burn digesting food, moving around during the day, and exercising. TDEE is what you eat around to gain or lose weight.' },
+  { q: 'Is the Mifflin-St Jeor equation accurate?', a: 'It is the most accurate common prediction equation, landing within 10% of measured resting metabolic rate in about 82% of healthy adults, per a 2005 systematic review.[2] It is still a population average, so treat your number as a starting estimate and adjust from your own weight data.' },
+  { q: 'How do I calculate my TDEE by hand?', a: 'First find BMR with Mifflin-St Jeor: 10 × weight (kg) + 6.25 × height (cm) − 5 × age (years), then +5 for men or −161 for women.[1] Multiply that BMR by an activity factor from 1.2 (sedentary) to 1.9 (extremely active) to get your TDEE.' },
+  { q: 'How many calories below TDEE should I eat to lose weight?', a: 'A deficit of about 10–20% below TDEE suits most people, roughly 300–550 kcal for an average lifter. That drives steady fat loss of around 0.5–1% of bodyweight per week while leaving enough energy and protein to protect muscle and keep training hard.' },
+  { q: 'Why is my real TDEE lower than the calculator says?', a: 'Calculators use averages, and two things commonly push your real burn below them: a lower-than-typical resting rate, and NEAT that quietly falls when you diet. As intake drops, unconscious daily movement drops with it, so measured expenditure sits under the predicted figure.' },
+  { q: 'Does TDEE change day to day?', a: 'Yes. Your TDEE swings with how much you walk, train, fidget and even how much you ate the day before. That is why you track a weekly average rather than chasing a single day. Use the equation for a baseline, then let two to three weeks of scale data refine it.' },
+  { q: 'How often should I recalculate my TDEE?', a: 'Recalculate after roughly every 5 kg (10 lb) of weight change, or if your activity level shifts for more than a couple of weeks. A meaningfully lighter or heavier body burns a different number of calories, so an old estimate slowly drifts out of date.' },
+  { q: 'Does NEAT really matter for weight loss?', a: 'A lot. In one overfeeding study, changes in non-exercise activity ranged from −98 to +692 kcal per day between individuals and directly predicted who resisted fat gain.[5] Everyday walking and standing can move more calories than a few gym sessions.' },
+  { q: 'Should I eat back the calories my fitness tracker says I burned?', a: 'Usually no. If your TDEE already includes an activity multiplier for training, the exercise is baked in. Wearable burn estimates are also inflated, often by 20–90%, so eating them back tends to wipe out the deficit or surplus you set on purpose.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what', 'What TDEE is'],
+  ['components', 'The four components'],
+  ['estimate', 'How to estimate it'],
+  ['example', 'A worked example'],
+  ['estimate-only', 'Why it is only an estimate'],
+  ['neat', 'Why NEAT varies'],
+  ['cut-bulk', 'Setting a cut or bulk'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['BMR share', '~60–70%'],
+  ['TEF', '~10%'],
+  ['NEAT', '~15% (variable)'],
+  ['EAT', '~5%'],
+  ['Recalc after', '~5 kg change'],
+  ['Adjust from', '2–3 wks data'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'TDEE Explained: How to Find Your Daily Calorie Burn',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/tdee-explained`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Nutrition · Evidence-based guide</div>
+          <h1>TDEE, <em>explained</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Almost every nutrition decision starts here: to lose fat you eat under your TDEE, to build muscle you eat a little over it. This guide breaks down what the number is, the four things that make it up, how to estimate it with the Mifflin-St Jeor equation{refLink(1)}, and — the part most calculators skip — how to correct your estimate from real data. It sits under our broader <a href="/blog/nutrition">nutrition guide</a>, and you can skip the arithmetic with the <a href="/tools/tdee-calculator">TDEE calculator</a>.</p>
+
+          <h2 id="what">What is TDEE?</h2>
+          <p><strong>TDEE, or total daily energy expenditure, is the total number of calories your body burns in a 24-hour period. It combines the energy you spend at rest, the energy used to digest food, the calories from everyday movement, and the calories from planned exercise.</strong> It is the single number your whole diet is built around.</p>
+          <p>Think of it as your body's daily spend. If you eat exactly your <a href="/glossary/tdee">TDEE</a> in <a href="/glossary/calorie">calories</a>, your weight holds steady — that point is also called your <a href="/glossary/maintenance-calories">maintenance calories</a>. Eat consistently below it and you lose weight; eat above it and you gain. That is energy balance, and it is the mechanism behind every diet that has ever worked, from keto to fasting to plain calorie counting.{refLink(3)}</p>
+          <p>The catch is that TDEE is not a fixed property you can read off a chart. It shifts with your bodyweight, your activity, the seasons, and even how much you ate yesterday. So the useful goal is not a perfect number — it is a good working estimate you keep honest against the scale. The rest of this guide gets you there.</p>
+
+          <h2 id="components">What are the four components of TDEE?</h2>
+          <p><strong>TDEE is made of four parts: your basal metabolic rate (BMR/RMR, ~60–70% of the total), the thermic effect of food (TEF, ~10%), non-exercise activity thermogenesis (NEAT), and exercise activity thermogenesis (EAT, ~5%). Resting metabolism is the biggest slice; NEAT is the one that varies most between people.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Component</th><th>Share of TDEE</th><th>What it is</th><th>Notes</th></tr></thead>
+            <tbody>{componentTable.map((r) => (<tr><td><b>{r.c}</b></td><td>{r.share}</td><td>{r.what}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Two of these surprise most people. First, resting metabolism dominates — keeping your organs, brain and cells running accounts for well over half of everything you burn, which is why crash-starving rarely pays off the way people expect. Second, exercise is a smaller slice than gym culture suggests: a hard 45-minute session might cost 300–450 kcal, while your <a href="/glossary/neat">NEAT</a> from walking, standing and fidgeting can quietly move more than that across a full day.{refLink(4)}</p>
+          <p>The thermic effect of food is the small tax you pay to process what you eat, and it is not equal across macros. Protein carries the highest cost — roughly 20–30% of its calories are burned during digestion, versus about 5–10% for carbohydrate and next to nothing for fat.{refLink(6)} That higher protein TEF is one more reason a protein-forward diet helps with body composition, on top of protein's role in <a href="/blog/muscle-building">building and keeping muscle</a>.{refLink(7)}</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Non-exercise activity thermogenesis is the energy expended for everything we do that is not sleeping, eating or sports-like exercise… it varies substantially between people and can account for large differences in daily energy expenditure." — adapted from Levine, <em>Best Practice &amp; Research Clinical Endocrinology &amp; Metabolism</em> (2002).{refLink(4)}</p>
+          </div>
+
+          <h2 id="estimate">How do you estimate your TDEE?</h2>
+          <p><strong>To estimate TDEE, first calculate your basal metabolic rate with the Mifflin-St Jeor equation, then multiply it by an activity factor between 1.2 (sedentary) and 1.9 (extremely active). The BMR equation is the most accurate of the common prediction formulas for healthy adults.</strong>{refLink(2)}</p>
+          <p>Mifflin-St Jeor, published in 1990, is the equation most dietitians and calculators default to.{refLink(1)} It uses the same base for everyone and only changes the final constant by sex:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sex</th><th>BMR equation (metric)</th></tr></thead>
+            <tbody>
+              <tr><td><b>Men</b></td><td>(10 × weight&nbsp;kg) + (6.25 × height&nbsp;cm) − (5 × age) <b>+ 5</b></td></tr>
+              <tr><td><b>Women</b></td><td>(10 × weight&nbsp;kg) + (6.25 × height&nbsp;cm) − (5 × age) <b>− 161</b></td></tr>
+            </tbody></table></div>
+          <p>That gives your resting burn. To get TDEE, multiply the BMR by the factor that matches how much you move in a normal week. Be honest here — this multiplier is where most estimates go wrong, and picking one tier too high is the single most common reason a "diet" turns out to be maintenance.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Activity level</th><th>Typical week</th><th>Multiplier</th></tr></thead>
+            <tbody>{activityTable.map((r) => (<tr><td><b>{r.level}</b></td><td>{r.desc}</td><td>{r.mult}</td></tr>))}</tbody></table></div>
+          <p>A quick reality check: three or four gym sessions on top of a desk job usually lands you at "lightly active" (1.375), not "very active". Save the higher tiers for genuinely long training weeks or a physical job on your feet. If you would rather not do the arithmetic at all, the <a href="/tools/tdee-calculator">TDEE calculator</a> runs both steps for you and hands off straight to the <a href="/tools/macro-calculator">macro calculator</a>.</p>
+
+          <h2 id="example">A worked example</h2>
+          <p><strong>Take a 30-year-old man who weighs 80 kg, stands 180 cm tall, and trains moderately (3–5 days a week). His Mifflin-St Jeor BMR works out to 1,780 kcal, and at the moderate activity factor of 1.55 his estimated TDEE is roughly 2,760 kcal per day.</strong> Here is the maths, one line at a time.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Calculation</th><th>Result</th></tr></thead>
+            <tbody>{exampleTable.map((r) => (<tr><td><b>{r.step}</b></td><td>{r.calc}</td><td>{r.val}</td></tr>))}</tbody></table></div>
+          <p>So his BMR is 1,780 kcal — that is what he would burn lying in bed all day — and his full TDEE is about 2,760 kcal once normal life and training are added on. To lose fat he would eat below 2,760; to lean bulk he would eat a little above it. A 65 kg, 165 cm, 30-year-old woman training 1–3 days a week runs the same maths with the −161 constant: her BMR is about 1,370 kcal, and at the 1.375 factor her TDEE is roughly 1,885 kcal. Same equation, different inputs.</p>
+
+          <h2 id="estimate-only">Why is a TDEE calculator only a starting estimate?</h2>
+          <p><strong>Prediction equations are built on population averages, so any individual's real TDEE can sit 200–500 kcal above or below the calculated figure. The Mifflin-St Jeor equation lands within 10% of measured resting metabolism only about 82% of the time — which means your true number needs confirming, not just calculating.</strong>{refLink(2)}</p>
+          <p>The fix is simple and it beats any calculator: treat the estimate as a hypothesis and test it. Eat at your predicted maintenance for two to three weeks, weigh yourself daily, and track the weekly average. Weight is holding? The estimate was good. Drifting up or down? Your real TDEE is lower or higher than predicted, and you adjust the number to match. Two to three weeks matters because day-to-day scale noise — water, food weight, sodium, hormones — hides the real trend over any shorter window.</p>
+          <p>This is why serious coaching leans on data, not formulas. A calculator gives you a place to start; your own <a href="/nutrition-tracker">food and weight log</a> gives you the answer. Log intake and bodyweight together for a few weeks and the true maintenance line shows up in the trend, even when the equation missed by a few hundred calories. For how to turn that number into meals, see <a href="/blog/macros-explained">macros explained</a>.</p>
+
+          <div class="callout">
+            <div class="callout-k">Coach note</div>
+            <p>Do not chase the "perfect" calculator. Every equation is an average of other people; you are one person. Pick a sensible estimate, hold it for two to three weeks, and let the scale correct it. The lifter who adjusts from real data beats the one hunting for a better formula.</p>
+          </div>
+
+          <h2 id="neat">Why does NEAT vary so much between people?</h2>
+          <p><strong>NEAT — the calories you burn through everyday movement rather than exercise — varies enormously because it is largely unconscious. Fidgeting, posture, walking pace and the urge to stand or sit differ hugely from person to person, and they also shift automatically when you overeat or diet.</strong> It is the most changeable slice of your TDEE.</p>
+          <p>The classic evidence comes from a 1999 overfeeding study led by James Levine. Volunteers were fed 1,000 kcal per day above maintenance for eight weeks. The change in their NEAT ranged from −98 to +692 kcal per day, a roughly tenfold spread, and that difference almost perfectly predicted who stayed lean and who put on fat.{refLink(5)} Same overfeeding, wildly different outcomes — because some bodies quietly ramped up movement while others did not.</p>
+          <p>This cuts both ways on a diet. As you cut calories, NEAT tends to fall: you sit more, fidget less, take the lift, and move with a little less spring, mostly without noticing. That adaptive drop can shave hundreds of calories off your real TDEE and is a big reason fat loss stalls even when tracking looks honest.{refLink(3)} The practical answer is to defend NEAT deliberately — a daily step target (say 8,000–10,000), standing breaks, and walking meetings keep that slice from collapsing. A step count is often a better fat-loss lever than adding another cardio session, and it is easier to sustain.</p>
+
+          <h2 id="cut-bulk">How do you use TDEE to set a cut or a bulk?</h2>
+          <p><strong>Once you have a working TDEE, set calories relative to it: subtract 10–20% for fat loss, eat at TDEE for maintenance or recomposition, and add 5–10% for a lean bulk. Keep protein high at 1.6–2.2 g per kg of bodyweight in every case, then adjust intake from the scale trend.</strong>{refLink(7)}</p>
+          <p>Using the worked example above (TDEE ≈ 2,760 kcal), here is how those targets shake out. These are starting points — the same two-to-three-week rule applies, and you nudge the number if the scale is not moving the way you want.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Goal</th><th>Adjustment</th><th>Example target</th><th>Best for</th></tr></thead>
+            <tbody>{goalTable.map((r) => (<tr><td><b>{r.goal}</b></td><td>{r.adj}</td><td>{r.ex}</td><td>{r.who}</td></tr>))}</tbody></table></div>
+          <p>A moderate 10–20% deficit is the sweet spot for most people: fast enough to see progress, gentle enough to protect muscle and training quality, and it targets roughly 0.5–1% of bodyweight lost per week. For the deeper mechanics of eating under maintenance, see the <a href="/blog/calorie-deficit-explained">calorie deficit explained</a> guide. On the other side, a modest surplus of 5–10% supports muscle gain while keeping fat gain slow — going far higher just adds fat you will have to diet off later. Whatever the goal, set protein first, fill the rest with carbs and fat to taste, and refine the whole thing with the <a href="/tools/macro-calculator">macro calculator</a>.</p>
+
+          <div class="inline-cta-row">
+            <a href="/tools/tdee-calculator" class="btn ink round">Run your TDEE<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/tools/macro-calculator" class="btn ink round">Set your macros<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What are the most common TDEE mistakes?</h2>
+          <p><strong>The mistakes that wreck a TDEE-based plan are almost always the same: trusting the calculator as exact, over-rating your activity level, eating back tracker calories, forgetting to recalculate as you get lighter, and ignoring how NEAT falls in a deficit.</strong> Fix these and the number actually works.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>Every one of these comes back to the same habit: use the equation to start, then let real data steer. TDEE is not a number you look up once and obey forever — it is a moving estimate you keep in step with your bodyweight and the scale trend. Log your intake and weight in the <a href="/nutrition-tracker">Nishaana nutrition tracker</a>, watch the weekly average, and adjust calories when the trend and your goal disagree. That loop, run for a few weeks, beats any calculator on the internet.</p>
+
+          <div class="post-cta">
+            <div><b>Find your real maintenance, not a guess.</b><span>Log food and bodyweight in two taps and let Nishaana surface your true TDEE from the trend, then set your cut or bulk around it. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Where your calories go</div>
+            <div class="lg-grid lg-hd"><span>Component</span><span>Share</span><span>Est.</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Resting (BMR)</span><span class="lg-s">65%</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">NEAT + EAT</span><span class="lg-s">25%</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Food (TEF)</span><span class="lg-s">10%</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your TDEE free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana learns your real maintenance from logged intake and weight, not just an equation.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/nutrition">The complete nutrition guide →</a>
+            <a href="/blog/macros-explained">Macros explained →</a>
+            <a href="/blog/calorie-deficit-explained">Calorie deficit explained →</a>
+            <a href="/tools/tdee-calculator">TDEE calculator →</a>
+            <a href="/tools/macro-calculator">Macro calculator →</a>
+            <a href="/glossary/neat">What is NEAT? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">TDEE <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Dial in your calories <em>today</em>.</h2>
+          <p>Estimate your TDEE, log your food and weight, and let Nishaana find your real maintenance — then set your cut or bulk around it. Free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,421 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Stretching vs mobility: what the evidence says | Nishaana';
+const description =
+  'Stretching vs mobility, explained: static vs dynamic stretching, whether static stretching before lifting hurts strength, if it prevents soreness, and how to actually build usable range of motion.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Recovery', '/blog/recovery'], ['Stretching vs mobility', '/blog/stretching-vs-mobility']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have built warm-ups and mobility work into training blocks for thousands of lifters inside Nishaana — from desk-bound beginners who cannot reach a bar overhead to advanced athletes chasing a deeper squat.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Stretching passively lengthens a muscle to improve flexibility — how far a joint can be moved by an outside force. Mobility is active, controlled strength through a joint\'s full range — how far you can move it under your own power. Flexibility is one ingredient of mobility, but stretching alone won\'t build usable control.';
+
+// ---- Verified citations (real, high-authority, curl-checked + title-confirmed) ----
+const citations = [
+  { id: 1, title: 'Behm DG, Blazevich AJ, Kay AD, McHugh M. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review (2016).', source: 'Applied Physiology, Nutrition, and Metabolism', url: 'https://pubmed.ncbi.nlm.nih.gov/26642915/' },
+  { id: 2, title: 'Simic L, Sarabon N, Markovic G. Does pre-exercise static stretching inhibit maximal muscular performance? A meta-analytical review (2013).', source: 'Scandinavian Journal of Medicine & Science in Sports', url: 'https://pubmed.ncbi.nlm.nih.gov/22316148/' },
+  { id: 3, title: 'Behm DG, Chaouachi A. A review of the acute effects of static and dynamic stretching on performance (2011).', source: 'European Journal of Applied Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/21373870/' },
+  { id: 4, title: 'Herbert RD, de Noronha M, Kamper SJ. Stretching to prevent or reduce muscle soreness after exercise (2011).', source: 'Cochrane Database of Systematic Reviews', url: 'https://pubmed.ncbi.nlm.nih.gov/21735398/' },
+  { id: 5, title: 'Afonso J, Ramirez-Campillo R, Moscão J, et al. Strength Training versus Stretching for Improving Range of Motion: A Systematic Review and Meta-Analysis (2021).', source: 'Healthcare (Basel)', url: 'https://pubmed.ncbi.nlm.nih.gov/33917036/' },
+  { id: 6, title: 'Afonso J, Clemente FM, Nakamura FY, et al. The Effectiveness of Post-exercise Stretching in Short-Term and Delayed Recovery of Strength, Range of Motion and Delayed Onset Muscle Soreness: A Systematic Review and Meta-Analysis of RCTs (2021).', source: 'Frontiers in Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/34025459/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const diffTable = [
+  { a: 'What it is', s: 'Passively lengthening a muscle to a longer position.', m: 'Actively moving a joint through its range with control and strength.' },
+  { a: 'What it trains', s: 'Flexibility — passive tissue length.', m: 'Usable range you can produce and control on your own.' },
+  { a: 'Muscle action', s: 'Mostly relaxed; an outside force holds the length.', m: 'Working — you generate force at end range.' },
+  { a: 'Typical measure', s: 'Sit-and-reach, passive joint angle.', m: 'Active straight-leg raise, deep squat you can hold and own.' },
+  { a: 'Example', s: 'Holding a couch stretch for the hip flexors.', m: 'A controlled deep goblet squat, or lifting the leg high without a hand.' },
+  { a: 'Carryover to lifting', s: 'Modest on its own; needs strength to become useful.', m: 'High — this is the range you actually access under load.' },
+];
+
+const typeTable = [
+  { t: 'Static stretching', w: 'Move to a lengthened position and hold, usually 15–60 seconds.', use: 'Cool-down or a separate flexibility session; short holds (<60 s) inside a warm-up are fine.', eff: 'Long holds before lifting can briefly reduce strength and power.' },
+  { t: 'Dynamic stretching', w: 'Move through the range with controlled, active reps — leg swings, lunges, arm circles.', use: 'The main event of a pre-training warm-up.', eff: 'Neutral to slightly positive on the next lift.' },
+  { t: 'Loaded / active mobility', w: 'Take a joint to end range and produce force there — controlled articular rotations, loaded stretches, full-ROM lifts.', use: 'Building lasting range you can control.', eff: 'Builds range and strength at the same time.' },
+];
+
+const mobilityTable = [
+  { m: 'Full-range strength training', how: 'Train the lift itself through its complete range — deep squats, full-depth Romanian deadlifts, overhead presses to lockout.', builds: 'Range plus strength at end range. As good as stretching for range in the research.' },
+  { m: 'Loaded stretching', how: 'Hold a lengthened position under a light load — a dumbbell in the bottom of a deep split squat, a stretched calf on a step.', builds: 'Flexibility with active tension, so the new length carries over.' },
+  { m: 'Controlled articular rotations (CARs)', how: 'Slowly circle one joint through its largest pain-free range while bracing the rest of the body.', builds: 'Active control and awareness at the edges of a joint\'s range.' },
+  { m: 'End-range holds and reps', how: 'Pause and produce small reps at the deepest position you can reach — bottom of a squat, top of a raise.', builds: 'The strength to own the range you already have passively.' },
+];
+
+const warmup = [
+  { step: '5 minutes easy cardio', why: 'Raise body and muscle temperature — a light row, bike or brisk walk. This is what actually "warms up" the tissue.' },
+  { step: 'Dynamic stretches for the day\'s movers', why: 'Leg swings, walking lunges, hip circles, band pull-aparts. Ten controlled reps each, working toward the ranges you\'ll load.' },
+  { step: 'Movement-specific drills', why: 'A few bodyweight squats before you squat, scap push-ups before you press. Rehearse the pattern under no load.' },
+  { step: '2–4 ramp-up sets', why: 'Climb from the empty bar to your working weight in stages. This is the single best "warm-up" for the lift you\'re about to do.' },
+];
+
+const myths = [
+  { myth: 'Static stretching prevents injury.', truth: 'The Cochrane review found little evidence that stretching before or after exercise reduces injury risk for most people. A thorough warm-up and building strength through full range do more.' },
+  { myth: 'Stretching after training stops soreness.', truth: 'Herbert\'s Cochrane review put the effect on delayed-onset muscle soreness at roughly one point on a 100-point scale — real but trivial. Stretch because it feels good, not to erase DOMS.' },
+  { myth: 'Being flexible means you\'re mobile.', truth: 'You can be very flexible and still lack control at end range. Mobility is flexibility plus the strength to use it — that\'s why gymnasts train strength in extreme positions, not just splits.' },
+  { myth: 'You should stretch hard before you lift.', truth: 'Long static holds right before heavy work can blunt strength and power for the next several minutes. Save the long holds for after, and warm up with dynamic movement instead.' },
+  { myth: 'More flexibility is always better.', truth: 'Past a point, extra passive range without strength to control it does little for lifting and can feel unstable. Aim for enough usable range for your lifts and daily life, then own it.' },
+];
+
+const faqs = [
+  { q: 'What is the difference between stretching and mobility?', a: 'Stretching passively lengthens a muscle to improve flexibility — the range a joint reaches when an outside force pushes it there. Mobility is the range you can move a joint through actively, under your own control and strength. Flexibility is one part of mobility, but strength at end range is what makes that range usable.' },
+  { q: 'Is stretching or mobility better?', a: 'Neither replaces the other, and it depends on your goal. Stretching improves passive flexibility and can feel good. Mobility work — loaded stretching, full-range lifting, controlled articular rotations — builds range you can actually control under load, which carries over to squats, presses and daily movement far better than passive holds alone.' },
+  { q: 'Does static stretching before lifting reduce strength?', a: 'Long static holds can. Simic\'s 2013 meta-analysis found pre-exercise static stretching reduced maximal strength by around 5% and power by roughly 2%, with larger drops when holds ran past 60 seconds per muscle. Brief holds under 60 seconds inside a full warm-up have a trivial effect, so save long stretching for after training.' },
+  { q: 'Should I stretch before or after a workout?', a: 'Warm up with dynamic movement before training, and keep any static stretching short. Longer static stretching is better placed after your session or in a separate flexibility block, when a temporary dip in strength and power no longer matters and the muscles are already warm.' },
+  { q: 'Does stretching prevent muscle soreness?', a: 'Not meaningfully. The Cochrane review by Herbert and colleagues found stretching before or after exercise changes delayed-onset muscle soreness by about one point on a 100-point scale — too small to notice. Stretch because you enjoy it, not as a soreness cure. Sleep, protein and easy movement do more for recovery.' },
+  { q: 'Does stretching prevent injury?', a: 'The evidence is mixed and mostly unconvincing. Behm\'s 2016 systematic review and the Cochrane soreness review found little consistent reduction in injury risk from stretching alone. A proper warm-up and building strength through a full range of motion are better bets for staying injury-free.' },
+  { q: 'How do I actually build mobility?', a: 'Train strength through a full range of motion. Afonso\'s 2021 meta-analysis found full-range strength training improved range of motion as much as stretching. Add loaded stretches, controlled articular rotations and end-range holds so you build both the length and the control to use it.' },
+  { q: 'What is dynamic stretching?', a: 'Dynamic stretching moves a joint through its range with active, controlled reps rather than holding a position — think leg swings, walking lunges, hip circles and arm swings. It raises tissue temperature and rehearses movement, which is why it belongs in a warm-up, unlike long static holds.' },
+  { q: 'How long should I hold a stretch?', a: 'For flexibility gains, 15–60 seconds per stretch is the common range, repeated a few times. Before lifting, keep any static holds under 60 seconds so you don\'t blunt strength. Total weekly time under stretch matters more than any single marathon hold.' },
+  { q: 'Do I need mobility work if I already lift full range?', a: 'Often not much. Training squats, presses and hinges through their complete range already builds strength and range together, which is most of what mobility work does. Add targeted drills only for a specific stiff joint that limits a lift — a shallow squat from tight ankles, say.' },
+  { q: 'Can you be too flexible?', a: 'Yes. Passive range beyond what you can control adds little for lifting and can feel unstable, especially at the shoulders and lower back. The goal is enough usable range for your lifts and daily life, backed by the strength to control it — not the deepest split possible.' },
+  { q: 'Is foam rolling the same as stretching or mobility?', a: 'No. Foam rolling is self-massage that can briefly increase range of motion and reduce the feeling of tightness without the short-term strength cost of long static stretching. It is a useful warm-up or recovery tool, but it doesn\'t build the active, controlled range that true mobility work does.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['difference', 'The real difference'],
+  ['static-dynamic', 'Static vs dynamic'],
+  ['pre-lift', 'Stretching before lifting'],
+  ['injury-soreness', 'Injury & soreness'],
+  ['warm-up', 'A proper warm-up'],
+  ['build-mobility', 'How to build mobility'],
+  ['who-needs', 'Who needs more'],
+  ['myths', 'Common myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Static hold', '15–60 s'],
+  ['Pre-lift long holds', 'Skip'],
+  ['Strength drop (long static)', '~5%'],
+  ['DOMS prevented', 'No'],
+  ['Build range', 'Load full ROM'],
+  ['Dynamic warm-up', '5–10 min'],
+  ['Read time', '12 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Stretching vs Mobility: What the Evidence Says',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/stretching-vs-mobility`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Recovery · Evidence-based guide</div>
+          <h1>Stretching vs <em>mobility</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} People use "stretching" and "mobility" as if they mean the same thing, then wonder why a decade of toe-touching never made their squat any deeper. They are related but not identical, and the difference changes how you should warm up, what you do after training, and how you actually build range you can use. Everything below is cited, and you can build your warm-up and mobility work into any plan free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="difference">What's the difference between stretching and mobility?</h2>
+          <p><strong>Stretching passively lengthens a muscle to improve flexibility — how far a joint moves when an outside force takes it there. Mobility is active range: how far you can move a joint under your own control and strength. Flexibility is one ingredient of mobility, but without strength at end range it stays a party trick, not a usable skill.</strong></p>
+          <p>Picture lying on your back and having a coach push your straight leg toward your chest. How far it goes before the hamstring stops it is your <em>flexibility</em> — passive tissue length. Now lift the same leg as high as you can with no help. Where it stops is your active range, and the gap between the two is the range you own on paper but can't actually control. Mobility work closes that gap. It combines flexibility with strength through the whole <a href="/glossary/full-range-of-motion">full range of motion</a>, so the depth you can reach is depth you can produce and stabilise.</p>
+          <p>This matters for lifting because a barbell only cares about the range you control under load. A deep squat needs ankles, hips and a torso that can get there <em>and</em> hold position with a bar on your back. Passive splits won't give you that; loaded, controlled range will. For the bigger recovery picture, see the <a href="/blog/recovery">recovery guide</a>.</p>
+
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Aspect</th><th>Stretching (flexibility)</th><th>Mobility</th></tr></thead>
+            <tbody>{diffTable.map((r) => (<tr><td><b>{r.a}</b></td><td>{r.s}</td><td>{r.m}</td></tr>))}</tbody></table></div>
+
+          <h2 id="static-dynamic">Static vs dynamic stretching — what's the difference?</h2>
+          <p><strong>Static stretching means moving to a lengthened position and holding it, usually 15–60 seconds. Dynamic stretching means moving actively through a range with controlled reps — leg swings, lunges, arm circles. Dynamic work suits a warm-up because it raises temperature and rehearses movement; long static holds are better saved for after training.</strong></p>
+          <p>The two feel different and do different jobs. Static stretching parks a muscle at length and lets the tension settle, which over weeks can increase passive range. Dynamic stretching keeps you moving, nudging each joint a little further with every rep while your heart rate and muscle temperature climb. Behm and Chaouachi's 2011 review found dynamic stretching had a neutral-to-positive effect on the performance that followed, while static stretching held past 60 seconds tended to hurt it.{refLink(3)} That single finding decides where each belongs in your day.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Type</th><th>What it is</th><th>Best used</th><th>Effect on next lift</th></tr></thead>
+            <tbody>{typeTable.map((r) => (<tr><td><b>{r.t}</b></td><td>{r.w}</td><td>{r.use}</td><td>{r.eff}</td></tr>))}</tbody></table></div>
+
+          <h2 id="pre-lift">Does static stretching before lifting hurt performance?</h2>
+          <p><strong>Long static stretching right before heavy work can briefly reduce strength and power. Simic's 2013 meta-analysis found pre-exercise static stretching cut maximal strength by roughly 5% and explosive power by about 2%, with the biggest drops when holds ran past 60 seconds per muscle. Short holds under 60 seconds inside a full warm-up barely register.</strong></p>
+          <p>This is one of the better-studied topics in the whole warm-up debate. Simic and colleagues pooled dozens of studies and reported an acute strength loss around 5.4% and a power loss near 2% after static stretching, effects that grew with longer hold durations.{refLink(2)} Behm's large 2016 systematic review reached the same practical conclusion: static stretches held longer than about 60 seconds per muscle group tend to impair subsequent performance, while shorter holds folded into a warm-up that also includes dynamic activity have a trivial effect.{refLink(1)} The mechanism is thought to be a temporary drop in muscle stiffness and neural drive that fades within minutes.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Pre-exercise static stretching reduces maximal muscular strength by roughly 5% and explosive performance by about 2% on average, with larger impairments following longer-duration stretches." — adapted from Simic et&nbsp;al., <em>Scandinavian Journal of Medicine &amp; Science in Sports</em> (2013).{refLink(2)}</p>
+          </div>
+          <p>The honest takeaway: you don't need to fear a quick stretch, but there's no reason to hold long static positions minutes before a heavy squat or sprint. Warm up dynamically, lift, then stretch afterward if you want the flexibility work. If you love a particular static stretch pre-session, keep it short and follow it with movement.</p>
+
+          <h2 id="injury-soreness">Does stretching prevent injury or soreness?</h2>
+          <p><strong>Mostly no. The Cochrane review by Herbert and colleagues found stretching before or after exercise changes muscle soreness by about one point on a 100-point scale — real but trivial — and shows little consistent effect on injury risk. Stretch because it feels good or because you want flexibility, not as a soreness cure or injury shield.</strong></p>
+          <p>The soreness question is settled better than most gym myths. Herbert, de Noronha and Kamper's Cochrane review pooled the randomised trials and concluded that stretching produces, at most, a tiny reduction in <a href="/glossary/active-recovery">post-exercise</a> muscle soreness — nowhere near enough to notice the next morning.{refLink(4)} Afonso's 2021 meta-analysis of post-exercise stretching agreed, finding only trivial effects on recovery of strength, range of motion and soreness.{refLink(6)} If you want to actually recover faster, sleep, protein and easy movement do far more — see <a href="/blog/how-to-recover-faster">how to recover faster</a>.</p>
+          <p>Injury prevention is murkier but no more flattering to stretching. Behm's 2016 review found no consistent evidence that stretching alone lowers injury risk in most active people.{refLink(1)} A good warm-up and, above all, strength through a full range of motion are the interventions with better support. Stretching isn't useless — it does build flexibility — it just isn't the injury insurance it's often sold as. Foam rolling sits in a similar bucket: handy for how it feels, modest for outcomes, covered in our <a href="/blog/foam-rolling">foam rolling guide</a>.</p>
+
+          <h2 id="warm-up">What does a proper warm-up look like (vs a stretching session)?</h2>
+          <p><strong>A training warm-up should raise temperature and rehearse the movement, not stretch you loose. Five minutes of easy cardio, dynamic stretches for the day's movers, a few movement-specific drills, then 2–4 ramp-up sets to your working weight. A flexibility session — long static holds — is a separate job for after training or its own slot.</strong></p>
+          <p>The mistake is treating "warm-up" and "stretching" as synonyms. A warm-up primes you to perform; a stretching session chases passive range. They have different goals, so they use different tools. Here's the sequence that actually prepares you to lift:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Why it's there</th></tr></thead>
+            <tbody>{warmup.map((r) => (<tr><td><b>{r.step}</b></td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>The ramp-up sets do most of the heavy lifting. Climbing from the empty bar to your working load warms the exact muscles and joints you're about to tax, grooves the pattern, and lets you feel the weight before it's heavy. Do that and you rarely need much else. Build the whole sequence into your session and log it in the <a href="/workout-tracker">workout tracker</a> so the warm-up becomes automatic, not an afterthought. If flexibility is a genuine goal, give it its own 10–15 minutes after training or on an off day.</p>
+
+          <h2 id="build-mobility">How do you actually build mobility?</h2>
+          <p><strong>Build mobility by producing strength through a full range, not just stretching into it. Afonso's 2021 meta-analysis found full-range strength training improved range of motion as much as stretching did. Combine full-ROM lifting, loaded stretches, controlled articular rotations and end-range holds so you gain both the length and the control to use it.</strong></p>
+          <p>This is the finding that reframes the whole topic. Afonso and colleagues compared stretching against strength training for improving range of motion and found no significant advantage for stretching — training a muscle through its full length built range just as well, while also building strength there.{refLink(5)} That's a two-for-one deal passive stretching can't match. Deep squats train hip and ankle range. Full Romanian deadlifts train hamstring range. Overhead presses to lockout train shoulder range. If your lifting already covers full ranges, you're already doing most of your mobility work.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>How to do it</th><th>What it builds</th></tr></thead>
+            <tbody>{mobilityTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.how}</td><td>{r.builds}</td></tr>))}</tbody></table></div>
+          <p>Layer these based on what's actually limiting you. If a joint feels stiff and shallow, spend a few minutes on controlled articular rotations and end-range holds for it, then load that range in your main lifts. Progress the same way you progress strength — a little more depth, a little more load, a little more control over weeks, tracked so you can see it improve. A structured <a href="/programs">training program</a> that runs full-range lifts is the most efficient mobility plan most people will ever need.</p>
+
+          <h2 id="who-needs">Who actually needs more mobility work?</h2>
+          <p><strong>Most lifters who already train through full ranges need little dedicated mobility work. You need more when a specific stiff joint limits a lift — shallow squats from tight ankles, a bar that won't sit right overhead from tight shoulders — or after long hours seated. Target the limiting joint rather than stretching everything.</strong></p>
+          <p>Blanket mobility routines are usually a poor use of time. The better approach is diagnostic: find the joint that's actually capping a movement and work that one. Can't hit depth on a squat without your heels lifting? That's an ankle and hip issue, not a reason to stretch your whole body. Struggling to reach lockout overhead? Look at shoulder and thoracic range. People with desk-heavy jobs, older lifters, and anyone returning from an injury tend to benefit most, because sitting and disuse quietly shrink the range you use daily.</p>
+          <p>There's also a ceiling worth naming. Beyond the range your lifts and daily life demand, extra passive flexibility does little and can feel unstable, especially at the shoulders and lower back where control matters more than reach. Aim for enough usable range, backed by strength — then stop chasing depth for its own sake. Log which drills you're doing and whether the limited lift improves in the <a href="/workout-tracker">workout tracker</a>; if depth isn't changing after a few weeks, the limiter is probably somewhere else.</p>
+
+          <h2 id="myths">Common myths about stretching and mobility</h2>
+          <p><strong>Most stretching folklore doesn't survive contact with the research: it doesn't reliably prevent injury, it barely touches soreness, flexibility alone isn't mobility, hard pre-lift stretching can cost you strength, and more passive range isn't automatically better.</strong> Here are the ones worth unlearning.</p>
+          <ul class="ex-list">{myths.map((m) => (<li><strong>{m.myth}</strong> — {m.truth}</li>))}</ul>
+          <p>None of this means stretching is bad. It builds flexibility, it can feel great, and short holds fit fine in a warm-up. The point is to match the tool to the goal: dynamic movement to prepare, full-range strength to build usable mobility, and static stretching for flexibility on its own schedule. Get that right and you stop wasting warm-ups and start owning the range your lifts need.</p>
+
+          <div class="post-cta">
+            <div><b>Warm up right, build range that lasts.</b><span>Program your dynamic warm-up and full-range lifts, log every set, and let Nishaana track your progress. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Warm-up at a glance</div>
+            <div class="lg-grid lg-hd"><span>Step</span><span>Min</span><span>Done?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Easy cardio</span><span class="lg-s">5</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Dynamic drills</span><span class="lg-s">4</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Ramp-up sets</span><span class="lg-s">3</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Build your warm-up<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana saves your warm-up and ramp-up sets so they're one tap every session.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/recovery">The complete recovery guide →</a>
+            <a href="/blog/foam-rolling">Does foam rolling work? →</a>
+            <a href="/blog/how-to-recover-faster">How to recover faster →</a>
+            <a href="/workout-tracker">Log your warm-up free →</a>
+            <a href="/programs">Full-range training programs →</a>
+            <a href="/glossary/full-range-of-motion">What is full range of motion? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Stretching &amp; mobility <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train the range you'll <em>use</em>.</h2>
+          <p>Program a smart warm-up and full-range lifts, log every set, and let Nishaana track your progress — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

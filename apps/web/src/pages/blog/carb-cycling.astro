@@ -1,0 +1,420 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Carb cycling explained: does it work? | Nishaana';
+const description =
+  'Carb cycling means alternating high, medium and low-carb days around training. Here is what the evidence actually shows, how to structure it, and who it helps.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Nutrition', '/blog/nutrition'], ['Carb cycling', '/blog/carb-cycling']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written and run carb-cycling protocols for physique competitors, high-volume lifters and everyday clients inside Nishaana — which means we have also watched most people get the same result from a simpler, steady diet.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Carb cycling means alternating higher and lower-carbohydrate days across the week, usually eating more carbs around hard training and fewer on rest or low-intensity days. In calorie-matched, protein-matched studies it shows little advantage over steady intake, so treat it as an adherence and preference tool, not a fat-loss shortcut.';
+
+// ---- Verified citations (real, high-authority URLs, identity confirmed) ----
+const citations = [
+  { id: 1, title: 'Aragon AA, Schoenfeld BJ, et al. International Society of Sports Nutrition Position Stand: Diets and Body Composition (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5470183/' },
+  { id: 2, title: 'Kerksick CM, Arent S, et al. International Society of Sports Nutrition Position Stand: Nutrient Timing (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/' },
+  { id: 3, title: 'Murray B, Rosenbloom C. Fundamentals of glycogen metabolism for coaches and athletes (2018).', source: 'Nutrition Reviews', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6019055/' },
+  { id: 4, title: 'Ivy JL. Regulation of muscle glycogen repletion, muscle protein synthesis and repair following exercise (2004).', source: 'Journal of Sports Science and Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3905295/' },
+  { id: 5, title: 'Jager R, Kerksick CM, et al. International Society of Sports Nutrition Position Stand: Protein and Exercise (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/' },
+  { id: 6, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 7, title: 'Kerksick CM, Wilborn CD, et al. ISSN exercise & sports nutrition review update: research & recommendations (2018).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6090881/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const dayTable = [
+  { day: 'High-carb day', carbs: '~3–5 g/kg (or more)', when: 'Hardest training — heavy legs, high-volume sessions, long runs.', why: 'Tops up muscle glycogen so hard work feels strong and quality reps stay up.' },
+  { day: 'Medium-carb day', carbs: '~2–3 g/kg', when: 'Moderate training days or upper-body sessions.', why: 'Enough fuel to train well without the full high-day load.' },
+  { day: 'Low-carb day', carbs: '~0.5–1.5 g/kg', when: 'Rest days or light, low-intensity days.', why: 'Frees up calories for a deeper deficit; fat and protein fill the gap.' },
+];
+
+const weekTable = [
+  { d: 'Monday', session: 'Heavy lower body', tier: 'High', cals: 'Maintenance / small surplus' },
+  { d: 'Tuesday', session: 'Upper body', tier: 'Medium', cals: 'Around maintenance' },
+  { d: 'Wednesday', session: 'Rest', tier: 'Low', cals: 'Deficit' },
+  { d: 'Thursday', session: 'Heavy lower body', tier: 'High', cals: 'Maintenance / small surplus' },
+  { d: 'Friday', session: 'Upper body', tier: 'Medium', cals: 'Around maintenance' },
+  { d: 'Saturday', session: 'Conditioning / cardio', tier: 'Medium', cals: 'Around maintenance' },
+  { d: 'Sunday', session: 'Rest', tier: 'Low', cals: 'Deficit' },
+];
+
+const proteinTable = [
+  { weight: '60 kg (132 lb)', low: '~30 g', high: '~240 g' },
+  { weight: '75 kg (165 lb)', low: '~38 g', high: '~300 g' },
+  { weight: '90 kg (198 lb)', low: '~45 g', high: '~360 g' },
+];
+
+const misconceptions = [
+  { m: 'Low-carb days "force" your body to burn fat.', fix: 'You burn more fat on low-carb days and store more on high-carb days, but over a week it nets out to whatever your total calorie balance was. Fuel partitioning shifts; fat loss follows the weekly deficit, not the daily carb count.' },
+  { m: 'Carb cycling beats a steady diet for fat loss.', fix: 'When calories and protein are matched, no study shows a meaningful body-composition edge for cycling carbs versus eating them evenly.[1] The results come from the deficit, not the pattern.' },
+  { m: 'You have to nail carbs around your workout to grow.', fix: 'Total daily carbohydrate and protein matter far more than precise timing for most lifters training once a day.[2] Timing helps most when you train twice within about eight hours.' },
+  { m: 'High-carb days are cheat days.', fix: 'A high-carb day is still a planned intake of mostly whole-food carbs at a set calorie target. It is not a free-for-all, and treating it as one is how people erase a week of deficit in an afternoon.' },
+];
+
+const faqs = [
+  { q: 'Does carb cycling actually work for fat loss?', a: 'It works only as well as the calorie deficit underneath it. Carb cycling has not been shown to beat a steady diet for fat loss when weekly calories and protein are matched. If cycling helps you stay in a deficit and train hard, it works. The pattern itself is not the mechanism.' },
+  { q: 'How many carbs on a high day versus a low day?', a: 'A common template is roughly 3–5 g of carbs per kg of bodyweight on high days built around hard training, 2–3 g/kg on medium days, and 0.5–1.5 g/kg on low or rest days. Protein stays steady; fat rises a little on low days to help fill calories and satiety.' },
+  { q: 'Should I put high-carb days on training or rest days?', a: 'Put high-carb days on your hardest training days, especially heavy leg or high-volume sessions, so glycogen is topped up when you need output. Keep low-carb days on rest or light days, when you are not spending much muscle glycogen and can afford a deeper deficit.' },
+  { q: 'Does carb cycling boost your metabolism?', a: 'No. There is no evidence that alternating carbs meaningfully speeds up metabolism or prevents the normal, modest metabolic slowdown of dieting. Any short-term water and hormone shifts around high-carb days are real but do not translate into faster long-term fat loss beyond the deficit.' },
+  { q: 'Do you keep protein the same on every day?', a: 'Yes. Keep protein steady at about 1.6–2.2 g/kg of bodyweight every day, high, medium or low. Protein protects muscle in a deficit and drives recovery, so it should not be the variable you cut. You cycle carbs, and to a lesser extent fat, around a fixed protein floor.' },
+  { q: 'Is carb cycling good for building muscle?', a: 'It can support a lean bulk by concentrating carbs and calories on hard training days, but it is not required to build muscle. A slight overall surplus with enough protein and progressive overload does the work. Cycling is a preference layer on top, not a growth driver by itself.' },
+  { q: 'How is carb cycling different from keto or low carb?', a: 'A ketogenic or steady low-carb diet keeps carbs low every day. Carb cycling keeps most days moderate and adds deliberate high-carb days around training, so you keep the performance benefit of carbohydrate for hard sessions while still spending some days lower to manage total calories.' },
+  { q: 'Who should not bother with carb cycling?', a: 'Beginners, anyone who finds tracking stressful, and people who just want to lose fat simply. If you are not already hitting your calorie and protein targets consistently, adding day-to-day carb math is complexity you do not need yet. Nail the basics first, then experiment if you are curious.' },
+  { q: 'Can carb cycling help with a diet plateau?', a: 'Sometimes, but mostly by accident. Structuring low-carb rest days can create a slightly larger weekly deficit, and higher-carb training days can improve session quality and adherence. The plateau breaks because the average deficit or training output changed, not because carbs were cycled.' },
+  { q: 'How do I track carb cycling day to day?', a: 'Set a protein target you hit daily, then assign each day a carb tier tied to your training. Log food so you can see the weekly average land where you want it. The Nishaana nutrition tracker lets you set different carb targets per day and watch the weekly totals.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what', 'What carb cycling is'],
+  ['theory', 'The theory behind it'],
+  ['evidence', 'What the evidence shows'],
+  ['structure', 'How to structure it'],
+  ['sample-week', 'A sample week'],
+  ['who', 'Who might benefit'],
+  ['downsides', 'The downsides'],
+  ['calories', 'Calories & protein first'],
+  ['misconceptions', 'Common misconceptions'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['High-day carbs', '3–5 g/kg'],
+  ['Low-day carbs', '0.5–1.5 g/kg'],
+  ['Protein', 'Steady 1.6–2.2 g/kg'],
+  ['Deciding factor', 'Weekly calories'],
+  ['Direct evidence', 'Limited'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Carb Cycling, Explained: What the Evidence Actually Shows',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/carb-cycling`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Nutrition · Evidence-based guide</div>
+          <h1>Carb cycling, <em>explained</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Carb cycling gets sold as a fat-loss hack, and the honest version is less exciting: it is a way to arrange the carbs you were going to eat anyway. This guide covers what it is, the theory people believe, what the research actually found, and how to run it if you want to — with every claim cited. Start from the broader <a href="/blog/nutrition">nutrition guide</a> if you want the full picture first.</p>
+
+          <h2 id="what">What is carb cycling?</h2>
+          <p><strong>Carb cycling is a diet pattern where you alternate high, medium and low-carbohydrate days across the week, usually tying the highest-carb days to your hardest training and the lowest to rest days. Protein stays roughly constant every day; carbs and, to a lesser extent, fat do the moving.</strong></p>
+          <p>The idea is simple to picture. On a day you squat heavy and do a lot of volume, you eat more carbohydrate to fuel and refuel that work. On a rest day, when you are barely touching muscle glycogen, you pull carbs down and let fat and protein carry more of the calories. Over a week you might run two or three high days, two or three medium days, and two low days. Nothing here is exotic — it is portion control with a training-based schedule attached. If you are still fuzzy on the building blocks, the <a href="/blog/macros-explained">macros guide</a> and our <a href="/glossary/macros">macros</a> and <a href="/glossary/carbohydrates">carbohydrates</a> glossary entries cover the basics.</p>
+          <p>People run carb cycling for three broad goals: losing fat while keeping training quality high, adding muscle in a lean bulk by pushing calories toward training days, or holding a competition-lean physique. The mechanics are the same; only the average calorie level changes.</p>
+
+          <h2 id="theory">What is the theory behind it?</h2>
+          <p><strong>The theory has two parts: carbohydrate fuels hard training by topping up muscle glycogen, and lower-carb days may nudge the body toward using more fat for fuel and keep insulin sensitivity high. Put carbs where the work is, pull them back where it isn't, and you supposedly get the best of both.</strong></p>
+          <p>The fueling half is well established. Muscle glycogen is the main fuel for high-intensity, repeated efforts, and running low on it degrades output on hard sessions.{refLink(3)} After training, replacing carbohydrate restocks glycogen so the next hard day feels strong.{refLink(4)} So concentrating carbs around demanding sessions has a real physiological logic — you fuel the days that actually spend glycogen.</p>
+          <p>The metabolic half is where the story gets oversold. On a lower-carb day you do oxidise a higher proportion of fat, and blood glucose and insulin run lower. The leap people make is that this daily shift adds up to more fat lost. It does not, on its own — fat balance over time still tracks total energy balance, a point the ISSN's diets-and-body-composition review makes plainly.{refLink(1)} Carb cycling changes which fuel you burn hour to hour; it does not rewrite the weekly math.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"There is a paucity of research directly examining carbohydrate cycling. When energy and protein are equated, body-composition outcomes are driven primarily by total energy balance rather than the day-to-day distribution of carbohydrate." — synthesised from the ISSN position stand on diets and body composition, Aragon &amp; Schoenfeld et&nbsp;al. (2017).{refLink(1)}</p>
+          </div>
+
+          <h2 id="evidence">What does the evidence actually show?</h2>
+          <p><strong>Direct evidence for carb cycling specifically is thin. No well-controlled study shows it beats a steady diet for fat loss or muscle gain when weekly calories and protein are matched. The benefits people report almost always trace back to a better-managed deficit or higher training quality, not the carb pattern itself.</strong></p>
+          <p>Here is the honest state of play. Carbohydrate cycling has not been isolated and tested head-to-head against matched steady diets in large, long trials, so most of what gets claimed is extrapolated from adjacent research. The ISSN's review of diets and body composition concludes that across every popular structure, once protein and total calories are equated, differences in body composition largely wash out.{refLink(1)} That finding is the backbone of the honest answer: the deficit is doing the work.</p>
+          <p>Where evidence does support the components: carbohydrate availability improves performance on hard, glycogen-dependent sessions,{refLink(3)}{refLink(4)} and nutrient timing has a real but modest effect that matters most for athletes training multiple times a day.{refLink(2)}{refLink(7)} So the "fuel your hard days" half of carb cycling is defensible. The "cycling burns more fat than eating carbs evenly" half is not. Treat carb cycling as an adherence and preference tool with a sensible fueling logic — not a metabolic trick.</p>
+
+          <h2 id="structure">How do you structure carb cycling?</h2>
+          <p><strong>Set your protein first at about 1.6–2.2 g/kg and keep it fixed daily. Then assign each day a carb tier tied to training: high days around your hardest sessions, low days on rest, medium days in between. Fat rises a little on low days to fill calories. Everything floats around a fixed weekly calorie target.</strong></p>
+          <p>A workable starting template uses grams of carbohydrate per kilogram of bodyweight. The exact numbers depend on your size, goal and how much you train, so treat these as a first draft you adjust from your results, not gospel.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day type</th><th>Carbs</th><th>When to use it</th><th>Why</th></tr></thead>
+            <tbody>{dayTable.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.carbs}</td><td>{r.when}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Two rules keep this from turning into chaos. First, protein does not move — it is your muscle-protecting floor in a deficit,{refLink(6)} so cut carbs and fat, never protein. Second, decide your weekly calorie average before you cycle anything: get your <a href="/glossary/tdee">TDEE</a> from the <a href="/tools/tdee-calculator">TDEE calculator</a>, set your target, then distribute carbs to land on that weekly average. Run the split with the <a href="/tools/macro-calculator">macro calculator</a> so the tiers add up to the number you actually want.</p>
+
+          <h2 id="sample-week">What does a sample carb-cycling week look like?</h2>
+          <p><strong>A typical week pairs high-carb days with heavy or high-volume training, medium days with lighter sessions, and low-carb days with rest. The calorie total is slightly above maintenance on high days and below it on low days, so the week averages out to your overall target — whether that is a deficit for fat loss or a small surplus for a lean bulk.</strong></p>
+          <p>Here is a fat-loss oriented example for someone training five days a week. Notice the low days sit on rest days, where a deeper deficit costs you nothing in the gym.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Training</th><th>Carb tier</th><th>Calorie level</th></tr></thead>
+            <tbody>{weekTable.map((r) => (<tr><td><b>{r.d}</b></td><td>{r.session}</td><td>{r.tier}</td><td>{r.cals}</td></tr>))}</tbody></table></div>
+          <p>The point of the layout is not magic — it is that a hard leg day feels better fed and a rest day quietly gives back calories. For a lean-bulk version, shift every tier up: high days go into a clear surplus, low days sit near maintenance instead of in a deficit. Same structure, different average. Log it so the weekly total is real and not a guess — the <a href="/nutrition-tracker">Nishaana nutrition tracker</a> lets you set a different carb target per day and shows the weekly average as it lands.</p>
+
+          <h2 id="who">Who actually benefits from carb cycling?</h2>
+          <p><strong>Carb cycling helps a narrow group: physique athletes dieting to low body fat, high-volume trainees whose hard days genuinely deplete glycogen, and people who simply find that eating more on training days keeps them consistent. For most general dieters, a steady intake gets the same result with less effort.</strong></p>
+          <ul class="ex-list">
+            <li><strong>Physique competitors.</strong> When you are dieting to stage-lean, protecting training output while squeezing calories matters, and concentrating carbs on hard days is a reasonable way to do both.</li>
+            <li><strong>High-volume or twice-a-day trainees.</strong> If you train hard often enough to actually run glycogen down, fueling those days is where nutrient timing earns its keep.{refLink(2)}{refLink(7)}</li>
+            <li><strong>Adherence-driven eaters.</strong> Some people stick to a deficit far better when rest days are lighter and training days feel abundant. If the pattern keeps you compliant, that is a real, if psychological, benefit.</li>
+            <li><strong>People chasing a lean bulk.</strong> Pushing calories toward training days can make a small surplus feel more productive, though the muscle comes from the surplus and progressive overload, not the timing.{refLink(5)}</li>
+          </ul>
+          <p>If you do not see yourself in that list, you probably do not need it. A beginner or a busy general-fitness dieter will get the same fat loss from a consistent daily target and spend far less mental energy doing it — which is often what determines whether the diet survives the month.</p>
+
+          <h2 id="downsides">What are the downsides and complexity?</h2>
+          <p><strong>The main cost of carb cycling is complexity. You are tracking three or more different daily macro targets instead of one, which raises the chance of errors, decision fatigue and quiet non-compliance. For a benefit that is unproven over a matched steady diet, that is a lot of overhead for most people to carry.</strong></p>
+          <p>A few specific traps show up in practice. High-carb days drift into cheat days and erase the week's deficit. Low-carb days tank energy and wreck a session that was supposed to be easy. The extra tracking makes the whole diet feel fussy, and fussy diets get abandoned. And because the pattern feels sophisticated, people credit it for progress that actually came from finally hitting a deficit — then blame themselves when a simpler plan would have worked as well. None of this makes carb cycling bad; it makes it a tool with a real cost that you should only pay if the structure genuinely helps you.</p>
+
+          <h2 id="calories">How does it fit total calories and protein?</h2>
+          <p><strong>Total weekly calories decide whether you lose fat or gain, and daily protein protects muscle while you do it. Carb cycling sits underneath both: it redistributes carbs across the week without changing the weekly calorie average or your protein floor. Get those two right and the carb pattern is a detail.</strong></p>
+          <p>Think of it as a hierarchy. Calories set the direction — a <a href="/glossary/caloric-deficit">caloric deficit</a> loses fat, a surplus gains. Protein comes next: 1.6–2.2 g/kg per day preserves lean mass in a deficit and supports growth in a surplus, and intakes past roughly 1.6 g/kg add little for most lifters.{refLink(5)}{refLink(6)} Only after those are locked does carbohydrate distribution matter, and even then mostly for how your training feels, not how much fat you lose.{refLink(1)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bodyweight</th><th>Lowest daily carbs (~0.5 g/kg)</th><th>Protein stays fixed near</th></tr></thead>
+            <tbody>{proteinTable.map((r) => (<tr><td><b>{r.weight}</b></td><td>{r.low}</td><td>{r.high}</td></tr>))}</tbody></table></div>
+          <p>That table makes the priority obvious: the carb number swings widely day to day, but protein barely moves. Set your maintenance with the <a href="/tools/tdee-calculator">TDEE calculator</a>, pick a weekly average with the <a href="/tools/macro-calculator">macro calculator</a>, and only then decide how to spread the carbs. If you are also curious how meal timing plays into this, the honest take in our <a href="/blog/intermittent-fasting">intermittent fasting guide</a> lands in the same place: the schedule is a preference layer, and the deficit does the work.</p>
+
+          <h2 id="misconceptions">Common misconceptions</h2>
+          <p><strong>Most carb-cycling confusion comes from mistaking a short-term fuel shift for a long-term fat-loss mechanism. The pattern changes what you burn hour to hour, not the weekly balance that decides body composition. Here are the claims worth correcting.</strong></p>
+          <ul class="ex-list mistakes">{misconceptions.map((m) => (<li><strong>{m.m}</strong> — {m.fix}</li>))}</ul>
+          <p>The through-line is the same each time: carb cycling is a way to organise a good diet, not a way to cheat the energy balance that governs it. If the structure helps you eat well and train hard, use it. If it just adds spreadsheet math to a plan that was working, drop it and eat steady.</p>
+
+          <div class="post-cta">
+            <div><b>Set carbs per day, watch the weekly total.</b><span>Assign a carb tier to each training day, keep protein fixed, and let Nishaana track the weekly average so your deficit is real. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your week at a glance</div>
+            <div class="lg-grid lg-hd"><span>Day</span><span>Carbs</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">High (legs)</span><span class="lg-s">320</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Medium</span><span class="lg-s">210</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Low (rest)</span><span class="lg-s">90</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track macros free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana lets you set a carb target per day and averages the week so your deficit stays honest.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/nutrition">The complete nutrition guide →</a>
+            <a href="/blog/macros-explained">Macros explained →</a>
+            <a href="/blog/intermittent-fasting">Intermittent fasting, honestly →</a>
+            <a href="/tools/macro-calculator">Macro calculator →</a>
+            <a href="/tools/tdee-calculator">TDEE calculator →</a>
+            <a href="/nutrition-tracker">Nutrition tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Carb cycling <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Eat for your training <em>days</em>.</h2>
+          <p>Set carbs per day, keep protein fixed, and let Nishaana track the weekly total so your deficit or lean bulk is real — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

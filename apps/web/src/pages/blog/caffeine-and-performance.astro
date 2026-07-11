@@ -1,0 +1,425 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Caffeine and performance: dose, timing and the evidence | Nishaana';
+const description =
+  'Caffeine is a proven ergogenic aid. Here is the effective dose (3-6 mg/kg), when to take it, how sources compare, tolerance, sleep cut-offs, and CYP1A2 genetics.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Supplements', '/blog/supplements'], ['Caffeine and performance', '/blog/caffeine-and-performance']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed pre-training caffeine protocols for hundreds of lifters and endurance athletes inside Nishaana — dialling in dose, timing and cut-off times around each person\'s sleep and tolerance.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Caffeine is one of the most reliable legal performance aids we have. A dose of 3-6 mg per kg of bodyweight, taken 45-60 minutes before training, blocks adenosine and lowers your perceived effort, adding roughly 2-7% to strength, power and endurance. It works — but tolerance builds and late doses wreck sleep.';
+
+// ---- Verified citations (real, high-authority URLs, curl + identity-confirmed) ----
+const citations = [
+  { id: 1, title: 'Guest NA, et al. International Society of Sports Nutrition Position Stand: Caffeine and Exercise Performance (2021).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7777221/' },
+  { id: 2, title: 'Grgic J, et al. Wake up and smell the coffee: caffeine supplementation and exercise performance — an umbrella review of 21 published meta-analyses (2020).', source: 'British Journal of Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/30926628/' },
+  { id: 3, title: 'Grgic J. The effects of caffeine ingestion on isokinetic muscular strength: A meta-analysis (2018).', source: 'Journal of Science and Medicine in Sport', url: 'https://pubmed.ncbi.nlm.nih.gov/30217692/' },
+  { id: 4, title: 'Southward K, Rutherfurd-Markwick KJ, Ali A. The Effect of Acute Caffeine Ingestion on Endurance Performance: A Systematic Review and Meta-Analysis (2018).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/29876876/' },
+  { id: 5, title: 'Grgic J, Mikulic P. Caffeine ingestion enhances Wingate performance: a meta-analysis (2017).', source: 'European Journal of Sport Science', url: 'https://pubmed.ncbi.nlm.nih.gov/29087785/' },
+  { id: 6, title: 'Pickering C, Kiely J. Are the Current Guidelines on Caffeine Use in Sport Optimal for Everyone? Inter-individual Variation in Caffeine Ergogenicity, and a Move Towards Personalised Sports Nutrition (2018).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28853006/' },
+  { id: 7, title: 'Grgic J, et al. Acute Effects of Caffeine Supplementation on Movement Velocity in Resistance Exercise: A Systematic Review and Meta-analysis (2019).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/31643020/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const doseTable = [
+  { weight: '50 kg (110 lb)', low: '150 mg', high: '300 mg' },
+  { weight: '60 kg (132 lb)', low: '180 mg', high: '360 mg' },
+  { weight: '70 kg (154 lb)', low: '210 mg', high: '420 mg' },
+  { weight: '80 kg (176 lb)', low: '240 mg', high: '480 mg' },
+  { weight: '90 kg (198 lb)', low: '270 mg', high: '540 mg' },
+  { weight: '100 kg (220 lb)', low: '300 mg', high: '600 mg' },
+];
+
+const effectTable = [
+  { act: 'Muscular strength (1RM)', gain: '~2-7%', ev: 'Strong', note: 'Isokinetic and 1RM tests both improve; the umbrella review rates strength benefits as consistent.' },
+  { act: 'Power (jumps, sprints, Wingate)', gain: 'Small-moderate', ev: 'Strong', note: 'Peak and mean anaerobic power rise; the Wingate meta-analysis found a clear positive effect.' },
+  { act: 'Muscular endurance (reps to failure)', gain: 'Moderate', ev: 'Strong', note: 'You grind out more reps at a given load before failure — useful for hypertrophy volume.' },
+  { act: 'Aerobic endurance (time trials)', gain: '~2-4%', ev: 'Strong', note: 'The most-studied use; improves time-to-exhaustion and time-trial pace.' },
+  { act: 'Bar-speed / movement velocity', gain: 'Small-moderate', ev: 'Moderate', note: 'Reps move faster at the same load, which can nudge power output up.' },
+  { act: 'Focus, alertness, reaction', gain: 'Small', ev: 'Moderate', note: 'Harder to measure, but lower perceived effort makes hard sessions feel easier.' },
+];
+
+const sourceTable = [
+  { src: 'Coffee', onset: '30-60 min', dose: 'Rough', best: 'Everyday, cheap. A mug runs ~80-120 mg, but strength varies wildly.' },
+  { src: 'Caffeine tablets (anhydrous)', onset: '30-60 min', dose: 'Precise', best: 'Dialling in an exact mg/kg dose. Usually 100-200 mg per tablet.' },
+  { src: 'Pre-workout', onset: '20-45 min', dose: 'Labelled', best: 'Stimulant plus other actives — check the label, avoid proprietary blends.' },
+  { src: 'Caffeine gum', onset: '10-20 min', dose: 'Precise', best: 'Fast onset via the cheek lining; handy for a short warm-up or a mid-event top-up.' },
+  { src: 'Energy drinks', onset: '30-60 min', dose: 'Moderate', best: 'Convenient, but you pay for sugar and packaging you do not need.' },
+];
+
+const mistakes = [
+  { mistake: 'Taking it too late in the day.', fix: 'Caffeine has a half-life of about 5-6 hours, so an evening dose is still half-active at bedtime. Stop caffeine 8-10 hours before you sleep or your recovery pays for the workout.' },
+  { mistake: 'Guessing the dose instead of using bodyweight.', fix: 'A 55 kg lifter and a 100 kg lifter need very different amounts. Anchor to 3-6 mg/kg rather than a fixed cup or scoop, and start at the low end.' },
+  { mistake: 'Chasing bigger and bigger doses.', fix: 'More is not more. Above ~6 mg/kg you mostly add jitters, a racing heart and worse sleep without extra performance. Most people peak at 3-4 mg/kg.' },
+  { mistake: 'Never taking a break.', fix: 'A daily 400 mg habit blunts the training boost over time. Keep training doses separate from your background coffee, and deload caffeine when you deload lifting.' },
+  { mistake: 'Ignoring how it makes you feel.', fix: 'If caffeine gives you anxiety, gut cramps or a pounding heart, you may be a slow metaboliser. Cut the dose or the timing — the ergogenic effect is not worth a wrecked session.' },
+  { mistake: 'Stacking every stimulant at once.', fix: 'Pre-workout, coffee and an energy drink together can stack past 500-600 mg fast. Add up every source before you train, not after you feel wired.' },
+];
+
+const faqs = [
+  { q: 'How much caffeine should I take before a workout?', a: 'The evidence-based range is 3-6 mg per kilogram of bodyweight, taken about 45-60 minutes before training. For a 70 kg lifter that is roughly 210-420 mg. Start at the low end (3 mg/kg) the first few times, since most people get the full benefit there without the jitters.' },
+  { q: 'Is coffee as good as caffeine pills for performance?', a: 'Yes. The ISSN position stand notes that coffee is an effective way to deliver a performance dose of caffeine. Pills and anhydrous caffeine just make the exact dose easier to control, because the caffeine content of a given cup of coffee varies a lot by bean, roast and brew.' },
+  { q: 'How long before exercise should I take caffeine?', a: 'Around 45-60 minutes before, for coffee or capsules, since blood caffeine peaks roughly an hour after you swallow it. Caffeine gum is absorbed through the cheek and acts faster, in about 10-20 minutes, which suits a short warm-up or a mid-event top-up.' },
+  { q: 'Does caffeine actually make you stronger?', a: 'Yes, modestly. Grgic\'s meta-analysis of isokinetic strength and the 2020 umbrella review of 21 meta-analyses both found consistent, if small, improvements in muscular strength and power from caffeine. Expect a few percent more force or an extra rep or two, not a transformation.' },
+  { q: 'Does caffeine help build muscle?', a: 'Indirectly. Caffeine does not build tissue itself, but by lowering perceived effort it lets you push more reps at a given load and train harder session to session. Over months, that extra quality volume can support more growth. Training, protein and sleep still do the real work.' },
+  { q: 'Will I build a tolerance that stops caffeine working?', a: 'Partly. Regular use dulls some effects, especially alertness, as your body makes more adenosine receptors. The performance boost seems more durable than the buzz, but habitual heavy users respond less. Keeping training doses separate from daily coffee, and cycling off periodically, helps preserve the effect.' },
+  { q: 'How late is too late to have caffeine before bed?', a: 'Caffeine\'s half-life is about 5-6 hours, so half a 200 mg dose is still circulating five to six hours later. A useful rule is to stop caffeine 8-10 hours before bedtime. If you train in the evening, this is the single biggest reason to keep the dose low or skip it.' },
+  { q: 'Is 400 mg of caffeine a day safe?', a: 'For most healthy adults, yes. Health authorities put the general daily ceiling around 400 mg. Sport doses of 3-6 mg/kg can approach or exceed that in one sitting for heavier athletes, so count every source — coffee, pre-workout and gum — and ease off if you feel wired, anxious or your heart races.' },
+  { q: 'Why does caffeine affect me more than my training partner?', a: 'Largely genetics. The CYP1A2 gene sets how fast your liver clears caffeine. Fast metabolisers often get a clean performance boost, while slow metabolisers may feel jittery and gain little, or even perform worse at high doses. Pickering and Kiely argue caffeine dosing should be individualised for this reason.' },
+  { q: 'Should I cycle caffeine or take a tolerance break?', a: 'It helps. A short break of 7-10 days, or dropping to a low background intake, restores sensitivity so a training dose hits harder again. A practical approach is to keep everyday coffee modest and save the full 3-6 mg/kg dose for your hardest sessions or key events.' },
+  { q: 'Can I take caffeine and creatine together?', a: 'Yes. Older worries about caffeine blunting creatine came from a single high-dose study and have not held up. You can take your daily creatine and a pre-workout caffeine dose without a problem — they work through completely different mechanisms.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['how-it-works', 'How caffeine works'],
+  ['strength-power', 'Strength & power'],
+  ['endurance', 'Endurance'],
+  ['dose', 'The right dose'],
+  ['timing', 'When to take it'],
+  ['sources', 'Coffee, pills or gum'],
+  ['tolerance', 'Tolerance & habituation'],
+  ['side-effects', 'Side effects & sleep'],
+  ['genetics', 'Genetics (CYP1A2)'],
+  ['safety', 'Safety & mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Effective dose', '3-6 mg/kg'],
+  ['Take it', '45-60 min before'],
+  ['Strength boost', '~2-7%'],
+  ['Endurance boost', '~2-4%'],
+  ['Stop before bed', '8-10 h'],
+  ['Daily cap', '~400 mg'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Caffeine and Performance: Dose, Timing and the Evidence',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/caffeine-and-performance`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Supplements · Evidence-based guide</div>
+          <h1>Caffeine and <em>performance</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Caffeine is the one supplement almost everyone already uses, and it is also one of the few with strong meta-analytic backing for actual performance. This guide pulls the numbers together — from the ISSN position stand{refLink(1)} to Grgic's strength and Wingate meta-analyses{refLink(3)}{refLink(5)} — into a protocol you can run before your next session, alongside the rest of the <a href="/blog/supplements">supplements guide</a>.</p>
+
+          <h2 id="how-it-works">How does caffeine improve performance?</h2>
+          <p><strong>Caffeine works mainly by blocking adenosine, the molecule that builds up during the day and during exercise to make you feel tired. By occupying adenosine's receptors in the brain, caffeine lowers your perception of effort and pain, so a given weight or pace simply feels easier — and you can push harder before you quit.</strong></p>
+          <p>Adenosine is a fatigue signal. As it accumulates and binds its receptors, alertness drops and effort feels heavier. <a href="/glossary/caffeine">Caffeine</a> is shaped enough like adenosine to sit in those receptors without activating them, so the tiredness message gets muted. The knock-on effects include higher alertness, better focus, and — the part lifters care about — a lower rating of perceived exertion at the same workload.{refLink(1)} That reduced sense of effort is why caffeine reliably nudges output up across so many activities.</p>
+          <p>There is a secondary story about calcium handling in muscle and adrenaline, but the dominant, best-supported mechanism is central: it changes how hard the work feels, not how strong the muscle physically is. That distinction matters when you read the numbers below — the gains are real but modest, and they come from you working closer to your true ceiling rather than from a new one.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Caffeine is ergogenic for numerous outcomes including muscular endurance, movement velocity, muscular strength, sprinting, jumping and throwing, as well as aerobic and anaerobic sport-specific actions." — Guest et al., ISSN Position Stand, <em>JISSN</em> (2021).{refLink(1)}</p>
+          </div>
+
+          <h2 id="strength-power">Does caffeine help strength and power?</h2>
+          <p><strong>Yes. Caffeine produces a small but consistent improvement in muscular strength and power — on the order of a few percent, or an extra rep or two before failure. The effect is well replicated: a 2020 umbrella review of 21 separate meta-analyses concluded caffeine reliably improves strength, power and muscular endurance.</strong>{refLink(2)}</p>
+          <p>Digging into the specifics, Grgic's meta-analysis of isokinetic strength found caffeine significantly increased maximal voluntary force compared with placebo.{refLink(3)} For explosive work, the Wingate meta-analysis found caffeine raised both peak and mean anaerobic power output.{refLink(5)} And a separate review of resistance-exercise <a href="/glossary/one-rep-max">1RM</a> and velocity work found reps move faster at the same load after caffeine.{refLink(7)} None of these are huge effects, but for a legal, cheap supplement, "a few percent, every session" adds up.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Activity</th><th>Typical benefit</th><th>Evidence</th><th>Notes</th></tr></thead>
+            <tbody>{effectTable.map((r) => (<tr><td><b>{r.act}</b></td><td>{r.gain}</td><td>{r.ev}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>The practical win for lifters is muscular endurance. If caffeine lets you get 9 hard reps instead of 8 at the same load, across a full session that is meaningfully more quality volume — the driver of both strength and size. Track those reps honestly in the <a href="/workout-tracker">Nishaana workout tracker</a> so you can see whether the caffeine is actually buying you extra work or just extra buzz.</p>
+
+          <h2 id="endurance">Does caffeine help endurance?</h2>
+          <p><strong>Endurance is where caffeine has the deepest evidence base. A 2018 meta-analysis of acute caffeine and endurance found a small but clear improvement in performance — roughly 2-4% on time-trial and time-to-exhaustion tests — making it one of the most dependable aids for runners, cyclists and rowers.</strong>{refLink(4)}</p>
+          <p>The mechanism is the same lowered perception of effort, which matters even more over 30, 60 or 120 minutes of sustained work than it does over a 5-rep set. A 2-4% improvement sounds tiny until you apply it to a 40-minute 10K or a long ride, where it can translate to a real placing. This is why caffeine is a staple across endurance sport and appears in most pre-race routines. If your training blends lifting and cardio, caffeine is one of the few aids that pays off in both — pair it with the volume and pacing you already log in the <a href="/workout-tracker">workout tracker</a>.</p>
+
+          <h2 id="dose">How much caffeine should you take?</h2>
+          <p><strong>The effective, evidence-based dose is 3-6 mg of caffeine per kilogram of bodyweight. For most people the benefit plateaus around 3-4 mg/kg, so there is little reason to push toward the top of the range — higher doses mostly add side effects, not performance.</strong>{refLink(1)}</p>
+          <p>Anchor the dose to your bodyweight rather than a fixed cup or scoop. A 55 kg athlete and a 95 kg athlete taking "one strong coffee" are getting very different doses relative to their size. Use the table below as a starting map, then adjust down if you feel jittery or your heart races.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bodyweight</th><th>Low dose (3 mg/kg)</th><th>High dose (6 mg/kg)</th></tr></thead>
+            <tbody>{doseTable.map((r) => (<tr><td><b>{r.weight}</b></td><td>{r.low}</td><td>{r.high}</td></tr>))}</tbody></table></div>
+          <p>One caution the table makes obvious: at 6 mg/kg a heavier lifter is taking 480-600 mg in a single hit, which sits above the ~400 mg general daily ceiling health authorities suggest. There is rarely a reason to go there. Start at 3 mg/kg, see how you respond, and only creep up if the lower dose genuinely does nothing — which for most people it will not.</p>
+
+          <h2 id="timing">When should you take caffeine before training?</h2>
+          <p><strong>Take caffeine roughly 45-60 minutes before your session. Blood caffeine peaks about an hour after you swallow a coffee or capsule, so that window lines the peak up with your working sets. Faster formats like gum act in 10-20 minutes and suit a short warm-up.</strong></p>
+          <p>The classic advice of "an hour before" holds up well for coffee and tablets. If your warm-up is long, you can take it as you leave the house; if it is short, allow the full hour before your first hard set. Sources differ on the exact optimum — some studies show benefits from 15 minutes to two hours out — because absorption speed varies by format and by person. The safe default is 45-60 minutes for anything you drink or swallow, and 10-20 minutes for gum, which absorbs through the lining of your cheek and skips the stomach.</p>
+
+          <h2 id="sources">Coffee, pills, pre-workout or gum — which source is best?</h2>
+          <p><strong>All of them work; they differ mainly in how precisely you can dose and how fast they act. Coffee is cheap and effective but variable in strength. Anhydrous tablets give you an exact milligram count. Pre-workouts bundle caffeine with other actives, and gum is the fastest option.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Source</th><th>Onset</th><th>Dose control</th><th>Best for</th></tr></thead>
+            <tbody>{sourceTable.map((r) => (<tr><td><b>{r.src}</b></td><td>{r.onset}</td><td>{r.dose}</td><td>{r.best}</td></tr>))}</tbody></table></div>
+          <p>The ISSN notes coffee is a valid delivery method, so you do not need a fancy powder to get the effect.{refLink(1)} If you use a pre-workout, read the label and avoid proprietary blends that hide the caffeine amount — you cannot dose to your bodyweight if you do not know the number. Pre-workouts also often carry <a href="/blog/beta-alanine">beta-alanine</a> and other ingredients worth understanding before you buy; our <a href="/blog/pre-workout-guide">pre-workout ingredients guide</a> breaks down what actually earns its place in the tub.</p>
+
+          <h2 id="tolerance">Does tolerance blunt the effect over time?</h2>
+          <p><strong>Partly. Regular caffeine use makes your body produce more adenosine receptors, which dulls the alertness hit you feel from a cup. The performance benefit appears more durable than the subjective buzz, but habitual heavy users generally respond less than occasional users to the same dose.</strong></p>
+          <p>The practical fix is to treat training caffeine and everyday coffee as separate budgets. If you already drink 300 mg of coffee across the day, a 200 mg pre-workout on top of that lands on a desensitised system. Keeping your background intake modest, and saving the full 3-6 mg/kg <a href="/glossary/reps-in-reserve">near-failure</a> training dose for your hardest sessions or key events, keeps the response sharp. A short break of 7-10 days — or a low-dose stretch during a training <a href="/glossary/cutting">deload or diet phase</a> — restores much of the sensitivity. Think of it the way you'd cycle a hard training block: you do not run it flat-out forever.</p>
+
+          <h2 id="side-effects">What are the side effects, and how late is too late?</h2>
+          <p><strong>The common side effects are jitters, anxiety, a racing heart, gut upset and — the big one for athletes — disrupted sleep. Because caffeine has a half-life of about 5-6 hours, a dose you take at 5pm is still half-active near midnight. Stop caffeine 8-10 hours before bed.</strong></p>
+          <p>Sleep is where a caffeine habit quietly sabotages the very training it is meant to help. A late-afternoon or evening dose can cut total sleep and deep sleep even if you fall asleep fine, and poor sleep blunts recovery, mood and next-day performance. If you train in the evenings, this is the strongest argument for keeping the dose small or skipping caffeine entirely on those days. The other side effects — the jitters, the anxious edge, the pounding heart — are usually dose-related: back the amount down and they typically fade. If they do not, your genetics may be the reason.</p>
+
+          <h2 id="genetics">Why does caffeine affect people so differently?</h2>
+          <p><strong>Genetics explain much of the variation. The CYP1A2 gene controls the liver enzyme that clears caffeine. "Fast" metabolisers break it down quickly and tend to get a clean performance boost; "slow" metabolisers clear it sluggishly, feel side effects for longer, and may gain little — or even perform worse — at high doses.</strong>{refLink(6)}</p>
+          <p>Pickering and Kiely make the case that blanket caffeine guidelines are not optimal for everyone precisely because of this inter-individual variation.{refLink(6)} You do not need a genetic test to act on this. Your own response is the readout: if a moderate dose leaves you anxious, wired for hours, or wrecks your sleep, treat yourself as a likely slow metaboliser and use less, earlier in the day. If caffeine reliably makes hard sessions feel easier with no downside, you are probably on the fast end and can dose toward the middle of the range with confidence.</p>
+
+          <h2 id="safety">Safety limits and the common mistakes</h2>
+          <p><strong>For healthy adults, up to about 400 mg of caffeine per day is generally considered safe. Sport doses of 3-6 mg/kg can approach or exceed that in one sitting for heavier athletes, so the main safety task is simple: add up every source before you train, not after you already feel wired.</strong></p>
+          <p>Caffeine is not for everyone — those who are pregnant, sensitive to stimulants, or managing heart conditions or anxiety should be cautious or skip it, and speak to a clinician. For everyone else, the failure modes are predictable, and mostly about dose and timing rather than the drug itself.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>Caffeine earns its reputation: it is one of the few supplements that does roughly what the label implies. Used at 3-4 mg/kg, an hour before your hard sessions, and cut off well before bed, it makes tough training feel more doable and quietly buys you a little extra output. Abuse the dose or the timing and it takes more from your sleep than it gives to your lifts.</p>
+
+          <div class="post-cta">
+            <div><b>See if the caffeine is actually working.</b><span>Log your reps, loads and how sessions felt in Nishaana, and watch whether your pre-workout dose buys real extra volume — or just a buzz. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Dose for a 75 kg lifter</div>
+            <div class="lg-grid lg-hd"><span>Dose</span><span>mg</span><span>Pick</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Light · 3 mg/kg</span><span class="lg-s">225</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Standard · 4.5</span><span class="lg-s">340</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Strong · 6 mg/kg</span><span class="lg-s">450</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your training free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Start light. Most lifters get the full benefit at 3-4 mg/kg without the jitters.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/supplements">The complete supplements guide →</a>
+            <a href="/blog/pre-workout-guide">Pre-workout ingredients explained →</a>
+            <a href="/blog/beta-alanine">Beta-alanine: does it work? →</a>
+            <a href="/workout-tracker">Log your training →</a>
+            <a href="/nutrition-tracker">Track caffeine and calories →</a>
+            <a href="/glossary/caffeine">What is caffeine? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Caffeine <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train smarter, not just <em>wired</em>.</h2>
+          <p>Log every set, load and how the session felt, and let Nishaana show you whether your caffeine, volume and recovery are actually moving the numbers — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

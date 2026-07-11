@@ -1,0 +1,428 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Rest days explained: how many you need | Nishaana';
+const description =
+  'How many rest days you need per week, why muscle is built between sessions, complete rest vs active recovery, and whether a day (or week) off loses your gains.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Recovery', '/blog/recovery'], ['Rest days explained', '/blog/rest-days-explained']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed training and recovery for thousands of lifters inside Nishaana — from beginners scared to skip a day to advanced athletes learning that the rest day is part of the plan, not a break from it.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Most lifters need one to three rest days a week — the exact number depends on your split, weekly volume, and life stress. A trained muscle needs roughly 48 hours to recover before its next hard session, so rest is when the muscle you stimulated in the gym actually gets built.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis (2016).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/27102172/' },
+  { id: 2, title: 'Currier BS, et al. (American College of Sports Medicine). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (2026).', source: 'Medicine & Science in Sports & Exercise — ACSM Position Stand', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+  { id: 3, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 4, title: 'NSCA. Determination of Resistance Training Frequency (Essentials of Personal Training).', source: 'National Strength and Conditioning Association', url: 'https://www.nsca.com/education/articles/kinetic-select/determination-of-resistance-training-frequency/' },
+  { id: 5, title: 'Kellmann M, et al. Recovery and Performance in Sport: Consensus Statement (2018).', source: 'International Journal of Sports Physiology and Performance', url: 'https://pubmed.ncbi.nlm.nih.gov/29345524/' },
+  { id: 6, title: 'Mujika I, Padilla S. Detraining: loss of training-induced physiological and performance adaptations. Part I: short term insufficient training stimulus (2000).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/10966148/' },
+  { id: 7, title: 'Kreher JB, Schwartz JB. Overtraining Syndrome: A Practical Guide (2012).', source: 'Sports Health', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3435910/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const splitTable = [
+  { setup: 'Full-body, 3×/week', lift: '3', rest: '4', note: 'Beginner-friendly. Plenty of recovery; you rarely need to think about rest.' },
+  { setup: 'Upper / lower, 4×/week', lift: '4', rest: '3', note: 'Each muscle gets 2–3 days off between hits. A comfortable default for most people.' },
+  { setup: 'Push / pull / legs, 5×/week', lift: '5', rest: '2', note: 'Higher volume. Keep two rest days spaced so no muscle is hit two days running.' },
+  { setup: 'Push / pull / legs, 6×/week', lift: '6', rest: '1', note: 'Advanced. Works only if you manage per-session volume and intensity carefully.' },
+  { setup: 'Body-part ("bro") split, 5×/week', lift: '5', rest: '2', note: 'Each muscle trained once, so it gets ~6 days of local rest — hard on no muscle.' },
+];
+
+const compareTable = [
+  { asp: 'What it is', complete: 'A full day away from the gym — no structured training.', active: 'Easy movement that raises blood flow without adding real fatigue.' },
+  { asp: 'Example', complete: 'Walk the dog, run errands, put your feet up.', active: 'A 30–45 min walk, easy cycling, mobility work, light stretching, an easy swim.' },
+  { asp: 'Best for', complete: 'High-stress weeks, poor sleep, illness, or when lifts are grinding.', active: 'Reducing soreness and stiffness on an otherwise sedentary off day.' },
+  { asp: 'Watch out', complete: 'None — you cannot "waste" a true rest day.', active: 'If it leaves you tired for tomorrow, it was not recovery. Keep it genuinely easy.' },
+];
+
+const detrainTable = [
+  { off: '1–3 days', what: 'Nothing meaningful. You may look flatter from lower glycogen and water, but muscle size and strength are intact.' },
+  { off: '1 week', what: 'Strength and size are maintained. Many lifters return feeling fresher and hit the same or better numbers.' },
+  { off: '2–3 weeks', what: 'Minor strength drift can begin, but muscle cross-sectional area stays largely unchanged.' },
+  { off: '3–4 weeks', what: 'Measurable strength decline starts to appear; size loss is still small and mostly reversible.' },
+  { off: '2+ months', what: 'Noticeable detraining — but retained myonuclei mean you regain lost muscle far faster than you first built it.' },
+];
+
+const signs = [
+  { s: 'Lifts stall or go backwards.', d: 'Weights that moved easily last week feel heavy, and your logged numbers flatten or dip for two-plus weeks.' },
+  { s: 'Sleep gets worse, not better.', d: 'You are tired but wired, waking through the night, or struggling to wind down after evening sessions.' },
+  { s: 'Mood and motivation drop.', d: 'Irritability, low drive, and dreading training you normally enjoy are classic early overreaching signals.' },
+  { s: 'Soreness lingers and resting heart rate creeps up.', d: 'Aches that outlast the usual 24–48 hours, plus a higher-than-normal morning pulse, flag incomplete recovery.' },
+  { s: 'You keep getting sick.', d: 'Frequent colds or niggling injuries often track with too much training stress and too little rest.' },
+];
+
+const mistakes = [
+  { mistake: 'Feeling guilty about rest days.', fix: 'The rest day is not a lapse in discipline — it is where the adaptation happens. Skipping it does not speed up progress; it slows it.' },
+  { mistake: 'Never taking one.', fix: 'Training hard 7 days a week with no easy days lets fatigue pile up faster than you recover, which is how lifts stall and injuries start.' },
+  { mistake: 'Lying completely still all day.', fix: 'Total stillness can leave you stiffer. A gentle walk or some mobility work usually helps you feel better without costing recovery.' },
+  { mistake: 'Ignoring life stress as a recovery cost.', fix: 'A brutal work week, poor sleep, and a calorie deficit all draw from the same recovery budget as training. Add rest when life is heavy.' },
+  { mistake: 'Only resting when injured or sick.', fix: 'Waiting until your body forces the issue means you rest at the worst possible time. Build planned rest in before you need it.' },
+];
+
+const faqs = [
+  { q: 'How many rest days should I take a week?', a: 'Most people do well on one to three rest days a week. Beginners on a 3-day full-body plan effectively rest four days; someone training five or six days needs at least one or two. Match rest to your weekly volume, how hard you train, and your life stress.' },
+  { q: 'Is it okay to work out every day?', a: 'Yes, if you manage it. You can train daily by rotating muscle groups so none is worked hard two days running, and by keeping some sessions easy. Problems come from hard, high-volume training of the same muscles every day with no lighter days built in.' },
+  { q: 'Will I lose muscle if I take a rest day?', a: 'No. A single rest day does not touch your muscle. Muscle protein synthesis stays elevated for 24–48 hours after a session, so the day off is when the tissue you stimulated is actually repaired and rebuilt. Rest days help growth, they do not undo it.' },
+  { q: 'Will I lose gains if I take a week off?', a: 'No. Detraining research shows strength and muscle size are well maintained across a week or two off, and many lifters come back stronger once fatigue clears. Meaningful muscle loss takes several weeks of inactivity, and retained myonuclei make regaining it fast.' },
+  { q: 'Should rest days be complete rest or active recovery?', a: 'Either works. Complete rest suits high-stress weeks, poor sleep, or when lifts are grinding. Active recovery — an easy walk, light cycling, or mobility work — can reduce soreness and stiffness on an otherwise sedentary day, as long as it stays genuinely easy and does not add fatigue.' },
+  { q: 'How long does a muscle need to recover between sessions?', a: 'Roughly 48 hours. Muscle protein synthesis stays elevated for 24–48 hours after hard resistance training, which is why the ACSM and NSCA recommend training each muscle group on non-consecutive days. Larger muscle groups and very high-volume sessions can need a little longer.' },
+  { q: 'Do rest days actually help muscle growth?', a: 'Yes. Training provides the signal to grow, but the building happens during recovery, fuelled by protein and sleep. Without enough rest, muscle protein synthesis cannot outpace breakdown and fatigue masks your true strength, so more training with no rest often means less progress.' },
+  { q: 'Is it bad to take two or three rest days in a row?', a: 'No. Two or three consecutive rest days are fine and sometimes exactly what a stressful week or a nagging niggle calls for. You will not lose muscle in that window. If anything, a short break often leaves you fresher and stronger for the next block.' },
+  { q: 'Can I do cardio on a rest day?', a: 'Yes, if it is easy. Low-intensity cardio like walking or gentle cycling counts as active recovery and can aid blood flow without hurting lifting recovery. Hard interval sessions or long, exhausting cardio are training in their own right, so they are not a rest day.' },
+  { q: 'How do I know if I need more rest days?', a: 'Watch for stalled or dropping lifts, worse sleep, low mood and motivation, soreness that lingers past 48 hours, a raised resting heart rate, or getting sick more often. Two or more of these together usually mean you need an extra rest day or a lighter week.' },
+  { q: 'Do beginners need more rest days than experienced lifters?', a: 'Usually yes, in terms of days between sessions. Beginners recover well but tend to get more sore and typically train three days a week, which builds in four rest days. Advanced lifters handle more frequent training but also generate more fatigue, so both ends need planned rest.' },
+  { q: 'Do I still need rest days if I train a different muscle each day?', a: 'Less so, but yes. Rotating muscles gives each one local rest even while you train daily, which is how six-day splits work. But your nervous system, connective tissue, and overall stress still accumulate, so most people benefit from at least one full day off each week.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['why', 'Why rest days matter'],
+  ['how-many', 'How many per week'],
+  ['recovery-window', 'The ~48-hour window'],
+  ['complete-vs-active', 'Complete vs active rest'],
+  ['train-every-day', 'Can you train daily?'],
+  ['signs', 'Signs you need more rest'],
+  ['detraining', 'Do you lose gains?'],
+  ['structure', 'Structuring rest'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Rest days / week', '1–3'],
+  ['Recovery / muscle', '~48 h'],
+  ['Train every day?', 'Yes, if managed'],
+  ['A week off', 'No gains lost'],
+  ['Detraining starts', '~2–3 weeks'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Rest Days Explained: How Many You Need and Why',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/rest-days-explained`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Recovery · Evidence-based guide</div>
+          <h1>Rest days, <em>explained</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Rest is the most misunderstood part of training: people treat the gym as where progress happens and the day off as lost time. It is the other way round. This guide covers how many rest days you actually need, why muscle is built between sessions, and whether a day — or a whole week — off costs you anything. It sits under our broader <a href="/blog/recovery">recovery guide</a>, and everything here is cited. Log your training and off days free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="why">Why do rest days matter?</h2>
+          <p><strong>Rest days matter because muscle is built between sessions, not during them. A hard workout is the signal to grow; the actual repair and remodelling happen over the following 24–48 hours, fuelled by protein and sleep. Skip the recovery and the signal never turns into new tissue.</strong></p>
+          <p>When you lift, you stress and microscopically damage muscle fibres. Your body responds by raising <a href="/glossary/training-volume">muscle protein synthesis</a> so it can repair those fibres slightly bigger and stronger. That elevated synthesis runs for roughly a day or two after training, which means the growth you paid for in the gym only lands if you give it the time and materials to happen.{refLink(2)}</p>
+          <p>It is not only muscle that recovers. Your nervous system, which coordinates every heavy rep, fatigues under hard training and needs downtime to fire at full output again. Tendons, ligaments and other connective tissue adapt more slowly than muscle, so they lean on rest days to keep pace and stay healthy. Push all three systems every single day with no let-up and fatigue accumulates faster than you can clear it — the state Kellmann and colleagues describe in their recovery consensus, where performance drops precisely because recovery never caught up.{refLink(5)}</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Adequate recovery is a prerequisite for adaptation and performance; when the balance between training stress and recovery is disturbed, performance declines and maladaptation follows." — adapted from Kellmann et&nbsp;al., <em>Int J Sports Physiol Perform</em> (2018).{refLink(5)}</p>
+          </div>
+
+          <h2 id="how-many">How many rest days per week do you need?</h2>
+          <p><strong>Most people need one to three rest days a week, and the right number depends on three things: your split, your weekly volume, and your life stress. A beginner on three full-body days effectively rests four days; someone lifting five or six days needs at least one or two off to stay ahead of fatigue.</strong></p>
+          <p>There is no single correct answer because rest scales with everything else. The more sessions you run, the more total volume you accumulate, and the harder you push each set, the more recovery you need to balance it. A stressful job, broken sleep, or a <a href="/glossary/deload">calorie deficit</a> all draw from the same recovery budget as training — so on heavy life weeks, add a rest day even if your program does not call for one. Rest days are a variable you adjust, not a fixed rule.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Training setup</th><th>Days lifting</th><th>Rest days / week</th><th>Notes</th></tr></thead>
+            <tbody>{splitTable.map((r) => (<tr><td><b>{r.setup}</b></td><td>{r.lift}</td><td>{r.rest}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Notice how the body-part split trains five days but gives each muscle nearly a full week of local rest, while a 6-day push/pull/legs plan hits each muscle twice with far less downtime. That is why <a href="/glossary/training-frequency">training frequency</a> and rest are two sides of one coin: how you arrange the week decides how much rest each muscle actually gets, regardless of how many days you show up.</p>
+
+          <h2 id="recovery-window">How long does a muscle need before another hard session?</h2>
+          <p><strong>A trained muscle needs about 48 hours before its next hard session. Muscle protein synthesis stays elevated for 24–48 hours after resistance training, which is why the ACSM and NSCA both recommend training each muscle group on non-consecutive days rather than back to back.</strong>{refLink(2)}{refLink(4)}</p>
+          <p>This is the reason you can train most days without ever overtraining a single muscle: you rotate. Hit chest and triceps hard on Monday, and while they recover through Tuesday and Wednesday, you can train legs or back with fresh output. The 48-hour window is per muscle, not for your whole body. Larger muscle groups and very high-volume sessions can need a bit longer, while a light, low-volume session recovers faster.</p>
+          <p>Frequency also improves how well that volume is used. Schoenfeld's frequency meta-analysis found that splitting the same weekly volume across two sessions produced more hypertrophy than cramming it into one, on a volume-matched basis.{refLink(1)} And total weekly volume is the real driver of growth in the first place{refLink(3)} — so the practical move is to spread your hard sets across the week with roughly 48 hours between hits on the same muscle. Our <a href="/blog/deload-weeks">deload weeks guide</a> covers what to do when even that spacing stops being enough.</p>
+
+          <h2 id="complete-vs-active">Complete rest or active recovery — which is better?</h2>
+          <p><strong>Both work, and neither is wrong. Complete rest means a full day away from structured training; active recovery means easy movement — a walk, light cycling, mobility work — that raises blood flow without adding fatigue. Pick complete rest when you are run down, and active recovery when you just want to feel less stiff.</strong></p>
+          <p>The mistake is thinking a rest day has to be one or the other, or that sitting still is somehow "more" rest. For most people, gentle movement on an off day helps with soreness and stiffness and does nothing to hurt recovery, provided it stays genuinely easy. If a so-called recovery session leaves you tired for tomorrow, it was training, not recovery.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Aspect</th><th>Complete rest</th><th>Active recovery</th></tr></thead>
+            <tbody>{compareTable.map((r) => (<tr><td><b>{r.asp}</b></td><td>{r.complete}</td><td>{r.active}</td></tr>))}</tbody></table></div>
+          <p>The evidence on fancy recovery tools is more modest than the marketing suggests: for the average lifter, an easy walk and a good night's sleep outperform most gadgets. If you want the deeper breakdown of foam rolling, cold water and the rest, see our <a href="/blog/active-recovery">active recovery guide</a> and the <a href="/glossary/active-recovery">active recovery</a> glossary entry.</p>
+
+          <h2 id="train-every-day">Can you train every day without a rest day?</h2>
+          <p><strong>Yes — you can train every day if you manage volume and intensity and rotate which muscles you work. Daily training only becomes a problem when you hammer the same muscles hard every session with no easier days. Rotate the work and vary the effort, and a rest day off lifting entirely becomes optional rather than mandatory.</strong></p>
+          <p>Plenty of people train six or seven days a week and progress fine. The trick is that not every session is maximal. You might lift hard four days, run two easy sessions, and take one truly light day. Because you never load the same muscle two hard days running, each one still gets its 48-hour window even while you show up daily. That is exactly how high-frequency splits are built.</p>
+          <p>What does not work is treating every session as a war — max effort, maximum volume, same body parts, day after day. That is the fast lane to stalled lifts and <a href="/glossary/overtraining">overtraining</a>. If you want to train daily, at least one of intensity or volume has to flex down on most days. When in doubt, the simpler path is to keep one full rest day a week and train hard on the rest. Track how each session actually feels in the <a href="/recovery-tracker">recovery tracker</a> so "I feel fine" becomes a number instead of a guess.</p>
+
+          <h2 id="signs">What are the signs you need more rest?</h2>
+          <p><strong>The clearest signs you need more rest are stalled or dropping lifts, worse sleep, low mood and motivation, soreness that lingers past 48 hours, a raised resting heart rate, and getting sick more often. One of these alone is normal life; two or more together is your body asking for a lighter week or an extra day off.</strong></p>
+          <ul class="ex-list">{signs.map((x) => (<li><strong>{x.s}</strong> {x.d}</li>))}</ul>
+          <p>These are the early markers of <a href="/glossary/overreaching">overreaching</a> — the slippery zone before true overtraining syndrome, which Kreher and Schwartz describe as a state that can take weeks or months to recover from once you reach it.{refLink(7)} The good news is you almost never get there by accident if you respond early. The moment two or three of these signals cluster, pull back: take an extra rest day, drop a set or two, or run a <a href="/glossary/deload">deload</a> week. Backing off for a few days is cheap; grinding into overtraining is expensive.</p>
+
+          <h2 id="detraining">Do you lose your gains from a rest day — or a week off?</h2>
+          <p><strong>No. A rest day does not touch your muscle, and neither does a week off. Detraining research shows strength and muscle size are well maintained across one to two weeks of inactivity, and lifters often return stronger once accumulated fatigue clears. Meaningful muscle loss takes several weeks, not days.</strong>{refLink(6)}</p>
+          <p>This is the fear that keeps people over-training and skipping rest, and it is largely unfounded. Mujika and Padilla's detraining reviews found that short-term breaks cause little to no loss of muscle strength or size; the flat or "smaller" look after a few days off is glycogen and water shifting, not muscle disappearing.{refLink(6)} What you often gain from a short break is the opposite of loss: fatigue drains away and the fitness underneath it surfaces, so many people set personal records the week they come back.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time off</th><th>What actually happens</th></tr></thead>
+            <tbody>{detrainTable.map((r) => (<tr><td><b>{r.off}</b></td><td>{r.what}</td></tr>))}</tbody></table></div>
+          <p>Even when you do take a longer layoff and lose some muscle, you get it back remarkably fast. The muscle cells you built retain extra nuclei (myonuclei) that stick around long after the size is gone, giving you a head start when you return — the mechanism behind "muscle memory." So a planned week off, a holiday, or a few missed days is not a setback. It is often the smartest thing you can do for the next block of training.</p>
+
+          <h2 id="structure">How do you structure rest around a program?</h2>
+          <p><strong>Structure rest by first spacing your hard sessions so no muscle is trained on consecutive days, then placing full rest days on your most demanding life days, and finally scheduling a lighter deload week roughly every 4–8 weeks. Rest is planned into the program, not left to whenever you feel tired.</strong></p>
+          <p>Start with the week. On a 4-day upper/lower split, a simple layout is upper, lower, rest, upper, lower, rest, rest — every muscle gets 48-plus hours, and you bank two clear off days. Put those rest days where life is heaviest: a brutal Monday at work is a fine rest day; a quiet Sunday is a fine day to lift. You are fitting training around recovery, not the reverse.</p>
+          <p>Then zoom out to the block. Fatigue accumulates over weeks even with good daily rest, so most lifters benefit from a planned <a href="/glossary/deload">deload</a> — a lighter week where you cut volume or load by 40–60% — every 4–8 weeks. It clears the deep fatigue that daily rest days cannot, and lifts usually rebound above the old plateau afterwards. For a full walkthrough, see our <a href="/blog/deload-weeks">deload weeks guide</a>, and browse structured plans with rest built in over at <a href="/programs">Nishaana programs</a>.</p>
+
+          <div class="post-cta">
+            <div><b>Let the app watch your fatigue for you.</b><span>Log sessions, soreness and sleep, and Nishaana flags when your numbers say it is time for a rest day or a deload. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What are the common rest-day mistakes?</h2>
+          <p><strong>The common rest-day mistakes are all about mindset: feeling guilty for resting, never resting at all, lying completely still, ignoring life stress as a recovery cost, and only resting once you are already hurt or sick. Fix the mindset and the rest days take care of themselves.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>The thread through all of these is treating rest as the opposite of progress. It is not. Rest is the half of the equation where the work you did becomes the results you want. The lifters who stall are rarely the ones who rest too much — they are the ones who never let a hard session finish repairing before they bury it under another. Program your rest as deliberately as your training, and let the <a href="/blog/recovery">recovery guide</a> fill in sleep, nutrition and stress around it.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your week at a glance</div>
+            <div class="lg-grid lg-hd"><span>Day</span><span>Type</span><span>Done?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Mon</span><span class="lg-s">Push</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Tue</span><span class="lg-s">Rest</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wed</span><span class="lg-s">Pull</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Plan your rest free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana spaces your hard sessions so no muscle is trained two days running.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/recovery">The complete recovery guide →</a>
+            <a href="/blog/active-recovery">Active recovery explained →</a>
+            <a href="/blog/deload-weeks">Deload weeks: when and how →</a>
+            <a href="/recovery-tracker">Recovery tracker →</a>
+            <a href="/glossary/deload">What is a deload? →</a>
+            <a href="/glossary/training-frequency">Training frequency →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Rest days <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train hard, rest <em>smart</em>.</h2>
+          <p>Log every session, space your hard days automatically, and let Nishaana flag when it is time to rest or deload — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

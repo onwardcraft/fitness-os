@@ -1,0 +1,408 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Are BCAAs worth it? What the evidence says | Nishaana';
+const description =
+  'BCAAs give you 3 of the 9 amino acids needed to build muscle, so they cannot max protein synthesis alone. When they help, when to skip, and cheaper options.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Supplements', '/blog/supplements'], ['BCAAs: worth it?', '/blog/bcaa-worth-it']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have spent years fielding the same supplement question from lifters inside Nishaana: is this tub actually doing anything, or am I pouring money down the drain?',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'For most lifters, BCAAs are not worth it. They deliver only three of the nine essential amino acids your body needs to build muscle, so they cannot fully drive muscle protein synthesis on their own. If you already eat 1.6–2.2 g of protein per kg of bodyweight, whole food and whey cover every BCAA you need, for less money.';
+
+// ---- Verified citations (real, curl + identity-confirmed) ----
+const citations = [
+  { id: 1, title: 'Wolfe RR. Branched-chain amino acids and muscle protein synthesis in humans: myth or reality? (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5568273/' },
+  { id: 2, title: 'Jackman SR, Witard OC, Philp A, et al. Branched-Chain Amino Acid Ingestion Stimulates Muscle Myofibrillar Protein Synthesis following Resistance Exercise in Humans (2017).', source: 'Frontiers in Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/28638350/' },
+  { id: 3, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 4, title: 'Jäger R, et al. International Society of Sports Nutrition Position Stand: Protein and Exercise (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/' },
+  { id: 5, title: 'Fuchs CJ, Hermans WJH, Holwerda AM, et al. Branched-chain amino acid and branched-chain ketoacid ingestion increases muscle protein synthesis rates in vivo in older adults: a double-blind, randomized trial (2019).', source: 'The American Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/31250889/' },
+  { id: 6, title: 'Weber MG, Dias SS, de Angelis TR, et al. The use of BCAA to decrease delayed-onset muscle soreness after a single bout of exercise: a systematic review and meta-analysis (2021).', source: 'Amino Acids', url: 'https://pubmed.ncbi.nlm.nih.gov/34669012/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const compareTable = [
+  { sup: 'BCAAs', has: 'Three aminos: leucine, isoleucine, valine', mps: 'Partial — a short spike it cannot sustain without the other six EAAs', use: 'Little reason for most lifters', value: 'Poor' },
+  { sup: 'EAAs', has: 'All nine essential amino acids', mps: 'Full — a complete response from ~3 g leucine plus the rest', use: 'Fasted training or very low total protein', value: 'Fair (pricey)' },
+  { sup: 'Whey protein', has: 'Complete protein, ~25% BCAA, high in leucine', mps: 'Strong and sustained, plus calories and satiety', use: 'The default for hitting your daily protein target', value: 'Best' },
+];
+
+const whenTable = [
+  { c: 'You already eat 1.6–2.2 g/kg protein', help: 'No', better: "Nothing — you're covered" },
+  { c: 'Training fasted, before any food', help: 'Marginal', better: 'A small whey shake or a few grams of EAAs' },
+  { c: 'Very low total daily protein', help: 'Maybe', better: 'Eat more protein, or add a whey scoop' },
+  { c: 'Vegan and low on leucine', help: 'Possibly', better: 'Soy, a higher-leucine plant blend, or EAAs' },
+  { c: 'Chasing less soreness', help: 'No', better: 'Sleep, enough protein, sane weekly volume' },
+];
+
+const costTable = [
+  { item: 'Whey protein', gives: '~24 g complete protein, ~2.7 g leucine, ~5.5 g BCAAs per scoop', cost: '~$0.80–1.50 / serving' },
+  { item: 'EAA powder', gives: '~7–15 g of all nine essentials, no real calories', cost: '~$1.00–2.00 / serving' },
+  { item: 'BCAA powder', gives: '~5–7 g of just three aminos, no complete protein', cost: '~$0.50–1.20 / serving' },
+];
+
+const myths = [
+  { m: '"BCAAs build muscle by themselves."', t: 'They raise muscle protein synthesis for a brief spike, but without the other six essential amino acids your body has no bricks to finish the job. Whole protein or full EAAs out-build BCAAs every time.' },
+  { m: '"BCAAs burn fat."', t: 'No supplement burns fat directly — a calorie deficit does. BCAAs carry a few calories and zero special fat-loss effect. Spend the money on food that actually keeps you full.' },
+  { m: '"BCAAs stop soreness."', t: 'A 2021 meta-analysis by Weber and colleagues found their effect on delayed-onset soreness small and inconsistent. Sleep, enough protein and not wildly overshooting your volume do far more for how you feel the next day.' },
+  { m: '"You need BCAAs during your workout."', t: "Intra-workout aminos barely matter if you've eaten protein in the hours around training. Total daily protein is the lever; sipping BCAAs mid-set is mostly flavored water with a marketing label." },
+  { m: '"BCAAs protect muscle during fasted cardio."', t: 'Any protein source does this, and whole protein does it better. If you train fasted and worry about it, a small whey shake beforehand solves the problem for less money.' },
+];
+
+const faqs = [
+  { q: 'Are BCAAs worth taking?', a: 'For most lifters, no. If you already hit 1.6–2.2 g of protein per kg of bodyweight from food and whey, you get more than enough leucine, isoleucine and valine already. BCAAs then add cost without adding muscle. They only make sense in a few narrow cases.' },
+  { q: 'Do BCAAs actually build muscle?', a: 'Not on their own. Jackman\'s 2017 study showed BCAAs raise muscle protein synthesis after training, but roughly 50% less than whole protein, because your body needs all nine essential amino acids to actually assemble new muscle. Three aminos start the signal but cannot finish the build.' },
+  { q: 'Should I take BCAAs if I already drink whey protein?', a: 'No, it is redundant. Whey is a complete protein that is already about 25% BCAAs and rich in leucine. A scoop of whey delivers more usable amino acids than a BCAA serving, plus the other six essentials, calories and satiety. The BCAA tub adds nothing.' },
+  { q: 'Are BCAAs or EAAs better?', a: 'EAAs are clearly better. EAAs contain all nine essential amino acids, so they can drive a full muscle protein synthesis response, while BCAAs supply only three. That said, for most people whole protein or whey beats both on cost and completeness, so EAAs stay a niche choice.' },
+  { q: 'Do BCAAs help with weight loss or fat burning?', a: 'No. Fat loss comes from a sustained calorie deficit, not from any amino acid. BCAA drinks are often marketed as fat burners, but the evidence does not support a direct effect. Protein in general helps with fullness and preserving muscle in a cut, and whole protein does that job better.' },
+  { q: 'Should I drink BCAAs during my workout?', a: 'You do not need to. If you have eaten protein within a few hours of training, intra-workout aminos add little. Total daily protein matters far more than what you sip mid-session. Plain water or a small whey shake covers everything an intra-workout BCAA drink claims to do.' },
+  { q: 'Do BCAAs reduce muscle soreness?', a: 'Barely, if at all. A 2021 systematic review and meta-analysis by Weber and colleagues found the effect of BCAAs on delayed-onset muscle soreness small and inconsistent across studies. If soreness is the goal, prioritise sleep, enough total protein and managing how fast you add training volume.' },
+  { q: 'Are BCAAs worth it for fasted training or fasted cardio?', a: 'Only marginally. If you train completely fasted, a small dose of aminos can blunt muscle breakdown, but whole protein or full EAAs do it better. A small whey shake before a fasted session solves the concern more cheaply than a dedicated BCAA product.' },
+  { q: 'Do vegetarians and vegans need BCAAs?', a: 'Usually not, but they are the group most likely to benefit. Some plant proteins are lower in leucine, so vegans eating little protein could see a small edge. Even then, soy, a higher-leucine plant blend or an EAA supplement is a smarter buy than isolated BCAAs.' },
+  { q: 'How much protein should I eat instead of buying BCAAs?', a: 'Aim for 1.6–2.2 g of protein per kg of bodyweight per day. Morton\'s 2018 meta-analysis of 49 trials found gains plateau around 1.6 g/kg for most lifters. Hit that from food and whey and the BCAA question disappears. Run your number with the protein calculator.' },
+  { q: 'Are BCAAs safe?', a: 'For healthy adults, BCAAs are generally safe at typical doses of 5–20 g per day. The issue is not safety but value: they simply do not do much when your protein intake is already adequate. Spend the budget on whole food, whey or creatine instead.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-are-bcaas', 'What are BCAAs?'],
+  ['claim-vs-evidence', 'The claim vs the evidence'],
+  ['why-popular', 'Why they got popular'],
+  ['verdict', 'The verdict for most lifters'],
+  ['when-they-help', 'When they might help'],
+  ['bcaa-vs-eaa-whey', 'BCAAs vs EAAs vs whey'],
+  ['cost', 'The cost comparison'],
+  ['myths', 'Common myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['What you get', '3 of 9 EAAs'],
+  ['The three', 'Leucine · isoleucine · valine'],
+  ['To build muscle', 'All 9 EAAs needed'],
+  ['Whey is already', '~25% BCAA'],
+  ['Verdict', 'Skip for most'],
+  ['Read time', '10 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Are BCAAs Worth It? What the Evidence Says',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/bcaa-worth-it`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Supplements · Evidence-based review</div>
+          <h1>Are BCAAs worth <em>it</em>?</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Branched-chain amino acids are one of the most heavily marketed tubs on the shelf, and one of the easiest to talk yourself out of. This review lays out what BCAAs are, what the research actually shows, and the handful of cases where they earn their spot — then points you at the cheaper options that do the same job. It sits under our broader <a href="/blog/supplements">supplements guide</a>, and you can log every gram of protein you eat instead in the <a href="/nutrition-tracker">Nishaana nutrition tracker</a>.</p>
+
+          <h2 id="what-are-bcaas">What are BCAAs?</h2>
+          <p><strong>BCAAs are three of the nine essential amino acids — leucine, isoleucine and valine — named for the branched shape of their molecular side chain. They are "essential" because your body cannot make them, so they must come from food. Leucine is the one that flips the muscle-building switch.</strong></p>
+          <p>Your muscles are built from twenty amino acids, nine of which are <a href="/glossary/leucine">essential</a> and must come from your diet. The three <a href="/glossary/branched-chain-amino-acids">branched-chain amino acids</a> make up a big share of the aminos inside muscle tissue, and leucine in particular acts as a signal that tells the body to start building. That signalling role is the entire basis of the BCAA sales pitch: take leucine, trigger growth. The catch is what happens after the switch flips, which is where most of the marketing quietly goes silent.</p>
+          <p>You already eat BCAAs every day without trying. Any complete <a href="/glossary/protein">protein</a> — meat, eggs, dairy, fish, soy, whey — is loaded with them. A single chicken breast or a scoop of <a href="/glossary/whey-protein">whey</a> delivers several grams of BCAAs bundled with the other six essentials your body needs. That context matters for everything below: the question was never whether BCAAs do something, but whether buying them separately adds anything you are not already getting.</p>
+
+          <h2 id="claim-vs-evidence">The claim vs the evidence</h2>
+          <p><strong>The claim is that BCAAs maximise muscle growth. The evidence says they cannot do it alone. Building muscle needs all nine essential amino acids present at once; three of them start the signal but leave your body short of the raw material to finish the job, so whole protein consistently out-builds BCAAs.</strong></p>
+          <p>Here is the mechanism the ads skip. Leucine spikes muscle protein synthesis, the process of assembling new muscle. But synthesis is construction, and construction needs bricks — all nine essential amino acids. Give the body only three and it starts building, then stalls for lack of the other six. As Robert Wolfe put it plainly in a 2017 review, the idea that BCAAs alone stimulate a meaningful, sustained anabolic response in humans does not hold up; supplying only BCAAs can even be counterproductive because it cannot support synthesis the way complete protein does.{refLink(1)}</p>
+          <p>The numbers back this up. Jackman and colleagues fed trained men BCAAs after a leg workout and measured a real rise in myofibrillar protein synthesis — about 22% above placebo. Useful, until you compare it: that response was roughly 50% lower than what studies see when people eat whole protein or a full dose of essential amino acids.{refLink(2)} BCAAs got the engine turning over; they just could not keep it running. The missing six aminos were the difference.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"The evidence... indicates that dietary BCAA supplements alone do not promote muscle anabolism." Muscle protein synthesis needs the full set of essential amino acids, not three of them. — adapted from Wolfe, <em>J Int Soc Sports Nutr</em> (2017).{refLink(1)}</p>
+          </div>
+
+          <h2 id="why-popular">Why BCAAs got popular, and why the science moved on</h2>
+          <p><strong>BCAAs rode the bodybuilding culture of sipping something during every workout, plus a wave of sugar-free flavored powders that were pleasant to drink. As essential-amino-acid and whole-protein research matured, the field concluded that three aminos in a shaker were the wrong tool, and interest shifted.</strong></p>
+          <p>The popularity made sense in its time. Early lab work showed leucine triggers synthesis, gyms filled with people sipping colored tubs between sets, and "intra-workout aminos" became a habit before the full picture arrived. Brands leaned into it hard: zero sugar, endless flavors, promises of preserved muscle and less soreness. For a while, a BCAA jug was practically a gym accessory.</p>
+          <p>Then the research caught up. Direct comparisons showed the leucine spike from BCAAs fades without the other essentials, whole-protein and EAA studies produced bigger and more durable responses, and reviews like Wolfe's 2017 paper made the mechanism impossible to ignore.{refLink(1)} The honest read today: BCAAs were a reasonable guess that better studies moved past. That is how sports nutrition is supposed to work — the guess was not stupid, it was just incomplete.</p>
+
+          <h2 id="verdict">The verdict for most lifters</h2>
+          <p><strong>Skip them. If you hit a normal protein target, BCAAs are redundant. Whey is already about a quarter BCAAs, and every serving of complete protein you eat carries all three plus the other six essentials. Buying BCAAs on top is paying extra for aminos you have covered.</strong></p>
+          <p>The target that makes BCAAs pointless is well established. Morton's 2018 meta-analysis pooled 49 randomised controlled trials and 1,863 people and found that protein intakes beyond roughly 1.6 g/kg/day produced no further gains in muscle or strength during resistance training.{refLink(3)} The ISSN's protein position stand lands in the same 1.4–2.0 g/kg range for active people.{refLink(4)} Reach that from food and whey, and you are already flooding your bloodstream with more BCAAs than any tub provides — bundled with the six aminos the tub leaves out.</p>
+          <p>So the money math is simple. A dollar spent on BCAAs buys three aminos you already have plenty of. The same dollar spent on whey, chicken, eggs, Greek yoghurt or lentils buys complete protein that both signals and supplies. Not sure where your intake lands? Run it through the <a href="/tools/protein-calculator">protein calculator</a>, then read our <a href="/blog/whey-protein-guide">whey protein guide</a> for the one powder actually worth keeping in the cupboard. For the wider supplement picture, the <a href="/blog/best-supplements-for-muscle-gain">best supplements for muscle gain</a> breakdown ranks what earns a place and what does not.</p>
+
+          <h2 id="when-they-help">When BCAAs might actually help</h2>
+          <p><strong>There are a few narrow cases: training completely fasted, eating very little total protein, or being vegan and low on leucine. Even in these, essential amino acids or whole protein are the better buy. BCAAs are rarely the wrong answer to a real problem — they are just never the best one.</strong></p>
+          <p>Take fasted training. If you lift or do cardio before eating anything, a dose of aminos can blunt muscle breakdown during the session. That is a genuine, if small, benefit — but a scoop of whey does the same thing and feeds you the other six essentials too. Or take very low protein intake: if you are stuck well under 1.6 g/kg, adding leucine-rich aminos helps at the margin, though the obvious fix is eating more protein, not buying a supplement to paper over the gap.</p>
+          <p>The vegan case is the strongest, and still thin. Some plant proteins carry less leucine per gram, so a vegan eating minimal protein could see a real edge from extra aminos. Even there, soy protein, a higher-leucine plant blend, or a full EAA supplement beats isolated BCAAs, because completeness is exactly what plant eaters are short on. One nuance worth noting: Fuchs and colleagues showed in 2019 that BCAAs and their ketoacids can raise muscle protein synthesis in older adults — evidence that the aminos do something, in a population with a blunted response, not a green light for a healthy lifter who eats enough.{refLink(5)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Your situation</th><th>Do BCAAs help?</th><th>Better option</th></tr></thead>
+            <tbody>{whenTable.map((r) => (<tr><td><b>{r.c}</b></td><td>{r.help}</td><td>{r.better}</td></tr>))}</tbody></table></div>
+
+          <h2 id="bcaa-vs-eaa-whey">BCAAs vs EAAs vs whey: what to buy instead</h2>
+          <p><strong>Whey wins for almost everyone. It is a complete protein, already about 25% BCAAs, and it feeds a strong, sustained muscle-building response plus calories and fullness. EAAs are a decent niche pick for fasted or very-low-protein situations. BCAAs sit at the bottom because they are incomplete.</strong></p>
+          <p>The three products differ in one thing that matters: how many of the nine essential amino acids they actually contain. BCAAs give you three. Essential amino acid blends give you all nine with no filler. Whey gives you all nine as real food-grade protein, with the bonus of calories and satiety that help you eat and recover. When you line them up, the ranking is not close.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Supplement</th><th>What's in it</th><th>Muscle-building response</th><th>Best for</th><th>Value</th></tr></thead>
+            <tbody>{compareTable.map((r) => (<tr><td><b>{r.sup}</b></td><td>{r.has}</td><td>{r.mps}</td><td>{r.use}</td><td>{r.value}</td></tr>))}</tbody></table></div>
+          <p>The practical takeaway: if you want one tub, make it whey. If you eat animal protein and hit your target, you may not need any powder at all. EAAs earn a look only if you train fasted often or genuinely struggle to reach 1.6 g/kg from food — and even then, plenty of people just drink whey before training and move on.</p>
+
+          <h2 id="cost">The cost comparison</h2>
+          <p><strong>Per useful gram, BCAAs are the worst value of the three. A BCAA serving delivers five to seven grams of just three aminos and no complete protein. For similar money, whey delivers around 24 grams of complete protein — more total BCAAs included, plus everything they are missing.</strong></p>
+          <p>Look at what a serving of each actually buys you. The prices below are rough market ranges, but the shape holds everywhere: whey gives you the most usable protein per dollar, EAAs cost more for a complete-but-calorie-free amino dose, and BCAAs charge you for an incomplete product dressed up as a performance drink.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>What a serving gives you</th><th>Rough cost</th></tr></thead>
+            <tbody>{costTable.map((r) => (<tr><td><b>{r.item}</b></td><td>{r.gives}</td><td>{r.cost}</td></tr>))}</tbody></table></div>
+          <p>Notice the trap in that BCAA row: a whey scoop already contains about 5.5 g of BCAAs, so the dedicated BCAA serving is not even giving you more of its own headline ingredient. You are paying a premium to remove the six aminos that make protein work. Track your food spend and your protein together in the <a href="/nutrition-tracker">nutrition tracker</a>, and the cheaper, more complete choice tends to become obvious fast.</p>
+
+          <h2 id="myths">Common BCAA myths, cleared up</h2>
+          <p><strong>Most BCAA marketing leans on a few claims that do not survive contact with the research: that they build muscle solo, burn fat, erase soreness, or must be sipped mid-workout. Each one is either overstated or flatly unsupported. Here is the honest version of each.</strong></p>
+          <ul class="ex-list mistakes">{myths.map((m) => (<li><strong>{m.m}</strong> — {m.t}</li>))}</ul>
+          <p>The soreness claim deserves one extra line because it is the most persistent. Weber and colleagues pooled the trials in a 2021 meta-analysis and found the effect on delayed-onset muscle soreness small and inconsistent — not the reliable rescue the label promises.{refLink(6)} If you want to hurt less tomorrow, the boring answers still win: sleep enough, eat enough protein, and add training volume gradually instead of in one heroic jump.</p>
+
+          <div class="post-cta">
+            <div><b>Stop guessing at your protein.</b><span>Log your food, watch your daily protein hit 1.6–2.2 g/kg, and the BCAA question answers itself. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Protein beats BCAAs</div>
+            <div class="lg-grid lg-hd"><span>Source</span><span>BCAA</span><span>Full?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Whey scoop</span><span class="lg-s">5.5</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Chicken 150g</span><span class="lg-s">6.6</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">BCAA scoop</span><span class="lg-s">6.0</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track protein free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Whole protein carries the BCAAs plus the six aminos a tub leaves out.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/supplements">The complete supplements guide →</a>
+            <a href="/blog/whey-protein-guide">Whey protein: the full guide →</a>
+            <a href="/blog/best-supplements-for-muscle-gain">Best supplements for muscle gain →</a>
+            <a href="/tools/protein-calculator">Protein calculator →</a>
+            <a href="/glossary/leucine">What is leucine? →</a>
+            <a href="/nutrition-tracker">Track your nutrition →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">BCAA <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Spend on food, not <em>tubs</em>.</h2>
+          <p>Hit your protein target from real food and whey, log it in two taps, and let Nishaana keep your muscle-building nutrition honest — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,417 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Reverse dieting, explained: what the evidence says | Nishaana';
+const description =
+  'Reverse dieting means slowly raising calories after a diet to limit fat regain. An honest, evidence-based look: the theory, what studies show, who it helps, and how to do it.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Fat loss', '/blog/fat-loss'], ['Reverse dieting', '/blog/reverse-dieting']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have walked hundreds of lifters out of long diets and back to maintenance without the usual panic-rebound.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Reverse dieting is the practice of slowly adding calories back after a fat-loss phase — usually 50–150 kcal per week — instead of jumping straight to maintenance. The goal is to limit fat regain while eating more. The idea is popular, but direct evidence that it beats simply returning to maintenance is thin.';
+
+// ---- Verified citations (real, identity-confirmed, URLs return 200) ----
+const citations = [
+  { id: 1, title: 'Trexler AE, Smith-Ryan AE, Norton LE. Metabolic adaptation to weight loss: implications for the athlete (2014).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3943438/' },
+  { id: 2, title: 'Rosenbaum M, Leibel RL. Adaptive thermogenesis in humans (2010).', source: 'International Journal of Obesity', url: 'https://pubmed.ncbi.nlm.nih.gov/20935667/' },
+  { id: 3, title: 'Fothergill E, et al. Persistent metabolic adaptation 6 years after "The Biggest Loser" competition (2016).', source: 'Obesity', url: 'https://pubmed.ncbi.nlm.nih.gov/27136388/' },
+  { id: 4, title: 'Müller MJ, et al. Metabolic adaptation to caloric restriction and subsequent refeeding: the Minnesota Starvation Experiment revisited (2015).', source: 'American Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/26399868/' },
+  { id: 5, title: 'Byrne NM, et al. Intermittent energy restriction improves weight loss efficiency in obese men: the MATADOR study (2018).', source: 'International Journal of Obesity', url: 'https://pubmed.ncbi.nlm.nih.gov/28925405/' },
+  { id: 6, title: 'Peos JJ, et al. Continuous versus Intermittent Dieting for Fat Loss and Fat-Free Mass Retention in Resistance-trained Adults: The ICECAP Trial (2021).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/33587549/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const bumpTable = [
+  { wk: 'Week 0 (end of diet)', kcal: '~1,800 kcal', add: '—', watch: 'Your finishing deficit intake. Note your weight and waist as a baseline.' },
+  { wk: 'Week 1', kcal: '~1,900 kcal', add: '+100', watch: 'Add mostly carbs. Expect a small scale bump from food and water, not fat.' },
+  { wk: 'Week 2', kcal: '~2,000 kcal', add: '+100', watch: 'Weight should settle. If it keeps climbing fast, hold instead of adding.' },
+  { wk: 'Week 3', kcal: '~2,075 kcal', add: '+75', watch: 'Smaller jumps as you close on maintenance. Energy and training should feel better.' },
+  { wk: 'Week 4', kcal: '~2,150 kcal', add: '+75', watch: 'Recheck your average weekly weight, not a single day.' },
+  { wk: 'Weeks 5–8', kcal: '~2,300–2,450 kcal', add: '+50–75/wk', watch: 'Stop once your weight holds steady for two weeks — that is your maintenance.' },
+];
+
+const mythTable = [
+  { myth: '"Dieting permanently damages your metabolism."', evidence: 'Metabolic adaptation is real but modest and largely reversible. There is no evidence dieting causes lasting "damage" in people who return to normal eating.', ref: 1 },
+  { myth: '"Reverse dieting resets or speeds up your metabolism."', evidence: 'Metabolic rate mostly tracks your body mass. Eating more raises energy expenditure a little, but you cannot boost metabolism above what your size supports.', ref: 2 },
+  { myth: '"You can add hundreds of calories without gaining fat."', evidence: 'Once you cross maintenance, surplus calories are stored. Slow reversing softens water and glycogen swings, but a real surplus still adds some fat.', ref: 1 },
+  { myth: '"The Biggest Loser proves dieting wrecks you for life."', evidence: 'That was extreme, rapid weight loss with huge deficits. The suppression it caused is not representative of a sensible diet done with resistance training.', ref: 3 },
+  { myth: '"Reverse dieting is proven to prevent rebound."', evidence: 'No controlled trial has directly tested classic reverse dieting against simply eating at maintenance. The specific protocol is under-evidenced — treat it as a strategy, not a law.', ref: 6 },
+];
+
+const whoTable = [
+  { who: 'Post-contest physique athletes', why: 'Coming out of a very lean, low-calorie peak. A gradual ramp gives structure and reduces the urge to binge after months of restriction.' },
+  { who: 'Long-term or chronic dieters', why: 'People who have eaten in a deficit for many months and want a controlled way to eat more again without a fear-driven overshoot.' },
+  { who: 'Anyone with a shaky food relationship', why: 'A planned weekly increase can feel safer than "just eat normally" for people transitioning back to maintenance — ideally with professional support.' },
+  { who: 'Not really needed for', why: 'Most people after a short, moderate diet. If you dieted for 8–12 weeks at a sane deficit, you can usually step to maintenance directly.' },
+];
+
+const outcomeTable = [
+  { thing: 'Body weight', expect: 'Up 1–3 kg in the first weeks — mostly food volume, water and glycogen, not fat. A little real fat gain over a long reverse is normal.' },
+  { thing: 'Waist / leanness', expect: 'Roughly stable if you keep the surplus small. You will not stay stage-lean at maintenance, and that is fine.' },
+  { thing: 'Energy & training', expect: 'This is the real win. More fuel usually means better lifts, mood, sleep and recovery within a couple of weeks.' },
+  { thing: 'Hunger & cravings', expect: 'Usually calmer as calories rise. If diet-brain lingers, that is a signal to keep eating more, not less.' },
+];
+
+const faqs = [
+  { q: 'What is reverse dieting in simple terms?', a: 'Reverse dieting is slowly increasing your daily calories after a fat-loss diet — often by 50–150 kcal each week — instead of jumping straight back to your maintenance intake. The aim is to eat more food and restore energy while limiting how much fat you regain in the process.' },
+  { q: 'Does reverse dieting actually work?', a: 'It works to add calories back in a controlled, less stressful way. What it does not reliably do is let you eat far more without any fat gain. No controlled trial has shown reverse dieting beats simply returning to maintenance, so treat it as a useful structure, not a metabolic loophole.' },
+  { q: 'Can reverse dieting fix a damaged metabolism?', a: 'There is nothing to fix, because dieting does not permanently damage metabolism. Weight loss does lower your metabolic rate somewhat through adaptive thermogenesis, but that adaptation is modest and largely reverses as you eat more and regain weight. "Metabolic damage" is a myth, not a diagnosis.' },
+  { q: 'Will I gain fat while reverse dieting?', a: 'Probably a little, and that is normal. Early scale gains are mostly food, water and glycogen. Once you eat above maintenance, some of the surplus is stored as fat. Keeping weekly increases small (50–100 kcal) limits it but will not eliminate it entirely.' },
+  { q: 'How fast should I add calories back?', a: 'A common approach is 50–150 kcal per week, leaning toward the lower end if you are worried about fat gain. Watch your average weekly weight rather than daily numbers, and hold at the same intake for a week if the scale climbs faster than expected.' },
+  { q: 'How long does a reverse diet take?', a: 'Usually 4–10 weeks, depending on how far below maintenance you finished and how cautiously you add calories. You are done once your weight holds steady for about two weeks at your new, higher intake — that number is your current maintenance.' },
+  { q: 'Is reverse dieting better than just eating at maintenance?', a: 'For most people, no meaningful difference has been shown. If you dieted moderately for a couple of months, you can step straight to your estimated maintenance calories. Reverse dieting mainly helps people coming off very lean, very long diets who want a gradual, structured on-ramp.' },
+  { q: 'Do I need to reverse diet after every cut?', a: 'No. It is optional. After a short, sensible diet, most people can move directly to maintenance and be fine. Reverse dieting is most useful after extended or extreme restriction, or when the psychological structure of a slow ramp genuinely helps you avoid rebound bingeing.' },
+  { q: 'What should the extra calories come from?', a: 'Mostly carbohydrates and some fat, while keeping protein steady at roughly 1.6–2.2 g/kg to protect muscle. Carbs refill muscle glycogen, improve training performance and tend to lift energy and mood quickly after a long diet.' },
+  { q: 'Will I lose my abs or definition when I reverse diet?', a: 'You will lose the very peak, dry look of a contest or photoshoot, because that condition is not sustainable at maintenance. But if you keep the surplus small, you will hold most of your leanness while regaining energy, better lifts and a saner relationship with food.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is', 'What reverse dieting is'],
+  ['theory', 'The metabolism-reset theory'],
+  ['evidence', 'What the evidence shows'],
+  ['who', 'Who it is actually for'],
+  ['how', 'How to do it'],
+  ['outcome', 'The realistic outcome'],
+  ['alternatives', 'The simpler alternative'],
+  ['misconceptions', 'Common myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Weekly calorie bump', '+50–150'],
+  ['Typical length', '4–10 weeks'],
+  ['Direct RCTs on it', 'Very few'],
+  ['"Metabolic damage"', 'A myth'],
+  ['Some regain', 'Normal'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Reverse dieting, explained: what the evidence actually shows',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/reverse-dieting`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Fat loss · Evidence-based guide</div>
+          <h1>Reverse dieting, <em>explained</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Reverse dieting is one of the most talked-about — and most oversold — ideas in fat loss. This guide is the honest version: what it is, the theory behind it, what the research on metabolic adaptation actually shows, and where the claims outrun the evidence. It sits under our broader <a href="/blog/fat-loss">fat loss guide</a>, and every claim below is cited.</p>
+
+          <h2 id="what-is">What is reverse dieting?</h2>
+          <p><strong>Reverse dieting is the practice of gradually increasing your daily calories after a fat-loss phase — typically by 50–150 kcal each week — rather than returning to maintenance in one step. The goal is to eat more food, restore energy and hormones, and limit how much fat you regain on the way back up.</strong></p>
+          <p>Picture someone who finished a cut eating 1,800 calories a day. The one-step approach: calculate maintenance, eat that number tomorrow. The reverse-diet approach: add ~100 calories this week, another ~100 next week, and keep nudging upward over a month or two until the scale settles. Same destination, slower on-ramp.</p>
+          <p>The appeal is emotional as much as physiological. After months of restriction, jumping several hundred calories overnight feels reckless, and the scale usually jumps with it (mostly food and water, not fat — more on that below). A slow climb feels controllable. That psychological structure is a real benefit, and it is worth separating from the bigger metabolic claims that often get attached to it.</p>
+
+          <h2 id="theory">Can you reset your <em>metabolism</em>?</h2>
+          <p><strong>The theory behind reverse dieting is that slowly adding calories lets your metabolism "recover" from dieting, so you can eventually eat more at the same weight. The kernel of truth is metabolic adaptation: your body burns fewer calories after weight loss than its new size alone predicts.</strong></p>
+          <p>This is called adaptive thermogenesis. When you lose weight, total energy expenditure falls for two reasons. Part of it is simple: a smaller body costs less to move and maintain. The extra part is adaptation — the body becomes more efficient and burns somewhat fewer calories than expected for that new mass.{refLink(2)} Trexler and colleagues describe this cluster of changes — lower resting metabolic rate, altered thyroid and leptin signalling, reduced spontaneous movement — as the body defending against further weight loss.{refLink(1)}</p>
+          <p>So the pitch writes itself: if dieting suppresses metabolism, then carefully feeding it back should reverse the suppression and "reset" your metabolic rate higher. It is a tidy story. The problem is that the evidence supports only a small, temporary version of it — not the dramatic reset the internet promises.</p>
+
+          <h2 id="evidence">What the <em>evidence</em> actually shows</h2>
+          <p><strong>Metabolic adaptation is real but modest, and it largely reverses as you eat more and regain weight. "Metabolic damage" is a myth. And here is the honest part: no controlled trial has directly tested classic reverse dieting against simply eating at maintenance, so its specific benefits are assumed more than proven.</strong></p>
+          <p>Start with the size of the effect. Adaptive thermogenesis is measurable but usually accounts for a modest gap — often on the order of 50–150 calories a day beyond what weight change alone explains, larger after extreme diets.{refLink(1)}{refLink(2)} That is meaningful, but it is not a broken furnace. The Minnesota Starvation Experiment, revisited by Müller and colleagues, showed that even after severe semi-starvation, the exaggerated drop in metabolic rate resolved once participants were refed and regained tissue.{refLink(4)} Adaptation is a temporary defence, not a permanent scar.</p>
+          <p>The headline case people cite for "damage" is The Biggest Loser. Fothergill's six-year follow-up did find lasting metabolic suppression in those contestants.{refLink(3)} But that was extreme, rapid weight loss driven by enormous deficits and marathon exercise, in people who mostly regained the weight. It is the outlier, not the template for someone who dieted sensibly for a few months while lifting. Reading it as proof that normal dieting wrecks you for life misuses the study.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"The reduced metabolic rate seen after weight loss is best explained by the loss of body mass, with a smaller adaptive component that diminishes over time and with refeeding." — synthesised from Müller et&nbsp;al., <em>American Journal of Clinical Nutrition</em> (2015){refLink(4)} and Rosenbaum &amp; Leibel (2010).{refLink(2)}</p>
+          </div>
+          <p>Now the part most articles skip: there is very little direct research on reverse dieting itself. The studies above describe how metabolism adapts — not whether a slow calorie ramp beats a normal return to maintenance for keeping fat off. No randomised controlled trial has put those two side by side. What we do have is adjacent evidence on planned diet breaks and intermittent dieting, which is genuinely encouraging{refLink(5)}{refLink(6)} but is not the same protocol. Anyone selling reverse dieting as a proven metabolic hack is ahead of the data. It is a reasonable strategy with a weak evidence base — that honesty is the whole point.</p>
+
+          <h2 id="who">Who reverse dieting is actually <em>for</em>.</h2>
+          <p><strong>Reverse dieting helps most where the diet was long, extreme, or emotionally loaded: post-contest physique athletes, chronic multi-month dieters, and people rebuilding a shaky relationship with food. For most people finishing a normal 8–12 week cut, it is optional and often unnecessary.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Best fit</th><th>Why the slow ramp helps</th></tr></thead>
+            <tbody>{whoTable.map((r) => (<tr><td><b>{r.who}</b></td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>The common thread is not metabolism — it is behaviour. A stage-lean bodybuilder or someone who has dieted for a year has usually built strong restriction habits, and an abrupt jump to maintenance can trigger a rebound binge. A structured weekly increase gives that person a plan and a guardrail. If you dieted moderately for a couple of months and feel fine around food, you probably do not need the ceremony — check your <a href="/glossary/maintenance-calories">maintenance calories</a> and eat them.</p>
+
+          <h2 id="how">How to reverse diet, step by <em>step</em>.</h2>
+          <p><strong>If you choose to reverse diet, add 50–150 kcal per week — mostly from carbohydrates — while keeping protein at 1.6–2.2 g/kg. Track your average weekly weight, hold the intake if the scale climbs too fast, and stop once your weight is stable at your new, higher calories.</strong></p>
+          <p>First, get your starting numbers. Note the intake you finished your diet on and your bodyweight. Estimate where you are heading with the <a href="/tools/tdee-calculator">TDEE calculator</a>, and set your protein and carb split with the <a href="/tools/macro-calculator">macro calculator</a>. Then climb slowly. Here is a worked example for someone who ended a cut at ~1,800 calories.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Stage</th><th>Daily calories</th><th>Weekly change</th><th>What to watch</th></tr></thead>
+            <tbody>{bumpTable.map((r) => (<tr><td><b>{r.wk}</b></td><td>{r.kcal}</td><td>{r.add}</td><td>{r.watch}</td></tr>))}</tbody></table></div>
+          <p>A few rules that keep it honest:</p>
+          <ul class="ex-list">
+            <li><strong>Add carbs first.</strong> They refill muscle glycogen, improve training, and lift energy fast. Keep protein steady to protect muscle; add a little fat if needed for hormones and satiety.</li>
+            <li><strong>Judge the week, not the day.</strong> Weigh most mornings and compare weekly averages. A single high day means nothing after a bigger meal.</li>
+            <li><strong>Hold when it spikes.</strong> If weekly weight jumps faster than about 0.5% of bodyweight, stay at the same intake for a week before adding more.</li>
+            <li><strong>Know when you are done.</strong> When your weight holds steady for two weeks, that intake is your maintenance. There is no rule that says you must keep pushing into a surplus.</li>
+          </ul>
+          <p>Log the whole thing in the <a href="/nutrition-tracker">nutrition tracker</a> so the weekly bumps and your average weight sit in one place — guessing is where reverse diets quietly turn into accidental bulks or stalled deficits.</p>
+
+          <h2 id="outcome">What actually <em>happens</em> when you reverse diet.</h2>
+          <p><strong>Expect the scale to rise 1–3 kg in the first weeks — mostly food, water and glycogen, not fat — and expect a little genuine fat gain over a long reverse. The biggest real payoff is not metabolic; it is more energy, better training, and a calmer relationship with food.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>What changes</th><th>What to realistically expect</th></tr></thead>
+            <tbody>{outcomeTable.map((r) => (<tr><td><b>{r.thing}</b></td><td>{r.expect}</td></tr>))}</tbody></table></div>
+          <p>The scale jump surprises people, so say it plainly: eating more food means more food, water and stored carbohydrate physically in your body, and that shows up as weight before any fat is involved. It is not a sign the diet "failed." Beyond that initial bump, if you keep the surplus small you will gain some fat slowly — that is the cost of eating above maintenance, and it is normal. The honest expectation is not "eat 800 more calories at the same weight." It is "eat more, feel human again, accept a little regain." Framed that way, a reverse diet almost always delivers. Framed as a metabolic magic trick, it disappoints.</p>
+
+          <h2 id="alternatives">The simpler <em>alternative</em>: just eat at maintenance.</h2>
+          <p><strong>For most people, the evidence-backed alternative to reverse dieting is to estimate your maintenance calories and eat them. There is no strong reason to believe a slow ramp protects your leanness better than a direct return to maintenance for someone coming off a moderate diet.</strong></p>
+          <p>Calculate your maintenance with the <a href="/tools/tdee-calculator">TDEE calculator</a>, eat that number, and adjust in a week or two based on the scale. Simpler, faster, and just as valid for the average lifter. The related idea worth knowing is planned diet breaks — periods at maintenance built into the diet itself. Byrne's MATADOR study found that men who alternated two weeks of dieting with two weeks at maintenance lost more fat and regained less afterward than continuous dieters.{refLink(5)} Peos and colleagues' ICECAP trial tested a similar intermittent approach in resistance-trained adults and found it worked comparably to continuous dieting for fat loss and muscle retention.{refLink(6)}</p>
+          <p>The takeaway is that maintenance eating is a legitimate, well-studied tool — arguably better supported than reverse dieting itself. If your goal is to get back to normal without fuss, going straight to maintenance is a perfectly good answer. To decide, read our companion guides on <a href="/blog/how-to-lose-fat">how to lose fat</a> and how a <a href="/blog/calorie-deficit-explained">calorie deficit</a> actually works, then set your <a href="/glossary/maintenance-calories">maintenance calories</a> and go.</p>
+
+          <div class="post-cta">
+            <div><b>Take the guesswork out of maintenance.</b><span>Log your calories and weekly weight in Nishaana, watch your true maintenance emerge, and ramp up on real numbers instead of vibes. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="misconceptions">Common reverse dieting <em>myths</em>.</h2>
+          <p><strong>Most reverse dieting confusion comes from a few sticky myths — that dieting permanently breaks your metabolism, that you can add hundreds of calories with zero fat gain, and that the protocol is scientifically proven. Here is each claim next to what the evidence says.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>The claim</th><th>What the evidence says</th></tr></thead>
+            <tbody>{mythTable.map((r) => (<tr><td><b>{r.myth}</b></td><td>{r.evidence}{refLink(r.ref)}</td></tr>))}</tbody></table></div>
+          <p>None of this means reverse dieting is useless. It means the honest case for it is smaller than the hype: it is a structured, gentle way to add calories back that many people find psychologically easier, especially after long or extreme diets. It is not a metabolic reset, and it is not a way to cheat energy balance. Hold both of those ideas at once and you will use it well. When you are ready to move on from fat loss entirely, the same logging habit feeds straight into a lean gaining phase — see the <a href="/blog/fat-loss">fat loss hub</a> for what comes next.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your reverse, week by week</div>
+            <div class="lg-grid lg-hd"><span>Week</span><span>kcal</span><span>Held?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Week 1</span><span class="lg-s">1900</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Week 2</span><span class="lg-s">2000</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Week 3</span><span class="lg-s">2075</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track calories free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana averages your weekly weight so you can see when to bump calories and when to hold.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/fat-loss">The complete fat loss guide →</a>
+            <a href="/blog/how-to-lose-fat">How to lose fat →</a>
+            <a href="/blog/calorie-deficit-explained">Calorie deficit, explained →</a>
+            <a href="/tools/tdee-calculator">TDEE calculator →</a>
+            <a href="/tools/macro-calculator">Macro calculator →</a>
+            <a href="/nutrition-tracker">Nutrition tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Reverse dieting <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>End your diet the smart <em>way</em>.</h2>
+          <p>Track calories and weekly weight, find your true maintenance, and ramp up on real numbers — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,420 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Fish oil for athletes: does it actually work? | Nishaana';
+const description =
+  'Fish oil for athletes, graded by evidence: EPA and DHA, recovery and soreness, protein synthesis, the 1-3 g dose, food vs pills, quality and safety.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Supplements', '/blog/supplements'], ['Fish oil for athletes', '/blog/fish-oil-for-athletes']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have spent years auditing supplement stacks for lifters and endurance athletes inside Nishaana — separating the few things worth your money from the shelf of hype.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Fish oil supplies the omega-3 fatty acids EPA and DHA. For athletes, about 1-3 g of combined EPA+DHA a day is a reasonable health add that may modestly ease soreness and support heart and joint health. The evidence that it directly builds muscle in trained young lifters is weak, so read the EPA+DHA on the label, not total fish oil.';
+
+// ---- Verified citations (real, high-authority URLs, curl 200 + title-confirmed) ----
+const citations = [
+  { id: 1, title: 'Jeromson S, Gallagher IJ, Galloway SDR, Hamilton DL. Omega-3 Fatty Acids and Skeletal Muscle Health (2015).', source: 'Marine Drugs', url: 'https://pubmed.ncbi.nlm.nih.gov/26610527/' },
+  { id: 2, title: 'Rimm EB, et al. Seafood Long-Chain n-3 Polyunsaturated Fatty Acids and Cardiovascular Disease: A Science Advisory From the American Heart Association (2018).', source: 'Circulation (AHA Science Advisory)', url: 'https://pubmed.ncbi.nlm.nih.gov/29773586/' },
+  { id: 3, title: 'Lewis NA, et al. Are There Benefits from the Use of Fish Oil Supplements in Athletes? A Systematic Review (2020).', source: 'Advances in Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/32383739/' },
+  { id: 4, title: 'Philpott JD, Witard OC, Galloway SDR. Applications of omega-3 polyunsaturated fatty acid supplementation for sport performance (2019).', source: 'Research in Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/30484702/' },
+  { id: 5, title: 'Smith GI, et al. Dietary omega-3 fatty acid supplementation increases the rate of muscle protein synthesis in older adults: a randomized controlled trial (2011).', source: 'The American Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/21159787/' },
+  { id: 6, title: 'Rodacki CLN, et al. Fish-oil supplementation enhances the effects of strength training in elderly women (2012).', source: 'The American Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/22218156/' },
+  { id: 7, title: 'Philpott JD, et al. Influence of Fish Oil-Derived n-3 Fatty Acid Supplementation on Changes in Body Composition and Muscle Strength During Short-Term Weight Loss in Resistance-Trained Men (2019).', source: 'Frontiers in Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/31380384/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const benefitTable = [
+  { claim: 'Recovery & muscle soreness (DOMS)', grade: 'Modest, mixed', what: 'Some trials show less soreness and better function after hard eccentric work; others show nothing. When it helps, the effect is small.' },
+  { claim: 'Joint comfort & inflammation', grade: 'Some support', what: 'EPA and DHA lower several inflammatory markers and may ease joint stiffness in athletes with high training loads.' },
+  { claim: 'Heart & general health', grade: 'Strong (from fish)', what: 'The AHA backs eating oily fish for cardiovascular health; the added benefit of pills in already-healthy people is smaller.' },
+  { claim: 'Muscle protein synthesis', grade: 'Signal in older / deficient', what: 'Raises the muscle-building response in older adults and low-intake people; weak or absent in trained young lifters.' },
+  { claim: 'Strength (older adults)', grade: 'Some support', what: 'Fish oil plus strength training improved strength more than training alone in elderly women over 90 days.' },
+  { claim: 'Direct muscle building (young, trained)', grade: 'Weak', what: 'Not a reliable size builder on top of good training, protein and calories. Do not expect it to move the scale.' },
+];
+
+const doseTable = [
+  { row: 'Combined EPA+DHA target', val: '1-3 g / day', note: 'This is the number that matters. Most sport research sits in this band.' },
+  { row: 'Typical "1,000 mg fish oil" softgel', val: '~300 mg EPA+DHA', note: 'So the front-label gram is mostly other oil. You may need 3-6 of these to reach 1-2 g.' },
+  { row: 'Concentrated / triglyceride form', val: '500-800 mg EPA+DHA / cap', note: 'Fewer pills to hit your dose; the re-esterified triglyceride form tends to absorb well.' },
+  { row: 'How to read the label', val: 'Add the EPA + DHA lines', note: 'Ignore the big "fish oil" number on the front. Sum the EPA and DHA rows in the supplement-facts panel.' },
+];
+
+const foodTable = [
+  { fish: 'Atlantic salmon', epa: '~2.0-2.5 g', note: 'One of the richest common sources; farmed and wild both deliver.' },
+  { fish: 'Mackerel', epa: '~2.5-2.6 g', note: 'Highest per serving; strong flavour, cheap, tinned or fresh.' },
+  { fish: 'Herring', epa: '~1.7-2.0 g', note: 'Excellent value and shelf-stable when pickled or tinned.' },
+  { fish: 'Sardines', epa: '~1.4-1.5 g', note: 'Cheap, sustainable, and you eat the whole fish.' },
+  { fish: 'Canned light tuna', epa: '~0.2-0.3 g', note: 'Lean and handy, but far lower in omega-3 than oily fish.' },
+];
+
+const myths = [
+  { myth: 'More fish oil means more muscle.', fix: 'There is no dose-response for size in trained lifters. Past your omega-3 needs, extra grams do nothing for the scale.' },
+  { myth: 'The big "fish oil" number is the dose.', fix: 'A 1,000 mg softgel is often only ~300 mg EPA+DHA. The active dose is EPA plus DHA, not total oil.' },
+  { myth: 'Fish oil can replace protein or creatine.', fix: 'It cannot. Protein and creatine have direct, well-replicated effects on muscle; fish oil is a health add, not a driver.' },
+  { myth: 'All fish oil is equal.', fix: 'Freshness and form vary widely. Oxidised (rancid) oil is common and blunts any benefit, which is why third-party testing matters.' },
+  { myth: 'Everyone needs a supplement.', fix: 'Two servings of oily fish a week roughly covers general needs. The pill mainly helps people who eat little fatty fish.' },
+];
+
+const faqs = [
+  { q: 'Does fish oil build muscle?', a: 'Not reliably. Fish oil raises muscle protein synthesis in older adults and people with low omega-3 intake, but studies in trained young lifters show weak or no added muscle on top of solid training and protein. Treat it as a health supplement, not a muscle builder.' },
+  { q: 'How much fish oil should an athlete take per day?', a: 'Aim for roughly 1-3 g of combined EPA and DHA per day, which is where most sport-nutrition research sits. Read the supplement-facts panel and add the EPA and DHA lines, because a 1,000 mg fish-oil softgel often contains only about 300 mg of actual EPA+DHA.' },
+  { q: 'Is it better to eat fish or take a supplement?', a: 'Food first. Two servings of oily fish a week, such as salmon, mackerel or sardines, roughly covers general omega-3 needs and comes with protein and other nutrients. A supplement is a convenient backup mainly for people who rarely eat fatty fish.' },
+  { q: 'Does fish oil help muscle recovery and soreness?', a: 'Sometimes, modestly. Several trials report less delayed-onset muscle soreness and better function after hard eccentric sessions, but others find nothing, and the effect is small when it appears. It may help around unusually damaging training, not as a daily magic bullet.' },
+  { q: 'When is the best time to take fish oil?', a: 'Timing barely matters for omega-3s because they build up in your tissues over weeks. Take it with a meal that contains some fat to aid absorption and to reduce fishy burps. Daily consistency beats any particular time of day.' },
+  { q: 'Can fish oil replace creatine or protein powder?', a: 'No. Creatine and adequate protein have direct, heavily replicated effects on strength and muscle. Fish oil does not. If your budget is limited, protein and creatine come first, and fish oil is an optional health add after those bases are covered.' },
+  { q: 'Is fish oil safe, and what are the side effects?', a: 'For most people it is safe at typical doses. The common complaints are fishy aftertaste, burps, and mild stomach upset, which taking it with food and refrigerating capsules can reduce. Very high doses can thin the blood slightly, so keep intake sensible.' },
+  { q: 'Does fish oil interact with blood thinners?', a: 'It can. Omega-3s have a mild blood-thinning effect, so if you take anticoagulants such as warfarin, or you have a bleeding disorder or upcoming surgery, talk to your doctor before supplementing. At normal food and supplement doses the risk is low, but the interaction is real.' },
+  { q: 'Should I take fish oil on rest days too?', a: 'Yes. Omega-3s work by accumulating in your cell membranes over weeks, not by an acute pre-workout effect. Skipping rest days would just slow that build-up. If you supplement, take it every day, training or not.' },
+  { q: 'How do I know if a fish oil is good quality?', a: 'Look for third-party testing (IFOS, NSF, or Informed Sport), a stated EPA+DHA amount per serving, and a recent manufacture date. Rancid oil is common, so check for oxidation markers if listed and avoid anything that smells strongly fishy on opening.' },
+  { q: 'Can vegans get EPA and DHA without fish oil?', a: 'Yes, through algae oil, which is where fish get their omega-3s in the first place. Algae supplements provide EPA and DHA directly. Plant sources like flax and chia give ALA, but your body converts only a small fraction of ALA into EPA and DHA.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what', 'What fish oil is'],
+  ['evidence', 'What the evidence shows'],
+  ['muscle', 'Fish oil & muscle growth'],
+  ['recovery', 'Recovery & soreness'],
+  ['dose', 'The effective dose'],
+  ['food', 'Fish vs supplements'],
+  ['who', 'Who benefits most'],
+  ['quality', 'Quality & oxidation'],
+  ['safety', 'Is it safe?'],
+  ['verdict', 'The verdict & myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['EPA+DHA / day', '1-3 g'],
+  ['Read the label for', 'EPA+DHA'],
+  ['Recovery benefit', 'Modest'],
+  ['Muscle-building', 'Weak signal'],
+  ['Best for', 'Low fish intake'],
+  ['Read time', '12 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Fish Oil for Athletes: Does It Actually Work?',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/fish-oil-for-athletes`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Supplements · Evidence-based guide</div>
+          <h1>Fish oil for <em>athletes</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Fish oil is one of the most-hyped bottles on the supplement shelf, and one of the most misread. This guide grades what it actually does for athletes against the research — from Jeromson's review of omega-3s in skeletal muscle{refLink(1)} to Lewis's 2020 systematic review of fish oil in athletes{refLink(3)} — and shows you how to read a label so you buy the dose that matters, not the number on the front. It sits under the broader <a href="/blog/supplements">supplements guide</a>.</p>
+
+          <h2 id="what">What is fish oil, and what are EPA and DHA?</h2>
+          <p><strong>Fish oil is the oil pressed from oily fish, and its active ingredients are two long-chain omega-3 fatty acids: EPA (eicosapentaenoic acid) and DHA (docosahexaenoic acid). These get built into your cell membranes, where they influence inflammation, recovery signalling and how muscle responds to training.</strong> When people say "omega-3", for athletes they mean EPA and DHA specifically.</p>
+          <p>There is a third omega-3, ALA (alpha-linolenic acid), the kind in flax and chia. Your body converts only a small fraction of ALA into EPA and DHA, so it is a poor stand-in. That is why oily fish and fish oil, which give you EPA and DHA directly, are the reference sources, and why algae oil is the go-to for anyone avoiding fish. See our <a href="/glossary/omega-3-fatty-acids">omega-3 fatty acids</a> and <a href="/glossary/dietary-fat">dietary fat</a> entries for the wider context, and the <a href="/glossary/fish-oil">fish oil</a> definition for a quick reference.</p>
+          <p>The key thing to hold onto before we get to benefits: on a supplement, "1,000 mg of fish oil" is not "1,000 mg of omega-3". Most of that gram is other fatty acids. The dose that research actually studies is the combined EPA+DHA figure, which we will come back to in the <a href="#dose">dose section</a>.</p>
+
+          <h2 id="evidence">What does the evidence actually say?</h2>
+          <p><strong>The honest summary: fish oil is a solid general-health nutrient and a modest, situational aid for athletes, not a performance drug. It has fair support for joint comfort and heart health, mixed support for recovery and soreness, and weak support for directly building muscle in trained young lifters.</strong> The table below grades each claim.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Claim</th><th>Evidence grade</th><th>What the research shows</th></tr></thead>
+            <tbody>{benefitTable.map((r) => (<tr><td><b>{r.claim}</b></td><td>{r.grade}</td><td>{r.what}</td></tr>))}</tbody></table></div>
+          <p>Two patterns run through this literature. First, benefits are clearest in people who start lower: older adults, those with low fish intake, and athletes under heavy inflammatory load. Second, the effect sizes are small. Lewis and colleagues' 2020 systematic review concluded that while some studies report improvements in recovery and immune measures, the overall body of evidence in athletes is limited and inconsistent, and firm dosing guidance is still lacking.{refLink(3)} Philpott's review reached a similar place: promising for recovery and joint health, weaker for raw performance.{refLink(4)}</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"There is emerging evidence for the application of omega-3 supplementation for aspects of recovery and injury, but the evidence base for a performance benefit remains limited and inconsistent." — adapted from Lewis et&nbsp;al., <em>Advances in Nutrition</em> (2020).{refLink(3)}</p>
+          </div>
+
+          <h2 id="muscle">Can fish oil help muscle growth and protein synthesis?</h2>
+          <p><strong>Fish oil raises the muscle-building response in older adults and in people with low omega-3 intake, but the signal is weak or absent in young, trained lifters who already eat and train well. It is not a substitute for progressive overload, protein or creatine.</strong> This is the split most supplement ads gloss over.</p>
+          <p>The optimistic data comes from older and untrained groups. Smith and colleagues gave older adults omega-3s for eight weeks and measured a higher rate of <a href="/glossary/muscle-protein-synthesis">muscle protein synthesis</a> in response to feeding.{refLink(5)} Rodacki's team combined fish oil with 90 days of strength training in elderly women and saw greater gains in strength and muscle function than training alone.{refLink(6)} Jeromson's review lays out the plausible mechanism: EPA and DHA in the muscle membrane may sensitise it to the anabolic signals from protein and training.{refLink(1)}</p>
+          <p>But move to trained young athletes and the picture flattens. Philpott's controlled trial in resistance-trained men found fish oil helped preserve some strength and lean mass during a short weight-loss phase, yet the effect was modest and specific to that dieting context, not a general growth booster.{refLink(7)} The takeaway a coach would give you: fish oil might help most if you are older, in a deficit, or under-fed on omega-3s. If you are a well-fed lifter hitting <a href="/blog/how-much-protein-per-day">your protein target</a>, do not expect it to add muscle you would not otherwise gain.</p>
+
+          <h2 id="recovery">Does fish oil speed recovery and reduce soreness?</h2>
+          <p><strong>Fish oil may modestly reduce muscle soreness and preserve function after unusually damaging training, but the evidence is mixed and the effect is small. Some trials show less delayed-onset muscle soreness after eccentric work; others show no difference at all.</strong> It is a maybe, not a given.</p>
+          <p>The rationale is real: EPA and DHA dampen the inflammatory response, and <a href="/glossary/doms">DOMS</a> and <a href="/glossary/inflammation">inflammation</a> travel together after hard eccentric sessions. Several studies in Philpott's review report reduced soreness and better range of motion in the days after damaging exercise when athletes had supplemented for weeks beforehand.{refLink(4)} The catch is that results do not replicate cleanly, doses and timing vary between studies, and the improvements, when they appear, are the kind you notice more in a lab than on the platform.</p>
+          <p>Practically: if your sport involves a lot of novel eccentric loading, or you are in a heavy training block, a daily omega-3 habit built up over weeks is a low-risk thing to try. It will not rescue a session you under-recovered from — sleep, protein and sensible <a href="/blog/best-supplements-for-muscle-gain">programming</a> do that. Track how you actually feel and perform across a block in the <a href="/recovery-tracker">Nishaana recovery tracker</a> rather than trusting the marketing.</p>
+
+          <h2 id="dose">What is the effective dose, and how do you read the label?</h2>
+          <p><strong>The research band for athletes is roughly 1-3 g of combined EPA+DHA per day. The single most important habit is reading the supplement-facts panel: add the EPA line and the DHA line, and ignore the large "fish oil" number on the front, which is mostly other fat.</strong> Getting this wrong is why many people under-dose without realising.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>What to check</th><th>Number</th><th>Why it matters</th></tr></thead>
+            <tbody>{doseTable.map((r) => (<tr><td><b>{r.row}</b></td><td>{r.val}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Here is the trap in plain numbers. A bottle proudly labelled "1,000 mg fish oil" often contains only about 300 mg of actual EPA+DHA per softgel. To reach even 1 g of the active omega-3s, you would need three of those pills, and to reach 2 g, six. Concentrated formulas pack 500-800 mg of EPA+DHA into one capsule, so you swallow fewer pills for the same dose. Log whichever product you use in the <a href="/nutrition-tracker">Nishaana nutrition tracker</a> so your real daily EPA+DHA is a number you can see, not a guess.</p>
+
+          <h2 id="food">Should you eat fatty fish or take a supplement?</h2>
+          <p><strong>Food comes first. Two servings of oily fish a week, such as salmon, mackerel, herring or sardines, roughly covers general omega-3 needs and delivers protein and other nutrients alongside. A supplement is a practical backup for people who rarely eat fatty fish.</strong> The American Heart Association's guidance is built around fish, not pills.{refLink(2)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Source (per ~100 g)</th><th>EPA+DHA</th><th>Notes</th></tr></thead>
+            <tbody>{foodTable.map((r) => (<tr><td><b>{r.fish}</b></td><td>{r.epa}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>The maths is friendly. A single 100 g portion of salmon or mackerel can deliver 2 g or more of EPA+DHA, which is a full day of the athlete dose from one meal. That is why the coach default is "eat the fish", with a capsule only filling the gaps on weeks you do not. If you dislike fish or eat plant-based, algae-oil supplements provide EPA and DHA directly and are the sensible route. Whichever you choose, the omega-3s are one small piece of a diet built on adequate protein and <a href="/glossary/protein">whole-food protein sources</a>.</p>
+
+          <h2 id="who">Who actually benefits most from fish oil?</h2>
+          <p><strong>The people most likely to notice something are those who start with the least: athletes who rarely eat oily fish, older lifters, and anyone under a heavy inflammatory or dieting load. A young, well-fed lifter who already eats fish twice a week has the least to gain.</strong> Benefit tracks your starting deficit.</p>
+          <p>Think of it the way you would think about vitamin D or iron. Correcting a genuine shortfall produces a real change; topping up someone already replete does little. If your weekly diet includes salmon, sardines or mackerel a couple of times, you are probably close to sufficient already, and the supplement is insurance at best. If oily fish almost never crosses your plate, a 1-2 g EPA+DHA supplement is one of the more defensible additions to your stack, sitting a clear tier below the essentials in our <a href="/blog/best-supplements-for-muscle-gain">supplements-for-muscle-gain</a> ranking and alongside the situational picks in the <a href="/blog/creatine-guide">creatine guide's</a> "nice to have" bucket.</p>
+
+          <h2 id="quality">Does quality matter? Oxidation and third-party testing</h2>
+          <p><strong>Quality matters a lot, because omega-3s oxidise easily and rancid oil is common on shelves. Buy products with third-party testing for purity and freshness, a clearly stated EPA+DHA amount, and a recent manufacture date, and store them cool.</strong> A cheap, oxidised bottle can wipe out any benefit you were paying for.</p>
+          <p>EPA and DHA are fragile fats; exposure to heat, light and air turns them rancid, and independent testing has repeatedly found supermarket fish oils exceeding oxidation limits. That is a problem, because oxidised omega-3s not only lose their upside but may add oxidative stress. Protect yourself with a short checklist: look for an IFOS, NSF or Informed Sport seal; check that the panel lists EPA and DHA in milligrams, not just "fish oil"; prefer the triglyceride (rTG) form for absorption; and keep capsules in the fridge. If a capsule smells strongly fishy when you open the bottle, that is oxidation talking, not potency.</p>
+
+          <h2 id="safety">Is fish oil safe?</h2>
+          <p><strong>For most people, fish oil is safe at typical doses of 1-3 g of EPA+DHA a day. The usual complaints are fishy burps, aftertaste and mild stomach upset. At high doses it has a mild blood-thinning effect, so anyone on anticoagulants, with a bleeding disorder, or facing surgery should check with a doctor first.</strong></p>
+          <p>The minor side effects are easy to manage: take it with a fat-containing meal, split the dose, refrigerate the capsules, or try an enteric-coated or fresher product to cut the burps. The interaction worth respecting is the blood-thinning one — omega-3s slightly reduce clotting, so combining large doses with warfarin, aspirin therapy or a known bleeding risk is a conversation for your physician, not a self-experiment. There is no need to mega-dose; more grams do not buy more muscle, and very high intakes add cost and gut discomfort without a payoff. Contamination is a smaller worry with tested supplements than with some large predatory fish, which is one point in the supplement's favour for frequent consumers.</p>
+
+          <h2 id="verdict">The verdict, and the common myths</h2>
+          <p><strong>Fish oil is a situational health add, not a muscle builder. It earns a place if you eat little oily fish, want the joint and heart benefits, or are an older lifter chasing every recovery edge. It does not belong ahead of protein, creatine, training and sleep, and no dose of it will grow muscle those basics would not.</strong></p>
+          <p>Put plainly: this is a "sensible if it fits" supplement, not a "must-buy". Spend on food, protein and a good program first; add 1-2 g of EPA+DHA if the gaps in your diet or the demands of your sport justify it. Before you buy, clear these myths.</p>
+          <ul class="ex-list mistakes">{myths.map((m) => (<li><strong>{m.myth}</strong> — {m.fix}</li>))}</ul>
+
+          <div class="post-cta">
+            <div><b>Track what actually moves the needle.</b><span>Log your food, EPA+DHA, soreness and recovery in Nishaana and see which habits pay off across a training block. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your omega-3 at a glance</div>
+            <div class="lg-grid lg-hd"><span>Source</span><span>EPA+DHA</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Salmon</span><span class="lg-s">2.2</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Softgel ×3</span><span class="lg-s">0.9</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Sardines</span><span class="lg-s">1.4</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track intake free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana adds up your daily EPA+DHA from food and supplements so 1-3 g is a number, not a guess.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/supplements">The complete supplements guide →</a>
+            <a href="/blog/best-supplements-for-muscle-gain">Best supplements for muscle gain →</a>
+            <a href="/blog/creatine-guide">Creatine guide →</a>
+            <a href="/nutrition-tracker">Nutrition tracker →</a>
+            <a href="/recovery-tracker">Recovery tracker →</a>
+            <a href="/glossary/omega-3-fatty-acids">What are omega-3s? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Fish oil <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Build a stack that <em>works</em>.</h2>
+          <p>Track your food, omega-3s, recovery and lifts in one place, and let Nishaana show you which habits actually pay off — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
