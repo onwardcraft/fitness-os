@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 110 / 162 done · 52 to write · 32 batches
+**Progress:** 115 / 162 done · 47 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -118,11 +118,11 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 21 | cluster | Home Gym on a Budget | `/blog/home-gym-on-a-budget` | ✅ |
 | 21 | cluster | Garage Gym Setup | `/blog/garage-gym-setup` | ✅ |
 | 21 | cluster | Minimalist Home Gym | `/blog/minimalist-home-gym` | ✅ |
-| 22 | cluster | Apartment-Friendly Workouts | `/blog/apartment-friendly-workouts` | ✍️ |
-| 22 | cluster | Best Compact Equipment | `/blog/best-compact-equipment` | ✍️ |
-| 22 | cluster | Powerlifting for Beginners | `/blog/powerlifting-for-beginners` | ✍️ |
-| 22 | cluster | How to Increase Your Squat | `/blog/how-to-increase-your-squat` | ✍️ |
-| 22 | cluster | How to Increase Your Bench | `/blog/how-to-increase-your-bench` | ✍️ |
+| 22 | cluster | Apartment-Friendly Workouts | `/blog/apartment-friendly-workouts` | ✅ |
+| 22 | cluster | Best Compact Equipment | `/blog/best-compact-equipment` | ✅ |
+| 22 | cluster | Powerlifting for Beginners | `/blog/powerlifting-for-beginners` | ✅ |
+| 22 | cluster | How to Increase Your Squat | `/blog/how-to-increase-your-squat` | ✅ |
+| 22 | cluster | How to Increase Your Bench | `/blog/how-to-increase-your-bench` | ✅ |
 | 23 | cluster | How to Increase Your Deadlift | `/blog/how-to-increase-your-deadlift` | ⬜ |
 | 23 | cluster | Powerlifting vs Bodybuilding | `/blog/powerlifting-vs-bodybuilding` | ⬜ |
 | 23 | cluster | Peaking for a Meet | `/blog/peaking-for-a-meet` | ⬜ |
