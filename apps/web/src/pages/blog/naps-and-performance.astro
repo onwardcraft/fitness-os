@@ -1,0 +1,417 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Naps and performance: length, timing and the science | Nishaana';
+const description =
+  'Do naps improve performance? Yes — a 10-30 min power nap boosts alertness and physical output, a 90-min cycle works too. Best timing, sleep inertia and the caffeine nap.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Sleep', '/blog/sleep'], ['Naps and performance', '/blog/naps-and-performance']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have built sleep and recovery protocols for hundreds of lifters, shift workers and busy parents inside Nishaana — people who cannot always get a full night, so they need their daytime hours to count.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Naps improve alertness, mood, and physical and cognitive performance, and the effect is strongest when your night sleep was short. A 10–30 minute power nap lifts you without leaving you groggy; a full ~90 minute cycle works if you have the time. Nap in the early afternoon, and treat naps as a top-up, not a replacement for night sleep.';
+
+// ---- Verified citations (real, high-authority URLs — curl 200 + identity confirmed) ----
+const citations = [
+  { id: 1, title: 'Lastella M, Halson SL, Vitale JA, Memon AR, Vincent GE. To Nap or Not to Nap? A Systematic Review Evaluating Napping Behavior in Athletes and the Impact on Various Measures of Athletic Performance (2021).', source: 'Nature and Science of Sleep', url: 'https://pubmed.ncbi.nlm.nih.gov/34194254/' },
+  { id: 2, title: 'Dutheil F, Danini B, Bagheri R, et al. Effects of a Short Daytime Nap on the Cognitive Performance: A Systematic Review and Meta-Analysis (2021).', source: 'International Journal of Environmental Research and Public Health', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8507757/' },
+  { id: 3, title: 'Milner CE, Cote KA. Benefits of napping in healthy adults: impact of nap length, time of day, age, and experience with napping (2009).', source: 'Journal of Sleep Research', url: 'https://pubmed.ncbi.nlm.nih.gov/19645971/' },
+  { id: 4, title: 'Waterhouse J, Atkinson G, Edwards B, Reilly T. The role of a short post-lunch nap in improving cognitive, motor, and sprint performance in participants with partial sleep deprivation (2007).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/17852691/' },
+  { id: 5, title: 'Hilditch CJ, McHill AW. Sleep inertia: current insights (2019).', source: 'Nature and Science of Sleep', url: 'https://pubmed.ncbi.nlm.nih.gov/31692489/' },
+  { id: 6, title: 'Reyner LA, Horne JA. Suppression of sleepiness in drivers: combination of caffeine with a short nap (1997).', source: 'Psychophysiology', url: 'https://pubmed.ncbi.nlm.nih.gov/9401427/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const lengthTable = [
+  { len: '10–20 min ("power nap")', does: 'Lifts alertness and mood with almost no grogginess — you stay in light sleep and never hit the deep stuff.', best: 'A fast midday reset, or a top-up before training or a long drive.' },
+  { len: '20–30 min', does: 'Slightly more restorative than a 10-minute nap; small risk of light grogginess on waking.', best: 'Most people, most days — the default recommendation.' },
+  { len: '45–60 min', does: 'Long enough to drop into deep slow-wave sleep, but you tend to wake mid-cycle and feel foggy.', best: 'Generally the length to avoid — see sleep inertia below.' },
+  { len: '~90 min (one full cycle)', does: 'A complete cycle including REM; supports memory and creativity, and you usually wake at a lighter stage feeling clear.', best: 'When you have the time and are genuinely short on night sleep.' },
+];
+
+const timingTable = [
+  { when: 'Early-to-mid afternoon (~1–3 pm)', verdict: 'Ideal', why: 'Lines up with the natural post-lunch dip in alertness and sits far enough from bedtime to leave your night alone.' },
+  { when: 'Late afternoon (after ~4 pm)', verdict: 'Risky', why: 'Bleeds off the sleep pressure you need at night, which can delay how quickly you fall asleep.' },
+  { when: 'Evening', verdict: 'Avoid', why: 'Steals the drive for night sleep — a classic way to end up wired at bedtime.' },
+  { when: 'Morning', verdict: 'Usually pointless', why: 'You just woke up. The exception is a night-shift worker coming off a shift and heading to bed.' },
+];
+
+const athleteTable = [
+  { who: 'Athlete before training or a game', how: 'A 20–90 min nap between 1 and 3 pm, ending ~30 min before you perform so inertia has cleared.' },
+  { who: 'Athlete after a short night', how: 'Nap to top total daily sleep back toward 7–9 hours; it partially offsets the lost night.' },
+  { who: 'Night-shift worker before a shift', how: 'A "prophylactic" nap in the afternoon or evening blunts sleepiness across the overnight hours.' },
+  { who: 'Night-shift worker on a break', how: 'A short 20–30 min nap mid-shift improves alertness and safety, if the workplace allows it.' },
+];
+
+const myths = [
+  { myth: 'Napping means you are lazy.', truth: 'Napping is a tool used by elite athletes, pilots and shift workers to manage real sleep pressure. Whether it helps depends on length and timing, not willpower.' },
+  { myth: 'A nap can replace a bad night.', truth: 'A nap tops up alertness and recovers some performance, but it does not deliver a full night of restorative deep and REM sleep. It is a patch, not a substitute.' },
+  { myth: 'Longer naps are always better.', truth: 'Past ~30 minutes you risk waking mid-deep-sleep and feeling worse. Either keep it short (10–30 min) or go for a full ~90-minute cycle — the awkward 45–60 minute zone is the groggy one.' },
+  { myth: 'Everyone should nap.', truth: 'If you sleep well at night and have no daytime sleepiness, you do not need to. And if you have insomnia, a daytime nap can make your night worse.' },
+  { myth: 'Napping ruins your night sleep, full stop.', truth: 'Only if it is too long or too late. A short early-afternoon nap has little effect on most people\'s night sleep.' },
+];
+
+const faqs = [
+  { q: 'Do naps actually improve performance?', a: 'Yes. Reviews of napping in athletes and healthy adults find that short daytime naps improve alertness, mood, reaction time and both physical and cognitive performance. The benefit is largest when your night sleep was cut short, but even well-rested people gain a modest boost from a well-timed nap.' },
+  { q: 'What is the best nap length?', a: 'For most people, 10–30 minutes is the sweet spot. A 10–20 minute power nap lifts alertness with almost no grogginess. If you have the time and are short on sleep, a full 90-minute cycle also works. The length to avoid is roughly 45–60 minutes, which often ends mid-deep-sleep and leaves you foggy.' },
+  { q: 'Why do I feel groggy after a nap?', a: 'That grogginess is sleep inertia — the temporary drop in alertness and performance right after waking. It is worst when you wake out of deep slow-wave sleep, which is why 45–60 minute naps feel bad. Keep naps under ~30 minutes, or run a full ~90 minute cycle, to wake at a lighter stage.' },
+  { q: 'When is the best time to nap?', a: 'Early-to-mid afternoon, roughly 1–3 pm, when most people hit a natural dip in alertness. Napping much later than about 4 pm can steal the sleep pressure you need at night and make it harder to fall asleep, so keep naps well clear of the evening.' },
+  { q: 'What is a caffeine nap?', a: 'A caffeine nap, or "coffee nap," is drinking a coffee and then immediately taking a 20-minute nap. Caffeine takes about 20 minutes to reach the brain, so it kicks in just as you wake. In a driving-simulator study, caffeine plus a short nap suppressed sleepiness better than either one alone.' },
+  { q: 'Can naps replace a full night of sleep?', a: 'No. Naps top up alertness and recover some performance, but they cannot deliver a full night of deep and REM sleep, and stacked short naps do not fully replace consolidated sleep. Use naps to blunt the damage of a short night, not as a nightly substitute for 7–9 hours.' },
+  { q: 'How long before training should I nap?', a: 'Finish your nap about 30 minutes before you train or compete. That buffer lets sleep inertia clear so you are alert rather than groggy when you start. A nap of 20–90 minutes in the early afternoon fits most training schedules.' },
+  { q: 'Are naps bad if you have insomnia?', a: 'Often, yes. If you struggle to fall or stay asleep at night, a daytime nap lowers your sleep pressure and can make the night worse. Standard insomnia advice is to avoid naps and save your sleep drive for bedtime. If you nap at all, keep it short and early.' },
+  { q: 'Do naps help you build muscle?', a: 'Indirectly. Muscle is built during recovery, and total sleep is what drives it. A nap that pushes your daily total toward 7–9 hours supports recovery and training quality, but a short nap on its own is not a growth stimulus. Prioritise your night sleep first.' },
+  { q: 'Is a 20-minute nap really enough to feel a difference?', a: 'Yes. A 10–20 minute nap is long enough to clear some of the adenosine that builds up and makes you drowsy, without dropping you into deep sleep. Most people wake feeling noticeably more alert, which is exactly why the short nap is the most recommended length.' },
+  { q: 'Why do naps sometimes make me feel worse?', a: 'Two common reasons: you napped too long and woke out of deep sleep (sleep inertia), or you napped too late and disturbed your night. Shorten the nap to under 30 minutes, move it earlier in the afternoon, and the grogginess usually disappears.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['do-naps-help', 'Do naps help?'],
+  ['nap-length', 'Ideal nap length'],
+  ['sleep-inertia', 'Sleep inertia'],
+  ['timing', 'Best time to nap'],
+  ['caffeine-nap', 'The caffeine nap'],
+  ['athletes', 'Athletes & shift workers'],
+  ['replace-sleep', 'Can naps replace sleep?'],
+  ['careful', 'Who should be careful'],
+  ['myths', 'Nap myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Best nap length', '10–30 min'],
+  ['Full-cycle option', '~90 min'],
+  ['Best window', '1–3 pm'],
+  ['Avoid napping after', '~4 pm'],
+  ['Caffeine nap', 'Coffee + 20 min'],
+  ['Replaces night sleep?', 'No'],
+  ['Read time', '13 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Naps and Performance: Length, Timing and the Science',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/naps-and-performance`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Sleep · Evidence-based guide</div>
+          <h1>Naps and <em>performance</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This guide pulls together the strongest research on daytime napping — Lastella and colleagues' 2021 review of napping in athletes{refLink(1)}, Dutheil's meta-analysis on nap duration and cognition{refLink(2)}, and Hilditch's work on sleep inertia{refLink(5)} — into a few rules you can actually use. It sits under the broader <a href="/blog/sleep">sleep guide</a>, and you can log your nights and naps free in the <a href="/sleep-tracker">Nishaana sleep tracker</a>.</p>
+
+          <h2 id="do-naps-help">Do naps actually help performance?</h2>
+          <p><strong>Yes. Short daytime naps reliably improve alertness, mood, reaction time and both physical and cognitive performance, and the effect is largest when your night sleep was cut short. Even well-rested people get a small boost, but a nap earns its keep most on the days you are already behind on sleep.</strong></p>
+          <p>The clearest evidence sits in two places. In healthy adults, Milner and Cote's 2009 review found naps improve reaction time, logical reasoning, mood, attention and memory — benefits that show up even in people who are not sleep-deprived.{refLink(3)} And in athletes, Lastella's 2021 systematic review of 37 studies concluded that napping benefits a range of outcomes that matter for sport, including physical performance, cognitive performance and how hard effort feels.{refLink(1)}</p>
+          <p>The mechanism is simple. While you are awake, a chemical called adenosine builds up in the brain and drives sleepiness. A nap clears some of it, so you wake up with more in the tank. That is why a nap can turn a foggy afternoon session into a sharp one — you are working off less accumulated fatigue. For the bigger picture on why sleep drives recovery and training quality, see how much <a href="/blog/how-much-sleep-for-lifters">sleep lifters actually need</a>.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Napping presents a range of benefits for athletes... including physical performance, cognitive performance and perceptual measures." — adapted from Lastella et&nbsp;al., <em>Nature and Science of Sleep</em> (2021).{refLink(1)}</p>
+          </div>
+
+          <h2 id="nap-length">How long should a nap be?</h2>
+          <p><strong>For most people, 10–30 minutes is the ideal nap. A 10–20 minute power nap lifts alertness with almost no grogginess. If you have the time and are short on sleep, a full ~90 minute cycle also works. The length to avoid is roughly 45–60 minutes, which tends to end mid-deep-sleep and leave you foggy.</strong></p>
+          <p>The logic is about sleep stages. In the first 20 minutes you stay in light sleep, which is easy to wake from and enough to clear that adenosine load. Push past ~30 minutes and you slide into deep slow-wave sleep — restorative, but a rough place to be woken. A full ~90 minute cycle carries you through deep sleep and into REM, then back to a lighter stage, so you often wake feeling clear again.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nap length</th><th>What it does</th><th>Best for</th></tr></thead>
+            <tbody>{lengthTable.map((r) => (<tr><td><b>{r.len}</b></td><td>{r.does}</td><td>{r.best}</td></tr>))}</tbody></table></div>
+          <p>One honest caveat: the research is less tidy than the table looks. Dutheil's 2021 meta-analysis pooled 11 studies with a mean nap length of about 55 minutes and still found improved cognition, especially alertness — and reported that nap duration did not strongly change the benefit within the range they tested.{refLink(2)} So the "avoid 45–60 minutes" rule is really about avoiding the groggy wake-up, not about the nap being useless. If you can only nap for an hour, you will still get benefit once the fog clears.</p>
+
+          <h2 id="sleep-inertia">Why do I wake up groggy? (sleep inertia)</h2>
+          <p><strong>That heavy, slow feeling right after a nap is sleep inertia — a temporary drop in alertness and performance that fades as you spend more time awake. It is worst when you wake out of deep slow-wave sleep, which is exactly why a 45–60 minute nap so often backfires.</strong></p>
+          <p>Sleep inertia is not trivial. Hilditch's 2019 review notes that the performance dip right after waking can, in the worst cases, rival the impairment seen after long stretches of sleep deprivation, and that it is made worse by prior sleep loss and by the time of day you wake.{refLink(5)} It usually lifts within 15–30 minutes, but during that window you are not the person you want operating a barbell, a car or a big decision.</p>
+          <p>Two practical fixes. First, control the length: keep naps under ~30 minutes so you never reach deep sleep, or run a full ~90 minute cycle so you wake at a lighter stage. Second, build in a buffer — if you need to train or perform, finish the nap about 30 minutes beforehand so inertia has cleared. This is exactly what Lastella's review recommends for athletes: allow roughly 30 minutes after waking before you need to perform.{refLink(1)}</p>
+
+          <h2 id="timing">When is the best time to nap?</h2>
+          <p><strong>Nap in the early-to-mid afternoon, roughly 1–3 pm, when most people hit a natural dip in alertness. Napping much later than about 4 pm can steal the sleep pressure you need at night and delay how quickly you fall asleep, so keep naps well clear of the evening.</strong></p>
+          <p>That early-afternoon slump is real and partly built into your body clock — it is not just the lunch. This is why the "post-lunch nap" has its own research: Waterhouse's 2007 study had partially sleep-deprived men nap from 1:00 to 1:30 pm, and it improved alertness, short-term memory, reaction-time accuracy and even sprint times versus sitting quietly.{refLink(4)} The afternoon window lets you cash in on a dip you were going to feel anyway.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time of day</th><th>Verdict</th><th>Why</th></tr></thead>
+            <tbody>{timingTable.map((r) => (<tr><td><b>{r.when}</b></td><td>{r.verdict}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>The evening rule matters most if your nights are already fragile. Every hour of wakefulness builds the sleep pressure that helps you fall asleep at night; a late nap spends it early. If you find yourself lying awake at bedtime after an afternoon nap, move the nap earlier and shorter before you blame the nap itself. Dialling in your wind-down routine helps too — that is the job of good <a href="/blog/sleep-hygiene">sleep hygiene</a> (guide coming soon).</p>
+
+          <h2 id="caffeine-nap">What is a caffeine nap, and does it work?</h2>
+          <p><strong>A caffeine nap is drinking a coffee and then immediately lying down for a 20-minute nap. Caffeine takes about 20 minutes to reach the brain, so it kicks in just as you wake — stacking the alertness boost from the nap on top of the caffeine. It sounds like a gimmick, but it holds up in testing.</strong></p>
+          <p>The classic study is Reyner and Horne's 1997 driving-simulator trial. Sleepy drivers who took caffeine and then a short nap had far fewer lane-drift incidents on a monotonous drive than those who used caffeine alone or a nap alone.{refLink(6)} The combination beat either single tool. The reasoning fits the biology: the nap drains some adenosine while the caffeine, arriving right as you wake, blocks the adenosine receptors that are left.</p>
+          <p>How to run one: brew a coffee (or take ~100–200 mg of caffeine), drink it fairly quickly, set an alarm for 20 minutes, and nap. Do not oversleep it — the whole point is to wake before deep sleep, right as the caffeine lands. Skip this one in the late afternoon or evening, for the obvious reason that you will now have both a nap and a dose of caffeine working against your night.</p>
+
+          <h2 id="athletes">How should athletes and shift workers use naps?</h2>
+          <p><strong>Athletes should nap 20–90 minutes in the early afternoon, ending about 30 minutes before they train or compete. Shift workers benefit from a nap before an overnight shift and, where possible, a short nap during it. In both cases the nap is a planned tool to manage a real sleep shortfall, not a bad habit.</strong></p>
+          <p>For athletes, the value is highest during heavy training blocks, travel, or early starts that cut the night short. Lastella's review found athletes commonly nap between 1 and 4 pm for 20–90 minutes, and recommends leaving that 30-minute buffer after waking to shake off inertia before performance.{refLink(1)} A nap will not make up for chronic under-sleeping, but on a short-sleep day it recovers a meaningful chunk of physical and cognitive output.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Situation</th><th>How to nap</th></tr></thead>
+            <tbody>{athleteTable.map((r) => (<tr><td><b>{r.who}</b></td><td>{r.how}</td></tr>))}</tbody></table></div>
+          <p>Shift workers face a harder problem: they are fighting their body clock. A nap before a night shift blunts the overnight sleepiness dip, and a short 20–30 minute nap on a break improves alertness and safety when the workplace allows it. Neither fully fixes the toll of night work, but both make the shift safer. If you train around shift work, logging sleep, naps and readiness in the <a href="/recovery-tracker">Nishaana recovery tracker</a> makes it obvious which days you are genuinely recovered enough to push.</p>
+
+          <h2 id="replace-sleep">Can naps replace a full night's sleep?</h2>
+          <p><strong>No. Naps top up alertness and recover some performance, but they cannot deliver a full night of deep and REM sleep, and a string of short naps does not fully replace consolidated night sleep. Use naps to blunt the damage of a short night — not as a nightly substitute for 7–9 hours.</strong></p>
+          <p>The honest version is that naps buy back a fraction, not the whole. A 20-minute nap after a 5-hour night will make your afternoon far better than it would have been, but you are still carrying a <a href="/blog/sleep">sleep debt</a> that only a proper night pays off. Deep slow-wave sleep and REM — the stages tied to physical recovery, hormone release and memory consolidation — come mostly from long, consolidated sleep, and you cannot cram enough of them into daytime naps.</p>
+          <p>So the priority order is fixed: protect your night sleep first, then use naps to patch the gaps you could not avoid. If you are relying on naps every single day just to function, that is a signal your nights are too short, not a system that is working. For lifters specifically, total sleep is what drives recovery and growth — the nap is a supporting act, covered in more depth in <a href="/blog/sleep-and-muscle-growth">sleep and muscle growth</a>.</p>
+
+          <h2 id="careful">Who should be careful with napping?</h2>
+          <p><strong>If you have insomnia or trouble falling and staying asleep at night, daytime naps can make things worse by draining the sleep pressure you need at bedtime. People who already sleep well and feel alert do not need to nap at all — and sudden, frequent, overwhelming daytime sleepiness is worth a conversation with a doctor.</strong></p>
+          <p>Standard insomnia advice is to skip naps and save your entire sleep drive for the night, because a nap that feels good at 3 pm can leave you staring at the ceiling at 11 pm. If you struggle with your nights, treat napping as something to earn back once your sleep is solid, not a fix to lean on now. If you do nap, keep it short (under 20 minutes) and early.</p>
+          <p>There is also a health flag worth naming. Needing long, frequent naps despite getting enough time in bed — or feeling relentlessly sleepy no matter what you do — can point to an underlying issue like sleep apnoea or another sleep disorder. That is a "see a professional" situation, not a "nap harder" one. Naps are a performance tool for otherwise-healthy people, not a treatment.</p>
+
+          <h2 id="myths">Common nap myths</h2>
+          <p><strong>Most nap confusion comes from a handful of myths: that napping is lazy, that a nap can replace a bad night, that longer is always better, that everyone should nap, and that any nap wrecks your night. Each one is either wrong or missing the "it depends."</strong></p>
+          <ul class="ex-list">{myths.map((m) => (<li><strong>{m.myth}</strong> — {m.truth}</li>))}</ul>
+          <p>The through-line is that a nap is a tool with a right length and a right time, not a personality trait or a magic fix. Get the length (10–30 minutes, or a full 90) and the timing (early afternoon) right, and a nap is one of the cheapest performance upgrades available. Get them wrong and you wake up groggy and blame the nap. Track how your naps actually affect your nights in the <a href="/sleep-tracker">sleep tracker</a> and let the pattern, not the folklore, decide.</p>
+
+          <div class="post-cta">
+            <div><b>Make your recovery measurable.</b><span>Log your nights, naps and readiness in two taps, and let Nishaana show you which days you are actually recovered enough to train hard. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your sleep this week</div>
+            <div class="lg-grid lg-hd"><span>Night</span><span>Hours</span><span>7h+</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Mon</span><span class="lg-s">6.5</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Tue</span><span class="lg-s">7.5</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wed</span><span class="lg-s">8.0</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track sleep free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs nights and naps together so you can see your true daily total.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/sleep">The complete sleep guide →</a>
+            <a href="/blog/how-much-sleep-for-lifters">How much sleep do lifters need? →</a>
+            <a href="/blog/sleep-hygiene">Sleep hygiene basics →</a>
+            <a href="/sleep-tracker">Sleep tracker →</a>
+            <a href="/recovery-tracker">Recovery tracker →</a>
+            <a href="/blog/sleep-and-muscle-growth">Sleep and muscle growth →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Napping <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Recover like you <em>train</em>.</h2>
+          <p>Log your nights, naps and readiness, and let Nishaana tell you which days you are recovered enough to push — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

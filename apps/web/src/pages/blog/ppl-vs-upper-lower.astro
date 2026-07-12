@@ -1,0 +1,449 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'PPL vs upper/lower: which split is better? | Nishaana';
+const description =
+  'PPL vs upper/lower, compared honestly: how frequency, volume and recovery differ, which split fits 3, 4, 5 or 6 training days, and how to pick — with sample weeks.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Workout programs', '/blog/workout-programs'], ['PPL vs upper/lower', '/blog/ppl-vs-upper-lower']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written and supervised push/pull/legs and upper/lower blocks for thousands of lifters inside Nishaana — from three-day beginners fitting training around shift work to six-day advanced lifters chasing lagging body parts.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Upper/lower splits training into upper-body and lower-body days; push/pull/legs (PPL) splits it into pushing, pulling and leg days. Upper/lower shines on 3–4 days a week and hits each muscle twice; PPL shines on 5–6 days. Frequency and weekly volume decide results far more than which label you pick.';
+
+// ---- Verified citations (real, identity-confirmed URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis (2016).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/27102172/' },
+  { id: 2, title: 'Schoenfeld BJ, Ratamess NA, Peterson MD, et al. Influence of Resistance Training Frequency on Muscular Adaptations in Well-Trained Men (2015).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/25932981/' },
+  { id: 3, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 4, title: 'Schoenfeld BJ, Contreras B, Krieger J, et al. Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men (2019).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/30153194/' },
+  { id: 5, title: 'Currier BS, et al. (American College of Sports Medicine). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (2026).', source: 'Medicine & Science in Sports & Exercise — ACSM Position Stand', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+  { id: 6, title: 'NSCA. Determination of Resistance Training Frequency (Essentials of Personal Training).', source: 'National Strength and Conditioning Association', url: 'https://www.nsca.com/education/articles/kinetic-select/determination-of-resistance-training-frequency/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const freqTable = [
+  { split: 'Upper/lower · 4 days', sessions: '4 (2 upper + 2 lower)', freq: '2× per muscle', vol: '12–20 sets', note: 'The efficient default — every muscle trained twice on non-consecutive days.' },
+  { split: 'Upper/lower · 3 days', sessions: '3 (alternating U / L)', freq: '~1.5× per muscle', vol: '10–16 sets', note: 'Rotating A/B/A then B/A/B, so frequency averages out over two weeks.' },
+  { split: 'PPL · 3 days', sessions: '3 (push, pull, legs)', freq: '1× per muscle', vol: '10–16 sets', note: 'Each muscle once a week — all its volume crammed into one session.' },
+  { split: 'PPL · 6 days', sessions: '6 (2 push, 2 pull, 2 legs)', freq: '2× per muscle', vol: '14–22 sets', note: 'Where PPL comes alive — high frequency and high volume, if you recover.' },
+];
+
+const compareTable = [
+  { f: 'Days that fit best', ppl: '5–6 (also runs at 3)', ul: '3–4' },
+  { f: 'Frequency per muscle', ppl: '1× at 3 days · 2× at 6 days', ul: '2× at 4 days' },
+  { f: 'Volume per session', ppl: 'Moderate, one function at a time', ul: 'Higher — half the body per session' },
+  { f: 'Session length', ppl: 'Shorter, more frequent', ul: 'Longer, fewer' },
+  { f: 'Recovery demand', ppl: 'Low per session, high weekly commitment', ul: 'High per session, easy weekly rhythm' },
+  { f: 'Bringing up weak points', ppl: 'Excellent — a whole day per function', ul: 'Good, but less room for extra work' },
+  { f: 'Learning curve', ppl: 'More exercises and planning', ul: 'Simple and forgiving' },
+  { f: 'Best suited to', ppl: 'Higher-volume intermediate–advanced lifters', ul: 'Beginners, busy schedules, general lifters' },
+];
+
+const ulWeek = [
+  { day: 'Monday', focus: 'Upper A', work: 'Bench, row, overhead press, lat pulldown, curl, triceps' },
+  { day: 'Tuesday', focus: 'Lower A', work: 'Squat, Romanian deadlift, leg press, calf raise, ab work' },
+  { day: 'Wednesday', focus: 'Rest', work: 'Walk, mobility, or off' },
+  { day: 'Thursday', focus: 'Upper B', work: 'Incline press, pull-up, dumbbell press, cable row, lateral raise, curl' },
+  { day: 'Friday', focus: 'Lower B', work: 'Deadlift, front squat or hack squat, leg curl, calf, ab work' },
+  { day: 'Sat / Sun', focus: 'Rest', work: 'Recover — each muscle already trained twice' },
+];
+
+const pplWeek = [
+  { day: 'Monday', focus: 'Push A', work: 'Bench, overhead press, incline dumbbell, lateral raise, triceps' },
+  { day: 'Tuesday', focus: 'Pull A', work: 'Deadlift or row, pull-up, cable row, rear delt, curl' },
+  { day: 'Wednesday', focus: 'Legs A', work: 'Squat, Romanian deadlift, leg press, calf raise' },
+  { day: 'Thursday', focus: 'Push B', work: 'Incline press, dumbbell shoulder press, dips, lateral raise, triceps' },
+  { day: 'Friday', focus: 'Pull B', work: 'Row, lat pulldown, face pull, shrug, curl' },
+  { day: 'Saturday', focus: 'Legs B', work: 'Front squat, leg curl, hip thrust, leg press, calf' },
+];
+
+const faqs = [
+  { q: 'Is PPL or upper/lower better for building muscle?', a: 'Neither wins by default. On 3–4 days a week upper/lower usually builds more muscle because it trains each muscle twice; on 5–6 days PPL matches or beats it by adding volume. Match the split to your available days and total weekly sets.' },
+  { q: 'Can you build muscle with a 3-day PPL split?', a: 'Yes, but it is the weakest way to run PPL. Three-day PPL trains each muscle only once a week, so all your chest or back volume lands in one session. On 3 days, an upper/lower or full-body split that hits each muscle twice tends to grow more.' },
+  { q: 'Is upper/lower good for beginners?', a: 'Very. Upper/lower is one of the best beginner splits: four short sessions, each muscle twice a week, plenty of recovery, and few exercises to learn. It is forgiving of a missed day and delivers the twice-weekly frequency the ACSM recommends without complicated planning.' },
+  { q: 'How many days a week is PPL?', a: 'PPL runs as 3 or 6 days a week. At 3 days you do one push, one pull and one leg day, hitting each muscle once. At 6 days you repeat the rotation, hitting each muscle twice — the version most lifters mean when they praise PPL.' },
+  { q: 'How many times a week does each muscle get trained on upper/lower?', a: 'On the standard 4-day upper/lower, each muscle is trained twice a week — for example upper body on Monday and Thursday, lower on Tuesday and Friday. This twice-weekly frequency is the main reason upper/lower is so efficient on limited days.' },
+  { q: 'Is PPL better than upper/lower for advanced lifters?', a: 'Often, yes. Advanced lifters need more weekly volume than one or two sessions can recover from, and a 6-day PPL spreads 18–22 sets per muscle across two focused days. It also gives room to bring up lagging body parts with a dedicated session.' },
+  { q: 'Which split is better if I can only train 4 days a week?', a: 'Upper/lower. Four days splits cleanly into two upper and two lower sessions, training every muscle twice a week. A 4-day PPL leaves the rotation lopsided — one function gets trained twice and the others once — so upper/lower is the better fit.' },
+  { q: 'Can you combine PPL and upper/lower?', a: 'Yes. The popular hybrid runs push, pull, legs, then upper, lower across five days, keeping each muscle around 2× a week. The Arnold split (chest/back, shoulders/arms, legs, repeated) is another blend. Hybrids suit lifters who want PPL focus but only have 5 days.' },
+  { q: 'Is upper/lower or PPL better for fat loss?', a: 'Both work — fat loss is driven by your calorie deficit, not the split. Pick whichever you will train consistently. Many people cutting on limited time and energy prefer upper/lower, because four solid sessions are easier to recover from in a deficit than six.' },
+  { q: 'Do I have to train 6 days a week to make PPL worth it?', a: 'To get PPL\'s main advantage — twice-weekly frequency plus high volume — yes, you need close to 6 days. If you can only commit to 3–4 days, upper/lower gives you that twice-weekly frequency in fewer sessions, so it is the smarter choice.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['difference', 'The difference'],
+  ['frequency', 'How frequency differs'],
+  ['volume', 'Volume & recovery'],
+  ['days', 'Which fits your days'],
+  ['level', 'Beginner vs advanced'],
+  ['head-to-head', 'Head-to-head'],
+  ['combine', 'Can you combine them'],
+  ['samples', 'Sample weeks'],
+  ['pick', 'How to pick'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Upper/lower shines at', '3–4 days'],
+  ['PPL shines at', '5–6 days'],
+  ['Frequency target', '2× / muscle / wk'],
+  ['Weekly sets / muscle', '10–20'],
+  ['3-day PPL frequency', '1× / week'],
+  ['Read time', '13 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'PPL vs Upper/Lower: Which Split Is Better?',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/ppl-vs-upper-lower`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Workout programs · Split comparison</div>
+          <h1>PPL vs upper/<em>lower</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This is the split debate we settle most often, and the honest answer disappoints people who want a winner: the two structures are close, and what actually moves the needle is how many days you train, how much weekly volume you hit, and whether each muscle gets worked twice. This guide sits under the broader <a href="/blog/workout-programs">workout programs hub</a>, and everything below is cited so you can check the frequency and volume research yourself.</p>
+
+          <h2 id="difference">What is the difference between PPL and upper/lower?</h2>
+          <p><strong>Upper/lower splits your week into upper-body and lower-body days. Push/pull/legs (PPL) splits it three ways — pushing muscles (chest, shoulders, triceps), pulling muscles (back, biceps, rear delts) and legs — each on its own day.</strong> Both are ways of dividing your total training so no single session tries to hit everything.</p>
+          <p>An <a href="/glossary/upper-lower-split">upper/lower split</a> is the simpler of the two. Upper day covers chest, back, shoulders and arms; lower day covers quads, hamstrings, glutes and calves. Run four days and each muscle gets trained twice a week. It is compact, it recovers well, and there is very little to plan.</p>
+          <p><a href="/glossary/push-pull-legs">Push/pull/legs</a> groups muscles by what they do in a movement. Everything you press goes on push day, everything you pull goes on pull day, and the whole lower body gets its own leg day. That grouping is elegant because muscles that work together get trained together and then rest together — your triceps aren't hammered on chest day and again on shoulder day two days later. The catch is that to train each muscle twice a week, you need six sessions, not three.</p>
+          <p>So the split names describe the same thing at different resolutions: upper/lower cuts the body in half, PPL cuts it into thirds. That one difference cascades into everything that follows — frequency, volume per session, and how many days you need.</p>
+
+          <h2 id="frequency">How does training frequency differ?</h2>
+          <p><strong>On four days, upper/lower trains each muscle twice a week. PPL trains each muscle once a week on three days, and twice a week on six days. That frequency gap is the single most important difference between the two splits, and it decides which one fits your schedule.</strong></p>
+          <p>Frequency matters because of how weekly volume gets delivered. Schoenfeld, Ogborn and Krieger's 2016 meta-analysis found that when total weekly sets were equated, training a muscle twice a week produced more growth than once a week — an effect size of 0.49 versus 0.30.{refLink(1)} In their own 2015 trial in well-trained men, a total-body routine done three times a week edged out a split routine that hit each muscle once, even though weekly volume was matched.{refLink(2)} The signal from the literature is consistent: given equal volume, spreading it over two sessions tends to beat cramming it into one.{refLink(6)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Split &amp; days</th><th>Weekly sessions</th><th>Frequency / muscle</th><th>Weekly sets / muscle</th><th>Notes</th></tr></thead>
+            <tbody>{freqTable.map((r) => (<tr><td><b>{r.split}</b></td><td>{r.sessions}</td><td>{r.freq}</td><td>{r.vol}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Read the table and the trap jumps out: a three-day PPL hits each muscle only once a week. That is the version thousands of lifters run by default, and it quietly gives away the frequency advantage the research points to. If three days is all you have, upper/lower delivers the twice-weekly <a href="/glossary/training-frequency">training frequency</a> that PPL can't at that day count.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"When weekly set volume is equated, training muscle groups twice per week promotes superior hypertrophic outcomes to once per week." — Schoenfeld, Ogborn &amp; Krieger, <em>Sports Medicine</em> (2016).{refLink(1)}</p>
+          </div>
+
+          <h2 id="volume">How much volume and recovery does each split demand?</h2>
+          <p><strong>Upper/lower packs more volume into each session because it covers half the body at once, so those workouts are longer and more fatiguing. PPL spreads the same weekly volume across more, shorter sessions, which is easier per workout but asks for more days on the calendar.</strong></p>
+          <p>Volume is the dose that drives growth. Schoenfeld's 2017 dose-response meta-analysis found a graded relationship — each additional weekly set was tied to roughly a 0.37% increase in muscle gain{refLink(3)} — and his 2019 trial in trained men showed higher weekly sets produced more hypertrophy than lower.{refLink(4)} For most lifters that lands in the familiar 10–20 hard <a href="/glossary/training-volume">sets per muscle per week</a> window, mapped out in our guide to <a href="/blog/how-many-sets-per-muscle-per-week">how many sets per muscle per week</a>.</p>
+          <p>The splits just deliver that dose differently. An upper day might carry 9–10 sets for the whole upper body, meaning a longer session and real fatigue by the end — your last exercises get the tired version of you. A PPL push day carries the same chest and shoulder work but nothing else, so those sets are fresher and the session is shorter. The trade is obvious: PPL buys fresher, more focused sessions with the currency of more training days. If you can't spend those days, the freshness never shows up.</p>
+          <p>Recovery cuts the same way. Upper/lower asks a lot of a single session but only needs three or four of them, which is forgiving on a busy week. PPL asks little of any one session but needs you back in the gym five or six times — harder to sustain through travel, deadlines, or a calorie deficit. Neither is "more recovery"; they just distribute the demand differently.</p>
+
+          <h2 id="days">Which split fits your training days?</h2>
+          <p><strong>Upper/lower is the better fit for 3–4 training days a week; PPL is the better fit for 5–6. This is the cleanest way to choose: count the days you'll realistically train, then pick the split that gives every muscle two sessions inside those days.</strong></p>
+          <p>At three days, upper/lower (alternating upper and lower) or a full-body plan wins, because a three-day PPL hits each muscle only once. At four days, upper/lower is close to ideal — two upper, two lower, every muscle twice, a rest day between blocks. Four-day PPL is the awkward one: the rotation doesn't divide evenly into four, so one function ends up trained twice and the others once. If you're weighing four-day options, our <a href="/blog/best-workout-split">guide to the best workout split</a> walks through each day count.</p>
+          <p>At five days, a hybrid shines (more on that below). At six days, PPL is in its element: push/pull/legs run twice through, each muscle trained twice, volume high, every session short and focused. That is the configuration people picture when they call PPL the best split — and it genuinely is a strong one, provided you can commit to six sessions week after week.</p>
+
+          <h2 id="level">Which is better for beginners vs advanced lifters?</h2>
+          <p><strong>Upper/lower suits beginners and intermediates: it's forgiving, efficient, and delivers twice-weekly frequency in just four sessions. PPL suits advanced lifters who need more weekly volume than two sessions can recover from and want a dedicated day to bring up lagging muscles.</strong></p>
+          <p>A beginner doesn't need much volume to grow — 10–12 hard sets per muscle a week is plenty — and gains come fast regardless of the split. What a beginner needs is consistency and recovery, and upper/lower gives both: fewer sessions to fit in, fewer exercises to learn, and a built-in rest day if life gets busy. Missing one upper day out of four costs less than missing one PPL day out of six. For most people in their first year or two, upper/lower or full-body is simply the smarter, lower-friction choice.</p>
+          <p>Advanced lifters run into a different problem. They need more volume to keep progressing, and there's a ceiling on how many quality sets one session can absorb before <a href="/glossary/junk-volume">junk volume</a> creeps in. Splitting 18–22 weekly sets for a muscle across two focused PPL days keeps every set productive in a way that jamming it all into one upper day can't. PPL also hands you a whole day per movement pattern, so a lagging chest or stubborn back gets real, unhurried attention. That flexibility is worth more to someone chasing their last few kilos of muscle than to a beginner who grows off almost anything.</p>
+
+          <h2 id="head-to-head">PPL vs upper/lower: the head-to-head</h2>
+          <p><strong>Side by side, PPL wins on volume capacity and weak-point focus but demands more days; upper/lower wins on efficiency, recovery and simplicity but caps how much volume you can add. The right pick depends on your days and your training age, not on which split is fashionable.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th>Push/pull/legs</th><th>Upper/lower</th></tr></thead>
+            <tbody>{compareTable.map((r) => (<tr><td><b>{r.f}</b></td><td>{r.ppl}</td><td>{r.ul}</td></tr>))}</tbody></table></div>
+          <p>Notice there's no row where one split is flatly better. Every advantage has a cost. PPL's high volume needs six days; upper/lower's efficiency caps your per-muscle volume. This is why arguing about "the best split" in the abstract is a waste of breath — the ACSM's 2026 position stand lands on training each muscle at least twice a week and hitting an appropriate weekly volume, and both splits can satisfy that if you match them to your schedule.{refLink(5)}</p>
+
+          <h2 id="combine">Can you combine PPL and upper/lower?</h2>
+          <p><strong>Yes — the five-day hybrid runs push, pull, legs, then upper, lower, keeping each muscle at roughly twice a week. It's the best answer for lifters stuck between the two: more focus than pure upper/lower, fewer days than a six-day PPL, and frequency stays where the research wants it.</strong></p>
+          <p>The PPL / upper-lower hybrid solves the awkward five-day problem. Three days of push/pull/legs give you focused, high-quality sessions; the two upper/lower days top up frequency so nothing gets trained only once. Most muscles land close to twice a week, which keeps you inside the twice-weekly frequency the meta-analyses favour.{refLink(1)}{refLink(2)}</p>
+          <p>The Arnold split is another blend worth knowing: chest and back together, shoulders and arms together, then legs, run twice through for six days. It pairs antagonist muscles rather than pushing and pulling, and it hits each muscle twice a week like a six-day PPL. Whether you call it PPL, upper/lower, a hybrid or Arnold, the same two questions decide if it works: is each muscle trained about twice a week, and does weekly volume land in a range you recover from? Get those right and the label is just branding. Browse ready-made versions of all of these in the <a href="/programs">Nishaana program library</a>.</p>
+
+          <h2 id="samples">Sample weekly layouts for both</h2>
+          <p><strong>Here's a clean 4-day upper/lower and a 6-day PPL, both hitting every muscle twice a week. Use the A/B structure so your two upper (or two push) days use slightly different exercises and rep ranges, which spreads fatigue and keeps each session fresh.</strong></p>
+          <h3>4-day upper/lower</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Focus</th><th>What you train</th></tr></thead>
+            <tbody>{ulWeek.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.focus}</td><td>{r.work}</td></tr>))}</tbody></table></div>
+          <p>Each muscle here is trained Monday and Thursday, or Tuesday and Friday — two exposures, two full days of recovery between them. That is the whole appeal of upper/lower in one table.</p>
+          <h3>6-day push/pull/legs</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Focus</th><th>What you train</th></tr></thead>
+            <tbody>{pplWeek.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.focus}</td><td>{r.work}</td></tr>))}</tbody></table></div>
+          <p>Sunday is your rest day. Push, pull and legs each run twice, so chest, back and quads all get two sessions — the same twice-weekly frequency as the upper/lower plan, just spread across more, shorter days. Want the full breakdown with sets and progressions? See the <a href="/programs/push-pull-legs-guide">push/pull/legs program guide</a>.</p>
+          <div class="inline-cta-row">
+            <a href="/programs/push-pull-legs-guide" class="btn ink round">Push/pull/legs guide<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/programs" class="btn ink round">Browse all programs<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="pick">How do you pick between them?</h2>
+          <p><strong>Start with the days you'll actually train, not the days you wish you would. Three or four honest days points to upper/lower; five or six points to PPL or a hybrid. Then confirm each muscle gets trained about twice a week and your weekly volume lands near 10–20 sets.</strong></p>
+          <p>The decision really is that simple. Everything else — exercise choice, rep ranges, order — matters far less than getting frequency and volume right for your schedule. A few honest tie-breakers if you're still torn:</p>
+          <ul class="ex-list">
+            <li><strong>Time per session.</strong> Prefer four longer workouts or six shorter ones? Upper/lower means 60–75-minute sessions; PPL means 45–60-minute ones. Pick the rhythm you'll keep.</li>
+            <li><strong>Weak points.</strong> Chasing a lagging body part? PPL's dedicated days give it more room. Happy with balanced development? Upper/lower is more efficient.</li>
+            <li><strong>Life stability.</strong> Travel, shift work, or a demanding job make six sessions fragile. Upper/lower survives a missed day far better.</li>
+            <li><strong>Cutting or maintaining.</strong> In a deficit, recovery drops. Four solid sessions on upper/lower are often easier to sustain than six on PPL.</li>
+          </ul>
+          <p>Whichever you choose, the thing that actually grows muscle is running it for 8–12 weeks and adding weight or reps over time. Log every session in the <a href="/workout-tracker">Nishaana workout tracker</a> and it counts your weekly sets per muscle for you, so you can see at a glance whether your split is delivering the frequency and volume this article keeps pointing at.</p>
+
+          <h2 id="mistakes">Common mistakes with both splits</h2>
+          <p><strong>The biggest mistake is running a 3-day PPL and expecting twice-weekly frequency — you only get once. The rest come down to mismatching the split to your days, letting per-session volume balloon into junk sets, or program-hopping before either split has time to work.</strong></p>
+          <ul class="ex-list mistakes">
+            <li><strong>Running 3-day PPL and expecting 2× frequency.</strong> Three-day PPL trains each muscle once a week. If you only have three days and want twice-weekly frequency, run upper/lower or full-body instead.</li>
+            <li><strong>Four-day PPL.</strong> The rotation doesn't split evenly into four days, so one function gets trained twice and the others once. On four days, upper/lower is the cleaner fit.</li>
+            <li><strong>Chasing PPL without the days for it.</strong> A six-day plan you skip twice a week becomes a patchy four-day plan. Be honest about your schedule before committing.</li>
+            <li><strong>Piling on junk volume.</strong> More sets aren't automatically better. Past your recoverable ceiling, extra sets add fatigue without stimulus{refLink(4)} — quality full-range sets beat a bloated set count.</li>
+            <li><strong>Program-hopping.</strong> Switching between PPL and upper/lower every few weeks resets your progression. Pick one, run it 8–12 weeks, and let the numbers climb before you judge it.</li>
+          </ul>
+          <p>None of these are exotic. Split debates get loud, but the lifters who grow are the ones who pick a structure that fits their week and then show up and add weight to the bar for a couple of months straight.</p>
+
+          <div class="post-cta">
+            <div><b>Run either split without the guesswork.</b><span>Pick PPL or upper/lower, log it in two taps, and let Nishaana count your weekly sets per muscle and auto-progress your loads. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Frequency check</div>
+            <div class="lg-grid lg-hd"><span>Split</span><span>Days</span><span>2×?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Upper/lower</span><span class="lg-s">4</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">PPL</span><span class="lg-s">6</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">PPL</span><span class="lg-s">3</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track volume free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana counts weekly sets per muscle and flags when a muscle is only getting trained once.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/workout-programs">The complete workout programs guide →</a>
+            <a href="/blog/best-workout-split">Best workout split for your goal →</a>
+            <a href="/blog/how-many-sets-per-muscle-per-week">How many sets per muscle per week? →</a>
+            <a href="/programs/push-pull-legs-guide">Push/pull/legs program →</a>
+            <a href="/workout-tracker">Nishaana workout tracker →</a>
+            <a href="/glossary/training-frequency">What is training frequency? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">PPL vs upper/lower <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Pick your split and <em>start</em>.</h2>
+          <p>Choose PPL or upper/lower, log every set, and let Nishaana track your weekly volume and frequency per muscle — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

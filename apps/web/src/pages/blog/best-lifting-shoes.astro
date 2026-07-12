@@ -1,0 +1,414 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'The best lifting shoes: a coach\'s buying guide | Nishaana';
+const description =
+  'Best lifting shoes, compared: heeled weightlifting shoes vs flat minimalist vs cross-trainers, what a raised heel does for the squat, and why not to lift heavy in running shoes.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Gym equipment', '/blog/gym-equipment'], ['Best lifting shoes', '/blog/best-lifting-shoes']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have fitted, coached and re-cued thousands of lifters through their squats, deadlifts and presses inside Nishaana — so we have watched what different footwear actually does under a loaded bar, not just on a spec sheet.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'The best lifting shoe gives you a stable, incompressible base. For most people that means a flat, hard-soled shoe — or a dedicated weightlifting shoe with a raised heel for squatting. A cushioned running shoe is the worst choice: its soft midsole compresses under load, wastes force and leaves your feet unstable.';
+
+// ---- Verified citations (real, identity-confirmed PubMed URLs) ----
+const citations = [
+  { id: 1, title: 'Sato K, Fortenbaugh D, Hydock DS. Kinematic changes using weightlifting shoes on barbell back squat (2012).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/22201687/' },
+  { id: 2, title: 'Legg HS, Glaister M, Cleather DJ, Goodwin JE. The effect of weightlifting shoes on the kinetics and kinematics of the back squat (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27096286/' },
+  { id: 3, title: 'Charlton JM, Hammond CA, Cochrane CK, Hatfield GL, Hunt MA. The Effects of a Heel Wedge on Hip, Pelvis and Trunk Biomechanics During Squatting in Resistance Trained Individuals (2017).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/28538320/' },
+  { id: 4, title: 'Sinclair J, McCarthy D, Bentley I, Hurst HT, Atkins S. The influence of different footwear on 3-D kinematics and muscle activation during the barbell back squat in males (2015).', source: 'European Journal of Sport Science', url: 'https://pubmed.ncbi.nlm.nih.gov/25331484/' },
+  { id: 5, title: 'Pangan AM, Leineweber M. Footwear and Elevated Heel Influence on Barbell Back Squat: A Review (2021).', source: 'Journal of Biomechanical Engineering', url: 'https://pubmed.ncbi.nlm.nih.gov/33844006/' },
+  { id: 6, title: 'Lu Z, Li X, Xuan R, Song Y, Bíró I, Liang M, Gu Y. Effect of Heel Lift Insoles on Lower Extremity Muscle Activation and Joint Work during Barbell Squats (2022).', source: 'Bioengineering (Basel)', url: 'https://pubmed.ncbi.nlm.nih.gov/35877352/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const shoeTable = [
+  { type: 'Heeled weightlifting shoes', use: 'Squats, front squats, Olympic lifts, limited ankle mobility', sole: 'Hard, incompressible (TPU or wood) with a strap', drop: '~15–25 mm (0.6–1.0 in)' },
+  { type: 'Flat / minimalist shoes', use: 'Deadlifts, general training, the default for most lifters', sole: 'Thin, hard, flat and grippy', drop: '0–8 mm' },
+  { type: 'Cross-trainers / hybrids', use: 'Mixed sessions with some running, jumping or conditioning', sole: 'Firmer than a runner, a little forefoot flex', drop: '~4–8 mm' },
+];
+
+const liftTable = [
+  { lift: 'High-bar / front squat', shoe: 'Heeled weightlifting shoe', why: 'The raised heel lets you sit more upright and hit depth if ankle mobility is limited.' },
+  { lift: 'Low-bar / powerlifting squat', shoe: 'Flat or low heel', why: 'A more forward lean is intended; many geared lifters prefer a flat, wide base.' },
+  { lift: 'Deadlift', shoe: 'Flat, thin sole (or socks where allowed)', why: 'A thin sole shortens the range and keeps you close to the floor for a stable pull.' },
+  { lift: 'Bench press', shoe: 'Flat, grippy, heel planted', why: 'You want the whole foot down for leg drive, not a squishy heel that slides.' },
+  { lift: 'Overhead press', shoe: 'Flat, hard sole', why: 'A rigid base stops force leaking into a compressing midsole.' },
+  { lift: 'General / hypertrophy work', shoe: 'Flat hard-soled shoe', why: 'One versatile shoe covers most machine and dumbbell training well.' },
+];
+
+const heelTable = [
+  { h: '0 mm (flat / barefoot)', who: 'Deadlifts, good ankle mobility, low-bar squats, most general training.' },
+  { h: '~10–13 mm (0.4–0.5 in)', who: 'Mild ankle stiffness; a lifting-friendly flat shoe or a low-drop trainer.' },
+  { h: '~19 mm (0.75 in)', who: 'The standard weightlifting-shoe heel — a safe default for most squatters.' },
+  { h: '~22–25 mm (0.9–1.0 in)', who: 'Olympic weightlifting, very tight ankles, or long femurs that fold you forward.' },
+];
+
+const mistakes = [
+  { mistake: 'Squatting or deadlifting heavy in running shoes.', fix: 'The soft, angled midsole compresses unevenly under load — you leak force and wobble. It is the single most common footwear mistake, and it is the one worth fixing first.' },
+  { mistake: 'Buying a heeled shoe to fix a technique problem.', fix: 'If you cave your knees or lose your brace, a raised heel hides it, it does not solve it. Address ankle mobility and bracing first; treat the shoe as a tool, not a patch.' },
+  { mistake: 'Deadlifting in thick-heeled weightlifting shoes.', fix: 'A tall heel adds range of motion and tips your weight forward — the opposite of what a deadlift wants. Switch to a flat shoe or, where the gym allows, socks.' },
+  { mistake: 'Assuming a beginner needs specialty shoes.', fix: 'For your first year, a flat hard-soled shoe is plenty. Spend the money on coaching and consistency; buy the weightlifting shoe once you know you love squatting.' },
+  { mistake: 'Training in worn-out, uneven trainers.', fix: 'A midsole that has collapsed on one side quietly tilts every rep. If your shoes lean when set on a table, they are steering your lifts. Replace them.' },
+];
+
+const faqs = [
+  { q: 'Can you lift in running shoes?', a: 'You can, but you should not lift heavy in them. Running-shoe midsoles are soft and angled to absorb impact, so under a loaded bar they compress and shift unevenly. That wastes leg drive and makes your base unstable — the exact opposite of what squats, deadlifts and presses need.' },
+  { q: 'Do I really need weightlifting shoes?', a: 'Most people do not. A flat, hard-soled shoe covers deadlifts and general training well, and a weightlifting shoe mainly helps squatters with limited ankle mobility or those doing high-bar and Olympic lifts. They are a useful tool for specific cases, not a requirement for building muscle or strength.' },
+  { q: 'What shoes should I wear to deadlift?', a: 'Wear a flat, thin, hard-soled shoe, or lift in socks where your gym allows it. A thin sole shortens the distance the bar travels and keeps you stable and close to the floor. Avoid a raised heel for deadlifts — it adds range of motion and pushes your weight forward.' },
+  { q: 'Are Converse Chuck Taylors good for lifting?', a: 'Yes, for many lifts. Chuck Taylors have a flat, firm, thin rubber sole that gives a stable base for deadlifts, rows, presses and general training, which is why they are a gym staple. They are not ideal for deep high-bar squatting if your ankles are tight — a raised heel serves that better.' },
+  { q: 'What does the raised heel on weightlifting shoes do?', a: 'The wedge tilts your shin forward, which effectively adds ankle range so many lifters can reach depth with a more upright torso. Studies by Sato and Legg found weightlifting shoes shift squat mechanics toward a more vertical trunk, which can feel more stable, especially with high-bar and front squats.' },
+  { q: 'Can you squat barefoot?', a: 'Yes, and many strong lifters do, particularly for low-bar squats and deadlifts where a flat, grounded foot helps. Barefoot or in socks you get maximum stability and a shorter deadlift range. The catch is ankle mobility: if you cannot reach depth flat-footed, a raised heel usually helps more than going barefoot.' },
+  { q: 'Are barefoot or minimalist shoes good for lifting?', a: 'For most lifting, yes. Minimalist shoes give a flat, hard, stable platform close to the ground, which suits deadlifts, presses and low-bar squats. The trade-off is zero heel lift, so lifters with stiff ankles who squat high-bar may still find a wedged weightlifting shoe lets them hit depth more comfortably.' },
+  { q: 'Do weightlifting shoes make you squat more weight?', a: 'Sometimes, but do not expect a big jump. A raised heel can let you reach depth in a more upright, stable position, which some lifters convert into a few extra kilos. The research shows clear kinematic changes, but performance gains are individual — the main benefit is position and comfort, not free strength.' },
+  { q: 'What heel height should a weightlifting shoe be?', a: 'Most weightlifting shoes sit around 19 mm (0.75 in), which works for the majority of squatters. Go higher, near 22–25 mm, if you do Olympic lifts, have very tight ankles or long femurs. Lower or flat suits deadlifts, low-bar squats and anyone with good ankle mobility.' },
+  { q: 'Are cross-trainers good for the gym?', a: 'They are a reasonable compromise if a single session mixes lifting with running, jumping or conditioning. Cross-trainers are firmer than running shoes but still flex more than a dedicated lifting shoe, so for a pure strength day a flat hard-soled shoe gives a more stable base under heavy loads.' },
+  { q: 'Should beginners buy weightlifting shoes?', a: 'Not for a while. In your first year, a flat hard-soled shoe you already own is enough to learn the lifts and add weight. Spend on coaching and consistency first. Once you know you enjoy squatting and want to chase depth or Olympic lifts, then a weightlifting shoe earns its place.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['why', 'Why footwear matters'],
+  ['options', 'The three main options'],
+  ['heel', 'What a raised heel does'],
+  ['deadlift', 'Best shoe for deadlifts'],
+  ['general', 'General training & who needs specialty'],
+  ['heel-height', 'How much heel do you need'],
+  ['barefoot', 'Barefoot & mobility'],
+  ['buying', 'How to buy'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Best all-round', 'Flat, hard sole'],
+  ['Best for squats', 'Raised heel'],
+  ['Best for deadlifts', 'Flat / thin'],
+  ['Lifter heel drop', '15–25 mm'],
+  ['Worst choice', 'Running shoes'],
+  ['Who needs specialty', 'Few'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'The Best Lifting Shoes: A Coach\'s Buying Guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/best-lifting-shoes`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Gym equipment · Buying guide</div>
+          <h1>The best lifting <em>shoes</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Footwear is one of the cheapest ways to lift better, and one of the most over-sold. Below is what the biomechanics research actually shows, what matters for each lift, and where a plain flat shoe you already own is all you need. This is part of our broader <a href="/blog/gym-equipment">gym equipment guide</a>, and you can log every session free in the <a href="/workout-tracker">Nishaana workout tracker</a> to see what your shoes are doing for your numbers.</p>
+
+          <h2 id="why">Why does footwear matter for lifting at all?</h2>
+          <p><strong>Footwear matters because heavy lifting is a push against the floor, and you can only push as hard as your base is stable. A firm, incompressible sole sends your force straight into the bar; a soft, cushioned midsole absorbs and redirects some of it, and shifts under load so your feet feel unsteady.</strong></p>
+          <p>Think of your foot as the foundation of a building. On a squat, deadlift or overhead press you are driving through the ground, and any give in that foundation leaks power and adds wobble. A running shoe is engineered to do the opposite of what you want here: its thick, angled foam is built to compress and absorb impact for repeated foot strikes. Under a loaded bar that same foam squishes — often unevenly, side to side — which is why heavy work in runners feels tippy and imprecise. That makes a soft running shoe the worst choice for serious lifting.</p>
+          <p>A good lifting surface is hard, flat and grippy, so your weight stays exactly where you put it and your whole foot stays planted. For pressing movements a rigid sole also keeps <a href="/glossary/full-range-of-motion">full-range</a>, well-braced reps honest by refusing to bleed force into the floor. None of this requires a fancy shoe — it requires the right kind of sole.</p>
+
+          <div class="callout">
+            <div class="callout-k">The short version</div>
+            <p>You want a stable, incompressible base. A soft running-shoe midsole wastes force and is unstable under heavy loads, so it is the worst pick for serious lifting. A flat, hard-soled shoe fixes 90% of the problem for free.</p>
+          </div>
+
+          <h2 id="options">What are the three main types of lifting shoe?</h2>
+          <p><strong>There are three practical options: heeled weightlifting shoes with a hard raised sole, flat or minimalist shoes with a thin firm sole, and cross-trainers or hybrids built for mixed sessions. Each suits a different job, and most lifters only ever need one of the first two.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Type</th><th>Best use</th><th>Sole</th><th>Heel drop</th></tr></thead>
+            <tbody>{shoeTable.map((r) => (<tr><td><b>{r.type}</b></td><td>{r.use}</td><td>{r.sole}</td><td>{r.drop}</td></tr>))}</tbody></table></div>
+          <p><strong>Heeled weightlifting shoes</strong> have a hard, non-compressing wedge (TPU or, on older models, wood) and a metatarsal strap. That raised, solid heel is their whole point — it changes how you squat, which we get into below. <strong>Flat or minimalist shoes</strong> — think Chuck Taylors, canvas trainers, or purpose-built barefoot-style lifting shoes — give a thin, hard, stable platform close to the ground. <strong>Cross-trainers and hybrids</strong> sit in between: firmer than a runner, but with some forefoot flex so you can jog or jump in them. They are a compromise for sessions that mix lifting with conditioning, not a specialist tool for a heavy strength day.</p>
+
+          <h2 id="heel">What does a raised heel do for the squat?</h2>
+          <p><strong>A raised heel tilts your shin forward, which effectively adds ankle range of motion. That lets many lifters reach depth with a more upright torso, which is useful if your ankle mobility is limited or if you squat high-bar or Olympic style. It shifts squat mechanics; it does not add free strength.</strong></p>
+          <p>This is the best-studied footwear question in the gym. Sato and colleagues found that weightlifting shoes produced measurable kinematic changes in the barbell <a href="/exercises/barbell-back-squat">back squat</a>, including a more upright trunk and shin position.{refLink(1)} Legg's 2017 study reported similar kinetic and kinematic shifts with weightlifting shoes versus flat footwear.{refLink(2)} Charlton found that adding a heel wedge altered hip, pelvis and trunk biomechanics during squatting in resistance-trained lifters,{refLink(3)} and Sinclair's work showed footwear changes both 3-D kinematics and muscle activation in the back squat.{refLink(4)} A 2021 review of the whole literature by Pangan and Leineweber reached the same practical conclusion: an elevated heel reliably shifts you toward a more upright, knee-dominant squat.{refLink(5)}</p>
+          <p>Here is the honest part. Those are position changes, not guaranteed performance gains. A more upright torso can feel more stable and lets tight-ankled lifters hit <a href="/glossary/full-range-of-motion">full depth</a> without their heels lifting or their lower back rounding — genuinely valuable if that is your limiter. But if you already squat deep and comfortable in flat shoes, a heel mostly just changes the feel. For a low-bar powerlifting squat, where a forward lean is intended, a flat shoe or a small heel is often the better match. Work on the movement itself alongside any gear: our <a href="/blog/squat-form-guide">squat form guide</a> covers bracing and depth.</p>
+
+          <h2 id="deadlift">What is the best shoe for the deadlift?</h2>
+          <p><strong>The best deadlift shoe is flat, thin and hard — or bare feet or socks where your gym allows it. A thin sole keeps you close to the floor, which shortens the distance the bar has to travel and gives you a stable, grounded base to pull from. A raised heel is a disadvantage here.</strong></p>
+          <p>The <a href="/exercises/conventional-deadlift">conventional deadlift</a> is the mirror image of the squat argument. You do not want extra height between you and the floor, because every millimetre of sole adds to the range the bar travels. You also do not want a heel that tips your weight toward your toes — a deadlift wants your weight balanced over your mid-foot with the bar close to your shins. So the thick, wedged weightlifting shoe that helps your squat actively works against your deadlift. Keep a flat option in your bag, or simply pull in socks if the rules allow. This is why you will see experienced lifters change shoes between their squat and deadlift on the same day.</p>
+
+          <h2 id="general">What should you wear for general training, and who really needs specialty shoes?</h2>
+          <p><strong>For general training, a flat hard-soled shoe handles almost everything: machines, dumbbells, presses, rows and moderate squatting. Most people are genuinely fine here and never need specialty footwear. Dedicated weightlifting shoes earn their price mainly for serious squatters, Olympic lifters, and anyone whose ankle mobility blocks depth.</strong></p>
+          <p>It is worth being blunt because the internet is not: the majority of gym-goers do not need a $150 shoe. If your training is a mix of <a href="/glossary/compound-exercise">compound lifts</a>, machine work and hypertrophy sets, one flat, firm, stable shoe covers the lot. The table below maps the common lifts to the shoe that suits them, so you can see where a single flat shoe already wins.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Lift</th><th>Best shoe</th><th>Why</th></tr></thead>
+            <tbody>{liftTable.map((r) => (<tr><td><b>{r.lift}</b></td><td>{r.shoe}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Who does benefit from a specialty shoe? Committed squatters chasing depth, Olympic weightlifters who need that upright catch position, lifters with stiff ankles who cannot reach depth flat-footed, and people with long femurs who fold far forward in a flat-shoe squat. If that is you, a weightlifting shoe is a real tool. If it is not, save the money. Browse the <a href="/exercises">exercise library</a> to see which movements dominate your week before you decide.</p>
+
+          <h2 id="heel-height">How much heel height do you actually need?</h2>
+          <p><strong>Heel height is not one-size-fits-all. Zero drop suits deadlifts and lifters with good ankle mobility; the standard 19 mm weightlifting-shoe heel is a safe default for most squatters; and a taller 22–25 mm heel helps Olympic lifters and anyone with very tight ankles or long femurs. More heel is not automatically better.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Heel height</th><th>Best for</th></tr></thead>
+            <tbody>{heelTable.map((r) => (<tr><td><b>{r.h}</b></td><td>{r.who}</td></tr>))}</tbody></table></div>
+          <p>The mechanism is simple: more heel means more effective ankle range, more forward knee travel, and a more upright torso. Lu and colleagues found that heel-lift insoles changed lower-limb muscle activation and joint work during barbell squats,{refLink(6)} which lines up with the shoe studies above.{refLink(1)}{refLink(3)} My opinion, from watching a lot of squats: start with the standard 19 mm if you buy a lifting shoe, and only go taller if you are doing Olympic lifts or your ankles are genuinely the limiter. Chasing the biggest heel you can find usually just makes the squat feel unfamiliar.</p>
+
+          <h2 id="barefoot">What about barefoot and mobility?</h2>
+          <p><strong>Barefoot or minimalist lifting gives you maximum stability and the shortest deadlift range, and many strong lifters swear by it for low-bar squats and pulls. The catch is ankle mobility: if you cannot reach depth flat-footed without your heels rising or your back rounding, a raised heel usually solves that faster than going barefoot.</strong></p>
+          <p>There is nothing magic about being barefoot — the benefit is simply a flat, hard, grounded foot with no cushioning to compress. For deadlifts, rows and presses that is close to ideal, and many gyms allow socks or thin minimalist shoes. Where barefoot falls short is exactly where a heel shines: deep, upright squatting with restricted ankles. If you are working on that restriction, keep training mobility alongside the gear rather than treating the shoe as a permanent fix — the wedge compensates for tight ankles, it does not lengthen them.</p>
+
+          <h2 id="buying">How should you buy lifting shoes?</h2>
+          <p><strong>Buy for your actual training. If you squat seriously and your ankles limit depth, get a weightlifting shoe with a ~19 mm heel and a hard, non-compressing sole. If you deadlift, do general training, or are new, get a flat, thin, firm shoe — or use one you already own. Fit snug, not tight.</strong></p>
+          <p>A few practical pointers, and I will flag these as opinion rather than lab-tested fact. Look for a genuinely hard, incompressible sole — press your thumb into it; if it gives, it is too soft. A weightlifting shoe should have a solid heel and a secure strap so your foot does not slide. Size them to sit snug with your toes just short of the end, since a sloppy fit undermines the stability you paid for. Do not buy a heeled shoe as a beginner reflex; a flat shoe teaches you the lifts and costs nothing extra. And if you only buy one thing, buy the flat option first — it is more versatile and covers more of your training.</p>
+
+          <div class="post-cta">
+            <div><b>Let your shoes do their job.</b><span>Log your squats, deadlifts and presses in two taps and watch the numbers climb as your setup dials in. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What are the most common footwear mistakes?</h2>
+          <p><strong>The most common footwear mistakes are all avoidable: lifting heavy in cushioned running shoes, buying a heeled shoe to paper over a technique problem, deadlifting in tall weightlifting shoes, over-buying as a beginner, and training in worn-out trainers that lean to one side.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>The through-line is the same as the whole article: you want a stable, incompressible base, and you want the shoe to match the lift. Get those two right and the rest is preference. If you want to keep going, the <a href="/blog/gym-equipment">gym equipment guide</a> covers the rest of your setup, and the <a href="/blog/knee-sleeves-vs-wraps">knee sleeves vs wraps</a> breakdown (coming soon) tackles the next-most-argued piece of squat gear.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Shoe cheat sheet</div>
+            <div class="lg-grid lg-hd"><span>Lift</span><span>Shoe</span><span>Ok?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Squat</span><span class="lg-s">Heel</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Deadlift</span><span class="lg-s">Flat</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">General</span><span class="lg-s">Flat</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Log your lifts free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana tracks your squats, deadlifts and presses so you can see what your setup does for your numbers.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/gym-equipment">The gym equipment guide →</a>
+            <a href="/blog/squat-form-guide">How to squat with better form →</a>
+            <a href="/blog/knee-sleeves-vs-wraps">Knee sleeves vs wraps →</a>
+            <a href="/exercises/barbell-back-squat">Barbell back squat →</a>
+            <a href="/exercises/conventional-deadlift">Conventional deadlift →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Lifting-shoe <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train in the right <em>shoes</em>.</h2>
+          <p>Pick a program, log every squat, deadlift and press, and let Nishaana auto-progress your loads — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
+</Layout>

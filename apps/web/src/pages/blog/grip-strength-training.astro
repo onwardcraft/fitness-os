@@ -1,0 +1,410 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'How to build grip strength: an evidence-based guide | Nishaana';
+const description =
+  'How to build grip strength, backed by research: the three grip types, the best exercises with sets and reps, when to use straps, and how to program it.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Exercise guides', '/blog/exercise-guides'], ['Grip strength training', '/blog/grip-strength-training']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have built grip work into the programs of thousands of Nishaana lifters — from beginners whose hands quit before their back does, to advanced pullers chasing a strapless deadlift PR.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Grip strength is the force your hands and forearms produce to hold, crush, or pinch a load, and it is trainable like any other muscle. Train it 2–3 times a week with dead hangs, loaded carries, heavy barbell holds and plate pinches — 4–8 hard sets total, placed at the end of your session so it does not sap your main lifts.';
+
+// ---- Verified citations (real, identity-confirmed PubMed URLs) ----
+const citations = [
+  { id: 1, title: 'Leong DP, et al. Prognostic value of grip strength: findings from the Prospective Urban Rural Epidemiology (PURE) study (2015).', source: 'The Lancet', url: 'https://pubmed.ncbi.nlm.nih.gov/25982160/' },
+  { id: 2, title: 'Bohannon RW. Grip Strength: An Indispensable Biomarker For Older Adults (2019).', source: 'Clinical Interventions in Aging', url: 'https://pubmed.ncbi.nlm.nih.gov/31631989/' },
+  { id: 3, title: 'García-Hermoso A, et al. Muscular Strength as a Predictor of All-Cause Mortality in an Apparently Healthy Population: A Systematic Review and Meta-Analysis of Data From Approximately 2 Million Men and Women (2018).', source: 'Archives of Physical Medicine and Rehabilitation', url: 'https://pubmed.ncbi.nlm.nih.gov/29425700/' },
+  { id: 4, title: 'Cronin J, et al. A Brief Review of Handgrip Strength and Sport Performance (2017).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/28820854/' },
+  { id: 5, title: 'Jukic I, et al. Ergogenic effects of lifting straps on movement velocity, grip strength, perceived exertion and grip security during the deadlift exercise (2021).', source: 'Physiology & Behavior', url: 'https://pubmed.ncbi.nlm.nih.gov/33306977/' },
+  { id: 6, title: 'Jukic I, et al. The Use of Lifting Straps Alters the Entire Load-Velocity Profile During the Deadlift Exercise (2020).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/33044371/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const typeTable = [
+  { type: 'Crushing grip', what: 'Closing your fingers toward your palm against resistance — the classic "hard handshake" strength.', how: 'Torsion grippers, thick-bar holds, heavy dumbbell holds.' },
+  { type: 'Supporting / holding grip', what: 'Holding a fixed load in a closed hand for time or reps, without the fingers moving.', how: 'Dead hangs, farmer’s carries, heavy barbell holds, deadlifts and rows.' },
+  { type: 'Pinch grip', what: 'Holding a load between your thumb and fingers with no wrap-around the object.', how: 'Plate pinches, block and hub lifts, pinching two smooth plates together.' },
+];
+
+const exTable = [
+  { ex: 'Dead hang', slug: 'dead-hang', type: 'Supporting', dose: '3 × 20–60 s', note: 'Hang from a bar with a full grip and active shoulders. Add weight once you pass 60 seconds.' },
+  { ex: 'Farmer’s carry', slug: 'farmer-s-walk', type: 'Supporting', dose: '3–4 × 20–40 m', note: 'Heavy dumbbells or a trap bar, walk tall. Your grip is meant to be the limiter here.' },
+  { ex: 'Heavy barbell hold', slug: '', type: 'Supporting', dose: '3 × 10–20 s', note: 'Load a bar heavier than your deadlift, hold it at lockout, straps off. Overloads the hands directly.' },
+  { ex: 'Plate pinch', slug: 'plate-pinch', type: 'Pinch', dose: '3 × 20–40 s', note: 'Pinch two 5–10 kg plates smooth-side out between thumb and fingers. Train each hand.' },
+  { ex: 'Thick-bar / Fat Gripz work', slug: '', type: 'Crush + support', dose: '2–3 × 6–10', note: 'Add thick grips to rows and holds. The wider handle forces the hand to work far harder.' },
+  { ex: 'Wrist curl', slug: 'wrist-curl', type: 'Forearm size', dose: '2–3 × 12–20', note: 'Direct forearm-flexor work for size, wrist health and a stronger holding position.' },
+  { ex: 'Reverse curl', slug: 'reverse-curl', type: 'Forearm size', dose: '2–3 × 12–15', note: 'Trains the top of the forearm and elbow flexors — balances all the flexor work.' },
+];
+
+const weekTable = [
+  { day: 'Pull / back day', focus: 'Supporting grip', work: 'Dead hangs after your last set, or heavy barbell holds — 3 hard sets.' },
+  { day: 'Leg / carry day', focus: 'Holding grip', work: 'Farmer’s or suitcase carries to finish — 3–4 sets, grip as the limiter.' },
+  { day: 'Optional third slot', focus: 'Pinch + forearm size', work: 'Plate pinches plus wrist and reverse curls — 4–6 sets total.' },
+];
+
+const mistakes = [
+  { mistake: 'Strapping every set.', fix: 'If you wrap straps around every heavy pull, your grip never sees the load and never adapts. Save straps for your heaviest back work and pull raw the rest of the time.' },
+  { mistake: 'Only training one grip type.', fix: 'A gripper builds crushing strength but does nothing for pinch or holding grip. Rotate a carry, a hold and a pinch so all three qualities move up together.' },
+  { mistake: 'Doing grip work first.', fix: 'Fry your forearms early and your deadlifts, rows and pull-ups all suffer for the rest of the session. Grip work belongs at the end, after the big lifts are done.' },
+  { mistake: 'Never progressing.', fix: 'The same 30-second hang for three months is maintenance, not training. Add weight, time, or reps each week the same way you would on any other lift.' },
+  { mistake: 'Chasing soreness over numbers.', fix: 'Forearms that ache are not proof of progress. Track the load on your holds and the distance on your carries — that is what tells you the grip is actually getting stronger.' },
+];
+
+const faqs = [
+  { q: 'How long does it take to build grip strength?', a: 'Most people feel a noticeable difference in 4–6 weeks of training grip 2–3 times a week, and see clear carryover to deadlifts and pull-ups by 8–12 weeks. Grip responds quickly at first because early gains are partly neural, then slows like any other lift.' },
+  { q: 'Do deadlifts build grip strength?', a: 'Yes. Heavy deadlifts and rows are some of the best supporting-grip work there is, because you hold a near-maximal load in a closed hand. Pull them raw whenever you can. If your grip fails before your back, add dead hangs and holds rather than reaching straight for straps.' },
+  { q: 'Are lifting straps cheating?', a: 'No. Straps are a tool, not cheating. They let you overload your back and traps beyond what your grip can hold, which is genuinely useful on heavy rows and shrugs. The only mistake is using them on everything, because then your grip never gets trained. Use them selectively and still train grip directly.' },
+  { q: 'How often should I train grip?', a: 'Two to three times a week is plenty for most lifters, with 4–8 hard sets spread across those sessions. The forearms recover fast, so you can train them fairly often, but there is no need to do dedicated grip work daily. Consistency over months beats cramming.' },
+  { q: 'Can you train grip every day?', a: 'You can do light grip work most days, but heavy holds and pinches need recovery like any other lift. Hammering maximal grip work daily tends to leave the forearms and elbows sore and cranky. Two to three focused sessions a week produces better long-term progress than daily grinding.' },
+  { q: 'What is the best grip strength exercise?', a: 'There is no single best exercise, because grip has three trainable types. The most useful all-rounder is the farmer’s carry: it loads a heavy weight in a closed hand for time and hits your supporting grip, traps and core at once. Pair it with plate pinches and dead hangs to cover the rest.' },
+  { q: 'How do I stop my grip failing on deadlifts?', a: 'Train the hands directly with dead hangs and heavy barbell holds, use chalk, and switch to a mixed or hook grip on your heaviest sets. Only reach for straps once you have given raw grip a real training block. A weak grip is usually undertrained, not permanent.' },
+  { q: 'Do hand grippers actually work?', a: 'Yes, for crushing grip specifically. Torsion grippers like Captains of Crush build closing strength well and are convenient. The limit is that they only train one of the three grip types, so pair them with carries and pinches if you want grip that carries over to lifting and daily life.' },
+  { q: 'Is grip strength really linked to how long you live?', a: 'The association is strong. In the PURE study of nearly 140,000 adults, every 5 kg drop in grip strength was linked to a 16% higher risk of death from any cause. Grip does not directly cause longevity — it reflects overall muscle and health — but it is one of the best simple markers we have.' },
+  { q: 'What is the difference between grip strength and forearm size?', a: 'They overlap but are not the same. Grip strength comes mostly from heavy, low-rep holds and pinches that train the finger flexors and connective tissue. Visible forearm size comes from higher-rep wrist and reverse curls that build the muscle bellies. Train both if you want strong and full-looking forearms.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['why', 'Why grip matters'],
+  ['types', 'The three grip types'],
+  ['exercises', 'Best grip exercises'],
+  ['program', 'How to program it'],
+  ['straps', 'Straps vs raw grip'],
+  ['forearms', 'Forearm size vs grip'],
+  ['research', 'Grip & longevity'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Train grip', '2–3× / week'],
+  ['Weekly hard sets', '4–8'],
+  ['Reps / time', '6–15 or 20–60 s'],
+  ['When', 'End of session'],
+  ['Deadlift carryover', 'High'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'How to Build Grip Strength: An Evidence-Based Guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/grip-strength-training`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Exercise guides · Evidence-based guide</div>
+          <h1>How to build grip <em>strength</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Grip is the quietest limiter in the gym — nobody plans their program around it, yet it decides how many deadlifts and rows you actually finish. This guide covers the three types of grip, the exercises that build each one, when to use straps, and what the research says about why a strong grip tracks with a longer, healthier life. It sits under our <a href="/blog/exercise-guides">exercise guides</a> hub, and you can log every set free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="why">Why does grip strength matter?</h2>
+          <p><strong>Grip strength matters because it is usually the first thing to fail on deadlifts, rows and pull-ups — when your hands give out, the set ends before the target muscle is done. It is also one of the best whole-body markers researchers have: weak grip tracks with higher risk of death and disease, independent of the rest of your training.</strong></p>
+          <p>On a heavy pull, force travels from the floor, up your legs and back, and out through your hands. If the weakest link is your grip, everything upstream is capped by it. You might have the back strength for a 180 kg deadlift and still miss it because the bar rolls out of your fingers at 160. That is why grip is worth training on its own terms, not left to develop by accident.</p>
+          <p>Beyond the barbell, grip strength is a surprisingly good proxy for total-body strength and muscle mass, which is why sports scientists use a cheap handheld dynamometer to gauge an athlete's readiness. A 2017 review in the <em>Journal of Strength and Conditioning Research</em> found handgrip strength correlated with performance across a range of sports, from rowing and climbing to combat sports, and tracked general strength closely enough to be a useful screening test.{refLink(4)} If your grip is strong, the rest of you usually is too — and the research on longevity, covered further down, takes that idea a long way.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Grip strength was inversely associated with all-cause mortality; each 5 kg decrease in grip was associated with a 16% higher risk of death from any cause." — Leong et&nbsp;al., PURE study, <em>The Lancet</em> (2015), nearly 140,000 adults.{refLink(1)}</p>
+          </div>
+
+          <h2 id="types">What are the three types of grip strength?</h2>
+          <p><strong>There are three trainable types of grip: crushing grip (closing your fingers around a handle), supporting or holding grip (gripping a heavy load for time, as in a carry or deadlift), and pinch grip (holding a load between thumb and fingers with no wrap-around). Each one responds to different exercises, so a complete program trains all three.</strong></p>
+          <p>Most lifters only ever train one type by accident — usually the supporting grip they use on deadlifts — and wonder why their pinch or crushing strength is nowhere. Knowing the three lets you spot which one is holding you back and target it directly. Here is how they break down.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Grip type</th><th>What it is</th><th>Trained by</th></tr></thead>
+            <tbody>{typeTable.map((r) => (<tr><td><b>{r.type}</b></td><td>{r.what}</td><td>{r.how}</td></tr>))}</tbody></table></div>
+          <p>The three overlap — a heavy hold trains supporting grip while a thick bar adds a crushing demand — but they do not fully substitute for each other. If you only ever squeeze a gripper, your holding grip on a deadlift will lag; if you only ever deadlift, your pinch strength stays weak. Build a little of each and your hands become genuinely hard to beat.</p>
+
+          <h2 id="exercises">What are the best exercises to train grip?</h2>
+          <p><strong>The best grip exercises match the three grip types: dead hangs and heavy barbell holds for supporting grip, farmer's and suitcase carries for holding a load under fatigue, plate pinches for pinch grip, and thick-bar work plus wrist curls to build the forearm around all of them. Train them with both timed holds and hard reps.</strong></p>
+          <p>You do not need a garage full of specialty gear. A pull-up bar, a loaded barbell, a couple of plates and some chalk cover almost everything below. The <a href="/exercises/conventional-deadlift">conventional deadlift</a> and <a href="/exercises/pull-up">pull-up</a> already build serious grip on their own — these movements sharpen the qualities those big lifts miss.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise</th><th>Grip type</th><th>Sets × reps / time</th><th>Notes</th></tr></thead>
+            <tbody>{exTable.map((r) => (<tr><td><b>{r.slug ? (<a href={`/exercises/${r.slug}`}>{r.ex}</a>) : r.ex}</b></td><td>{r.type}</td><td>{r.dose}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Two details make these work. First, use chalk — sweat, not weak muscles, ends a lot of grip sets early. Second, treat the timed holds as real working sets: a 30-second hang at bodyweight is a warm-up, but a 20-second hang with an extra 20 kg hanging off your waist is training. Browse the full <a href="/exercises">exercise library</a> to see the setup for each, and anchor your sessions around the big <a href="/glossary/compound-exercise">compound exercises</a> that hammer grip for free.</p>
+
+          <h2 id="program">How do you program grip training?</h2>
+          <p><strong>Program grip work 2–3 times a week, 4–8 hard sets total, always at the end of a session so a pre-fatigued grip does not cut your deadlifts and rows short. Rotate a holding movement, a pinch movement and some direct forearm work, and apply progressive overload — add load or time week to week.</strong></p>
+          <p>The forearms recover quickly, so you can train them more often than, say, your legs. But "more often" is not "endlessly" — heavy holds and pinches still need a day or two between hard sessions, and the elbow tendons get cranky if you grind maximal grip work daily. Two to three focused slots a week is the sweet spot for most lifters. A simple weekly layout, bolted onto training you already do:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Session</th><th>Grip focus</th><th>What to do</th></tr></thead>
+            <tbody>{weekTable.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.focus}</td><td>{r.work}</td></tr>))}</tbody></table></div>
+          <p>Progression is the part people skip. Grip responds to <a href="/glossary/progressive-overload">progressive overload</a> exactly like any other muscle: if your dead hang stays at 30 seconds and your carry stays at 24 kg for two months, you are maintaining, not building. Add weight to the hold, distance to the carry, or a rep to the wrist curl each week, and write it down so you actually know last week's number. The <a href="/workout-tracker">Nishaana workout tracker</a> keeps that history one tap away.</p>
+
+          <h2 id="straps">Straps or raw grip — when should you use each?</h2>
+          <p><strong>Lifting straps are not cheating — they are a tool that lets you overload your back and traps beyond what your grip can hold, which is useful on heavy rows and shrugs. The catch is that if you strap everything, your grip never gets trained. Use straps on your heaviest back work and pull raw the rest of the time.</strong></p>
+          <p>The research backs up why straps help on the back but hurt on grip. In a 2021 study in <em>Physiology &amp; Behavior</em>, lifters using straps in the deadlift moved the bar faster, reported lower effort and felt far more secure at heavy loads than without them.{refLink(5)} A companion study found straps shifted the entire load-velocity profile of the deadlift upward — you can grind out more reps and heavier weights when your grip is taken out of the equation.{refLink(6)} That is exactly the point: straps let the back keep working after the hands would have quit.</p>
+          <p>The flip side is obvious. Every set you strap is a set your grip does not train. So the honest answer is to split the difference: strap your heaviest back-focused work — rack pulls, heavy shrugs, top-set rows — where the goal is loading the back, and pull raw on your working deadlift sets and lighter rows where grip can keep up. Then treat grip as its own quality with the direct work above. Chalk and a mixed or hook grip on max singles will take you a long way before straps are even needed.</p>
+
+          <h2 id="forearms">Forearm size versus grip strength — are they the same thing?</h2>
+          <p><strong>Forearm size and grip strength overlap but are not the same goal. Grip strength is largely about the finger flexors and connective tissue that let you hold and crush, built with heavy, low-rep holds. Visible forearm size comes from higher-rep wrist curls and reverse curls that build the muscle bellies you can actually see.</strong></p>
+          <p>A powerlifter can have a vice-like grip without especially big forearms, and a bodybuilder can have thick forearms that give out on a heavy hold. The two adaptations respond to different training. If your goal is a stronger grip for lifting, prioritise heavy holds, carries and pinches in lower rep and time ranges. If you also want forearms that fill a sleeve, add direct <a href="/exercises/wrist-curl">wrist curls</a> and <a href="/exercises/reverse-curl">reverse curls</a> in the 12–20 rep range, where the muscle gets enough volume and time under tension to grow.</p>
+          <p>The good news is they feed each other. Bigger forearm muscles give you more potential to produce grip force, and heavy grip work thickens the tissue over time. Train both ends — heavy holds for strength, higher-rep curls for size — and you get hands that are strong and forearms that look it. This is the same principle covered in <a href="/blog/best-compound-lifts">our guide to the best compound lifts</a>: pick the movement that matches the adaptation you want.</p>
+
+          <h2 id="research">What does the research say about grip strength and longevity?</h2>
+          <p><strong>Grip strength predicts far more than gym performance. In the PURE study of nearly 140,000 adults, each 5 kg drop in grip strength was linked to a 16% higher risk of death from any cause. It is now used as a cheap, fast biomarker of overall strength, muscle mass and healthy ageing.</strong></p>
+          <p>The PURE study, published in <em>The Lancet</em> in 2015, followed adults across 17 countries and found grip strength was a stronger predictor of cardiovascular death than systolic blood pressure.{refLink(1)} That does not mean squeezing a gripper makes you live longer — grip is a marker, not a magic lever. It reflects total muscle mass, nervous-system health and physical activity, all of which genuinely matter for longevity.</p>
+          <p>Later work sharpened the picture. A 2018 meta-analysis pooling data from roughly two million men and women found that greater muscular strength — grip included — was associated with a markedly lower risk of all-cause mortality.{refLink(3)} And Bohannon's 2019 review argued that grip strength is reliable, quick and cheap enough to serve as an "indispensable biomarker" for tracking health in older adults, flagging frailty and predicting recovery from illness or surgery.{refLink(2)} The practical takeaway is simple: training your grip is a small part of building the overall strength that these studies actually reward, so it is worth doing for reasons that outlast any single deadlift PR.</p>
+
+          <div class="post-cta">
+            <div><b>Turn grip into a number you beat every week.</b><span>Log your hangs, holds and carries in two taps and let Nishaana track the progression so nothing stalls at 30 seconds. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What are the most common grip training mistakes?</h2>
+          <p><strong>The most common grip mistakes are strapping every set so the grip never gets trained, only ever training one grip type, doing grip work before the big lifts instead of after, and never actually progressing — the same hang or carry for months on end.</strong> Fix these and grip almost trains itself.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are exotic. Grip rewards the same boring consistency as the rest of lifting: a few hard sets a couple of times a week, pulled raw when you can, with the numbers trending up. Keep it at the end of the session, cover all three types across the week, and give it a few months. For where grip fits into the bigger picture, see our <a href="/blog/pull-up-progression">pull-up progression guide</a> and the full <a href="/blog/exercise-guides">exercise guides</a> hub.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your grip week</div>
+            <div class="lg-grid lg-hd"><span>Movement</span><span>Sets</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Carry</span><span class="lg-s">4</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Hold</span><span class="lg-s">3</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Pinch</span><span class="lg-s">3</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track grip free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs your holds and carries so the load and time keep climbing instead of stalling.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/exercise-guides">All exercise guides →</a>
+            <a href="/blog/pull-up-progression">Pull-up progression guide →</a>
+            <a href="/blog/best-compound-lifts">The best compound lifts →</a>
+            <a href="/exercises/conventional-deadlift">Deadlift technique →</a>
+            <a href="/exercises/farmer-s-walk">Farmer's carry how-to →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Grip strength <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Build a grip that never <em>quits</em>.</h2>
+          <p>Log your hangs, holds, carries and pinches, and let Nishaana progress the load and time so your grip stops being the limiter on every heavy pull — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

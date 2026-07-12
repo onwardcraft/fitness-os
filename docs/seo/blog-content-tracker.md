@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 70 / 162 done · 92 to write · 32 batches
+**Progress:** 110 / 162 done · 52 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -78,51 +78,51 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 13 | cluster | Stretching vs Mobility | `/blog/stretching-vs-mobility` | ✅ |
 | 13 | cluster | Foam Rolling | `/blog/foam-rolling` | ✅ |
 | 13 | cluster | Rest Days Explained | `/blog/rest-days-explained` | ✅ |
-| 14 | cluster | Overtraining Signs | `/blog/overtraining-signs` | ⬜ |
-| 14 | cluster | Sauna and Recovery | `/blog/sauna-and-recovery` | ⬜ |
-| 14 | cluster | Ice Baths | `/blog/ice-baths` | ⬜ |
-| 14 | cluster | Sleep and Muscle Growth | `/blog/sleep-and-muscle-growth` | ⬜ |
-| 14 | cluster | How Much Sleep for Lifters | `/blog/how-much-sleep-for-lifters` | ⬜ |
-| 15 | cluster | Sleep Hygiene | `/blog/sleep-hygiene` | ⬜ |
-| 15 | cluster | Naps and Performance | `/blog/naps-and-performance` | ⬜ |
-| 15 | cluster | Sleep and Fat Loss | `/blog/sleep-and-fat-loss` | ⬜ |
-| 15 | cluster | Best Workout Split | `/blog/best-workout-split` | ⬜ |
-| 15 | cluster | PPL vs Upper Lower | `/blog/ppl-vs-upper-lower` | ⬜ |
-| 16 | cluster | How Many Days to Train | `/blog/how-many-days-to-train` | ⬜ |
-| 16 | cluster | 3 Day Split Guide | `/blog/3-day-split-guide` | ⬜ |
-| 16 | cluster | 4 Day Split Guide | `/blog/4-day-split-guide` | ⬜ |
-| 16 | cluster | 5 Day Split Guide | `/blog/5-day-split-guide` | ⬜ |
-| 16 | cluster | Beginner Workout Routine | `/blog/beginner-workout-routine` | ⬜ |
-| 17 | cluster | How to Build Your Own Program | `/blog/how-to-build-your-own-program` | ⬜ |
-| 17 | cluster | Periodization Explained | `/blog/periodization-explained` | ⬜ |
-| 17 | cluster | Linear vs Undulating Periodization | `/blog/linear-vs-undulating-periodization` | ⬜ |
-| 17 | cluster | Compound vs Isolation Exercises | `/blog/compound-vs-isolation-exercises` | ⬜ |
-| 17 | cluster | Best Compound Lifts | `/blog/best-compound-lifts` | ⬜ |
-| 18 | cluster | Squat Form Guide | `/blog/squat-form-guide` | ⬜ |
-| 18 | cluster | Deadlift Form Guide | `/blog/deadlift-form-guide` | ⬜ |
-| 18 | cluster | Bench Press Form Guide | `/blog/bench-press-form-guide` | ⬜ |
-| 18 | cluster | Overhead Press Guide | `/blog/overhead-press-guide` | ⬜ |
-| 18 | cluster | Pull-up Progression | `/blog/pull-up-progression` | ⬜ |
-| 19 | cluster | How to Do Your First Pull-up | `/blog/how-to-do-your-first-pull-up` | ⬜ |
-| 19 | cluster | Grip Strength Training | `/blog/grip-strength-training` | ⬜ |
-| 19 | cluster | Unilateral Training | `/blog/unilateral-training` | ⬜ |
-| 19 | cluster | Barbell vs Dumbbell | `/blog/barbell-vs-dumbbell` | ⬜ |
-| 19 | cluster | Best Home Gym Equipment | `/blog/best-home-gym-equipment` | ⬜ |
-| 20 | cluster | Power Rack Buying Guide | `/blog/power-rack-buying-guide` | ⬜ |
-| 20 | cluster | Adjustable Dumbbells Guide | `/blog/adjustable-dumbbells-guide` | ⬜ |
-| 20 | cluster | Lifting Belt: When to Use | `/blog/lifting-belt-when-to-use` | ⬜ |
-| 20 | cluster | Lifting Straps Guide | `/blog/lifting-straps-guide` | ⬜ |
-| 20 | cluster | Best Lifting Shoes | `/blog/best-lifting-shoes` | ⬜ |
-| 21 | cluster | Knee Sleeves vs Wraps | `/blog/knee-sleeves-vs-wraps` | ⬜ |
-| 21 | cluster | How to Build a Home Gym | `/blog/how-to-build-a-home-gym` | ⬜ |
-| 21 | cluster | Home Gym on a Budget | `/blog/home-gym-on-a-budget` | ⬜ |
-| 21 | cluster | Garage Gym Setup | `/blog/garage-gym-setup` | ⬜ |
-| 21 | cluster | Minimalist Home Gym | `/blog/minimalist-home-gym` | ⬜ |
-| 22 | cluster | Apartment-Friendly Workouts | `/blog/apartment-friendly-workouts` | ⬜ |
-| 22 | cluster | Best Compact Equipment | `/blog/best-compact-equipment` | ⬜ |
-| 22 | cluster | Powerlifting for Beginners | `/blog/powerlifting-for-beginners` | ⬜ |
-| 22 | cluster | How to Increase Your Squat | `/blog/how-to-increase-your-squat` | ⬜ |
-| 22 | cluster | How to Increase Your Bench | `/blog/how-to-increase-your-bench` | ⬜ |
+| 14 | cluster | Overtraining Signs | `/blog/overtraining-signs` | ✅ |
+| 14 | cluster | Sauna and Recovery | `/blog/sauna-and-recovery` | ✅ |
+| 14 | cluster | Ice Baths | `/blog/ice-baths` | ✅ |
+| 14 | cluster | Sleep and Muscle Growth | `/blog/sleep-and-muscle-growth` | ✅ |
+| 14 | cluster | How Much Sleep for Lifters | `/blog/how-much-sleep-for-lifters` | ✅ |
+| 15 | cluster | Sleep Hygiene | `/blog/sleep-hygiene` | ✅ |
+| 15 | cluster | Naps and Performance | `/blog/naps-and-performance` | ✅ |
+| 15 | cluster | Sleep and Fat Loss | `/blog/sleep-and-fat-loss` | ✅ |
+| 15 | cluster | Best Workout Split | `/blog/best-workout-split` | ✅ |
+| 15 | cluster | PPL vs Upper Lower | `/blog/ppl-vs-upper-lower` | ✅ |
+| 16 | cluster | How Many Days to Train | `/blog/how-many-days-to-train` | ✅ |
+| 16 | cluster | 3 Day Split Guide | `/blog/3-day-split-guide` | ✅ |
+| 16 | cluster | 4 Day Split Guide | `/blog/4-day-split-guide` | ✅ |
+| 16 | cluster | 5 Day Split Guide | `/blog/5-day-split-guide` | ✅ |
+| 16 | cluster | Beginner Workout Routine | `/blog/beginner-workout-routine` | ✅ |
+| 17 | cluster | How to Build Your Own Program | `/blog/how-to-build-your-own-program` | ✅ |
+| 17 | cluster | Periodization Explained | `/blog/periodization-explained` | ✅ |
+| 17 | cluster | Linear vs Undulating Periodization | `/blog/linear-vs-undulating-periodization` | ✅ |
+| 17 | cluster | Compound vs Isolation Exercises | `/blog/compound-vs-isolation-exercises` | ✅ |
+| 17 | cluster | Best Compound Lifts | `/blog/best-compound-lifts` | ✅ |
+| 18 | cluster | Squat Form Guide | `/blog/squat-form-guide` | ✅ |
+| 18 | cluster | Deadlift Form Guide | `/blog/deadlift-form-guide` | ✅ |
+| 18 | cluster | Bench Press Form Guide | `/blog/bench-press-form-guide` | ✅ |
+| 18 | cluster | Overhead Press Guide | `/blog/overhead-press-guide` | ✅ |
+| 18 | cluster | Pull-up Progression | `/blog/pull-up-progression` | ✅ |
+| 19 | cluster | How to Do Your First Pull-up | `/blog/how-to-do-your-first-pull-up` | ✅ |
+| 19 | cluster | Grip Strength Training | `/blog/grip-strength-training` | ✅ |
+| 19 | cluster | Unilateral Training | `/blog/unilateral-training` | ✅ |
+| 19 | cluster | Barbell vs Dumbbell | `/blog/barbell-vs-dumbbell` | ✅ |
+| 19 | cluster | Best Home Gym Equipment | `/blog/best-home-gym-equipment` | ✅ |
+| 20 | cluster | Power Rack Buying Guide | `/blog/power-rack-buying-guide` | ✅ |
+| 20 | cluster | Adjustable Dumbbells Guide | `/blog/adjustable-dumbbells-guide` | ✅ |
+| 20 | cluster | Lifting Belt: When to Use | `/blog/lifting-belt-when-to-use` | ✅ |
+| 20 | cluster | Lifting Straps Guide | `/blog/lifting-straps-guide` | ✅ |
+| 20 | cluster | Best Lifting Shoes | `/blog/best-lifting-shoes` | ✅ |
+| 21 | cluster | Knee Sleeves vs Wraps | `/blog/knee-sleeves-vs-wraps` | ✅ |
+| 21 | cluster | How to Build a Home Gym | `/blog/how-to-build-a-home-gym` | ✅ |
+| 21 | cluster | Home Gym on a Budget | `/blog/home-gym-on-a-budget` | ✅ |
+| 21 | cluster | Garage Gym Setup | `/blog/garage-gym-setup` | ✅ |
+| 21 | cluster | Minimalist Home Gym | `/blog/minimalist-home-gym` | ✅ |
+| 22 | cluster | Apartment-Friendly Workouts | `/blog/apartment-friendly-workouts` | ✍️ |
+| 22 | cluster | Best Compact Equipment | `/blog/best-compact-equipment` | ✍️ |
+| 22 | cluster | Powerlifting for Beginners | `/blog/powerlifting-for-beginners` | ✍️ |
+| 22 | cluster | How to Increase Your Squat | `/blog/how-to-increase-your-squat` | ✍️ |
+| 22 | cluster | How to Increase Your Bench | `/blog/how-to-increase-your-bench` | ✍️ |
 | 23 | cluster | How to Increase Your Deadlift | `/blog/how-to-increase-your-deadlift` | ⬜ |
 | 23 | cluster | Powerlifting vs Bodybuilding | `/blog/powerlifting-vs-bodybuilding` | ⬜ |
 | 23 | cluster | Peaking for a Meet | `/blog/peaking-for-a-meet` | ⬜ |

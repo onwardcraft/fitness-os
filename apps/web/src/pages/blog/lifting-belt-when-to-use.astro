@@ -1,0 +1,425 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Lifting belt: when to use it (and when to skip it) | Nishaana';
+const description =
+  'When to use a lifting belt, backed by research: it raises intra-abdominal pressure so you brace harder on heavy squats and deadlifts. When to wear it, when to skip it, sizing, and how to actually use one.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Gym equipment', '/blog/gym-equipment'], ['Lifting belt: when to use it', '/blog/lifting-belt-when-to-use']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have coached belted squats and deadlifts for everyone from first-plate beginners to competitive powerlifters — including plenty of lifters who bought a belt far too early and never learned to brace without it.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'A lifting belt gives your core something to brace against, raising intra-abdominal pressure and trunk stiffness so you can produce a bit more force and grind out a few extra reps on heavy squats and deadlifts. Wear it for near-maximal compound lifts — not warm-ups or isolation work. It supports your brace; it does not replace it.';
+
+// ---- Verified citations (real, identity-confirmed via NCBI E-utilities; all URLs 200) ----
+const citations = [
+  { id: 1, title: 'Harman EA, Rosenstein RM, Frykman PN, Nigro GA. Effects of a belt on intra-abdominal pressure during weight lifting (1989).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/2709981/' },
+  { id: 2, title: 'Lander JE, Bates BT, Devita P. Biomechanics of the squat exercise using a modified center of mass bar — the effectiveness of weight-belts during the squat exercise (1990).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/2304406/' },
+  { id: 3, title: 'Lander JE, Hundley JR, Simonton RL. The effectiveness of weight-belts during multiple repetitions of the squat exercise (1992).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/1533266/' },
+  { id: 4, title: 'McGill SM, Norman RW, Sharratt MT. The effect of an abdominal belt on trunk muscle activity and intra-abdominal pressure during squat lifts (1990).', source: 'Ergonomics', url: 'https://pubmed.ncbi.nlm.nih.gov/2141312/' },
+  { id: 5, title: 'Zink AJ, Whiting WC, Vincent WJ, McLaine AJ. The effects of a weight belt on trunk and leg muscle activity and joint kinematics during the squat exercise (2001).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/11710410/' },
+  { id: 6, title: 'Miyamoto K, Iinuma N, Maeda M, Wada E, Shimizu K. Effects of abdominal belts on intra-abdominal pressure, intra-muscular pressure in the erector spinae muscles and myoelectrical activities of trunk muscles (1999).', source: 'Clinical Biomechanics', url: 'https://pubmed.ncbi.nlm.nih.gov/10619094/' },
+  { id: 7, title: 'Veltzke F, et al. A weightlifting belt increases squat performance and subjectively perceived but not objectively measured postural stability (2026).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/41860443/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const whenTable = [
+  { lift: 'Heavy squats — top sets at ~80%+ 1RM', belt: 'Yes', why: 'Highest spinal load and the clearest place a belt buys extra force and rep quality.' },
+  { lift: 'Heavy deadlifts / near-max pulls', belt: 'Yes', why: 'Same story as the squat — brace against the belt for your heaviest low-rep work.' },
+  { lift: 'Heavy overhead press & barbell row top sets', belt: 'Optional', why: 'Useful once loads get heavy and you want a stiffer trunk to press or pull against.' },
+  { lift: 'Warm-up and ramp-up sets', belt: 'No', why: 'Warming up beltless keeps your raw brace sharp before the belt goes on for top sets.' },
+  { lift: 'Lighter / higher-rep work (under ~70% 1RM, 12+ reps)', belt: 'No', why: 'Loads are low enough that the extra pressure adds little; train the brace instead.' },
+  { lift: 'Isolation & machine work (curls, raises, leg extensions)', belt: 'No', why: 'The spine is barely loaded — a belt does nothing here except become a habit.' },
+];
+
+const beltTypes = [
+  { type: 'Lever belt', close: 'Steel lever, screw-set to one hole', best: 'Powerlifters, fixed bodyweight, fastest on/off', trade: 'You need a screwdriver to change the tightness setting.' },
+  { type: 'Single-prong', close: 'One buckle prong, like a wide belt', best: 'Most lifters — simple, adjustable on the fly', trade: 'A touch slower to fasten than a lever.' },
+  { type: 'Double-prong', close: 'Two prongs', best: 'Lifters who want extra security', trade: 'Fiddly to thread; no real strength advantage over single.' },
+  { type: 'Velcro / nylon', close: 'Hook-and-loop or quick-release', best: 'General training, CrossFit, comfort', trade: 'Softer and less stiff, so less to brace against at true near-max loads.' },
+];
+
+const specTable = [
+  { spec: 'Width', opt: '4 in (10 cm) most common; tapered fronts exist', note: 'A uniform 4-inch belt gives you the same surface to brace into front and back. That is the standard for a reason.' },
+  { spec: 'Thickness — 10 mm', opt: '10 mm leather', note: 'Stiff enough for almost everyone, more comfortable, and breaks in faster. The right first belt for most lifters.' },
+  { spec: 'Thickness — 13 mm', opt: '13 mm leather', note: 'Maximally stiff for very heavy squats and pulls, but stiff to break in and can dig at higher rep counts.' },
+  { spec: 'Material', opt: 'Leather vs nylon', note: 'Leather is stiffer and lasts; nylon is comfier and more flexible. Pick leather if your main goal is heavy barbell work.' },
+];
+
+const howToSteps = [
+  { s: 'Set the position.', d: 'Sit the belt around your midsection — roughly over your navel, wherever it lets your ribs and hips move. It should be snug enough to stay put, not so tight you cannot expand into it.' },
+  { s: 'Take a big belly breath.', d: 'Before you unrack or pull, breathe deep into your stomach — not your chest — so your belly presses lightly into the belt on all sides.' },
+  { s: 'Brace outward against it.', d: 'Push your abs out against the belt 360 degrees, like you are about to take a punch. This is where the extra intra-abdominal pressure comes from — you make it, the belt just gives you a wall to push into.' },
+  { s: 'Hold, then lift.', d: 'Keep that pressure locked through the hardest part of the rep. Do not let the air out at the bottom of a squat or the floor on a deadlift.' },
+  { s: 'Reset each rep.', d: 'On a set of five, re-breathe and re-brace between reps rather than holding one breath the whole way. Same brace, fresh pressure each rep.' },
+];
+
+const mistakes = [
+  { mistake: 'Wearing it for everything.', fix: 'A belt on every warm-up and curl means you never train your brace unbelted. Save it for near-max compound work so it stays a tool, not a crutch.' },
+  { mistake: 'Cranking it as tight as possible.', fix: 'A belt you cannot breathe into is useless — you need room to push your belly out against it. Snug, with space to brace, beats bolted-on.' },
+  { mistake: 'Bracing up instead of pushing out.', fix: 'Sucking in or just standing tall wastes the belt. The pressure comes from pushing your abs outward into it, not from cinching harder.' },
+  { mistake: 'Wearing it too high on the ribs.', fix: 'Ride it too high and it jams your ribs and you cannot breathe into your belly. Sit it where your trunk can actually expand.' },
+  { mistake: 'Using it to paper over bad form.', fix: 'A belt is not back insurance. If a lift only feels safe with a belt, fix the movement and load first — the belt cannot hold a rounding spine together.' },
+  { mistake: 'Buying one before you can brace.', fix: 'A belt amplifies a brace you already own. Learn to build intra-abdominal pressure raw for a few months first, then add the belt.' },
+];
+
+const faqs = [
+  { q: 'Do lifting belts actually work?', a: 'Yes, for their real job. Studies measuring intra-abdominal pressure show a belt lets you generate more pressure and trunk stiffness when you brace against it, and a 2026 trial found belted squats improved performance. That translates to a bit more force and a few more solid reps on heavy squats and deadlifts.' },
+  { q: 'When should you start using a lifting belt?', a: 'Once your squat and deadlift are heavy enough that bracing, not the muscles, is your limiting factor — usually after several months of consistent training, not in week one. Learn to brace and build intra-abdominal pressure without a belt first, then add one for your heaviest top sets.' },
+  { q: 'Does a lifting belt weaken your core?', a: 'No. The evidence does not support belt use weakening the core. You still brace hard in a belt — you push your abs out against it — and studies tracking trunk muscle activity during belted lifts show the core stays active, not switched off. Belt your heavy sets and train some work beltless.' },
+  { q: 'What width lifting belt should I get?', a: 'A uniform 4-inch (10 cm) width suits most lifters, giving you the same surface to brace into at the front and back. Some tapered belts narrow at the front for comfort, but a straight 4-inch belt is the standard for barbell squats and deadlifts and rarely needs upgrading.' },
+  { q: 'Should I buy a 10 mm or 13 mm belt?', a: 'For almost everyone, 10 mm is the right choice — it is stiff enough to brace against hard, more comfortable, and breaks in faster. A 13 mm belt is maximally rigid for very heavy squats and pulls, but it is stiff to break in and can dig in on higher-rep sets.' },
+  { q: 'Lever or prong belt — which is better?', a: 'Neither is stronger; it is a convenience choice. A lever locks fast and is great if your bodyweight is stable, but you need a screwdriver to change the setting. A single-prong belt adjusts freely hole to hole, which is handier if your waist size moves during bulks and cuts.' },
+  { q: 'Should you wear a belt for deadlifts?', a: 'For heavy, near-maximal deadlifts, yes — the deadlift loads the spine as hard as any lift, and bracing against a belt lets you produce more intra-abdominal pressure and force. Pull your warm-ups and lighter volume work beltless so your raw brace keeps developing.' },
+  { q: 'Do beginners need a lifting belt?', a: 'No. Beginners should learn to brace without one first. Your early months are when you build the skill of generating intra-abdominal pressure on your own — the exact thing a belt later amplifies. Add a belt once loads are heavy enough that your brace is what limits the lift.' },
+  { q: 'Does a lifting belt protect your back?', a: 'Not the way people think. A belt does not passively hold your spine together or prevent injury on its own — it gives your core a surface to brace against so you produce more trunk stiffness. That stiffer, better-braced trunk is protective, but only because you are bracing, not because the belt is a back brace.' },
+  { q: 'How tight should a lifting belt be?', a: 'Snug, with room to expand — not cinched as tight as it will go. You should be able to take a deep belly breath and push your abs outward into the belt on all sides. If you cannot breathe into it, it is too tight and you lose the pressure it is meant to help you build.' },
+  { q: 'Can you wear a belt for every set?', a: 'You can, but you should not. Wearing it on warm-ups, lighter work, and isolation exercises means you rarely train your brace unbelted, and the belt stops being a tool for peak efforts. Belt your top compound sets; leave it off for everything lighter.' },
+  { q: 'Do you need a belt for bench press?', a: 'No. The bench press barely loads the spine compared with the squat or deadlift, so the extra intra-abdominal pressure buys you little. Some lifters wear one for a small feeling of stability under a big press, but it is optional and far down the list of belt-worthy lifts.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-it-does', 'What a belt actually does'],
+  ['when', 'When to wear it'],
+  ['when-not', 'When to skip it'],
+  ['core', 'Does it weaken your core?'],
+  ['types', 'Belt types & sizing'],
+  ['how-to', 'How to use it'],
+  ['beginners', 'Do beginners need one?'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Wear it at', '≥80% 1RM'],
+  ['Best lifts', 'Squat · deadlift'],
+  ['Width', '4 in (10 cm)'],
+  ['Thickness', '10–13 mm'],
+  ['Beginners', 'Brace first'],
+  ['Read time', '10 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Lifting belt: when to use it (and when to skip it)',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/lifting-belt-when-to-use`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Gym equipment · Evidence-based guide</div>
+          <h1>When to use a lifting <em>belt</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} A belt is one of the most misunderstood pieces of gear in the gym — half the internet treats it as a back brace, the other half calls it cheating. Neither is right. This guide sticks to what the research actually shows a belt does, when it earns its place, and when it just becomes a habit you cannot lift without. Log your belted top sets alongside everything else in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="what-it-does">What does a lifting belt actually do?</h2>
+          <p><strong>A lifting belt is a firm band around your midsection that gives your abdominal wall something to push against. When you brace into it, you raise intra-abdominal pressure and trunk stiffness, which lets you produce a little more force. It does not passively hold your spine together — it amplifies a brace you still have to create.</strong></p>
+          <p>Here is the mechanism. When you take a deep breath and brace your core, the muscles of your abdominal wall contract against the air in your belly and create pressure inside your trunk — intra-abdominal pressure. That pressure, working with your bracing muscles, stiffens your torso into a solid column to transfer force. A belt adds an external wall for those muscles to push against, so you can build more pressure than you could with nothing there. Harman and colleagues measured exactly this: wearing a belt during heavy lifting significantly increased peak intra-abdominal pressure compared with lifting beltless.{refLink(1)} Miyamoto's work found the same rise in intra-abdominal pressure with an abdominal belt.{refLink(6)}</p>
+          <p>That extra pressure and stiffness show up as performance. Lander's squat studies found a belt changed the mechanics of the lift and helped lifters better maintain their output, and across multiple squat reps a belt helped hold rep velocity up rather than letting it decay.{refLink(2)}{refLink(3)} A 2026 trial reported that a belt improved squat performance outright — while, honestly, not improving objectively measured balance.{refLink(7)} So the accurate framing is a <strong>performance tool</strong>: on heavy <a href="/glossary/compound-exercise">compound lifts</a> it can let you grind out a bit more force and a few more quality reps. It is not a medical back support, and it does not do the bracing for you.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"The belt significantly increased intra-abdominal pressure during weight lifting." — Harman et&nbsp;al., <em>Medicine &amp; Science in Sports &amp; Exercise</em> (1989).{refLink(1)} The belt gives your brace a wall to push into; the pressure and force are still yours to create.</p>
+          </div>
+
+          <h2 id="when">When should you wear a lifting belt?</h2>
+          <p><strong>Wear a belt for heavy, near-maximal compound lifts — roughly your top sets at 80% of your one-rep max or above, and low-rep work on the squat, deadlift, and heavy overhead press or row. That is where the extra intra-abdominal pressure buys you real force and a few more solid reps.</strong></p>
+          <p>The rule of thumb: the belt earns its place where the load is heavy and the spine is working hardest. That means your working sets on the <a href="/exercises/barbell-back-squat">barbell back squat</a> and <a href="/exercises/conventional-deadlift">conventional deadlift</a>, plus heavy pressing and rowing once those get near-max. It does the least on lifts that barely load the spine. Match your belt use to intensity and it stays a tool for peak efforts rather than a security blanket.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Situation</th><th>Belt?</th><th>Why</th></tr></thead>
+            <tbody>{whenTable.map((r) => (<tr><td><b>{r.lift}</b></td><td>{r.belt}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Powerlifters live in the belted-heavy-single zone, which is why the belt is standard kit for the sport — see the <a href="/blog/powerlifting">powerlifting guide</a> for how it fits into a strength program. If your main lifts are the squat and pull, a belt is worth owning. If you mostly do machines and higher-rep bodybuilding work, you may barely need one.</p>
+
+          <h2 id="when-not">When should you skip the belt?</h2>
+          <p><strong>Skip the belt for warm-ups, lighter or higher-rep sets (roughly under 70% of your max or above 12 reps), and most isolation and machine work. Training these beltless keeps your raw bracing strong, so the belt stays a tool for your heaviest efforts instead of a crutch you cannot lift without.</strong></p>
+          <p>This is the part people get wrong. If you belt every set — every warm-up, every set of curls, every leg extension — you never practise bracing on your own, and the belt quietly becomes a requirement rather than an advantage. Keep your ramp-up sets and your lighter accessory work beltless. On isolation moves like the lateral raise or a leg extension, the spine is barely loaded, so a belt does nothing except reinforce the habit of reaching for it. Warming up without it also lets you rehearse a strong brace before the belt goes on for your top sets. You want a belt that makes your heaviest lifts better, not one your body has forgotten how to work without.</p>
+
+          <h2 id="core">Does a lifting belt weaken your core?</h2>
+          <p><strong>No. The evidence does not support belt use weakening the core. You still brace hard in a belt — arguably harder, because you are actively pushing your abs out against it. Studies measuring trunk muscle activity during belted lifts found the core stays active, not switched off.</strong></p>
+          <p>This is the most persistent myth about belts, and it does not hold up. Zink and colleagues measured trunk and leg muscle activity during belted squats and did not find the belt shutting the core down; the trunk stayed engaged through the lift.{refLink(5)} McGill's work on abdominal belts during squat lifts likewise showed the belt raising intra-abdominal pressure while the trunk muscles kept working.{refLink(4)} The idea that a belt lets your abs go on holiday assumes the belt does the bracing — but it does not. You do. The belt is just a wall to push against.</p>
+          <p>The one legitimate concern is behavioural, not physiological: if you never train unbelted, you never practise generating pressure on your own. That is a training-habit problem, and the fix is simple — belt your heavy top sets, and keep warm-ups and lighter work beltless. Do that and your raw brace keeps developing right alongside your belted numbers. This is the same reason <a href="/glossary/progressive-overload">progressive overload</a> should run on both belted and unbelted lifts over time.</p>
+
+          <h2 id="types">Belt types, width and thickness — what should you buy?</h2>
+          <p><strong>Belts come in two closures — lever and prong — and two common thicknesses, 10 mm and 13 mm. A 4-inch-wide, single-thickness leather belt suits most lifters. Levers lock fast; prongs adjust freely as your bodyweight changes. Thicker 13 mm belts feel stiffer but take longer to break in.</strong></p>
+          <p>Do not overthink your first belt. The two decisions that matter are closure and stiffness. Everything else — colour, brand, suede versus smooth — is preference.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Type</th><th>Closure</th><th>Best for</th><th>Trade-off</th></tr></thead>
+            <tbody>{beltTypes.map((r) => (<tr><td><b>{r.type}</b></td><td>{r.close}</td><td>{r.best}</td><td>{r.trade}</td></tr>))}</tbody></table></div>
+          <h3>Width and thickness</h3>
+          <p>Width sets how much surface your abs have to brace into; thickness sets how stiff that surface is. More is not automatically better — a 13 mm belt is rigid but punishing to break in, and overkill for most training. Here is how to choose.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Spec</th><th>Options</th><th>What to know</th></tr></thead>
+            <tbody>{specTable.map((r) => (<tr><td><b>{r.spec}</b></td><td>{r.opt}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>For most people the answer is a 10 mm, 4-inch, single-prong leather belt. It is stiff enough to brace against for a heavy <a href="/glossary/one-rep-max">one-rep max</a>, comfortable across a full session, and it will outlast several gym memberships. A belt is also a close cousin of <a href="/blog/lifting-straps-guide">lifting straps</a> (guide coming soon) in the "small gear that helps heavy barbell work" category — worth owning, not worth agonising over. Browse the full <a href="/exercises">exercise library</a> to see which of your lifts are belt-worthy in the first place.</p>
+
+          <h2 id="how-to">How do you actually use a lifting belt?</h2>
+          <p><strong>Using a belt is not about cinching it as tight as possible. Set it snugly around your midsection, take a big breath into your belly, then push your abs outward against the belt in all directions before you lift. You brace against the belt — you do not let the belt do the bracing.</strong></p>
+          <p>The single biggest mistake is treating the belt like a corset and yanking it as tight as it goes. If you cannot breathe into it, you cannot build pressure against it, and the whole point is lost. Leave room to expand. Here is the sequence that turns a belt into actual performance.</p>
+          <ol class="ex-list howto">{howToSteps.map((r) => (<li><strong>{r.s}</strong> {r.d}</li>))}</ol>
+          <p>Set position is personal — most lifters sit the belt around the navel, but a slightly higher or lower spot can feel better on the squat versus the deadlift. Experiment across a few sessions and settle where you can breathe in and push out hardest. The belt should feel like something to expand into, never a clamp.</p>
+
+          <h2 id="beginners">Do beginners need a lifting belt?</h2>
+          <p><strong>No. Beginners should learn to brace without a belt first. Your early months are when you build the skill of generating intra-abdominal pressure on your own — the exact thing a belt later amplifies. Add a belt once your squat and deadlift are heavy enough that bracing is the limiting factor.</strong></p>
+          <p>A belt makes a good brace better; it cannot install a brace you have not built yet. If you strap one on in your first week, you skip the very skill the belt is supposed to enhance, and you tie your confidence under the bar to a piece of leather. Spend your first several months learning to take a deep breath, brace hard, and keep a neutral spine under progressively heavier loads. Once the weights are genuinely heavy — when your trunk, not your legs or back, is what gives out first — that is the signal to add a belt for your top sets. There is no exact kilogram; it is about the lifts feeling limited by your brace rather than your strength. Until then, raw bracing is your training. For the bigger picture on kitting out a training space without over-buying, see the <a href="/blog/gym-equipment">gym equipment guide</a>.</p>
+
+          <h2 id="mistakes">What are the most common lifting-belt mistakes?</h2>
+          <p><strong>The common belt mistakes are wearing it for everything, cranking it painfully tight, and bracing up instead of pushing out. Each one either blunts the benefit or trains a bad habit. A belt should sharpen your heaviest sets, not babysit every warm-up and curl.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are subtle, and all of them are common. The through-line is simple: a belt is a performance tool for your heaviest compound work, powered by a brace you create. Use it there, use it right, and leave it in the bag for everything else.</p>
+
+          <div class="post-cta">
+            <div><b>Track your belted top sets.</b><span>Log every squat and deadlift, watch your working weights climb, and keep your belted and beltless numbers honest. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Belt it or brace it?</div>
+            <div class="lg-grid lg-hd"><span>Set</span><span>%1RM</span><span>Belt</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Warm-up</span><span class="lg-s">50%</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Back-off</span><span class="lg-s">70%</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Top set</span><span class="lg-s">85%</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Log your top sets free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Belt the heavy top sets; keep warm-ups and lighter work beltless to train your raw brace.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/gym-equipment">The complete gym equipment guide →</a>
+            <a href="/blog/powerlifting">Powerlifting for beginners →</a>
+            <a href="/blog/lifting-straps-guide">Lifting straps guide (soon) →</a>
+            <a href="/exercises/barbell-back-squat">How to barbell back squat →</a>
+            <a href="/exercises/conventional-deadlift">How to deadlift →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Lifting belt <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Log every heavy <em>lift</em>.</h2>
+          <p>Track your squats and deadlifts, auto-progress your loads, and keep your belted and beltless numbers climbing — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
+</Layout>

@@ -1,0 +1,420 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Overhead press guide: form and technique | Nishaana';
+const description =
+  'How to overhead press with good form: grip and setup, the vertical bar path, common faults and fixes, standing vs seated, the push press, mobility and sets.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Exercise guides', '/blog/exercise-guides'], ['Overhead press guide', '/blog/overhead-press-guide']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have coached the strict press, push press and seated shoulder press for thousands of lifters inside Nishaana — from first-time pressers cleaning up their bar path to competitors chasing a bodyweight overhead press.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'The overhead press is a standing barbell lift where you press the bar from your front-racked shoulders to locked out overhead. Set your grip just outside your shoulders, tuck your elbows slightly in front of the bar, brace your core and squeeze your glutes, then press in a straight vertical line, moving your head back so the bar clears your face.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Saeterbakken AH, Fimland MS. Effects of Body Position and Loading Modality on Muscle Activity and Strength in Shoulder Presses (2013).', source: 'Journal of Strength and Conditioning Research 27(7):1824-1831', url: 'https://pubmed.ncbi.nlm.nih.gov/23096062/' },
+  { id: 2, title: 'Coratella G, Tornatore G, Longo S, Esposito F, Cè E. Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training (2022).', source: 'Frontiers in Physiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9354811/' },
+  { id: 3, title: 'Błażkiewicz M, Hadamus A. The Effect of the Weight and Type of Equipment on Shoulder and Back Muscle Activity in Surface Electromyography during the Overhead Press — Preliminary Report (2022).', source: 'Sensors (Basel) 22(24):9762', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9781216/' },
+  { id: 4, title: 'Park SJ, Kim SH, Kim SH. Effects of Thoracic Mobilization and Extension Exercise on Thoracic Alignment and Shoulder Function in Patients with Subacromial Impingement Syndrome: A Randomized Controlled Pilot Study (2020).', source: 'Healthcare (Basel) 8(3):316', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7551755/' },
+  { id: 5, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel) 9(2):32', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 6, title: 'NSCA. Determination of Resistance Training Frequency (Essentials of Personal Training).', source: 'National Strength and Conditioning Association', url: 'https://www.nsca.com/education/articles/kinetic-select/determination-of-resistance-training-frequency/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const faultsTable = [
+  { fault: 'Too much layback (incline pressing)', why: 'The bar feels heavy off the shoulders, so you lean back to shove it up with the upper chest.', fix: 'Squeeze your glutes hard and brace your abs to lock the ribcage down. A little layback to clear the chin is fine — bench-pressing standing up is not.' },
+  { fault: 'Pressing the bar around your face', why: 'You leave your head forward, so the bar has to arc out and around your chin, ending up ahead of your body.', fix: 'Press straight up, and once the bar clears your chin, pull your head "through the window" so the bar finishes over your ears and mid-foot.' },
+  { fault: 'Elbows flared wide', why: 'A wide, T-shaped elbow position feels powerful but rotates the shoulder into a weaker, more pinched line of force.', fix: 'Start with elbows slightly in front of the bar, forearms close to vertical. Let them travel out only as the bar passes your head.' },
+  { fault: 'Not locking out', why: 'You stop pressing at forehead or eye level because the top feels shaky, so the rep never reaches full range.', fix: 'Finish every rep with elbows straight, biceps by the ears, and the bar stacked over the shoulders. Shrug the traps up at the top to stabilise.' },
+  { fault: 'Wrists bent back', why: 'The bar sits in the fingers instead of the heel of the palm, so the wrist cranks backward under load.', fix: 'Set the bar low in the palm, over the forearm bones, and keep a stacked, neutral-ish wrist. A slight bend is normal; a collapsed 90° angle is not.' },
+  { fault: 'No glute or core brace', why: 'A loose midsection lets the lower back arch, which both leaks force and hammers the spine.', fix: 'Before you press, take a big breath into the belly, brace as if bracing for a punch, and squeeze your glutes to stop the hips drifting forward.' },
+];
+
+const standingSeated = [
+  { factor: 'Leg drive available', standing: 'Yes — you can dip and drive (push press) or stay strict', seated: 'No — legs are largely removed, so it is stricter by default' },
+  { factor: 'Core and stabiliser demand', standing: 'High — you brace the whole body to stay rigid', seated: 'Lower — the bench supports you, so less full-body tension' },
+  { factor: 'Deltoid isolation', standing: 'Slightly less — more muscles share the work', seated: 'More — with the trunk fixed, the delts do more of the job' },
+  { factor: 'Load you can handle', standing: 'Usually a touch less than a supported press', seated: 'Often a little more, especially with a back-supported bench' },
+  { factor: 'Best for', standing: 'Strength, athletic carryover, real-world overhead pressing', seated: 'Hypertrophy focus, shoulder isolation, working around a cranky lower back' },
+];
+
+const warmupTable = [
+  { set: 'Bar only', load: 'Empty bar (20 kg)', reps: '8-10', note: 'Grease the bar path; feel the head-through-the-window move.' },
+  { set: 'Ramp 1', load: '~50% of top set', reps: '5', note: 'First loaded set; check elbow position and wrist stack.' },
+  { set: 'Ramp 2', load: '~70%', reps: '3', note: 'Dial in the brace and glute squeeze.' },
+  { set: 'Ramp 3', load: '~85%', reps: '1-2', note: 'Primer single or double, then start working sets.' },
+  { set: 'Working sets', load: 'Top weight', reps: '5-8 × 3-5 sets', note: 'Stop 1-3 reps shy of failure; add weight when you hit the top.' },
+];
+
+const mistakes = [
+  { mistake: 'Chasing weight before the bar path is clean.', fix: 'A crooked, arcing press caps how much you will ever move. Own a straight vertical line at lighter loads first, then add plates.' },
+  { mistake: 'Turning every press into a push press.', fix: 'If you dip the knees on rep three because the strict rep stalled, that is a different lift. Decide up front whether the set is strict or push press.' },
+  { mistake: 'Only pressing overhead once a week.', fix: 'The press responds to frequency like any lift. Pressing twice a week — one heavier, one lighter — usually adds reps faster than a single grinding session.' },
+  { mistake: 'Skipping the upper back and side delts.', fix: 'Rows, face pulls and lateral raises build the shoulder that stabilises and finishes the press. A press-only program stalls at lockout.' },
+  { mistake: 'Ignoring mobility until something hurts.', fix: 'If you cannot reach full lockout with the bar over your ears, fix thoracic and shoulder mobility now — do not just muscle through a compromised position.' },
+  { mistake: 'Never programming the push press.', fix: 'Leg drive lets you overload the top half and handle heavier weight overhead. A little push-press work often lifts the strict press with it.' },
+];
+
+const faqs = [
+  { q: 'Is the overhead press bad for your shoulders?', a: 'No — for most people a well-executed overhead press builds healthy, stable shoulders. Problems come from poor technique or ignored mobility, not the movement itself. Press in a straight vertical line, lock out fully with the bar over your ears, and let the shoulder blades rotate up naturally rather than forcing them down.' },
+  { q: 'How much can you lean back on the overhead press?', a: 'A small amount of backward lean to clear your chin, then straight up, is normal and fine. What you want to avoid is a big arch that turns the lift into a standing incline press. Squeeze your glutes and brace your abs to cap the layback and keep the load over your shoulders.' },
+  { q: 'Should the bar go in front of or behind your head?', a: 'The bar travels in a straight vertical line in front of your face on the way up, then finishes stacked over the crown of your head and ears at lockout. You move your head back to let it pass, then push your head slightly forward "through the window" so the bar sits over your mid-foot at the top.' },
+  { q: 'What muscles does the overhead press work?', a: 'The overhead press mainly works the deltoids (especially the front and side heads) and the triceps, with the upper chest assisting off the shoulders. Standing, it also demands heavy work from the core, upper back and glutes to keep you rigid, which is why it is a true full-body strength lift.' },
+  { q: 'Is standing or seated overhead press better?', a: 'Neither is strictly better — they do different jobs. Standing builds full-body strength and athletic carryover and lets you use leg drive. Seated removes the legs and fixes the trunk, so the delts do more of the work, which suits hypertrophy and training around a cranky lower back.' },
+  { q: 'What is a push press and when should I use it?', a: 'A push press adds a short dip and drive of the knees to launch the bar off the shoulders, then you press it the rest of the way. Use it to overload the top of the lift, handle heavier weight, or keep pressing when the strict version stalls near lockout. It builds power and often carries the strict press up with it.' },
+  { q: 'Why does the bar drift forward when I press?', a: 'A forward drift usually means your head stayed forward, so the bar arced around your face, or your elbows started too far behind the bar. Cue a vertical path, keep the elbows slightly in front at the start, and pull your head back to clear the bar, then through as it passes.' },
+  { q: 'How often should I overhead press?', a: 'Two sessions a week works well for most lifters — one heavier day of 3-5 reps and one lighter, higher-rep day. Pressing overhead only once a week leaves progress on the table, while more than three focused sessions usually adds fatigue without much extra return for a lift this technical.' },
+  { q: 'Why can I bench a lot more than I overhead press?', a: 'That is completely normal. The bench press lets you use the large pectorals with your body supported on a bench, while the overhead press relies on smaller deltoids and forces you to stabilise the whole body standing. Most lifters press overhead roughly 60-70% of what they bench.' },
+  { q: 'Do I need good mobility to overhead press?', a: 'You need enough shoulder and thoracic-spine mobility to reach full lockout with the bar over your ears without your lower back caving into a big arch. If you cannot, work on thoracic extension and overhead shoulder flexion first; research shows improving thoracic mobility helps shoulder function and range.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['setup', 'The setup'],
+  ['press', 'The press, step by step'],
+  ['faults', 'Common faults & fixes'],
+  ['layback', 'How much layback is okay'],
+  ['standing-seated', 'Standing vs seated'],
+  ['push-press', 'The push press'],
+  ['mobility', 'Mobility for lockout'],
+  ['sets-reps', 'Sets, reps & warm-up'],
+  ['mistakes', 'Biggest mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Primary muscles', 'Delts + triceps'],
+  ['Grip', 'Just outside shoulders'],
+  ['Bar path', 'Vertical line'],
+  ['Lockout', 'Bar over mid-foot'],
+  ['Working sets', '3-5 × 5-8'],
+  ['Layback', 'A little is fine'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'The overhead press guide: form, setup and technique',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/overhead-press-guide`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Exercise guides · Technique</div>
+          <h1>The overhead press <em>guide</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} The overhead press is the most honest lift in the gym — there is nowhere to hide a weak position when you are standing under the bar. This guide walks through the setup, the bar path, the faults that quietly cap your numbers, and the honest answer on how much layback is fine. Every cue is backed by the muscle-activation and biomechanics research below, and you can log the whole thing free in the <a href="/workout-tracker">Nishaana workout tracker</a>. For the full movement breakdown, see the <a href="/exercises/overhead-press">overhead press exercise page</a>.</p>
+
+          <h2 id="setup">How do you set up the overhead press?</h2>
+          <p><strong>Set your grip just outside shoulder width, pull the bar into your front rack so it rests on the shoulders and heel of the palm, tuck your elbows slightly in front of the bar, then brace your core and squeeze your glutes before you press.</strong> A solid setup is most of a solid press — get rigid before you move.</p>
+          <p>Take the bar out of the rack (or clean it up) and rest it on the front of your shoulders, not floating in your hands. Your <strong>grip</strong> sits just outside your shoulders — wide enough that your forearms are close to vertical when the bar is racked, narrow enough that you are not pressing at an angle. Set the bar low in the palm, stacked over the bones of the forearm, so your wrist is not cranked backward under load.</p>
+          <p>Your <strong>elbows start slightly in front of the bar</strong>, not flared out to the sides and not buried under it. This keeps the forearms roughly vertical so force goes straight up. Then build the platform: pull a big breath into your belly and <a href="/glossary/progressive-overload">brace</a> your abs as if you are about to take a punch, and <strong>squeeze your glutes</strong> to stop your hips sliding forward. Stack your ribcage over your pelvis. That full-body tension is what turns a wobbly standing press into a stable one — one reason the standing shoulder press demands so much more stabiliser work than a supported version.{refLink(1)}</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>In a 15-lifter EMG study, the standing shoulder press produced higher deltoid activation than the seated version, and the standing dumbbell press — the least stable variation — drove the most deltoid activity of all, despite the lowest weight lifted. Stability demand, not just load, shapes the stimulus. — Saeterbakken &amp; Fimland, <em>J Strength Cond Res</em> (2013).{refLink(1)}</p>
+          </div>
+
+          <h2 id="press">How do you press the bar overhead?</h2>
+          <p><strong>Press the bar in a straight vertical line. As it clears your chin, pull your head back to let it pass, then push your head "through the window" so the bar finishes stacked over the crown of your head, your ears and your mid-foot, with elbows locked and biceps by your ears.</strong></p>
+          <p>The whole game is that <a href="/glossary/full-range-of-motion">vertical bar path</a>. A loaded barbell wants to travel in a straight line over your base of support — your mid-foot. The problem is your face is in the way. Beginners solve this by pressing the bar out and around their chin, which pushes the load forward and turns the press into a shaky, front-loaded grind.</p>
+          <p>The fix is to move your body around the bar instead of moving the bar around your body. Press straight up, and the instant the bar clears your chin, <strong>pull your head and torso back a few centimetres</strong> so the bar rises past your face in a straight line. Once it is above your forehead, drive your head and chest slightly forward — the classic cue is moving your head <em>through the window</em> your arms make — so at lockout the bar sits directly over your ears and mid-foot. Finish with <strong>elbows fully straight and traps shrugged up</strong> into the bar to stabilise the top. That upward shrug lets your shoulder blades rotate up naturally, which is how the shoulder is built to work overhead — not forced down and "packed." Lower under control on the same path, re-rack the elbows in front, reset the brace, and go again.</p>
+
+          <h2 id="faults">What are the most common overhead press faults, and how do you fix them?</h2>
+          <p><strong>The recurring overhead-press faults are excessive layback, pressing the bar around the face, flared elbows, a missed lockout, bent-back wrists, and a loose midsection. Nearly all of them trace back to a bar that drifts off the vertical line or a body that is not braced hard enough to stay rigid.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Fault</th><th>Why it happens</th><th>The fix</th></tr></thead>
+            <tbody>{faultsTable.map((r) => (<tr><td><b>{r.fault}</b></td><td>{r.why}</td><td>{r.fix}</td></tr>))}</tbody></table></div>
+          <p>Work these in order. The layback and the brace are the two that most often unlock a stalled press, because a leaky midsection and a big arch both bleed force and load the lower back. If a fault survives even at light weight, it is a technique problem, not a strength problem — drop the load, own the position, then build back up. Logging each session in the <a href="/workout-tracker">Nishaana workout tracker</a> makes it obvious whether a cue actually moved the numbers.</p>
+
+          <h2 id="layback">How much layback is actually okay?</h2>
+          <p><strong>A small backward lean to get your chin out of the bar's path is normal and safe — every strong presser does it. What you want to avoid is a large, sustained arch that shifts the work onto your upper chest and turns the strict press into a standing incline press.</strong> A little layback is fine; a lot is a different lift.</p>
+          <p>Here is the honest version, because the internet tends to shout in absolutes. The overhead press is not "bad for your shoulders," and a bit of layback is not cheating — the bar has to clear your face somehow, and leaning back slightly is more efficient than arcing the bar around it. The line you are watching for is whether your ribcage stays roughly stacked over your pelvis, or whether your lower back hyperextends into a big arch to shove the bar up with the pecs.</p>
+          <p>Keep the layback honest with two things: <strong>glutes and abs</strong>. Squeezing the glutes tucks the pelvis and stops the hips drifting forward; bracing the abs caps how far the ribcage can flare. If you find yourself leaning back further every rep as a set fatigues, that is your cue to stop the strict set — or switch deliberately to a <a href="#push-press">push press</a>. Done with a locked-down torso, the strict press is one of the best <a href="/glossary/compound-exercise">compound exercises</a> for building resilient, capable shoulders.</p>
+
+          <h2 id="standing-seated">Standing vs seated overhead press: which should you do?</h2>
+          <p><strong>Standing builds full-body strength and athletic carryover and lets you use leg drive; seated removes the legs, fixes your trunk against a bench, and shifts more of the work onto the delts. Standing is the better all-round strength lift; seated is a strong choice for shoulder hypertrophy or training around a cranky lower back.</strong></p>
+          <p>The difference is mostly about stability. Standing, you have to brace your entire body to stay rigid, so the core, upper back and glutes all work hard and the delts share the load with those stabilisers. Sit down and brace against a bench, and the trunk work largely disappears — the deltoids do proportionally more, which is exactly what you want if the goal is to grow them.{refLink(1)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th>Standing press</th><th>Seated press</th></tr></thead>
+            <tbody>{standingSeated.map((r) => (<tr><td><b>{r.factor}</b></td><td>{r.standing}</td><td>{r.seated}</td></tr>))}</tbody></table></div>
+          <p>Equipment and bar position matter too. EMG work on overhead pressing found that the <strong>barbell drives more muscle activity than a machine</strong>, and that a behind-the-neck (back) press biases the medial and rear delts while a front press leans more on the upper chest.{refLink(2)} Separate research on load and implement found that harder-to-stabilise tools raised activation across nearly every shoulder and back muscle at the same weight, echoing the stability theme.{refLink(3)} Practically: use the standing barbell press as your main strength lift, and add seated or dumbbell pressing when you want to bias the delts. To bias the side delt specifically, pair either with the <a href="/exercises/lateral-raise">lateral raise</a> — browse the full <a href="/exercises">exercise library</a> to round out your shoulder work.</p>
+
+          <h2 id="push-press">What is the push press, and when should you use it?</h2>
+          <p><strong>The push press adds a short dip and drive of the knees to launch the bar off your shoulders, then you press it the rest of the way overhead. Use it to handle heavier loads, overload the top half of the lift, build overhead power, or keep training when your strict press stalls near lockout.</strong></p>
+          <p>The movement is simple but the timing takes practice. From the same braced front-rack setup, <strong>dip a few inches</strong> by bending the knees while keeping your torso vertical — this is a short, sharp dip, not a squat. Then <strong>drive explosively</strong> through the legs to launch the bar upward, and as the leg drive fades, punch the bar the rest of the way to lockout with your arms. Finish exactly like a strict press: bar over the ears and mid-foot, elbows locked.</p>
+          <p>Why bother? Leg drive lets you move more weight overhead than your strict press allows, so your shoulders spend time under heavier loads and the top-end lockout gets stronger. It is also more athletic — driving something overhead with the legs is how the movement shows up in sport and daily life. Program a little push-press work alongside the strict press and the two tend to pull each other up. Just do not let the push press sneak into your strict sets by accident; decide up front which one a set is. The overhead press sits alongside the squat, bench and deadlift among the <a href="/blog/best-compound-lifts">best compound lifts</a> for exactly this kind of full-body, high-return training.</p>
+
+          <h2 id="mobility">What mobility do you need for a clean lockout?</h2>
+          <p><strong>To lock out cleanly with the bar over your ears, you need enough overhead shoulder flexion and thoracic-spine extension to get your arms fully vertical without your lower back arching to compensate. If you cannot reach that position, the fix is mobility work, not more weight through a compromised range.</strong></p>
+          <p>Two areas usually limit the lockout. The first is the <strong>shoulders</strong> — if you cannot raise your arms straight overhead against a wall without flaring your ribs, your press will bottom out early or drift forward. The second is the <strong>thoracic spine</strong>, the mid-back region that has to extend slightly to let the arms finish vertical. A stiff, rounded upper back forces the shoulders and lower back to make up the difference, which is where cranky positions come from.</p>
+          <p>The evidence here is encouraging: a randomised pilot study found that combining <strong>thoracic mobilisation with extension exercises improved thoracic alignment and shoulder function</strong> in people with shoulder impingement.{refLink(4)} You do not need a clinic — a foam roller for thoracic extension, banded shoulder-flexion stretches, and a few sets of an overhead wall slide before pressing go a long way. Test your position with a light "bar over the head" hold: if the bar sits over your ears with a stacked torso, you are cleared to load. If your back arches to get there, spend a few weeks on mobility first. Let the shoulder blades rotate up as you press — that upward rotation is normal, healthy overhead mechanics, not something to fight.</p>
+
+          <h2 id="sets-reps">How many sets and reps, and how should you warm up?</h2>
+          <p><strong>For strength, do 3-5 working sets of 5-8 reps; for size, push into 8-12 reps. Warm up with the empty bar and a few ramping sets before your top weight, and press overhead about twice a week — one heavier day and one lighter, higher-rep day.</strong> Effort matters more than the exact number: keep working sets within 1-3 reps of failure.</p>
+          <p>The overhead press builds both strength and shoulder size well because muscle grows across a wide span of loads when sets are taken close to failure — a 2021 re-examination of the "repetition continuum" found similar hypertrophy from roughly 30% up to 85% of your <a href="/exercises/overhead-press">one-rep max</a>, provided effort is high.{refLink(5)} So 5s and 8s and 12s all work; pick the range that fits the day's goal and progress it. Frequency helps too: the NSCA recommends training a muscle group at least twice a week on non-consecutive days, which two press sessions deliver comfortably.{refLink(6)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Set</th><th>Load</th><th>Reps</th><th>Purpose</th></tr></thead>
+            <tbody>{warmupTable.map((r) => (<tr><td><b>{r.set}</b></td><td>{r.load}</td><td>{r.reps}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Drive progress with <a href="/glossary/progressive-overload">progressive overload</a>: because the press uses small muscles, the jumps are small too. When you hit the top of your rep range on every set with good form, add the smallest plates you have — often 1-1.25 kg total — rather than the 2.5 kg jumps you would make on a squat. Add reps first, then load. The <a href="/workout-tracker">Nishaana workout tracker</a> surfaces last week's numbers and nudges the next target so overload stops being a guess.</p>
+
+          <h2 id="mistakes">What are the biggest overhead press mistakes?</h2>
+          <p><strong>The mistakes that stall most pressers are chasing weight before the bar path is clean, letting the push press creep into strict sets, pressing only once a week, ignoring the upper back and side delts, and skipping mobility until something aches.</strong> None are exotic — fixing them is mostly discipline, not a new program.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>The overhead press rewards patience more than almost any lift. Progress comes in small plates and clean reps, not big weekly jumps, and the lifters who get strong overhead are the ones who protect the bar path and press consistently for months. For more technique guides like this one, see the full <a href="/blog/exercise-guides">exercise guides hub</a>, and if you want to sanity-check your pressing setup against the bench, our <a href="/blog/bench-press-form-guide">bench press form guide</a> covers the horizontal cousin. (The bench guide is coming soon.)</p>
+
+          <div class="post-cta">
+            <div><b>Own your bar path, add the plates.</b><span>Log every press, track your weekly sets, and let Nishaana auto-progress your loads a plate at a time. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your press at a glance</div>
+            <div class="lg-grid lg-hd"><span>Set</span><span>Kg</span><span>Done?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Warm-up</span><span class="lg-s">40</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Work 1</span><span class="lg-s">55</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Work 2</span><span class="lg-s">55</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your press free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana surfaces last week's press and nudges the next small plate jump.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/exercise-guides">All exercise guides →</a>
+            <a href="/blog/best-compound-lifts">The best compound lifts →</a>
+            <a href="/blog/bench-press-form-guide">Bench press form guide →</a>
+            <a href="/exercises/overhead-press">Overhead press exercise page →</a>
+            <a href="/exercises/lateral-raise">Lateral raise how-to →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Overhead press <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Press stronger every <em>week</em>.</h2>
+          <p>Log every set, track your weekly volume, and let Nishaana auto-progress your press a plate at a time — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

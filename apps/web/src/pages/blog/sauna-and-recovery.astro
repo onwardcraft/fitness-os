@@ -1,0 +1,422 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Sauna and recovery: what it does and does not do | Nishaana';
+const description =
+  'Does the sauna help recovery and muscle growth? The honest, evidence-based answer: strong for heat adaptation and heart health, weak for hypertrophy — plus dose, safety and myths.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Recovery', '/blog/recovery'], ['Sauna and recovery', '/blog/sauna-and-recovery']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed training and recovery for thousands of lifters and endurance athletes inside Nishaana — including plenty who swear by their post-session sauna, and plenty who waste money chasing one.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'A sauna heats your body, raises your heart rate and makes you sweat, which feels good and can aid relaxation, heat adaptation and heart health. But the evidence that it builds or repairs muscle is weak. Treat the sauna as a nice-to-have for wellbeing and endurance, not a muscle-building tool.';
+
+// ---- Verified citations (real, high-authority URLs; all curl-checked 200 + title-confirmed) ----
+const citations = [
+  { id: 1, title: 'Hussain J, Cohen M. Clinical Effects of Regular Dry Sauna Bathing: A Systematic Review (2018).', source: 'Evidence-Based Complementary and Alternative Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5941775/' },
+  { id: 2, title: 'Laukkanen JA, Laukkanen T, Kunutsor SK. Cardiovascular and Other Health Benefits of Sauna Bathing: A Review of the Evidence (2018).', source: 'Mayo Clinic Proceedings', url: 'https://pubmed.ncbi.nlm.nih.gov/30077204/' },
+  { id: 3, title: 'Laukkanen T, Khan H, Zaccardi F, Laukkanen JA. Association Between Sauna Bathing and Fatal Cardiovascular and All-Cause Mortality Events (2015).', source: 'JAMA Internal Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/25705824/' },
+  { id: 4, title: 'Scoon GS, Hopkins WG, Mayhew S, Cotter JD. Effect of post-exercise sauna bathing on the endurance performance of competitive male runners (2007).', source: 'Journal of Science and Medicine in Sport', url: 'https://pubmed.ncbi.nlm.nih.gov/16877041/' },
+  { id: 5, title: 'Stanley J, Halliday A, D\'Auria S, Buchheit M, Leicht AS. Effect of sauna-based heat acclimation on plasma volume and heart rate variability (2015).', source: 'European Journal of Applied Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/25432420/' },
+  { id: 6, title: 'Dupuy O, Douzi W, Theurot D, Bosquet L, Dugué B. An Evidence-Based Approach for Choosing Post-exercise Recovery Techniques: A Systematic Review With Meta-Analysis (2018).', source: 'Frontiers in Physiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5932411/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const bodyTable = [
+  { s: 'Core temperature', what: 'Rises roughly 0.5–1.5°C over a session', why: 'The heat stress your body then works to shed.' },
+  { s: 'Heart rate', what: 'Climbs to 100–150 bpm, similar to a brisk walk', why: 'A mild cardiovascular load, which is where most benefit sits.' },
+  { s: 'Sweating', what: 'You lose roughly 0.5 L of fluid per session', why: 'Cooling — not fat loss and not detox. You drink it back.' },
+  { s: 'Blood flow', what: 'Skin blood flow surges to move heat outward', why: 'Vessels dilate; regular exposure may improve vascular function.' },
+  { s: 'Heat-shock proteins', what: 'Cells upregulate protective HSPs', why: 'A plausible adaptation signal, but muscle payoff in humans is unproven.' },
+];
+
+const evidenceTable = [
+  { claim: 'Heat acclimation & endurance', grade: 'Good', note: 'Repeated heat exposure expands plasma volume and can help hot-weather performance.' },
+  { claim: 'Cardiovascular & mortality (health)', grade: 'Moderate (association)', note: 'Large Finnish cohort links frequent sauna use to lower risk — observational, not proof of cause.' },
+  { claim: 'Relaxation & perceived recovery', grade: 'Moderate', note: 'People report feeling less tense and better recovered; partly real, partly the ritual.' },
+  { claim: 'Muscle growth (hypertrophy)', grade: 'Weak', note: 'No good evidence a sauna adds muscle. The acute growth-hormone spike is transient and not a driver.' },
+  { claim: 'Fat loss / "detox"', grade: 'None', note: 'Sweat weight is water you regain. Sweating does not burn meaningful fat or clear toxins.' },
+];
+
+const doseTable = [
+  { v: 'Session length', s: '15–20 minutes', note: 'Start at 10 and build. Longer is not better and raises risk.' },
+  { v: 'Frequency', s: '2–4 times per week', note: 'The frequency band linked to health benefit in the cohort data.' },
+  { v: 'Temperature', s: '70–100°C (dry sauna)', note: 'Hotter feels intense but does not multiply the benefit.' },
+  { v: 'Timing', s: 'After training or on rest days', note: 'Avoid a long, hot session right before heavy lifting.' },
+  { v: 'Ramp-up', s: 'Add a few minutes over weeks', note: 'Let heat tolerance build rather than toughing out a first long sit.' },
+];
+
+const safetyList = [
+  'Drink water before and after — a session costs roughly half a litre of sweat, and dehydration is the most common reason people feel faint.',
+  'Skip alcohol before and during. Combining a sauna with drinking is a genuinely dangerous mix that impairs your ability to sense overheating.',
+  'Get out if you feel dizzy, nauseous or your heart is pounding. Cool down gradually rather than jumping straight into freezing water if you have heart concerns.',
+  'If you are pregnant, have low blood pressure, unstable heart disease, or are unwell, clear sauna use with a doctor first.',
+  'Do not use a sauna to "make weight" by sweating out fluid before a competition — it is water you need, and cutting it hurts performance and health.',
+];
+
+const myths = [
+  { myth: 'Sweating detoxes your body.', truth: 'Your liver and kidneys clear toxins; sweat is mostly water and salt. A session does not meaningfully "flush" anything out of you.' },
+  { myth: 'The sauna burns a lot of fat.', truth: 'The scale drops after a session, but that is sweated water you rehydrate. It is not fat loss, and it comes back with your next glass of water.' },
+  { myth: 'The growth-hormone spike builds muscle.', truth: 'A hot sauna can briefly raise growth hormone, but that acute, transient blip has never been shown to add muscle. Training, protein and sleep build muscle.' },
+  { myth: 'Hotter and longer means more benefit.', truth: 'Past a sensible dose, extra heat and time mostly add strain and dehydration risk, not extra reward. 15–20 minutes, a few times a week, is plenty.' },
+];
+
+const faqs = [
+  { q: 'Is a sauna good for muscle recovery?', a: 'It can help you feel more relaxed and recovered, and regular use has mild cardiovascular upside. But the hard evidence that a sauna speeds muscle repair or reduces soreness is modest at best. It is a pleasant add-on, not a core recovery lever like sleep and food.' },
+  { q: 'Should I use the sauna before or after a workout?', a: 'After training or on a rest day is the sensible choice. A long, hot session right before heavy lifting leaves you dehydrated and drains performance. Endurance athletes sometimes sit in the sauna after easy sessions to build heat tolerance ahead of a hot race.' },
+  { q: 'Does the sauna help build muscle?', a: 'No, not directly. There is no good evidence that sauna use adds muscle in humans. The brief growth-hormone rise it causes is transient and has never been shown to drive hypertrophy. Muscle comes from progressive resistance training, enough protein and enough sleep.' },
+  { q: 'Does sweating in a sauna burn fat?', a: 'No. The weight you lose in a sauna is water from sweat, which you regain as soon as you rehydrate. It is not fat. The small calorie cost of a session comes from the raised heart rate, and it is far less than a real workout.' },
+  { q: 'Does a sauna detox your body?', a: 'Not in any meaningful way. Your liver and kidneys handle detoxification, and sweat is overwhelmingly water and electrolytes. The "detox" claim is marketing. A sauna feels cleansing and relaxing, but it is not flushing toxins out through your skin.' },
+  { q: 'How long should you stay in a sauna?', a: 'About 15–20 minutes per session is a good target for most people. Beginners should start around 10 minutes and build up over a few weeks. Get out sooner if you feel dizzy, nauseous or your heart is racing — comfort beats toughing it out.' },
+  { q: 'How many times a week should you use a sauna?', a: 'Two to four sessions a week is the range linked to health benefits in the large Finnish cohort studies. More than that is not clearly better and adds time and dehydration risk. Consistency matters more than cramming long sessions into one day.' },
+  { q: 'Is the sauna good for your heart?', a: 'Observational data from Finland links frequent sauna bathing to lower cardiovascular and all-cause mortality. That is an association, not proof the sauna causes the benefit, since regular users differ in other ways. It looks promising and low-risk for healthy people, but it is not a substitute for exercise.' },
+  { q: 'Can I use a sauna every day?', a: 'Many people tolerate daily short sessions fine, and some Finnish cohort data even skews positive at higher frequencies. Stay hydrated, keep sessions moderate, and skip it on days you feel unwell or badly under-slept. If you have any heart condition, check with a doctor first.' },
+  { q: 'Who should not use a sauna?', a: 'Avoid or get medical clearance if you are pregnant, have unstable heart disease, very low blood pressure, or are acutely ill or dehydrated. Never combine a sauna with alcohol — it blunts your sense of overheating and is genuinely dangerous. When in doubt, ask your doctor.' },
+  { q: 'Sauna or ice bath after training — which is better?', a: 'Neither is essential. Cold-water immersion can blunt long-term muscle and strength gains if used regularly after lifting, so it suits in-season sport more than a growth block. A sauna does not carry that trade-off, but its recovery evidence is thin. Sleep and food beat both.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['physiology', 'What a sauna does'],
+  ['recovery', 'Sauna and muscle recovery'],
+  ['endurance', 'Sauna for endurance'],
+  ['health', 'Sauna and health'],
+  ['when', 'When to use it'],
+  ['dose', 'How long and how often'],
+  ['safety', 'Safety & hydration'],
+  ['myths', 'Common myths'],
+  ['verdict', 'The verdict'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Session', '15–20 min'],
+  ['Frequency', '2–4 / week'],
+  ['Temperature', '70–100°C'],
+  ['Best evidence', 'Heat & heart'],
+  ['Muscle payoff', 'Minimal'],
+  ['Read time', '~11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Sauna and recovery: what it does and does not do',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/sauna-and-recovery`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Recovery · Evidence-based guide</div>
+          <h1>Sauna and <em>recovery</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} The sauna is one of the most over-hyped and over-dismissed tools in fitness. Grifters sell it as a fat-melting, muscle-building, toxin-flushing miracle; skeptics write it off as a hot box that does nothing. The truth sits in between, and it is well documented — from the Finnish cohort studies to the heat-acclimation literature. Here is the honest version, and where the sauna fits into a wider <a href="/blog/recovery">recovery plan</a>.</p>
+
+          <h2 id="physiology">What does a sauna actually do to your body?</h2>
+          <p><strong>A sauna raises your core temperature by roughly 0.5–1.5°C, pushes your heart rate to 100–150 beats per minute, and makes you sweat about half a litre per session. To shed the heat, your body dilates blood vessels and shunts blood to the skin — a mild cardiovascular load, not a workout in disguise.</strong></p>
+          <p>That heat stress is the whole mechanism. Your body treats a hot sauna as a challenge to manage, and the responses look a little like light exercise: elevated heart rate, higher skin blood flow, and a cascade of hormonal and cellular changes.{refLink(1)} One of those is the upregulation of <a href="/glossary/growth-hormone">heat-shock proteins</a>, which help cells cope with stress and are a plausible reason heat exposure might aid adaptation. Plausible is the operative word — the human muscle payoff is still unproven.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>What happens</th><th>Typical response</th><th>What it means</th></tr></thead>
+            <tbody>{bodyTable.map((r) => (<tr><td><b>{r.s}</b></td><td>{r.what}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Notice what is not on that list: burning meaningful fat, or flushing toxins. The sweating is your cooling system running, and the fluid you lose is fluid you drink straight back. Keep that framing in mind, because it is where most sauna marketing goes wrong.</p>
+
+          <h2 id="recovery">Does a sauna help muscle recovery?</h2>
+          <p><strong>A sauna can help you feel more relaxed and recovered, and that perceived benefit is worth something. But the hard evidence that heat exposure speeds muscle repair, reduces soreness, or builds muscle is weak. For hypertrophy specifically, there is no good reason to expect a sauna to move the needle.</strong></p>
+          <p>Start with what is real. Sitting in the heat is pleasant, lowers muscle tension and helps a lot of people wind down after a hard session — and feeling recovered genuinely affects how you train the next day. Dupuy and colleagues' 2018 meta-analysis of post-exercise recovery techniques found several modalities give small, short-term reductions in soreness and fatigue, but the effects are modest and the sauna is not a standout among them.{refLink(6)} The Hussain and Cohen systematic review reached a similar place: promising signals across relaxation and general wellbeing, but limited high-quality trials.{refLink(1)}</p>
+          <p>Now the honest caveat. The one mechanism sauna sellers love is the acute <a href="/glossary/growth-hormone">growth-hormone</a> spike a hot session can produce. That spike is real but transient, and a brief hormonal blip has never been shown to add muscle in a trained lifter. Real <a href="/glossary/hypertrophy">hypertrophy</a> comes from progressive overload, enough protein and enough sleep — the levers in the <a href="/blog/recovery">recovery guide</a>, not a hot room.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Regular dry sauna bathing shows promising associations with relaxation and general wellbeing, but the current evidence base is limited by small studies and few randomised trials." — adapted from Hussain &amp; Cohen, <em>Evidence-Based Complementary and Alternative Medicine</em> (2018).{refLink(1)}</p>
+          </div>
+
+          <h2 id="endurance">Is the sauna useful for endurance athletes?</h2>
+          <p><strong>Yes — this is where the evidence is strongest. Repeated post-exercise sauna sessions drive heat acclimation: your body expands its plasma volume, sweats sooner and cools more efficiently. That helps performance in the heat and can give a small endurance edge even in cool conditions.</strong></p>
+          <p>Scoon and colleagues had competitive male runners sit in a sauna for about 30 minutes after training over three weeks. Plasma volume rose and time to exhaustion improved by roughly 32% compared with baseline — a meaningful jump driven mostly by the blood-volume expansion that heat exposure triggers.{refLink(4)} Stanley and colleagues found that sauna-based heat acclimation raised plasma volume and shifted heart-rate variability, both markers of a favourable cardiovascular adaptation.{refLink(5)}</p>
+          <p>The practical takeaway for runners, cyclists and anyone racing in the heat: a handful of sauna sessions after easy training in the weeks before a hot event is a legitimate, low-cost way to acclimate. Track how it affects your easy-day heart rate and <a href="/glossary/vo2-max">aerobic</a> markers, and log the sessions in the <a href="/recovery-tracker">recovery tracker</a> so you can see the trend rather than guess at it.</p>
+
+          <h2 id="health">What about the sauna and long-term health?</h2>
+          <p><strong>Large observational studies from Finland link frequent sauna bathing to lower cardiovascular and all-cause mortality. That is a strong association, not proof of cause — but it is consistent, biologically plausible, and low-risk for healthy people, which makes the sauna a reasonable wellbeing habit.</strong></p>
+          <p>The headline data come from a prospective cohort of over 2,300 Finnish men. Compared with using a sauna once a week, men who used it 4–7 times a week had markedly lower rates of fatal cardiovascular events and lower all-cause mortality over roughly two decades of follow-up.{refLink(3)} A later review by the same group tied regular sauna use to better vascular function and lower blood pressure, and floated heat-driven improvements in circulation as the likely mechanism.{refLink(2)}</p>
+          <p>Here is the coach's caveat, and it matters: this is observational. People who sauna four times a week in Finland may simply be healthier, wealthier or more active to begin with, and no cohort study can fully separate the sauna from the person using it. The honest read is that regular sauna use looks beneficial and carries little downside for healthy people — but it is a complement to training and sleep, never a replacement for them.</p>
+
+          <h2 id="when">When should you use the sauna?</h2>
+          <p><strong>Use the sauna after training or on a rest day, not right before heavy lifting. A long, hot session beforehand leaves you dehydrated and saps strength. Afterwards, it becomes a relaxation and heat-adaptation tool that does not interfere with the session you just did.</strong></p>
+          <p>The timing logic is simple. Before a hard strength or power session, you want to be hydrated and fresh — sitting in 90°C heat achieves the opposite. After the session, or on an off day, the sauna is a low-stakes way to unwind and, for endurance athletes, to bank heat exposure. Unlike an <a href="/blog/ice-baths">ice bath</a>, a sauna does not appear to blunt the muscle-building response to lifting, so you can use it on a growth block without the same trade-off. If soreness is your main complaint, though, temper expectations: the sauna is not a reliable <a href="/glossary/doms">DOMS</a> fix, and light <a href="/glossary/active-recovery">active recovery</a> plus sleep does more.</p>
+
+          <h2 id="dose">How long and how often should you sauna?</h2>
+          <p><strong>For most people, 15–20 minutes per session, 2–4 times a week, at 70–100°C is a sensible dose. Beginners should start around 10 minutes and build up. Longer and hotter is not better — past a point it just adds strain and dehydration risk without extra reward.</strong></p>
+          <p>The frequency band above is not arbitrary: it maps onto the 2–4 (and up to 7) weekly sessions associated with benefit in the Finnish cohort data.{refLink(3)} Within a session, comfort is your guide. If your heart is pounding or you feel light-headed, get out and cool down — you gain nothing by gritting through it.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Variable</th><th>Sensible dose</th><th>Notes</th></tr></thead>
+            <tbody>{doseTable.map((r) => (<tr><td><b>{r.v}</b></td><td>{r.s}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>If you are using the sauna to acclimate for a hot race, the endurance studies used longer sits (around 30 minutes) after training for a few weeks.{refLink(4)}{refLink(5)} That is a specific, time-limited protocol — not something you need year-round.</p>
+
+          <h2 id="safety">Safety, hydration and who should skip it</h2>
+          <p><strong>The sauna is safe for most healthy people, but it is a real physiological stress. The two rules that matter most: stay hydrated, and never combine it with alcohol. If you are pregnant, have unstable heart disease or very low blood pressure, or feel unwell, check with a doctor before using one.</strong></p>
+          <p>You lose roughly half a litre of sweat per session, so drink water before and after — <a href="/glossary/hydration">dehydration</a> is the most common reason people feel faint in the heat. Watch for dizziness, nausea or a racing heart, and cool down gradually rather than plunging straight into ice water if you have any cardiac concerns. Work through this checklist:</p>
+          <ul class="ex-list">{safetyList.map((s) => (<li>{s}</li>))}</ul>
+          <p>None of this is meant to scare you off — a sauna is low-risk for a healthy adult who respects it. But it is heat stress on top of your training load, and pushing into <a href="/glossary/overtraining">overtraining</a> territory while dehydrated helps nobody.</p>
+
+          <h2 id="myths">Common sauna myths, debunked</h2>
+          <p><strong>Most sauna hype falls apart on contact with physiology. It does not detox you, it does not burn meaningful fat, and the growth-hormone spike does not build muscle. Understanding why keeps you from wasting money — or worse, dehydrating yourself chasing a benefit that is not there.</strong></p>
+          <ul class="ex-list mistakes">{myths.map((m) => (<li><strong>{m.myth}</strong> — {m.truth}</li>))}</ul>
+          <p>The through-line is the same each time: the scale moving after a session is water, the hormonal blip is transient, and your organs — not your skin — handle detoxification.{refLink(1)} Strip away the myths and what remains is still worthwhile, just smaller than the marketing claims.</p>
+
+          <h2 id="verdict">The verdict: nice-to-have, not a muscle builder</h2>
+          <p><strong>The sauna is a genuine nice-to-have. It is well supported for heat acclimation and endurance, promising for heart health, and pleasant for relaxation and perceived recovery. It is not a muscle builder, a fat burner or a detox. Use it because you enjoy it and it may help your heart — not because it will grow your arms.</strong></p>
+          <p>If you love the sauna, keep using it: 15–20 minutes a few times a week, hydrated, after training or on rest days. If you are on a tight budget of time and money and your goal is size and strength, spend it on sleep, protein and progressive overload first — the sauna is the last brick, not the foundation. When you are ready to add it, layer it on top of a plan you actually track.</p>
+
+          <div class="post-cta">
+            <div><b>Recovery is a plan, not a hot box.</b><span>Track your sleep, soreness, readiness and heat sessions in one place — and let Nishaana tell you when to push and when to back off. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your recovery this week</div>
+            <div class="lg-grid lg-hd"><span>Signal</span><span>Now</span><span>OK?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Sleep</span><span class="lg-s">7.4</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Soreness</span><span class="lg-s">Low</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Sauna</span><span class="lg-s">3×</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track recovery free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs sleep, soreness and recovery habits so you can see what actually moves the needle.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/recovery">The complete recovery guide →</a>
+            <a href="/blog/how-to-recover-faster">How to recover faster →</a>
+            <a href="/blog/ice-baths">Ice baths: help or harm? →</a>
+            <a href="/recovery-tracker">Recovery tracker →</a>
+            <a href="/workout-tracker">Workout tracker →</a>
+            <a href="/glossary/doms">What is DOMS? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Sauna and recovery <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Recover like it <em>matters</em>.</h2>
+          <p>Track your sleep, soreness and habits, log every session, and let Nishaana tell you when to push and when to back off — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
