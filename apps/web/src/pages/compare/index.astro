@@ -3,52 +3,89 @@ import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 
-const APP = 'https://app.nishaana.com';
+const APP = '/waitlist';
 const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
 const title = 'Compare workout tracker apps (honest) | Nishaana';
 const description =
-  'Honest comparisons of the best workout tracker apps — Nishaana vs Hevy, Strong, Fitbod and more, plus alternative guides and the full ranking.';
+  'Every Nishaana comparison in one place — head-to-heads, alternative guides and best-of rankings for the major workout tracker apps. Honest, including where rivals genuinely win.';
 
 const breadcrumb = [['Home', '/'], ['Compare', '/compare']];
 
-// live = every compare page that actually exists on disk (auto-updates as pages are added)
-const live = new Set(
-  Object.keys(import.meta.glob('./*.astro'))
-    .map((p) => p.split('/').pop().replace('.astro', ''))
-    .filter((s) => s !== 'index'),
-);
+// Enumerate EVERY page in /compare/ (excluding this index) so the list is always complete.
+const modules = import.meta.glob('./*.astro', { eager: true });
+const slugs = Object.keys(modules)
+  .map((p) => p.split('/').pop().replace('.astro', ''))
+  .filter((s) => s !== 'index')
+  .sort();
 
-const vs = [
-  ['Nishaana vs Hevy', 'nishaana-vs-hevy'], ['Nishaana vs Strong', 'nishaana-vs-strong'], ['Nishaana vs Fitbod', 'nishaana-vs-fitbod'], ['Nishaana vs JEFIT', 'nishaana-vs-jefit'], ['Nishaana vs Boostcamp', 'nishaana-vs-boostcamp'], ['Nishaana vs Caliber', 'nishaana-vs-caliber'], ['Nishaana vs Alpha Progression', 'nishaana-vs-alpha-progression'], ['Nishaana vs StrongLifts', 'nishaana-vs-stronglifts'], ['Nishaana vs Liftosaur', 'nishaana-vs-liftosaur'], ['Nishaana vs Trainerize', 'nishaana-vs-trainerize'], ['Nishaana vs TrainHeroic', 'nishaana-vs-trainheroic'], ['Nishaana vs Gravl', 'nishaana-vs-gravl'],
-];
-const alts = [
-  ['Hevy alternative', 'hevy-alternative'], ['Strong alternative', 'strong-alternative'], ['Fitbod alternative', 'fitbod-alternative'], ['JEFIT alternative', 'jefit-alternative'], ['Boostcamp alternative', 'boostcamp-alternative'], ['Caliber alternative', 'caliber-alternative'], ['Alpha Progression alternative', 'alpha-progression-alternative'], ['StrongLifts alternative', 'stronglifts-alternative'], ['Liftosaur alternative', 'liftosaur-alternative'], ['Trainerize alternative', 'trainerize-alternative'], ['TrainHeroic alternative', 'trainheroic-alternative'], ['Gravl alternative', 'gravl-alternative'],
-];
-const freeAlts = [
-  ['Free Hevy alternative', 'free-hevy-alternative'], ['Free Strong alternative', 'free-strong-alternative'], ['Free Fitbod alternative', 'free-fitbod-alternative'], ['Free JEFIT alternative', 'free-jefit-alternative'], ['Free Boostcamp alternative', 'free-boostcamp-alternative'], ['Free Caliber alternative', 'free-caliber-alternative'], ['Free Alpha Progression alternative', 'free-alpha-progression-alternative'], ['Free StrongLifts alternative', 'free-stronglifts-alternative'], ['Free Liftosaur alternative', 'free-liftosaur-alternative'], ['Free Trainerize alternative', 'free-trainerize-alternative'], ['Free TrainHeroic alternative', 'free-trainheroic-alternative'], ['Free Gravl alternative', 'free-gravl-alternative'],
-];
-const lists = [
-  ['Best workout tracker apps', 'best-workout-tracker-apps'], ['Best workout apps', 'best-workout-apps'], ['Best fitness apps', 'best-fitness-apps'], ['Best free workout apps', 'best-free-workout-apps'], ['Best gym log apps', 'best-gym-log-apps'], ['Best strength training apps', 'best-strength-training-apps'], ['Best powerlifting apps', 'best-powerlifting-apps'], ['Best bodybuilding apps', 'best-bodybuilding-apps'], ['Best calisthenics apps', 'best-calisthenics-apps'], ['Best home workout apps', 'best-home-workout-apps'], ['Best AI workout apps', 'best-ai-workout-apps'], ['Best apps for progressive overload', 'best-apps-for-progressive-overload'], ['Best macro tracking apps', 'best-macro-tracking-apps'], ['Best nutrition tracking apps', 'best-nutrition-tracking-apps'], ['Best workout apps for Android', 'best-workout-apps-for-android'], ['Best workout apps for Apple Watch', 'best-workout-apps-for-apple-watch'], ['Best workout apps for beginners', 'best-workout-apps-for-beginners'], ['Best workout apps for iPhone', 'best-workout-apps-for-iphone'], ['Best workout apps for women', 'best-workout-apps-for-women'],
-];
-const vsComp = [
-  ['Hevy vs Fitbod', 'hevy-vs-fitbod'], ['Hevy vs Strong', 'hevy-vs-strong'], ['Hevy vs JEFIT', 'hevy-vs-jefit'], ['Hevy vs Boostcamp', 'hevy-vs-boostcamp'], ['Hevy vs Caliber', 'hevy-vs-caliber'], ['Hevy vs Alpha Progression', 'hevy-vs-alpha-progression'], ['Hevy vs StrongLifts', 'hevy-vs-stronglifts'], ['Strong vs Fitbod', 'strong-vs-fitbod'], ['Strong vs JEFIT', 'strong-vs-jefit'], ['Strong vs Boostcamp', 'strong-vs-boostcamp'], ['Strong vs Caliber', 'strong-vs-caliber'], ['Strong vs Alpha Progression', 'strong-vs-alpha-progression'], ['Strong vs StrongLifts', 'strong-vs-stronglifts'], ['Fitbod vs JEFIT', 'fitbod-vs-jefit'], ['Fitbod vs Boostcamp', 'fitbod-vs-boostcamp'], ['Fitbod vs Caliber', 'fitbod-vs-caliber'], ['Fitbod vs Alpha Progression', 'fitbod-vs-alpha-progression'], ['Fitbod vs StrongLifts', 'fitbod-vs-stronglifts'], ['JEFIT vs Caliber', 'jefit-vs-caliber'], ['JEFIT vs Alpha Progression', 'jefit-vs-alpha-progression'], ['JEFIT vs StrongLifts', 'jefit-vs-stronglifts'], ['Boostcamp vs Caliber', 'boostcamp-vs-caliber'], ['Boostcamp vs JEFIT', 'boostcamp-vs-jefit'], ['Boostcamp vs Alpha Progression', 'boostcamp-vs-alpha-progression'], ['Boostcamp vs StrongLifts', 'boostcamp-vs-stronglifts'], ['Alpha Progression vs Caliber', 'alpha-progression-vs-caliber'], ['Alpha Progression vs StrongLifts', 'alpha-progression-vs-stronglifts'], ['StrongLifts vs Caliber', 'stronglifts-vs-caliber'],
-];
+// Brand / proper-noun casing so slugs read as real titles.
+const CASE = {
+  nishaana: 'Nishaana', hevy: 'Hevy', strong: 'Strong', fitbod: 'Fitbod',
+  jefit: 'JEFIT', boostcamp: 'Boostcamp', caliber: 'Caliber',
+  stronglifts: 'StrongLifts', liftosaur: 'Liftosaur', trainerize: 'Trainerize',
+  trainheroic: 'TrainHeroic', gravl: 'Gravl', alpha: 'Alpha', progression: 'Progression',
+  ai: 'AI', android: 'Android', iphone: 'iPhone', apple: 'Apple', watch: 'Watch',
+};
+function humanize(slug) {
+  return slug
+    .split('-')
+    .map((w, i) => (CASE[w] ? CASE[w] : i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(' ');
+}
+
+// Categorise from the slug pattern.
+function classify(slug) {
+  if (slug.startsWith('nishaana-vs-')) return 'nishaana';
+  if (slug.startsWith('free-')) return 'free';
+  if (slug.endsWith('-alternative')) return 'alt';
+  if (slug.startsWith('best-')) return 'best';
+  if (slug.includes('-vs-')) return 'vs';
+  return 'other';
+}
+
+const catMeta = {
+  nishaana: { label: 'Nishaana head-to-heads', kick: 'Nishaana vs', chip: 'Nishaana vs', blurb: 'How Nishaana stacks up against each major tracker.' },
+  vs: { label: 'Competitor head-to-heads', kick: 'Head-to-head', chip: 'App vs app', blurb: 'Rival-versus-rival comparisons, no Nishaana required.' },
+  alt: { label: 'App alternatives', kick: 'Alternatives', chip: 'Alternatives', blurb: 'Switching from another app? Start here.' },
+  free: { label: 'Free alternatives', kick: 'Free', chip: 'Free alternatives', blurb: 'The best no-cost options if price is the deciding factor.' },
+  best: { label: 'Best-of guides & rankings', kick: 'Roundups', chip: 'Best-of lists', blurb: 'Honest rankings for goals, platforms and budgets.' },
+  other: { label: 'More comparisons', kick: 'More', chip: 'More', blurb: 'Everything else worth a look.' },
+};
+const catOrder = ['nishaana', 'vs', 'alt', 'free', 'best', 'other'];
+
+const pages = slugs.map((slug) => ({ slug, title: humanize(slug), cat: classify(slug) }));
+const total = pages.length;
+
+const groups = catOrder
+  .map((cat) => ({ cat, ...catMeta[cat], items: pages.filter((p) => p.cat === cat) }))
+  .filter((g) => g.items.length);
+
+const feature = pages.find((p) => p.slug === 'best-workout-tracker-apps');
 
 const faqs = [
   { q: 'How does Nishaana compare to other workout apps?', a: "Nishaana's edge is that it is web-first — the full app runs in your browser and on desktop, with free calculators that rank on Google, automatic progression and a daily score. Most rivals (Hevy, Strong, Fitbod) are phone-only. See the individual comparisons for the honest detail." },
   { q: 'Are these comparisons biased?', a: 'We build Nishaana, so we are upfront about that — and we write the comparisons to be fair, listing where each competitor genuinely wins. The goal is to help you pick the right app, not to mislead.' },
 ];
 
-const allLinks = [...vs, ...alts, ...freeAlts, ...lists, ...vsComp].filter(([, slug]) => live.has(slug));
 const ld = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Workout tracker comparisons', itemListElement: allLinks.map(([name, slug], i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${SITE}/compare/${slug}` })) },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Workout tracker app comparisons',
+    description,
+    url: `${SITE}/compare`,
+    mainEntity: {
+      '@type': 'ItemList',
+      name: 'Workout tracker app comparisons',
+      numberOfItems: total,
+      itemListElement: pages.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: `${SITE}/compare/${p.slug}` })),
+    },
+  },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
-
-const sections = [{ h: 'Nishaana vs…', items: vs }, { h: 'Alternatives', items: alts }, { h: 'Free alternatives', items: freeAlts }, { h: 'Best-of guides', items: lists }, { h: 'Competitor head-to-heads', items: vsComp }];
 ---
 
 <Layout title={title} description={description}>
@@ -61,39 +98,65 @@ const sections = [{ h: 'Nishaana vs…', items: vs }, { h: 'Alternatives', items
     <header class="pad-top">
       <div class="wrap hub-head">
         <div class="sec-kick">Compare</div>
-        <h1>Find your workout <em>tracker</em>.</h1>
-        <p class="answer">Honest, side-by-side comparisons of the major workout apps — including where the competition genuinely wins. Start with our ranking, or jump straight to a head-to-head.</p>
+        <h1>Compare workout <em>apps</em>.</h1>
+        <p class="answer">Every Nishaana comparison in one place — head-to-heads, alternative guides and best-of rankings for the major workout tracker apps. Written honestly, including where each rival genuinely wins. Search or filter, then jump straight to the matchup you need.</p>
+        <div class="hero-stat"><b class="fnum">{total}</b><span>comparisons, all listed below</span></div>
       </div>
     </header>
 
+    {feature && (
+      <section class="pad-sm">
+        <div class="wrap">
+          <a href={`/compare/${feature.slug}`} class="feature">
+            <div class="ft-tag">Start here</div>
+            <h2>Best workout tracker apps in 2026</h2>
+            <p>The honest ranking of Nishaana, Hevy, Strong, Fitbod, JEFIT and Boostcamp — with pros, cons, pricing and who each is genuinely for.</p>
+            <span class="ft-go">Read the ranking <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+          </a>
+        </div>
+      </section>
+    )}
+
     <section class="pad-sm">
       <div class="wrap">
-        <a href="/compare/best-workout-tracker-apps" class="feature reveal">
-          <div class="ft-tag">Start here</div>
-          <h2>Best workout tracker apps in 2026</h2>
-          <p>The honest ranking of Nishaana, Hevy, Strong, Fitbod, JEFIT and Boostcamp — with pros, cons, pricing and who each is genuinely for.</p>
-          <span class="ft-go">Read the ranking <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
-        </a>
+        <div class="filters" role="search">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3-3"></path></svg>
+            <input type="search" id="cmpSearch" placeholder="Search comparisons (e.g. hevy, strong, calisthenics)…" autocomplete="off" aria-label="Search comparisons" />
+          </label>
+
+          <div class="chip-row" role="group" aria-label="Filter by type">
+            <span class="chip-lab">Type</span>
+            <button type="button" class="chip is-on" data-val="all">All</button>
+            {groups.map((g) => <button type="button" class="chip" data-val={g.cat}>{g.chip}</button>)}
+          </div>
+
+          <p class="showing" id="cmpCount" aria-live="polite">Showing {total} of {total} comparisons</p>
+        </div>
       </div>
     </section>
 
-    <section class="pad">
-      <div class="wrap">
-        <div class="grp-grid">
-          {sections.map((s) => (
-            <div class="grp">
-              <h3 class="grp-h">{s.h}</h3>
-              <ul>
-                {s.items.map(([name, slug]) => (
-                  <li>{live.has(slug)
-                    ? (<a href={`/compare/${slug}`} class="is-live">{name}<span class="dotlive"></span></a>)
-                    : (<span class="soon">{name}</span>)}</li>
-                ))}
-              </ul>
+    <div id="cmpList">
+      {groups.map((g) => (
+        <section class="pad-sm cmp-group" data-group={g.cat}>
+          <div class="wrap">
+            <div class="sec-head"><div class="sec-kick">{g.kick}</div><h2 class="sec">{g.label}</h2><p class="sec-blurb">{g.blurb}</p></div>
+            <div class="cmp-grid">
+              {g.items.map((p) => (
+                <a href={`/compare/${p.slug}`} class="cmp-card" data-name={p.title.toLowerCase()} data-group={p.cat}>
+                  <h3>{p.title}</h3>
+                  <span class="cc-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+                </a>
+              ))}
             </div>
-          ))}
-        </div>
-        <p class="note"><span class="dotlive"></span> = live now. More matchups are rolling out.</p>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <section class="pad-sm">
+      <div class="wrap">
+        <p class="no-results" id="cmpEmpty" hidden>No comparisons match that search. <button type="button" id="cmpReset" class="linkbtn">Reset filters</button></p>
       </div>
     </section>
 
@@ -118,15 +181,71 @@ const sections = [{ h: 'Nishaana vs…', items: vs }, { h: 'Alternatives', items
   </main>
   <Footer />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const search = document.getElementById('cmpSearch') as HTMLInputElement | null;
+    const countEl = document.getElementById('cmpCount');
+    const emptyEl = document.getElementById('cmpEmpty');
+    const resetBtn = document.getElementById('cmpReset');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.cmp-card'));
+    const groupsEls = Array.from(document.querySelectorAll<HTMLElement>('.cmp-group'));
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip[data-val]'));
+    const total = cards.length;
+
+    let activeCat = 'all';
+
+    const apply = () => {
+      const q = (search?.value || '').trim().toLowerCase();
+      let shown = 0;
+      cards.forEach((card) => {
+        const name = card.dataset.name || '';
+        const okText = !q || name.includes(q);
+        const okCat = activeCat === 'all' || card.dataset.group === activeCat;
+        const visible = okText && okCat;
+        card.hidden = !visible;
+        if (visible) shown++;
+      });
+      groupsEls.forEach((sec) => {
+        const any = Array.from(sec.querySelectorAll<HTMLElement>('.cmp-card')).some((c) => !c.hidden);
+        sec.hidden = !any;
+      });
+      if (countEl) countEl.textContent = `Showing ${shown} of ${total} comparisons`;
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeCat = chip.dataset.val || 'all';
+        chips.forEach((c) => c.classList.toggle('is-on', c === chip));
+        apply();
+      });
+    });
+
+    search?.addEventListener('input', apply);
+
+    resetBtn?.addEventListener('click', () => {
+      if (search) search.value = '';
+      activeCat = 'all';
+      chips.forEach((c) => c.classList.toggle('is-on', c.dataset.val === 'all'));
+      apply();
+    });
+  </script>
 </Layout>
 
 <style>
   .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
   .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
   .crumbs span[aria-current] { color: var(--txt); }
-  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 30px 0; }
+  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 22px 0; } .pad { padding: 56px 0; }
+  .fnum { font-family: var(--fnum); }
+
   .hub-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
-  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 66ch; }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 68ch; }
+  .hero-stat { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 26px; }
+  .hero-stat b { font: 700 2.2rem var(--fd); color: var(--accent); letter-spacing: -.02em; }
+  .hero-stat span { color: var(--faint); font: 500 .95rem var(--fb); }
+
+  /* Feature card */
   .feature { display: block; background: linear-gradient(165deg, var(--wash), var(--card) 55%); border: 1px solid rgba(255, 122, 61, .35); border-radius: var(--r); padding: 40px; transition: transform .3s var(--ease); }
   .feature:hover { transform: translateY(-3px); }
   .ft-tag { font: 700 .76rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
@@ -134,16 +253,35 @@ const sections = [{ h: 'Nishaana vs…', items: vs }, { h: 'Alternatives', items
   .feature p { color: var(--sub); font-size: 1.05rem; line-height: 1.6; max-width: 68ch; }
   .ft-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; font: 700 .95rem var(--fd); color: var(--accent); }
   .ft-go svg { width: 15px; height: 15px; }
-  .grp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 40px; }
-  .grp-h { font: 700 1.05rem var(--fd); letter-spacing: -.01em; padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line2); }
-  .grp ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
-  .grp li a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 0; color: var(--sub); font: 500 .96rem var(--fb); transition: color .2s; }
-  .grp li a:hover { color: var(--accent); }
-  .grp li a.is-live { color: var(--txt); }
-  .grp li .soon { display: inline-flex; align-items: center; gap: 7px; padding: 7px 0; color: var(--faint); font: 500 .95rem var(--fb); cursor: default; }
-  .grp li .soon::after { content: "soon"; font: 600 .6rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); background: var(--wash); padding: 2px 6px; border-radius: 5px; }
-  .dotlive { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); display: inline-block; box-shadow: 0 0 0 3px var(--wash); flex: none; }
-  .note { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: .88rem; margin-top: 22px; }
+
+  /* Filter bar */
+  .filters { display: flex; flex-direction: column; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 20px 22px; }
+  .search { display: flex; align-items: center; gap: 10px; background: var(--card2); border: 1px solid var(--line2); border-radius: 99px; padding: 11px 18px; }
+  .search svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
+  .search input { flex: 1; background: transparent; border: 0; outline: none; color: var(--txt); font: 500 1rem var(--fb); min-width: 0; }
+  .search input::placeholder { color: var(--faint); }
+  .chip-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .chip-lab { font: 700 .68rem var(--fb); letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-right: 4px; }
+  .chip { font: 600 .86rem var(--fd); color: var(--sub); background: var(--card2); border: 1px solid var(--line2); border-radius: 99px; padding: 8px 15px; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+  .chip:hover { border-color: var(--accent); color: var(--txt); }
+  .chip.is-on { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
+  .showing { font: 600 .85rem var(--fb); color: var(--faint); margin: 0; }
+
+  /* Group headers + comparison cards */
+  .sec-head { margin-bottom: 20px; }
+  .sec-head .sec { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; }
+  .sec-blurb { color: var(--sub); font: 500 .96rem var(--fb); margin-top: 6px; max-width: 60ch; }
+  .cmp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .cmp-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 18px; transition: border-color .2s, transform .2s var(--ease); }
+  .cmp-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .cmp-card h3 { font: 700 1.02rem var(--fd); letter-spacing: -.01em; color: var(--txt); }
+  .cc-go { flex: none; color: var(--accent); } .cc-go svg { width: 15px; height: 15px; transition: transform .25s var(--spring); }
+  .cmp-card:hover .cc-go svg { transform: translateX(3px); }
+
+  .no-results { color: var(--sub); font: 500 1rem var(--fb); }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: 600 1rem var(--fb); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* FAQ */
   .faq { max-width: 760px; }
   .qa { border-bottom: 1px solid var(--line); }
   .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 23px 0; }
@@ -153,10 +291,16 @@ const sections = [{ h: 'Nishaana vs…', items: vs }, { h: 'Alternatives', items
   .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
   .qa[open] .pm::after { transform: scaleY(0); }
   .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 23px; max-width: 70ch; }
+
   .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
   .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
   .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
   .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
   .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
-  @media (max-width: 760px) { .grp-grid { grid-template-columns: 1fr; } .feature { padding: 30px; } }
+
+  @media (max-width: 560px) {
+    .cmp-grid { grid-template-columns: 1fr; }
+    .feature { padding: 30px; }
+    .cta-box { padding: 48px 28px; }
+  }
 </style>
