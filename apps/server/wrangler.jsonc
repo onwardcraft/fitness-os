@@ -3,27 +3,28 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-11-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Local dev binds to a local SQLite file automatically (`wrangler dev` / `--local`).
-  // For production, replace database_id with the real id from `wrangler d1 create fitness_os_server_db`.
+  // Production API for the Nishaana app, served at api.nishaana.com. The Expo
+  // web/mobile client points here via EXPO_PUBLIC_API_URL; auth is bearer-token
+  // based (better-auth bearer plugin), so cross-origin from app.nishaana.com
+  // works via the CORS allowlist below (APP_ORIGIN_WEB).
+  "routes": [{ "pattern": "api.nishaana.com", "custom_domain": true }],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "fitness_os_server_db",
-      "database_id": "REPLACE_WITH_REAL_ID_FOR_PROD",
+      "database_id": "b3ba1969-e702-436a-83d9-6ec4fc596c71",
       "migrations_dir": "migrations"
     }
   ],
-  // Private bucket for progress photos. Local dev uses wrangler's built-in R2
-  // simulator — no real bucket needed until deploying.
-  // For production: `wrangler r2 bucket create fitness-os-progress-photos`.
-  "r2_buckets": [
-    {
-      "binding": "PHOTOS",
-      "bucket_name": "fitness-os-progress-photos"
-    }
-  ],
+  // Progress-photos bucket — TEMPORARILY DISABLED. R2 is not yet enabled on the
+  // account, so this binding is commented out to unblock the core-API deploy.
+  // Re-enable once R2 is turned on (dash → R2 → enable), then redeploy:
+  //   npx wrangler r2 bucket create fitness-os-progress-photos
+  // "r2_buckets": [
+  //   { "binding": "PHOTOS", "bucket_name": "fitness-os-progress-photos" }
+  // ],
   "vars": {
-    "APP_ORIGIN_WEB": "http://localhost:8081",
+    "APP_ORIGIN_WEB": "https://app.nishaana.com",
     "APP_SCHEME": "fitnessos"
   }
 }
