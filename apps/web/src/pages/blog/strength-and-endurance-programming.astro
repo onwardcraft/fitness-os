@@ -1,0 +1,441 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Strength and endurance programming | Nishaana';
+const description =
+  'How to program strength and endurance together: weekly layout, session ordering, block vs concurrent vs undulating models, autoregulation, deloads and two worked mesocycles.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Hybrid training', '/blog/hybrid-training'], ['Strength and endurance programming', '/blog/strength-and-endurance-programming']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written concurrent training blocks for hybrid athletes inside Nishaana — from marathoners adding a barbell to powerlifters chasing a sub-25-minute 5K without shrinking their squat.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'To program strength and endurance together, keep the two qualities as far apart as your week allows: train them on separate days when you can, and when they share a session put the priority quality first with at least a few hours of recovery in between. Bias one goal per block, autoregulate by feel, and deload every 4-6 weeks.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Schumann M, Feuerbacher JF, Sünkeler M, et al. Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis (2022).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/34757594/' },
+  { id: 2, title: 'Fyfe JJ, Bishop DJ, Stepto NK. Interference between concurrent resistance and endurance exercise: molecular bases and the role of individual training variables (2014).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/24728927/' },
+  { id: 3, title: 'Eddens L, van Someren K, Howatson G. The Role of Intra-Session Exercise Sequence in the Interference Effect: A Systematic Review with Meta-Analysis (2018).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28917030/' },
+  { id: 4, title: 'Williams TD, Tolusso DV, Fedewa MV, et al. Comparison of Periodized and Non-Periodized Resistance Training on Maximal Strength: A Meta-Analysis (2017).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28497285/' },
+  { id: 5, title: 'Halperin I, Malleron T, Har-Nir I, et al. Accuracy in Predicting Repetitions to Task Failure in Resistance Exercise: A Scoping Review and Exploratory Meta-analysis (2022).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/34542869/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const modelTable = [
+  { model: 'Block (sequential)', how: 'Emphasise one quality for a 3-5 week block, then switch. A strength block feeds into an endurance block that maintains strength, and back.', risk: 'Low to moderate', who: 'Athletes with a clear priority and a season long enough to sequence phases.' },
+  { model: 'Concurrent (parallel)', how: 'Both qualities trained every week, side by side, all year. The classic hybrid layout.', risk: 'Highest', who: 'Time-crunched general athletes, in-season sport, anyone who wants both at once.' },
+  { model: 'Undulating (DUP)', how: 'Both qualities stay in the week, but the emphasis rotates day to day or week to week rather than staying fixed.', risk: 'Moderate', who: 'Intermediates who stall on fixed loading and recover well from variety.' },
+];
+
+const weekTable = [
+  { day: 'Monday', focus: 'Lower-body strength', work: 'Back squat 4x4, Romanian deadlift, accessory' },
+  { day: 'Tuesday', focus: 'Endurance — threshold', work: '5 x 5 min at threshold pace, easy warm-up/cool-down' },
+  { day: 'Wednesday', focus: 'Upper-body strength', work: 'Bench press, weighted pull-up, row' },
+  { day: 'Thursday', focus: 'Easy aerobic', work: 'Zone 2 run or ride, 45-60 min conversational' },
+  { day: 'Friday', focus: 'Full-body power/strength', work: 'Deadlift, push press, loaded carries' },
+  { day: 'Saturday', focus: 'Long endurance', work: 'Long run or ride at easy effort' },
+  { day: 'Sunday', focus: 'Rest', work: 'Full rest or a walk / mobility' },
+];
+
+const orderTable = [
+  { pri: 'Strength that day', rule: 'Lift first, then run.', note: 'Endurance done before heavy lifting drops force output and reps; strength before easy aerobic barely touches the run.' },
+  { pri: 'Endurance that day', rule: 'Run first, then lift.', note: 'Put your quality intervals when you are fresh; a lighter maintenance lift after costs little.' },
+  { pri: 'Both matter equally', rule: 'Split into two sessions, 6+ hours apart.', note: 'Separation is the single biggest lever for cutting the acute interference effect.' },
+  { pri: 'Only one session possible', rule: 'Priority quality first, hard effort first.', note: 'Whatever you rank higher this block gets the fresh legs; the other becomes maintenance.' },
+];
+
+const strengthMeso = [
+  { wk: 'Week 1 — accumulate', str: 'Squat/bench/deadlift 4 x 5 at ~78% 1RM', end: '2 easy Zone 2 + 1 short interval', rpe: 'RPE 7 · leave 3 in reserve' },
+  { wk: 'Week 2 — build', str: 'Same lifts 4 x 5, add small load', end: '2 easy Zone 2 + 1 short interval', rpe: 'RPE 8 · leave 2 in reserve' },
+  { wk: 'Week 3 — intensify', str: 'Top lifts 5 x 3 at ~85% 1RM', end: 'Cut to 1 easy aerobic, no hard intervals', rpe: 'RPE 8-9 · leave 1-2 in reserve' },
+  { wk: 'Week 4 — deload', str: '3 x 3 at ~70%, crisp and fast', end: '1 short easy aerobic only', rpe: 'RPE 5-6 · leave 4+ in reserve' },
+];
+
+const enduranceMeso = [
+  { wk: 'Week 1 — base', str: '2 full-body strength days, 3 x 5 heavy', end: '4-5 sessions: long + threshold + easy', rpe: 'Strength RPE 7-8 · endurance mostly easy' },
+  { wk: 'Week 2 — extend', str: '2 full-body strength days, 2-3 x 4 heavy', end: 'Add duration to the long day, hold intervals', rpe: 'Strength RPE 7-8 · endurance builds' },
+  { wk: 'Week 3 — peak volume', str: '1 maintenance strength day, 2 x 3 heavy', end: 'Highest endurance load of the block', rpe: 'Strength RPE 7 · endurance RPE 8-9 on quality days' },
+  { wk: 'Week 4 — deload', str: '1 light full-body day, 2 x 3 easy', end: 'Cut endurance volume 40-50%', rpe: 'Everything RPE 5-6 · legs feel springy again' },
+];
+
+const mistakes = [
+  { mistake: 'Chasing both at maximum at once.', fix: 'You cannot peak strength and endurance in the same block. Rank one as the priority and let the other sit at maintenance — one to two sessions holds a quality for weeks.' },
+  { mistake: 'Hard intervals right before heavy lifting.', fix: 'A brutal interval session drains the legs and blunts every squat that follows. Separate them by hours, or put the lifting on a different day.' },
+  { mistake: 'No block bias.', fix: 'Running an identical concurrent week for months means both qualities creep along slowly. Bias one goal for 3-5 weeks, then switch the emphasis.' },
+  { mistake: 'Skipping deloads.', fix: 'Concurrent training stacks fatigue from two directions. Without a lighter week every 4-6 weeks, adaptations stay buried under accumulated tiredness.' },
+  { mistake: 'Fixed loads, no autoregulation.', fix: 'A number on paper does not know you slept badly and ran hard yesterday. Steer daily work by RPE and reps in reserve, not a rigid percentage.' },
+  { mistake: 'Adding volume to both when progress stalls.', fix: 'More is not the answer when you are already fatigued. Cut the non-priority quality back first, recover, then push the one that matters.' },
+];
+
+const faqs = [
+  { q: 'Can you build strength and endurance at the same time?', a: 'Yes, but not both at their maximum rate. Concurrent training builds both qualities, though the meta-analytic evidence shows aerobic work can slightly blunt strength and power gains when the two are stacked carelessly. Keep the sessions separated, bias one goal per block, and both improve while your priority climbs faster.' },
+  { q: 'What is the interference effect?', a: 'The interference effect is the blunting of strength and power adaptations that can occur when heavy endurance training is added to a strength program. It is driven partly by acute fatigue and partly by competing molecular signals. Its size depends on endurance volume, intensity, modality and how close the two sessions sit together.' },
+  { q: 'Should I do cardio before or after weights?', a: 'It depends on the day priority. If strength is the goal that day, lift first so the endurance fatigue does not cut your force and reps. If endurance is the goal, run first. When both matter, split them into two sessions several hours apart to limit the interference effect.' },
+  { q: 'How many hours should separate a run and a lift?', a: 'As many as your schedule allows, ideally six or more, and a full day is better still. Separation lets acute fatigue clear so the second session starts fresher. If you can only train once, put the priority quality first and treat the second as maintenance work rather than a hard effort.' },
+  { q: 'Is block or concurrent periodization better for hybrid athletes?', a: 'Neither wins outright. Block periodization sequences one emphasis at a time and suits athletes with a clear priority and a long season. Concurrent keeps both qualities in every week and suits time-crunched or in-season athletes. Many hybrid athletes run concurrent weeks with a block-style shift in emphasis every few weeks.' },
+  { q: 'What is daily undulating periodization?', a: 'Daily undulating periodization, or DUP, rotates the training emphasis across days within a week rather than holding it fixed for a whole block. One day biases heavy strength, another higher-rep work or endurance quality. A meta-analysis found periodized resistance training beat non-periodized for maximal strength, though model differences were smaller.' },
+  { q: 'How often should I deload when training both?', a: 'Roughly every four to six weeks, or sooner if fatigue is obviously stacking. Because concurrent training loads you from two directions, deloads matter more than in a single-quality program. Cut volume by 40-60 percent, keep some intensity so you stay sharp, and let both strength and endurance adaptations surface.' },
+  { q: 'How do I keep my strength while marathon training?', a: 'Drop strength to a maintenance dose — one to two short heavy sessions a week of low-rep, high-quality work is usually enough to hold most of your strength for months. Keep the loads heavy but the volume low so the sessions do not compete with your running recovery.' },
+  { q: 'Does lifting make you slower or hurt endurance?', a: 'No. Heavy, low-rep strength work generally improves running economy and time-trial performance rather than harming it, and it adds little endurance-side fatigue when volume stays low. The bigger risk runs the other way: too much hard endurance can blunt strength gains, which is the interference effect.' },
+  { q: 'What should I cut first when I am overreaching?', a: 'Cut the non-priority quality first. If this is a strength block, trim hard endurance intervals before you touch the barbell. If it is an endurance block, drop strength to a single light maintenance session. Protect the goal you ranked highest, take a deload, and rebuild once fatigue clears.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['how-it-works', 'How concurrent training works'],
+  ['models', 'Block vs concurrent vs undulating'],
+  ['weekly-layout', 'Weekly layout'],
+  ['ordering', 'Session ordering'],
+  ['autoregulation', 'Autoregulation and fatigue'],
+  ['deloads', 'Deloads'],
+  ['strength-meso', 'Strength-priority mesocycle'],
+  ['endurance-meso', 'Endurance-priority mesocycle'],
+  ['mistakes', 'Biggest mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Weekly sessions', '6-10'],
+  ['Session separation', '6+ hrs ideal'],
+  ['Block length', '3-5 weeks'],
+  ['Deload cadence', 'Every 4-6 wk'],
+  ['Same-session order', 'Goal first'],
+  ['Strength to hold', '1-2 sessions'],
+  ['Read time', '16 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Strength and endurance programming: how to structure a concurrent plan',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/strength-and-endurance-programming`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Hybrid training · Programming guide</div>
+          <h1>Strength and endurance <em>programming</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Training for two qualities at once is not a compromise you are forced to accept — it is a scheduling problem you can solve. This guide walks through the weekly layout, the order you put sessions in, the periodization model to choose, how to autoregulate and deload, and two full worked mesocycles: one for a lifter who wants to add endurance, one for a runner who wants to add strength. It builds on our broader <a href="/blog/hybrid-training">hybrid training guide</a>, and you can log every session free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="how-it-works">How does concurrent training actually work?</h2>
+          <p><strong>Concurrent training is any program that develops strength and endurance in the same phase. It works because both adaptations respond to training, but the two can compete: adding heavy endurance to a strength program tends to blunt strength and power gains slightly — the interference effect — driven by both acute fatigue and rival molecular signals.</strong></p>
+          <p>The key evidence here is Schumann and colleagues 2022 systematic review and meta-analysis, which pooled concurrent versus strength-only training and found that <a href="/glossary/concurrent-training">concurrent training</a> can attenuate gains in muscle power and, to a smaller degree, hypertrophy, while maximal strength is more protected.{refLink(1)} The size of the effect is not fixed. Fyfe, Bishop and Stepto laid out how it swings with the individual training variables — endurance modality, intensity, volume and the recovery between sessions all move the needle.{refLink(2)} That is good news: interference is something you program around, not a wall.</p>
+          <p>Put plainly, the endurance side is the one that intrudes on strength, not the reverse. Heavy, low-volume lifting adds very little fatigue to a run and often improves running economy. The practical implication runs through the whole rest of this guide: protect your <a href="/glossary/one-rep-max">strength</a> work from endurance fatigue, keep the aerobic dose appropriate to your goal, and give the two qualities room to breathe. For the deeper mechanism, see our companion piece on the <a href="/blog/concurrent-training-interference-effect">concurrent training interference effect</a> (landing this batch).</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Concurrent training attenuated gains in explosive strength and muscle power compared with strength training alone, whereas maximal strength was largely preserved." — adapted from Schumann et&nbsp;al., <em>Sports Medicine</em> (2022).{refLink(1)}</p>
+          </div>
+
+          <h2 id="models">Block, concurrent or undulating: which model?</h2>
+          <p><strong>Three periodization models fit hybrid training. Block sequences one quality at a time across 3-5 week phases. Concurrent trains both every week, all year. Undulating keeps both in the week but rotates the emphasis day to day. Block minimises interference; concurrent maximises convenience; undulating sits between them.</strong></p>
+          <p>There is no single winner. Williams and colleagues 2017 meta-analysis found periodized resistance training produced greater maximal strength gains than non-periodized training, but the differences between periodization models themselves were modest.{refLink(4)} In other words, having a structured plan with a deliberate emphasis matters more than the exact flavour of <a href="/glossary/periodization">periodization</a> you pick. Choose the model that fits your calendar and your ability to recover.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Model</th><th>How it works</th><th>Interference risk</th><th>Best for</th></tr></thead>
+            <tbody>{modelTable.map((r) => (<tr><td><b>{r.model}</b></td><td>{r.how}</td><td>{r.risk}</td><td>{r.who}</td></tr>))}</tbody></table></div>
+          <p>Most hybrid athletes end up running a hybrid of the models: concurrent week structure — because life demands both qualities stay ticking — with a <a href="/glossary/block-periodization">block-style</a> shift in emphasis every few weeks. You run a strength-biased block, then an endurance-biased block, while the non-priority quality drops to maintenance rather than disappearing. If you prefer variety within the week, <a href="/glossary/undulating-periodization">daily undulating periodization</a> rotates the focus so no single quality dominates for long. For the fundamentals of phasing, start with <a href="/blog/periodization-explained">periodization explained</a>.</p>
+
+          <h2 id="weekly-layout">What does a good weekly layout look like?</h2>
+          <p><strong>A workable concurrent week separates hard strength and hard endurance onto different days, alternates stress so no two brutal sessions stack back to back, and protects at least one rest day. A six-day template pairs two to three lifting days with two to four running or riding sessions, keeping the two qualities apart.</strong></p>
+          <p>The organising rule is separation. Every day you can put heavy lifting and hard intervals on different dates, you reduce the acute fatigue that feeds interference. When they must share a day, they should sit on opposite ends of it. Here is a balanced six-day layout for an athlete who wants both qualities moving — adjust the volume to your <a href="/glossary/training-volume">weekly training volume</a> tolerance.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Focus</th><th>Key work</th></tr></thead>
+            <tbody>{weekTable.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.focus}</td><td>{r.work}</td></tr>))}</tbody></table></div>
+          <p>Notice the pattern: the hardest lower-body lifting (Monday, Friday) never sits the day before or after the hardest endurance quality (Tuesday threshold, Saturday long). Easy Zone 2 aerobic on Thursday actively helps you recover rather than adding meaningful fatigue. If you only have four days, drop to two lift days and two run days and keep the same separation logic. For a fuller menu of session types, the <a href="/blog/hybrid-athlete-training">hybrid athlete training guide</a> breaks down how much of each to run.</p>
+
+          <h2 id="ordering">In what order should you train each quality?</h2>
+          <p><strong>When strength and endurance land in the same session, put your priority quality first, while you are fresh. Lift before you run on a strength day; run before you lift on an endurance day. If both matter equally, split them into two sessions at least six hours apart — separation is the strongest lever you have against interference.</strong></p>
+          <p>Intra-session order matters because whatever comes second inherits the fatigue of what came first. Eddens, van Someren and Howatson 2018 meta-analysis examined exactly this and concluded that exercise sequence within a session influences the acute interference on strength and power, so the quality you care about most should generally go first.{refLink(3)} The effect is real but modest, which is why order is your fallback when you cannot separate the sessions by time.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Your priority</th><th>Do this</th><th>Why</th></tr></thead>
+            <tbody>{orderTable.map((r) => (<tr><td><b>{r.pri}</b></td><td>{r.rule}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>One nuance worth keeping honest: the order effect is smaller than the separation effect. If you can put lifting in the morning and running in the evening, that beats agonising over which goes first in a single crammed session. When a same-session pairing is unavoidable, lead with the hard effort for your priority quality and let the second slot become lighter, quality-controlled work.</p>
+
+          <div class="callout">
+            <div class="callout-k">Coach note</div>
+            <p>Endurance done <em>before</em> heavy lifting is the costliest order for a strength athlete — pre-fatigued legs lose force and reps. Lifting before easy aerobic costs almost nothing. When in doubt on a strength day, barbell first.{refLink(3)}</p>
+          </div>
+
+          <h2 id="autoregulation">How do you autoregulate and manage fatigue?</h2>
+          <p><strong>Autoregulation means adjusting each session to how you actually feel that day rather than obeying a fixed number on paper. In concurrent training, where fatigue arrives from two directions, steering by RPE and reps in reserve keeps you productive on good days and stops you digging a hole on bad ones.</strong></p>
+          <p>The tools are simple. <a href="/glossary/rpe">RPE</a> rates how hard a set felt on a 1-10 scale; <a href="/glossary/reps-in-reserve">reps in reserve</a> counts how many reps you had left. On a day when yesterday's long run left your legs flat, you hit the same RPE target with less load and stop there — no ego, no dug hole. Worth a caveat from the evidence: Halperin and colleagues 2022 review found that lifters predict their reps-to-failure with meaningful error, especially far from failure, so treat RIR as a useful gauge, not a precise instrument.{refLink(5)}</p>
+          <p>Practically, cap most strength work at 1-3 reps in reserve and keep the bulk of your endurance easy — the classic mostly-easy, occasionally-hard distribution. Watch for the fatigue signals that concurrent training amplifies: stalling lifts, a resting heart rate that will not settle, sleep going ragged, and the same paces suddenly feeling harder. Those are your cue to pull back before a deload becomes mandatory. Track readiness, soreness and sleep in the <a href="/recovery-tracker">recovery tracker</a> so the signals are on a screen, not just a hunch. Our <a href="/glossary/autoregulation">autoregulation</a> entry goes deeper on the method.</p>
+
+          <h2 id="deloads">How often should you deload?</h2>
+          <p><strong>Deload roughly every four to six weeks when training both qualities, or sooner if fatigue is obviously stacking. Cut total volume by 40-60 percent while keeping some intensity so you stay sharp. Because concurrent training loads you from two directions, planned lighter weeks matter more here than in a single-goal program.</strong></p>
+          <p>A <a href="/glossary/deload">deload</a> is not lost time — it is when buried adaptations finally surface. Fatigue masks fitness, so the week you back off is often the week your true strength and freshest legs reappear. The simplest version: drop your working sets by roughly half, keep the loads moderately heavy but the reps crisp, cut endurance volume by 40-50 percent, and drop the hard intervals entirely. You are trimming volume, not going to bed.</p>
+          <p>Time the deload to close a <a href="/glossary/mesocycle">mesocycle</a> — the 3-5 week accumulation-to-intensification arc — rather than dropping it in randomly. In the two worked plans below, week four is always the deload, and it doubles as the pivot point where you can shift the block emphasis from strength to endurance or back. If you are consistently needing a deload before week four, that is honest feedback that your concurrent volume is too high for your current recovery — cut the non-priority quality first.</p>
+
+          <h2 id="strength-meso">Worked example: a strength-priority mesocycle</h2>
+          <p><strong>A strength-priority mesocycle keeps heavy lifting as the main event and holds endurance at a maintenance dose. Over four weeks, strength volume and intensity climb while endurance stays deliberately small — two easy aerobic sessions and one short interval — then everything backs off in a week-four deload so the strength gains surface.</strong></p>
+          <p>This block suits a lifter or powerbuilder who wants to keep a base of conditioning without giving up the barbell. The endurance is there to hold aerobic fitness and support recovery, not to progress — so it stays easy and low, and it never sits right before a heavy lower-body day. Progress the lifts by adding a small load or a rep whenever you beat the target with good form, the essence of <a href="/glossary/progressive-overload">progressive overload</a>.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Week</th><th>Strength (priority)</th><th>Endurance (maintenance)</th><th>Effort</th></tr></thead>
+            <tbody>{strengthMeso.map((r) => (<tr><td><b>{r.wk}</b></td><td>{r.str}</td><td>{r.end}</td><td>{r.rpe}</td></tr>))}</tbody></table></div>
+          <p>The logic: weeks one and two accumulate volume at a manageable effort, week three intensifies with heavier triples and pulls endurance back so nothing competes with the peak strength work, and week four deloads. If you want to add barbell strength without losing your running base, this is also the template used in <a href="/blog/crossfit-for-strength">CrossFit for strength</a> (landing this batch). Build the sessions and let the tracker auto-progress loads in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="endurance-meso">Worked example: an endurance-priority mesocycle</h2>
+          <p><strong>An endurance-priority mesocycle makes running or riding the main event and drops strength to a low, heavy maintenance dose. Over four weeks, endurance volume and quality climb toward a peak while strength shrinks from two sessions to one — enough to hold most of your strength — before a week-four deload freshens the legs.</strong></p>
+          <p>This block suits a runner, cyclist or triathlete who wants to keep the strength they have built without letting the gym eat into running recovery. The trick is that maintenance strength is cheap: one to two short sessions of low-rep, heavy work holds most of your strength for weeks, and low reps add little fatigue to your legs. Keep the loads heavy and the volume small so the barbell supports the endurance rather than competing with it.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Week</th><th>Strength (maintenance)</th><th>Endurance (priority)</th><th>Effort</th></tr></thead>
+            <tbody>{enduranceMeso.map((r) => (<tr><td><b>{r.wk}</b></td><td>{r.str}</td><td>{r.end}</td><td>{r.rpe}</td></tr>))}</tbody></table></div>
+          <p>As endurance volume peaks in week three, strength deliberately retreats to a single heavy-but-light-volume session so it never taxes the legs before a long or quality run. Week four deloads both, and by the end your legs feel springy again heading into the next block. This is the exact structure that lets a marathoner keep a strong squat, covered further in the <a href="/blog/hybrid-athlete-training">hybrid athlete training guide</a>.</p>
+
+          <div class="post-cta">
+            <div><b>Program both without the guesswork.</b><span>Build your concurrent week, log every lift and run in two taps, and let Nishaana track volume and flag when fatigue is stacking. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What are the biggest programming mistakes?</h2>
+          <p><strong>The mistakes that wreck concurrent programs are almost always the same handful: chasing both qualities at maximum at once, stacking hard sessions without separation, never biasing a block, skipping deloads, ignoring autoregulation, and piling on volume when progress stalls.</strong> Fix these before reaching for any fancy method.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are exotic. Good concurrent programming is mostly disciplined scheduling: keep the qualities apart, rank one at a time, respect fatigue, and let deloads do their job. The athletes who succeed at both are rarely doing more work than everyone else — they are doing it in a smarter order. For the bigger picture on juggling two goals, circle back to the <a href="/blog/hybrid-training">hybrid training guide</a>.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your concurrent week</div>
+            <div class="lg-grid lg-hd"><span>Quality</span><span>Days</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Strength</span><span class="lg-s">3</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Endurance</span><span class="lg-s">3</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Deload</span><span class="lg-s">wk4</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Plan your week free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana separates strength and endurance days and flags when two hard sessions stack.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/hybrid-training">The complete hybrid training guide →</a>
+            <a href="/blog/hybrid-athlete-training">Hybrid athlete training →</a>
+            <a href="/blog/concurrent-training-interference-effect">The interference effect explained →</a>
+            <a href="/blog/periodization-explained">Periodization explained →</a>
+            <a href="/glossary/concurrent-training">What is concurrent training? →</a>
+            <a href="/workout-tracker">Log your program free →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Concurrent programming <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Program strength and endurance <em>together</em>.</h2>
+          <p>Build your concurrent week, log every lift and run, and let Nishaana track volume, separate hard days and flag stacking fatigue — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

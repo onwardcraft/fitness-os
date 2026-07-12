@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 140 / 162 done · 22 to write · 32 batches
+**Progress:** 145 / 162 done · 17 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -148,11 +148,11 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 27 | cluster | Zone 2 Training | `/blog/zone-2-training` | ✅ |
 | 27 | cluster | Running and Muscle Loss | `/blog/running-and-muscle-loss` | ✅ |
 | 27 | cluster | Hybrid Athlete Training | `/blog/hybrid-athlete-training` | ✅ |
-| 28 | cluster | Concurrent Training (Interference Effect) | `/blog/concurrent-training-interference-effect` | ⬜ |
-| 28 | cluster | Strength and Endurance Programming | `/blog/strength-and-endurance-programming` | ⬜ |
-| 28 | cluster | CrossFit for Strength | `/blog/crossfit-for-strength` | ⬜ |
-| 28 | cluster | Best Fitness Trackers | `/blog/best-fitness-trackers` | ⬜ |
-| 28 | cluster | Best Smart Scales | `/blog/best-smart-scales` | ⬜ |
+| 28 | cluster | Concurrent Training (Interference Effect) | `/blog/concurrent-training-interference-effect` | ✅ |
+| 28 | cluster | Strength and Endurance Programming | `/blog/strength-and-endurance-programming` | ✅ |
+| 28 | cluster | CrossFit for Strength | `/blog/crossfit-for-strength` | ✅ |
+| 28 | cluster | Best Fitness Trackers | `/blog/best-fitness-trackers` | ✅ |
+| 28 | cluster | Best Smart Scales | `/blog/best-smart-scales` | ✅ |
 | 29 | cluster | Heart Rate Monitors Guide | `/blog/heart-rate-monitors-guide` | ⬜ |
 | 29 | cluster | Whoop vs Oura | `/blog/whoop-vs-oura` | ⬜ |
 | 29 | cluster | How Accurate Are Calorie Trackers | `/blog/how-accurate-are-calorie-trackers` | ⬜ |
