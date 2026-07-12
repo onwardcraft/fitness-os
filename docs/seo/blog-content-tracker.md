@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 120 / 162 done · 42 to write · 32 batches
+**Progress:** 125 / 162 done · 37 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -128,11 +128,11 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 23 | cluster | Peaking for a Meet | `/blog/peaking-for-a-meet` | ✅ |
 | 23 | cluster | Powerlifting Accessory Work | `/blog/powerlifting-accessory-work` | ✅ |
 | 23 | cluster | Sumo vs Conventional Deadlift | `/blog/sumo-vs-conventional-deadlift` | ✅ |
-| 24 | cluster | Bodybuilding for Beginners | `/blog/bodybuilding-for-beginners` | ⬜ |
-| 24 | cluster | Posing Guide | `/blog/posing-guide` | ⬜ |
-| 24 | cluster | Lagging Body Parts | `/blog/lagging-body-parts` | ⬜ |
-| 24 | cluster | Pre-Contest Prep | `/blog/pre-contest-prep` | ⬜ |
-| 24 | cluster | Bodybuilding Diet | `/blog/bodybuilding-diet` | ⬜ |
+| 24 | cluster | Bodybuilding for Beginners | `/blog/bodybuilding-for-beginners` | ✅ |
+| 24 | cluster | Posing Guide | `/blog/posing-guide` | ✅ |
+| 24 | cluster | Lagging Body Parts | `/blog/lagging-body-parts` | ✅ |
+| 24 | cluster | Pre-Contest Prep | `/blog/pre-contest-prep` | ✅ |
+| 24 | cluster | Bodybuilding Diet | `/blog/bodybuilding-diet` | ✅ |
 | 25 | cluster | Symmetry and Proportion | `/blog/symmetry-and-proportion` | ⬜ |
 | 25 | cluster | Volume Landmarks (MV/MEV/MAV/MRV) | `/blog/volume-landmarks-mv-mev-mav-mrv` | ⬜ |
 | 25 | cluster | Calisthenics for Beginners | `/blog/calisthenics-for-beginners` | ⬜ |
