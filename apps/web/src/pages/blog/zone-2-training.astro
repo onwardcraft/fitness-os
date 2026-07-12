@@ -1,0 +1,435 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Zone 2 training: the complete guide | Nishaana';
+const description =
+  'Zone 2 training explained: what it is, how to find your zone (heart rate, talk test, lactate), the mitochondrial and fat-oxidation adaptations, how much per week, and how it fits with lifting.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Running', '/blog/running'], ['Zone 2 training', '/blog/zone-2-training']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed aerobic base blocks for lifters, runners and hybrid athletes inside Nishaana — the kind of unglamorous easy work that quietly raises everyone\'s ceiling.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Zone 2 training is low-intensity aerobic exercise at roughly 60 to 70 percent of your maximum heart rate — an easy, conversational pace you could hold for hours. Done two to four times a week, it builds mitochondria, improves fat oxidation, and lays the aerobic base that makes every harder effort easier. The main mistake is going too hard.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Seiler KS, Kjerland GO. Quantifying training intensity distribution in elite endurance athletes: is there evidence for an "optimal" distribution? (2006).', source: 'Scandinavian Journal of Medicine & Science in Sports', url: 'https://pubmed.ncbi.nlm.nih.gov/16430681/' },
+  { id: 2, title: 'Seiler S. What is best practice for training intensity and duration distribution in endurance athletes? (2010).', source: 'International Journal of Sports Physiology and Performance', url: 'https://pubmed.ncbi.nlm.nih.gov/20861519/' },
+  { id: 3, title: 'MacInnis MJ, Gibala MJ. Physiological adaptations to interval training and the role of exercise intensity (2017).', source: 'The Journal of Physiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5407969/' },
+  { id: 4, title: 'Achten J, Gleeson M, Jeukendrup AE. Determination of the exercise intensity that elicits maximal fat oxidation (2002).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/11782653/' },
+  { id: 5, title: 'San-Millan I, Brooks GA. Assessment of Metabolic Flexibility by Means of Measuring Blood Lactate, Fat, and Carbohydrate Oxidation Responses to Exercise in Professional Endurance Athletes and Less-Fit Individuals (2018).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28623613/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const zoneTable = [
+  { z: 'Zone 1', hr: '50-60% HRmax', feel: 'Very easy — active recovery, warm-up.', talk: 'Sing without effort.' },
+  { z: 'Zone 2', hr: '60-70% HRmax', feel: 'Easy — steady, all-day pace. The aerobic base.', talk: 'Full sentences, no gasping.' },
+  { z: 'Zone 3', hr: '70-80% HRmax', feel: 'Moderate — "tempo", comfortably hard. The gray zone.', talk: 'Short sentences only.' },
+  { z: 'Zone 4', hr: '80-90% HRmax', feel: 'Hard — around threshold. Working to hold it.', talk: 'A few words at a time.' },
+  { z: 'Zone 5', hr: '90-100% HRmax', feel: 'Maximal — VO2 max and sprint efforts.', talk: 'Cannot talk.' },
+];
+
+const methodTable = [
+  { m: 'Percent of max HR', how: '60-70% of estimated HRmax (a rough estimate is 208 minus 0.7 times your age).', cost: 'Free, needs only a HR monitor.', acc: 'Convenient but the least precise — formulas miss most individuals.' },
+  { m: 'Heart-rate reserve (Karvonen)', how: '60-70% of your heart-rate reserve (HRmax minus resting HR), added back to resting HR.', cost: 'Free, needs resting + max HR.', acc: 'More personal than plain %HRmax because it uses your resting rate.' },
+  { m: 'Talk test', how: 'The pace where you can speak a full sentence comfortably but would rather not sing.', cost: 'Free, no gear.', acc: 'Surprisingly reliable; the simplest field proxy for the aerobic threshold.' },
+  { m: 'Nose breathing', how: 'The fastest pace you can hold while breathing only through your nose.', cost: 'Free, no gear.', acc: 'A rough ceiling — most people drift out of zone 2 the moment they open their mouth.' },
+  { m: 'RPE', how: 'A 3-4 out of 10 on a rate-of-perceived-exertion scale — "easy, could keep going".', cost: 'Free.', acc: 'Subjective but trains your internal pacing sense over time.' },
+  { m: 'Blood lactate', how: 'The intensity that keeps blood lactate around 1.5-2 mmol/L, below the first lactate threshold.', cost: 'Lactate meter + test strips.', acc: 'The lab-grade reference the other methods try to approximate.' },
+];
+
+const doseTable = [
+  { who: 'General health / beginner', dose: '150 min/week', note: 'Meets the standard aerobic-activity guideline; two or three 30-50 min easy sessions.' },
+  { who: 'Building an aerobic base', dose: '180-240 min/week', note: 'Three to four zone 2 sessions of 45-75 min. Where fitness starts to move.' },
+  { who: 'Serious endurance', dose: '5+ hours/week', note: 'Most weekly volume is easy; a small slice is hard. The polarized pattern.' },
+  { who: 'Lifter adding cardio', dose: '90-150 min/week', note: 'Two or three 30-45 min easy sessions that barely dent lifting recovery.' },
+];
+
+const startWeek = [
+  { day: 'Mon', session: 'Lower-body lifting', note: 'Hard strength work comes first when fresh.' },
+  { day: 'Tue', session: 'Zone 2 — 40 min', note: 'Easy bike, incline walk, or jog. Full sentences the whole time.' },
+  { day: 'Wed', session: 'Upper-body lifting', note: 'Keep it away from the leg-heavy easy day.' },
+  { day: 'Thu', session: 'Zone 2 — 50 min', note: 'Slightly longer. Hold the pace, resist speeding up.' },
+  { day: 'Fri', session: 'Full-body lifting', note: 'Your third strength session.' },
+  { day: 'Sat', session: 'Zone 2 — 60 min', note: 'The long easy one. This is where the base is built.' },
+  { day: 'Sun', session: 'Rest or walk', note: 'Optional easy zone 1 walk. Recover.' },
+];
+
+const mistakes = [
+  { mistake: 'Going too hard.', fix: 'The number-one error. Most people drift into zone 3 because true zone 2 feels almost too easy. If you cannot hold a conversation, you are above zone 2 and losing the specific benefit.' },
+  { mistake: 'Chasing the gray zone.', fix: 'Zone 3 is hard enough to fatigue you but not easy enough to recover from — you get the cost of hard training without the recovery of easy training. Keep easy days easy and hard days hard.' },
+  { mistake: 'Trusting a formula blindly.', fix: 'The 220-minus-age max-HR formula can be off by 10-20 beats. Anchor your zone with the talk test, then let the heart-rate number confirm it rather than lead it.' },
+  { mistake: 'Too little volume.', fix: 'One 20-minute easy session a week will not move your aerobic base. Adaptations track total time; aim for 150 minutes or more across the week before expecting change.' },
+  { mistake: 'Skipping it because it is boring.', fix: 'Zone 2 is unglamorous and slow, so it is the first thing people cut. Pair it with a podcast or an easy commute and treat consistency, not intensity, as the win.' },
+  { mistake: 'Doing only zone 2.', fix: 'A base is a foundation, not the whole house. To raise your ceiling you still need some harder work — zone 2 makes that hard work more productive, it does not replace it.' },
+];
+
+const faqs = [
+  { q: 'What heart rate is zone 2?', a: 'Zone 2 sits at roughly 60 to 70 percent of your maximum heart rate in the common five-zone model. For a rough max, use 208 minus 0.7 times your age. The more reliable check is the talk test: if you can speak a full sentence without gasping, you are in zone 2.' },
+  { q: 'How do I know if I am in zone 2 without a heart-rate monitor?', a: 'Use the talk test. Zone 2 is the fastest pace at which you can still hold a full conversation in complete sentences. The moment you can only manage a few words at a time, you have drifted into zone 3. Nose-only breathing is a similar free proxy for the same ceiling.' },
+  { q: 'How much zone 2 training should I do per week?', a: 'Beginners do well with about 150 minutes across two or three sessions. To genuinely build an aerobic base, aim for 180 to 240 minutes weekly in three or four easy sessions of 45 to 75 minutes. Endurance athletes accumulate five or more hours, most of it easy.' },
+  { q: 'Does zone 2 training burn fat?', a: 'Zone 2 burns a high proportion of fat for fuel because low intensities favour fat oxidation, and the intensity near maximal fat oxidation sits in this easy range. Over weeks it improves how well you use fat, but total fat loss still depends on your overall calorie balance, not one session type.' },
+  { q: 'Is zone 2 or HIIT better?', a: 'Neither is better in isolation — they do different jobs. Zone 2 builds mitochondrial density and the aerobic base with low fatigue; HIIT drives VO2 max and time-efficient gains at a higher recovery cost. Most well-built programs use mostly easy work plus a small dose of hard intervals rather than choosing one.' },
+  { q: 'How long until zone 2 training works?', a: 'Expect early aerobic changes within four to six weeks of consistent volume — a lower heart rate at the same pace is the classic first sign. Mitochondrial and fat-oxidation adaptations accumulate over months, so treat zone 2 as a slow, compounding investment rather than a quick fix.' },
+  { q: 'Can I do zone 2 and lift weights?', a: 'Yes. Zone 2 is the most lifting-friendly cardio because its low intensity adds little fatigue and interferes least with strength and size. Separate it from heavy leg days when you can, keep the modality low-impact like cycling or incline walking, and lifting progress stays largely intact.' },
+  { q: 'Why does zone 2 feel too easy?', a: 'Because it is meant to. True zone 2 feels almost frustratingly slow, especially at first, and that easy feeling is exactly the point — it lets you accumulate the volume that drives adaptation without the fatigue of harder work. If it feels moderately hard, you are above zone 2.' },
+  { q: 'What is the difference between zone 2 and LISS?', a: 'They overlap heavily. LISS (low-intensity steady-state) is a fat-loss term for sustained easy cardio, while zone 2 is a physiology term defined by heart rate or lactate. Most LISS sessions land in or near zone 2, but zone 2 has a stricter intensity ceiling tied to your aerobic threshold.' },
+  { q: 'Can I do zone 2 by walking?', a: 'Yes, if you can raise your heart rate enough. Fitter people often need an incline, a weighted pack, or a brisk hill to reach zone 2 on foot, since flat walking may sit in zone 1. Beginners frequently hit zone 2 with brisk walking alone.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what', 'What zone 2 is'],
+  ['zones', 'The five heart-rate zones'],
+  ['find', 'How to find your zone 2'],
+  ['adaptations', 'What it does to your body'],
+  ['why-easy', 'Why most training is easy'],
+  ['how-much', 'How much per week'],
+  ['with-lifting', 'Zone 2 and lifting'],
+  ['mistakes', 'Common mistakes'],
+  ['start', 'How to start'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Intensity', '60-70% HRmax'],
+  ['Feel', 'Conversational'],
+  ['Effort', 'RPE 3-4 / 10'],
+  ['Weekly dose', '150-240 min'],
+  ['Fuel', 'Mostly fat'],
+  ['Sessions', '2-4 / week'],
+  ['Read time', '14 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Zone 2 training: the complete guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/zone-2-training`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Running · Aerobic base guide</div>
+          <h1>Zone 2 <em>training</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Zone 2 is having a moment — every podcast and coach now preaches easy aerobic work — but the idea itself is decades old and well studied. This guide grounds it in the research, from Seiler's work on how elite athletes distribute their intensity{refLink(2)} to the metabolic markers San-Millan and Brooks measured in professional endurance athletes.{refLink(5)} If zone 2 is your entry point to <a href="/blog/running">running and aerobic fitness</a>, start here, then log every easy minute in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="what">What is zone 2 training?</h2>
+          <p><strong>Zone 2 training is sustained low-intensity aerobic exercise performed at roughly 60 to 70 percent of your maximum heart rate — an easy, conversational effort you could hold for a very long time. It sits just below your first lactate threshold, the point where your body still clears lactate as fast as it produces it.</strong></p>
+          <p>The name comes from the five-zone heart-rate model coaches use to split effort into bands. Zone 2 is the second-easiest band: harder than a stroll, far easier than a hard run. Physiologically it is the top of your comfortable <a href="/glossary/aerobic-exercise">aerobic</a> range, the fastest you can go while staying almost entirely aerobic and keeping blood <a href="/glossary/lactate">lactate</a> low.{refLink(5)} Cross above it and you tip toward <a href="/glossary/anaerobic-exercise">anaerobic</a> metabolism, lactate climbs, and the session stops being "easy".</p>
+          <p>One honest caveat up front: "zone 2" is not one universal number. Some models define it by percent of max heart rate; others, like the lactate-based definition popularized in endurance sport, tie it to a blood lactate around 2 mmol/L, which for a trained athlete can sit slightly higher than a plain 60-70% estimate.{refLink(5)} The practical target is the same either way — the hardest pace at which you can still comfortably talk. For the broader picture, see our <a href="/glossary/cardio">cardio</a> and <a href="/glossary/steady-state-cardio">steady-state cardio</a> entries.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>In professional endurance athletes, exercise economy and the ability to oxidise fat at a given workload were markedly higher than in less-fit individuals, tracking closely with the low-intensity workloads that keep lactate near 2 mmol/L. — adapted from San-Millan &amp; Brooks, <em>Sports Medicine</em> (2018).{refLink(5)}</p>
+          </div>
+
+          <h2 id="zones">What are the five heart-rate zones?</h2>
+          <p><strong>The five-zone model splits effort by percent of maximum heart rate: zone 1 is very easy recovery, zone 2 is easy and conversational, zone 3 is a moderate "tempo" gray zone, zone 4 is hard threshold work, and zone 5 is maximal. Zone 2 is the aerobic base band most endurance training is built on.</strong></p>
+          <p>Zones are a map, not a law — the exact percentages shift between models, and your true thresholds are personal. But the map is useful because each zone trains something slightly different, and the biggest mistake in the whole system is spending your easy days in zone 3 instead of zone 2.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Zone</th><th>% of max HR</th><th>What it feels like</th><th>Talk test</th></tr></thead>
+            <tbody>{zoneTable.map((r) => (<tr><td><b>{r.z}</b></td><td>{r.hr}</td><td>{r.feel}</td><td>{r.talk}</td></tr>))}</tbody></table></div>
+          <p>Notice how the talk test tracks the zones almost perfectly. That is not a coincidence — the point where speech breaks from full sentences into short bursts lines up remarkably well with the aerobic threshold that separates zone 2 from zone 3. It is the reason a free, low-tech cue can rival a heart-rate strap for finding easy pace. Zones 4 and 5 are the domain of <a href="/glossary/vo2-max">VO2 max</a> and interval work — powerful, but not what zone 2 is for.</p>
+
+          <h2 id="find">How do you find your zone 2?</h2>
+          <p><strong>You can find zone 2 with a heart-rate monitor (60-70% of max HR), the talk test (the fastest pace at which you can still speak full sentences), rate of perceived exertion (a 3-4 out of 10), or blood lactate testing (around 1.5-2 mmol/L). The talk test is the most practical; lactate is the most precise.</strong></p>
+          <p>The trap with heart-rate methods is the max-HR estimate itself. The old 220-minus-age formula, and even the better 208-minus-0.7-times-age version, can miss an individual by 10 to 20 beats. So treat the number as a starting bracket, then confirm it against how you feel and breathe. Here is the full menu of methods, from cheapest to most precise.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>How to use it</th><th>Cost</th><th>How reliable</th></tr></thead>
+            <tbody>{methodTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.how}</td><td>{r.cost}</td><td>{r.acc}</td></tr>))}</tbody></table></div>
+          <p>Our recommendation for most people: anchor with the talk test, then let a heart-rate monitor confirm and track the number over time. When your heart rate at the same easy pace starts drifting down week over week, your <a href="/glossary/aerobic-capacity">aerobic capacity</a> is improving — one of the most satisfying signals in all of training, and easy to watch in the <a href="/recovery-tracker">recovery tracker</a>. If you want lab-grade precision and train seriously, a lactate meter removes the guesswork by measuring the real threshold rather than estimating it.</p>
+
+          <h2 id="adaptations">What does zone 2 do to your body?</h2>
+          <p><strong>Zone 2 training drives mitochondrial adaptations — more and better-functioning mitochondria in your muscle — and improves your ability to burn fat for fuel. Together these expand your aerobic base: you produce more energy aerobically at any given pace, spare glycogen, and clear lactate better, which makes both easy and hard efforts feel easier.</strong></p>
+          <p>Mitochondria are the cellular engines that produce aerobic energy, and endurance training is one of the strongest known stimuli for building more of them.{refLink(3)} While hard intervals can drive rapid mitochondrial signalling, the sheer volume you can accumulate at low intensity makes easy aerobic work a durable, low-fatigue way to grow that engine over months. This is the practical logic behind <a href="/glossary/mitochondrial-biogenesis">mitochondrial biogenesis</a> as a training goal.</p>
+          <p>The second adaptation is metabolic. Low intensities rely heavily on fat as fuel, and Achten and colleagues showed that maximal fat oxidation occurs at a moderate submaximal intensity — the "Fatmax" zone that overlaps closely with easy aerobic work.{refLink(4)} Train there consistently and you get better at oxidising fat at a given workload, which spares your limited glycogen for when you actually need it.{refLink(5)} A trained aerobic system also clears lactate faster, nudging your <a href="/glossary/lactate-threshold">lactate threshold</a> and <a href="/glossary/anaerobic-threshold">anaerobic threshold</a> to higher paces.</p>
+          <div class="callout">
+            <div class="callout-k">In plain terms</div>
+            <p>Zone 2 does not make you fast on its own. It makes the engine bigger and more efficient — more mitochondria, better fat use, faster lactate clearance — so that when you do add speed work, you have far more to build on. It is base, not peak.</p>
+          </div>
+
+          <h2 id="why-easy">Why should most of your training be easy?</h2>
+          <p><strong>Elite endurance athletes do roughly 75 to 90 percent of their training at low intensity and reserve a small slice for hard work — a pattern often called polarized training. The easy volume builds the aerobic base with minimal fatigue, so the limited hard sessions can be done fresh and truly hard.</strong></p>
+          <p>This is not a hunch; it is what the data on how the best athletes actually train keeps showing. When Seiler and Kjerland quantified the intensity distribution of elite endurance athletes, the large majority of sessions fell below the first lactate threshold — squarely in easy, zone 2 territory — with a much smaller share at high intensity.{refLink(1)} Seiler's later review argued this roughly polarized distribution is close to best practice across endurance sports.{refLink(2)}</p>
+          <p>The mechanism is fatigue management. Easy work is recoverable, so you can pile up a lot of it without digging a hole. The infamous <a href="/glossary/tempo-runs">gray zone</a> of zone 3 is the opposite: hard enough to accumulate fatigue, not easy enough to recover from, so it quietly compromises both your easy and your hard days. Keeping the easy days genuinely easy is what lets the hard days count. If you want to see the hard end of that spectrum, our <a href="/blog/hiit-vs-liss">HIIT vs LISS</a> comparison covers the trade-offs.</p>
+
+          <h2 id="how-much">How much zone 2 should you do per week?</h2>
+          <p><strong>For general health, aim for at least 150 minutes of easy aerobic work per week. To actually build an aerobic base, target 180 to 240 minutes across three or four sessions of 45 to 75 minutes. Adaptations track total accumulated time, so consistency and volume matter more than any single session.</strong></p>
+          <p>Zone 2 rewards patience. Because each session is low-fatigue, you can do a lot of it — and you need a reasonable amount before the engine changes. A single 20-minute jog once a week will not move the needle; three unhurried 45-minute sessions will. Scale the dose to your goal and your recovery, not to how hard you can push.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Your goal</th><th>Weekly zone 2</th><th>How to hit it</th></tr></thead>
+            <tbody>{doseTable.map((r) => (<tr><td><b>{r.who}</b></td><td>{r.dose}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Longer single sessions have a place — a 60 to 90 minute easy effort is a potent base stimulus and teaches your body to burn fat over time. But you do not need to start there. Build the weekly total first, extend the long session second. Whatever you choose, log the minutes so the volume is real and not remembered fondly; the <a href="/workout-tracker">workout tracker</a> keeps the weekly total honest.</p>
+
+          <h2 id="with-lifting">How does zone 2 fit with lifting?</h2>
+          <p><strong>Zone 2 is the most lifting-friendly cardio you can do. Its low intensity adds little systemic fatigue and produces the least interference with strength and muscle gain, unlike frequent hard intervals. Separate it from heavy leg days, favour low-impact modalities like cycling, and your lifting progress stays largely intact.</strong></p>
+          <p>The concern lifters raise is the "interference effect" — the idea that cardio blunts strength and size gains. It is real, but it scales with the intensity, duration and impact of the cardio, and with how close it sits to your lifting. Easy zone 2 sits at the gentle end of every one of those dials, which is exactly why it is the cardio of choice for lifters who want a heart and a set of lungs to match their numbers.</p>
+          <p>Practical rules: put your hardest lifting on days you are fresh, keep zone 2 on separate days or well away from heavy squats and deadlifts, and pick a low-impact tool — an incline treadmill walk, a bike, or a rower spares your joints and legs. For a deeper treatment, see <a href="/blog/running-for-lifters">running for lifters</a> and our take on <a href="/blog/how-to-run-and-lift">how to run and lift</a> in the same week. If fat loss is the aim, <a href="/blog/best-cardio-for-fat-loss">the best cardio for fat loss</a> puts zone 2 in context — remember that <a href="/glossary/liss">low-intensity steady-state</a> work burns fat well but total calories still decide the outcome.</p>
+
+          <h2 id="mistakes">What are the most common zone 2 mistakes?</h2>
+          <p><strong>The biggest zone 2 mistakes all reduce to one theme: going too hard. People drift into zone 3, trust an inaccurate max-HR formula, or treat "easy" as a suggestion. Others do too little volume or skip it because it is dull. Easy has to actually be easy, and there has to be enough of it.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>If you take one thing from this section: when in doubt, slow down. Almost nobody ruins their base by going too easy, and almost everybody blunts it by going a little too hard, a little too often. Your ego wants zone 3; your mitochondria want zone 2.</p>
+
+          <h2 id="start">How do you start zone 2 training?</h2>
+          <p><strong>To start, pick a low-impact activity, set an easy pace using the talk test, and do two to four sessions of 30 to 60 minutes a week. Keep every session conversational, build your weekly total before your session length, and give it four to six weeks before judging progress by a falling heart rate at the same pace.</strong></p>
+          <p>Here is a simple week that folds three zone 2 sessions around three lifting days — a realistic template for a lifter adding an aerobic base without wrecking recovery. Runners can swap the lifting days for easy runs and one quality session.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Session</th><th>Notes</th></tr></thead>
+            <tbody>{startWeek.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.session}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>New to running specifically? The <a href="/blog/couch-to-5k">couch to 5k</a> approach is essentially structured easy running, and it pairs naturally with everything here. Whatever your entry point, the discipline is the same: keep it easy, keep it frequent, and let the base build quietly underneath your harder work. Track sessions and watch your <a href="/glossary/recovery-heart-rate">recovery heart rate</a> and <a href="/glossary/heart-rate-variability">heart-rate variability</a> trend in the right direction over the weeks.</p>
+
+          <div class="post-cta">
+            <div><b>Build your base, one easy session at a time.</b><span>Log every zone 2 minute, watch your resting and recovery heart rate trend down, and keep your easy days honestly easy — free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your week at a glance</div>
+            <div class="lg-grid lg-hd"><span>Session</span><span>Min</span><span>Easy?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Bike</span><span class="lg-s">40</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Jog</span><span class="lg-s">50</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Long</span><span class="lg-s">60</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track zone 2 free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana totals your weekly easy minutes and flags when a session drifts above your zone 2 ceiling.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/running">The complete running guide →</a>
+            <a href="/blog/running-for-lifters">Running for lifters →</a>
+            <a href="/blog/best-cardio-for-fat-loss">Best cardio for fat loss →</a>
+            <a href="/blog/hiit-vs-liss">HIIT vs LISS →</a>
+            <a href="/glossary/vo2-max">What is VO2 max? →</a>
+            <a href="/workout-tracker">Log your sessions →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Zone 2 training <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Build your aerobic <em>base</em>.</h2>
+          <p>Log every easy session, keep your zone 2 honest, and watch your fitness compound over the weeks — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

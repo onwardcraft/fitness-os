@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 135 / 162 done · 27 to write · 32 batches
+**Progress:** 140 / 162 done · 22 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -143,11 +143,11 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 26 | cluster | Calisthenics vs Weights | `/blog/calisthenics-vs-weights` | ✅ |
 | 26 | cluster | Weighted Calisthenics | `/blog/weighted-calisthenics` | ✅ |
 | 26 | cluster | Running for Lifters | `/blog/running-for-lifters` | ✅ |
-| 27 | cluster | How to Run and Lift | `/blog/how-to-run-and-lift` | ⬜ |
-| 27 | cluster | Couch to 5K | `/blog/couch-to-5k` | ⬜ |
-| 27 | cluster | Zone 2 Training | `/blog/zone-2-training` | ⬜ |
-| 27 | cluster | Running and Muscle Loss | `/blog/running-and-muscle-loss` | ⬜ |
-| 27 | cluster | Hybrid Athlete Training | `/blog/hybrid-athlete-training` | ⬜ |
+| 27 | cluster | How to Run and Lift | `/blog/how-to-run-and-lift` | ✅ |
+| 27 | cluster | Couch to 5K | `/blog/couch-to-5k` | ✅ |
+| 27 | cluster | Zone 2 Training | `/blog/zone-2-training` | ✅ |
+| 27 | cluster | Running and Muscle Loss | `/blog/running-and-muscle-loss` | ✅ |
+| 27 | cluster | Hybrid Athlete Training | `/blog/hybrid-athlete-training` | ✅ |
 | 28 | cluster | Concurrent Training (Interference Effect) | `/blog/concurrent-training-interference-effect` | ⬜ |
 | 28 | cluster | Strength and Endurance Programming | `/blog/strength-and-endurance-programming` | ⬜ |
 | 28 | cluster | CrossFit for Strength | `/blog/crossfit-for-strength` | ⬜ |
