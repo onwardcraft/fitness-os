@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 125 / 162 done · 37 to write · 32 batches
+**Progress:** 130 / 162 done · 32 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -133,11 +133,11 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 24 | cluster | Lagging Body Parts | `/blog/lagging-body-parts` | ✅ |
 | 24 | cluster | Pre-Contest Prep | `/blog/pre-contest-prep` | ✅ |
 | 24 | cluster | Bodybuilding Diet | `/blog/bodybuilding-diet` | ✅ |
-| 25 | cluster | Symmetry and Proportion | `/blog/symmetry-and-proportion` | ⬜ |
-| 25 | cluster | Volume Landmarks (MV/MEV/MAV/MRV) | `/blog/volume-landmarks-mv-mev-mav-mrv` | ⬜ |
-| 25 | cluster | Calisthenics for Beginners | `/blog/calisthenics-for-beginners` | ⬜ |
-| 25 | cluster | Muscle-up Progression | `/blog/muscle-up-progression` | ⬜ |
-| 25 | cluster | Handstand Progression | `/blog/handstand-progression` | ⬜ |
+| 25 | cluster | Symmetry and Proportion | `/blog/symmetry-and-proportion` | ✅ |
+| 25 | cluster | Volume Landmarks (MV/MEV/MAV/MRV) | `/blog/volume-landmarks-mv-mev-mav-mrv` | ✅ |
+| 25 | cluster | Calisthenics for Beginners | `/blog/calisthenics-for-beginners` | ✅ |
+| 25 | cluster | Muscle-up Progression | `/blog/muscle-up-progression` | ✅ |
+| 25 | cluster | Handstand Progression | `/blog/handstand-progression` | ✅ |
 | 26 | cluster | Planche Progression | `/blog/planche-progression` | ⬜ |
 | 26 | cluster | Front Lever Progression | `/blog/front-lever-progression` | ⬜ |
 | 26 | cluster | Calisthenics vs Weights | `/blog/calisthenics-vs-weights` | ⬜ |

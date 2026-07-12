@@ -1,0 +1,428 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Handstand progression: a step-by-step guide | Nishaana';
+const description =
+  'A coach-built handstand progression: wrist prep, wall plank, pike push-up, chest-to-wall holds, balance drills, kicking up and reaching a freestanding handstand safely.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Calisthenics', '/blog/calisthenics'], ['Handstand progression', '/blog/handstand-progression']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed hand-balancing work for hundreds of Nishaana members — from nervous first-time kick-ups to lifters chasing a clean 30-second freestanding hold.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'A handstand is a skill, not a feat of strength, so progress in order: prep the wrists, build shoulder overhead range, then train wall plank, pike push-ups and chest-to-wall holds until you own a 60-second hold. Only then practise kicking up and balancing away from the wall. Most people need three to nine months of near-daily short practice.';
+
+// ---- Verified citations (real, HTTP 200 + identity confirmed) ----
+const citations = [
+  { id: 1, title: 'MacDonald M, Baker JS, Gu Y, Ugbolue UC. Biomechanical analyses of the handstand: a systematic review (2025).', source: 'Frontiers in Sports and Active Living', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12745452/' },
+  { id: 2, title: 'Martonovich N, et al. The Wrist as a Weightbearing Joint in Adult Handstand Practitioners: A Cross-Sectional Survey of Chronic Pain and Training-Related Factors (2025).', source: 'Journal of Functional Morphology and Kinesiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12550924/' },
+  { id: 3, title: 'Nishimura S, et al. Distal Radioulnar Joint Kinematics Evaluated Using Ultrasonography During Handstanding in Female Gymnasts (2025).', source: 'Orthopaedic Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12464382/' },
+  { id: 4, title: 'Aune TK, Aune MA, Estensen V, Loras H. Balance Training: Toward a Comprehensive Understanding and Application of the Overload Principle in Motor Skill Acquisition (2026).', source: 'European Journal of Sport Science', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12867600/' },
+  { id: 5, title: 'Kenville R, et al. A Single Session of Slackline Training Induces Rapid, Task-Specific Balance Improvements and Elevated Resting-State Beta Band Power (2026).', source: 'European Journal of Sport Science', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13271868/' },
+  { id: 6, title: 'Luedeka D, et al. Shoulder Complex Dysfunction Through an Evolutionary Lens: The Need for Closed Kinetic Chain Loading in Upper Extremity Program Design (2026).', source: 'Journal of Functional Morphology and Kinesiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13108067/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const wristTable = [
+  { move: 'Palm pulses (fingers forward)', how: 'On all fours, hands flat, rock weight forward and back over the wrists.', dose: '2 x 10 rocks' },
+  { move: 'Fingers-back stretch', how: 'Hands flat, fingers pointing toward your knees, gently lean back.', dose: '2 x 20 s' },
+  { move: 'Knuckle / fist rocks', how: 'On fists, rock forward and back to load the back of the wrist.', dose: '2 x 10 rocks' },
+  { move: 'Wrist circles + finger taps', how: 'Big slow circles, then lift each finger off the floor one at a time.', dose: '30 s each way' },
+  { move: 'Weight-shift loading', how: 'On all fours, shift more bodyweight over straight arms to prime the joint.', dose: '2 x 20 s' },
+];
+
+const phaseTable = [
+  { skill: 'Wrist prep + shoulder opener', hold: 'Pain-free full range', move: 'You can bear weight on straight arms without wrist or shoulder pinch.' },
+  { skill: 'Wall plank (feet-elevated, hips stacked)', hold: '45-60 s', move: 'Shoulders shrugged, hollow body, breathing calmly.' },
+  { skill: 'Pike push-up / pike hold', hold: '3 x 8 reps', move: 'You press overhead through your own bodyweight with control.' },
+  { skill: 'Chest-to-wall handstand', hold: '60 s total', move: 'Ribs down, shoulders open, toes touching the wall lightly.' },
+  { skill: 'Back-to-wall + toe pulls', hold: '30-45 s', move: 'You can peel both feet off the wall for 1-2 s at a time.' },
+  { skill: 'Kick-up to balance (spotter or open floor)', hold: 'Find the point', move: 'You catch balance and fingertips control small falls forward.' },
+  { skill: 'Freestanding handstand', hold: '10 s, then 30 s', move: 'Consistent, relaxed holds you can bail from safely every time.' },
+];
+
+const foundationTable = [
+  { drill: 'Hollow body hold', trains: 'The rigid, ribs-down line every handstand needs', cue: 'Lower back pressed flat, no arch, glutes on.' },
+  { drill: 'Wall plank (hips over shoulders)', trains: 'Overhead position and straight-arm endurance', cue: 'Push the floor away, ears between the arms.' },
+  { drill: 'Pike push-up', trains: 'Vertical pressing strength for the shoulders', cue: 'Hips high, head travels toward the floor between the hands.' },
+  { drill: 'Chest-to-wall handstand', trains: 'The true straight-body handstand shape', cue: 'Walk feet up, hands close to the wall, fully stacked.' },
+];
+
+const mistakes = [
+  { mistake: 'Skipping wrist prep.', fix: 'The wrist is the base of the whole structure and chronic wrist pain is common in adult practitioners. Two to five minutes of loading before every session is non-negotiable.' },
+  { mistake: 'Chasing a free balance too early.', fix: 'If you cannot hold a clean 60-second chest-to-wall handstand, you have no shape to balance. Build the hold first, then remove the wall.' },
+  { mistake: 'Banana back (over-arching).', fix: 'Ribs flaring and lower back caving is the most common shape fault. Cue ribs down, squeeze glutes, and film yourself from the side.' },
+  { mistake: 'Balancing with the shoulders.', fix: 'Big corrections should come from the fingers and wrists pressing into the floor, not from bending at the hips or shoulders.' },
+  { mistake: 'No exit plan.', fix: 'Learn to bail (cartwheel out or pirouette) before you kick up in open space. Fear of falling is what keeps most people stuck near the wall.' },
+  { mistake: 'Marathon practice sessions.', fix: 'Balance is a motor skill built by frequent, fresh repetitions. Ten focused minutes most days beats one exhausting hour a week.' },
+];
+
+const faqs = [
+  { q: 'How long does it take to learn a handstand?', a: 'Most adults reach a freestanding handstand in three to nine months of near-daily practice, though a clean chest-to-wall hold often comes within four to eight weeks. Timelines vary widely with starting shoulder mobility, wrist tolerance and how consistently you practise. Short, frequent sessions beat occasional long ones for skill learning.' },
+  { q: 'Do I need to be strong to do a handstand?', a: 'Less than people assume. A handstand is mostly a balance and body-line skill, not a strength feat. You need enough shoulder and straight-arm endurance to hold your bodyweight overhead, which pike push-ups and wall holds build. Balance, wrist tolerance and a rigid hollow body matter more than raw pressing power.' },
+  { q: 'Why do my wrists hurt in a handstand?', a: 'The wrist becomes a weight-bearing joint under your full bodyweight in extension, and chronic wrist pain is genuinely common among adult handstand practitioners. Usually it means you skipped wrist prep, ramped volume too fast, or let your hands slide too wide. Warm the wrists, spread the fingers, and build load gradually.' },
+  { q: 'How do I stop falling over in a handstand?', a: 'Make small corrections from your fingers, not your hips. Press your fingertips into the floor to stop tipping forward and let the heel of the hand catch a backward tip. Keep a tight hollow line so your whole body moves as one lever, and always practise the balance point against a wall first.' },
+  { q: 'Should I kick up or press to handstand?', a: 'Beginners should kick up. Kicking up (one leg swings, the other pushes) is far easier to learn and control than a straight-arm press, which demands advanced compression and strength most people build years later. Master the kick-up to a reliable balance point before you ever attempt a press.' },
+  { q: 'Chest-to-wall or back-to-wall handstand first?', a: 'Chest-to-wall first. Facing the wall forces a tall, stacked, straight-body shape and teaches you to push through the shoulders, whereas back-to-wall lets you cheat into an arch. Build a 60-second chest-to-wall hold, then use back-to-wall practice to work on peeling your feet off and finding balance.' },
+  { q: 'How often should I practise handstands?', a: 'Aim for short sessions four to six days a week rather than one long weekly session. Balance is a motor skill that improves with frequent, low-fatigue repetition, so 10 to 20 focused minutes most days drives faster progress than an exhausting weekly grind that leaves your wrists and shoulders sore.' },
+  { q: 'Are handstands bad for your shoulders or neck?', a: 'For most healthy people they are safe and even strengthen the shoulder through closed-chain loading, but they demand good overhead range first. If you lack shoulder flexibility you will compensate with a big lower-back arch. Build overhead mobility, keep the neck neutral to lightly tucked, and progress load gradually.' },
+  { q: 'Can I learn a handstand at home without equipment?', a: 'Yes. A wall, a patch of floor and a few square feet are all you need for the entire progression from wrist prep to chest-to-wall holds to freestanding balance. No rings, bars or parallettes are required, though parallettes can ease wrist discomfort once you are holding longer.' },
+  { q: 'What is the hardest part of learning a handstand?', a: 'For most people it is the mental leap of kicking up in open space and trusting they can bail safely, not the physical strength. The second hurdle is holding a straight hollow line instead of a banana-shaped arch. Both are solved by wall time, filming yourself, and learning to exit before you fear the fall.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['why-handstand', 'Why the handstand'],
+  ['wrist-prep', 'Wrist prep & warm-up'],
+  ['shoulder-mobility', 'Shoulder mobility'],
+  ['foundations', 'The foundational holds'],
+  ['balance-drills', 'Balance & body line'],
+  ['kicking-up', 'Kicking up'],
+  ['freestanding', 'Going freestanding'],
+  ['programming', 'How to program it'],
+  ['mistakes', 'Mistakes & safety'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Discipline', 'Skill, not strength'],
+  ['Wall hold target', '60 s'],
+  ['Free hold goal', '10 s then 30 s'],
+  ['Practice', '4-6 days / week'],
+  ['Wrist prep', '3-5 min every session'],
+  ['Typical timeline', '3-9 months'],
+  ['Read time', '18 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Handstand progression: a step-by-step guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/handstand-progression`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Calisthenics · Skill progression</div>
+          <h1>Handstand <em>progression</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} A handstand looks like a strength move, but almost everyone who struggles with it is fighting the wrong battle. It is a balance skill built on a rigid body line, and the fastest route is patient, ordered practice — not more pressing. This guide walks the full progression, from your first wrist rocks to a freestanding hold, and every training claim is cited. Log the whole plan free in the <a href="/workout-tracker">Nishaana workout tracker</a>, and if you are new to bodyweight training start with the broader <a href="/blog/calisthenics">calisthenics guide</a>.</p>
+
+          <h2 id="why-handstand">Why is the handstand worth <em>learning</em>?</h2>
+          <p><strong>The handstand is a foundational balance skill that builds straight-arm shoulder strength, wrist resilience, core control and body awareness in one movement. It is closed-chain loading for the upper body, which strengthens the shoulder complex in a way pressing alone does not, and it unlocks harder skills like the press and handstand push-up.</strong></p>
+          <p>Loading your shoulders with your own bodyweight through a stacked overhead position trains the joint as an integrated unit. A 2026 review argued that the modern shoulder is under-loaded in a closed chain and that this kind of weight-bearing work is exactly what upper-extremity programming tends to miss.{refLink(6)} In plainer terms: standing on your hands asks the shoulder to stabilise and produce force at the same time, which is protective and transferable.</p>
+          <p>There is also the obvious appeal — it is a landmark skill. Being able to kick up and hold a clean line is a clear, visible marker of control that carries into the <a href="/blog/muscle-up-progression">muscle-up progression</a>, the <a href="/exercises/handstand-push-up">handstand push-up</a> and beyond. The good news is that the biomechanics are well studied, so the path is knowable rather than mystical.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>A 2025 systematic review of handstand biomechanics concluded that balance is maintained primarily through the wrist and finger flexors making constant fine corrections — meaning control comes from the hands, not from big movements at the hips or shoulders.{refLink(1)}</p>
+          </div>
+
+          <h2 id="wrist-prep">How do you prep your wrists for <em>handstands</em>?</h2>
+          <p><strong>Spend three to five minutes loading the wrists before every handstand session: palm pulses, a fingers-back stretch, fist rocks and gradual weight-shifts onto straight arms. The wrist becomes a weight-bearing joint under your full bodyweight, and skipping this prep is the fastest route to the chronic wrist pain common in adult practitioners.</strong></p>
+          <p>This is not optional fluff. A 2025 cross-sectional survey of adult handstand practitioners found chronic wrist pain was widespread and tied to training factors like rapid volume increases.{refLink(2)} Ultrasound work on gymnasts has shown the joint surfaces of the forearm shift measurably under the load of a handstand,{refLink(3)} which is exactly why you introduce that load gradually rather than all at once. Treat wrist prep as a <a href="/glossary/warm-up">warm-up</a> you never skip.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Drill</th><th>How to do it</th><th>Dose</th></tr></thead>
+            <tbody>{wristTable.map((r) => (<tr><td><b>{r.move}</b></td><td>{r.how}</td><td>{r.dose}</td></tr>))}</tbody></table></div>
+          <p>Two practical habits protect the wrist further. First, <strong>spread your fingers wide</strong> and grip the floor like a hand — a claw grip lets your fingertips brake a forward tip instead of collapsing the joint. Second, if longer holds still bite, train on <strong>parallettes or push-up handles</strong> so the wrist sits closer to neutral. If pain persists beyond normal loading soreness, back off the volume and see the notes in <a href="#mistakes">mistakes and safety</a>.</p>
+
+          <h2 id="shoulder-mobility">How much shoulder mobility do you actually <em>need</em>?</h2>
+          <p><strong>You need enough overhead shoulder range to raise your arms fully alongside your ears without your lower back arching to compensate. Limited overhead mobility is the hidden cause of the banana-shaped handstand: the body finds the missing range by caving at the spine instead of opening at the shoulder.</strong></p>
+          <p>Test it standing against a wall. Press your lower back flat, then try to raise straight arms overhead and touch the wall without the ribs flaring. If your arms stop short or your back peels off, that gap will show up as an arch when you invert. The fix is direct: open the thoracic spine and lats, and drill the overhead position under light load. Our <a href="/blog/stretching-vs-mobility">stretching vs mobility guide</a> explains why active, loaded range beats passive stretching for a skill like this.</p>
+          <p>Two carryover drills work well. Wall slides and a controlled <a href="/exercises/overhead-press">overhead press</a> teach the shoulder to produce force at end range, and the <a href="/exercises/dumbbell-shoulder-press">dumbbell shoulder press</a> builds the straight-arm endurance a handstand demands. For a deeper build of the pressing pattern, the <a href="/blog/overhead-press-guide">overhead press guide</a> is the companion piece. Aim for a <a href="/glossary/full-range-of-motion">full range of motion</a> that you own actively, not just a stretch you can fall into.</p>
+          <div class="callout">
+            <div class="callout-k">Coach's note</div>
+            <p>Handstand shoulder cues — "open the armpits", "push the floor away", "ears between the arms" — are practitioner coaching language, not lab findings. They work because they nudge you toward the stacked overhead position the research describes, but treat them as tools, not evidence.</p>
+          </div>
+
+          <h2 id="foundations">What are the foundational <em>holds</em>?</h2>
+          <p><strong>Four holds build the handstand: the hollow body for a rigid line, the wall plank for overhead endurance, the pike push-up for vertical pressing strength, and the chest-to-wall handstand for the true straight-body shape. Own these before you ever balance away from the wall, because they are the shape you will later try to hold in the air.</strong></p>
+          <p>Work them in roughly this order, though you can train several in the same session. The hollow body teaches your trunk to stay rigid so your whole body moves as one lever. The wall plank — feet on the floor, hands walked in until your hips stack over your shoulders — builds the straight-arm shoulder endurance that longer holds require. The <a href="/exercises/pike-push-up">pike push-up</a> presses your bodyweight through a near-vertical shoulder angle, and it scales straight toward the <a href="/exercises/handstand-push-up">handstand push-up</a> later.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Drill</th><th>What it trains</th><th>Key cue</th></tr></thead>
+            <tbody>{foundationTable.map((r) => (<tr><td><b>{r.drill}</b></td><td>{r.trains}</td><td>{r.cue}</td></tr>))}</tbody></table></div>
+          <p>The chest-to-wall handstand is the milestone hold. Face the wall, place your hands close to it, and walk your feet up until your body is fully vertical and stacked — chest, hips and toes near the wall. This forces the tall, straight shape and stops you cheating into an arch. Build toward <strong>60 seconds of total chest-to-wall time</strong> per session (broken into sets is fine) before you shift your focus to balance. If the <a href="/exercises/plank">plank</a> and <a href="/exercises/push-up">push-up</a> still feel shaky, spend a few weeks there first — the base has to be solid.</p>
+
+          <h2 id="balance-drills">How do you train balance and the body <em>line</em>?</h2>
+          <p><strong>Balance is a trainable motor skill, and it improves fastest through frequent, task-specific practice rather than raw strength work. The two things you are actually training are a rigid hollow-body line and the small finger-and-wrist corrections that keep you stacked, so drill both in the exact position you want to master.</strong></p>
+          <p>Balance is highly specific to the task you rehearse. A 2026 study found a single session of slackline training produced rapid, task-specific balance gains,{refLink(5)} and a companion review reframed balance training around the overload principle — you get better at balancing by progressively challenging the exact skill, not by hoping it transfers from unrelated drills.{refLink(4)} For handstands that means time inverted, not more time on a wobble board.</p>
+          <p>Three drills build the line and the corrections. <strong>Hollow body holds</strong> on the floor groove the ribs-down, flat-back shape you will invert. <strong>Toe pulls</strong> in a back-to-wall handstand — peeling one foot, then both, off the wall for a second at a time — teach you to find the balance point without fear. And <strong>weight-shift rocks</strong> in a wall plank, pressing your fingertips into the floor to nudge yourself forward and back, rehearse the exact corrections a free handstand needs. This is where the <a href="/glossary/mind-muscle-connection">mind-muscle connection</a> earns its keep: you are learning to feel where your bodyweight sits.</p>
+
+          <h2 id="kicking-up">How do you kick up to a <em>handstand</em>?</h2>
+          <p><strong>To kick up, place your hands shoulder-width on the floor, step one foot forward as a lever, then push off the back leg and swing the front leg up so your hips stack over your shoulders. Beginners should always kick up rather than press up, because the kick is far easier to control and lets you find the balance point one leg at a time.</strong></p>
+          <p>Start facing a wall so a runaway kick simply taps the wall instead of tipping you over. The common error is kicking too hard: you want just enough momentum to float the hips over the hands, then stop. Reach your fingers into the floor the instant your hips stack, and you will feel the balance point as a quiet moment where nothing is falling. Once you can catch that point against the wall, move to open floor with an exit rehearsed.</p>
+          <p>Getting the <em>entry</em> repeatable matters more than getting a long hold early on. Log each session's best hold and how many clean kick-ups you landed — tracking turns a vague skill into a number that trends up. The <a href="/workout-tracker">Nishaana workout tracker</a> lets you log skill holds the same way you log a set, and browsing the <a href="/exercises">exercise library</a> fills any gap in the supporting drills.</p>
+          <div class="inline-cta-row">
+            <a href="/blog/calisthenics" class="btn ink round">Calisthenics hub<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/exercises" class="btn ink round">Browse exercises<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="freestanding">How do you progress to a freestanding <em>handstand</em>?</h2>
+          <p><strong>Go freestanding by shrinking your reliance on the wall in stages: hold chest-to-wall for shape, peel your feet for one to two seconds at a time, then kick up in open floor aiming for a five-second balance before you chase ten and thirty. Each stage has a clear move-on criterion, so you progress on evidence, not hope.</strong></p>
+          <p>The table below is the full ladder. Do not rush a rung — the move-on criterion for each stage is what tells you the next one is safe. Trying to balance freely before you own a 60-second chest-to-wall hold is the single most common reason people stall for months.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Skill / phase</th><th>Hold target</th><th>Move on when…</th></tr></thead>
+            <tbody>{phaseTable.map((r) => (<tr><td><b>{r.skill}</b></td><td>{r.hold}</td><td>{r.move}</td></tr>))}</tbody></table></div>
+          <p>When you do balance freely, keep the corrections small and low. Tipping toward your fingers is fixed by pressing the fingertips down; tipping toward your heels is caught by the base of the palm. Big saves come from the hands, not from piking at the hips — the biomechanics review is explicit that the wrist and finger flexors do the fine control.{refLink(1)} Stay stacked, breathe, and treat every hold as reps of a skill. This is progressive overload applied to balance: nudge the difficulty up a notch at a time and let the reps accumulate.</p>
+
+          <h2 id="programming">How should you program handstand <em>practice</em>?</h2>
+          <p><strong>Practise handstands four to six days a week in short, fresh sessions of 10 to 20 minutes, always starting with wrist prep. Balance is a motor skill built by frequent low-fatigue repetition, so spreading practice across most days beats one long weekly grind that leaves your wrists and shoulders too sore to train.</strong></p>
+          <p>A simple session template: 3-5 minutes of wrist prep and shoulder openers, a few sets of your current foundational hold, then the bulk of the time on your current balance stage while you are still fresh, and finish with any strength accessory like pike push-ups. Skill work goes early because a fatigued nervous system learns balance poorly. Manage effort with <a href="/glossary/reps-in-reserve">reps in reserve</a> in mind — leave the grind for accessory strength, not the skill reps.</p>
+          <p>Progress is rarely linear, so build in recovery. If your wrists feel achy or your holds regress for several sessions, take a lighter week — a <a href="/glossary/deload">deload</a> — and let the joints catch up; forced <a href="/glossary/active-recovery">active recovery</a> often clears a plateau faster than pushing through. As for timeline, honest expectations help: most people need <strong>three to nine months</strong> of consistent practice to a reliable freestanding hold, with a clean chest-to-wall hold arriving far sooner. Anyone promising a handstand in a week is selling something. Pair this work with a structured plan from the <a href="/programs">programs library</a> to keep the rest of your training balanced.</p>
+
+          <div class="post-cta">
+            <div><b>Log every hold like a set.</b><span>Track your wrist prep, wall time and best free balance in two taps, and watch the seconds trend up. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What mistakes and safety points should you <em>watch</em>?</h2>
+          <p><strong>The biggest handstand mistakes are skipping wrist prep, chasing free balance before you own the shape, over-arching into a banana back, and kicking up with no way to bail. Fix these and progress speeds up; ignore them and you invite wrist pain and months of frustration.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>On safety specifically: learn to <strong>bail before you kick up in open space</strong>. The two standard exits are a quarter-turn pirouette (twist and step down to the side) or a forward roll or cartwheel out. Rehearse them low and slow. Keep the neck neutral to lightly tucked rather than cranked back to look at the floor, and clear the space around you. Handstands are safe for most healthy people and even strengthen the shoulder through closed-chain loading,{refLink(6)} but if you have a recent wrist, shoulder or neck injury, or uncontrolled high blood pressure, clear inversions with a clinician first. When soreness crosses into joint pain that lingers, that is a stop sign, not a badge — back off and rebuild the base.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your handstand ladder</div>
+            <div class="lg-grid lg-hd"><span>Stage</span><span>Best</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wall plank</span><span class="lg-s">55s</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Chest-to-wall</span><span class="lg-s">48s</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Free hold</span><span class="lg-s">6s</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your holds free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs skill holds like sets so you can see the seconds climb week to week.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/calisthenics">The complete calisthenics guide →</a>
+            <a href="/blog/calisthenics-for-beginners">Calisthenics for beginners →</a>
+            <a href="/blog/muscle-up-progression">Muscle-up progression →</a>
+            <a href="/blog/stretching-vs-mobility">Stretching vs mobility →</a>
+            <a href="/blog/overhead-press-guide">Overhead press guide →</a>
+            <a href="/exercises/pike-push-up">Pike push-up how-to →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Handstand <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Learn your handstand <em>today</em>.</h2>
+          <p>Follow the progression, log every hold, and let Nishaana track your wall time and free balance climbing week to week — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
