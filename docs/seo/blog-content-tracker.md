@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 155 / 162 done · 7 to write · 32 batches
+**Progress:** 160 / 162 done · 2 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -163,10 +163,10 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 30 | cluster | Best Free Fitness Apps | `/blog/best-free-fitness-apps` | ✅ |
 | 30 | cluster | Apple Watch for Lifting | `/blog/apple-watch-for-lifting` | ✅ |
 | 30 | cluster | Garmin for Strength Training | `/blog/garmin-for-strength-training` | ✅ |
-| 31 | cluster | Best Wearables for Gym | `/blog/best-wearables-for-gym` | ⬜ |
-| 31 | cluster | Wearables and Recovery | `/blog/wearables-and-recovery` | ⬜ |
-| 31 | cluster | Testosterone and Lifting | `/blog/testosterone-and-lifting` | ⬜ |
-| 31 | cluster | Stress and Muscle Growth | `/blog/stress-and-muscle-growth` | ⬜ |
-| 31 | cluster | Cortisol and Fat Loss | `/blog/cortisol-and-fat-loss` | ⬜ |
+| 31 | cluster | Best Wearables for Gym | `/blog/best-wearables-for-gym` | ✅ |
+| 31 | cluster | Wearables and Recovery | `/blog/wearables-and-recovery` | ✅ |
+| 31 | cluster | Testosterone and Lifting | `/blog/testosterone-and-lifting` | ✅ |
+| 31 | cluster | Stress and Muscle Growth | `/blog/stress-and-muscle-growth` | ✅ |
+| 31 | cluster | Cortisol and Fat Loss | `/blog/cortisol-and-fat-loss` | ✅ |
 | 32 | cluster | Longevity and Strength Training | `/blog/longevity-and-strength-training` | ⬜ |
 | 32 | cluster | Metabolic Health for Lifters | `/blog/metabolic-health-for-lifters` | ⬜ |
