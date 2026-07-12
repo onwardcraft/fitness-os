@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 130 / 162 done · 32 to write · 32 batches
+**Progress:** 135 / 162 done · 27 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -138,11 +138,11 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 25 | cluster | Calisthenics for Beginners | `/blog/calisthenics-for-beginners` | ✅ |
 | 25 | cluster | Muscle-up Progression | `/blog/muscle-up-progression` | ✅ |
 | 25 | cluster | Handstand Progression | `/blog/handstand-progression` | ✅ |
-| 26 | cluster | Planche Progression | `/blog/planche-progression` | ⬜ |
-| 26 | cluster | Front Lever Progression | `/blog/front-lever-progression` | ⬜ |
-| 26 | cluster | Calisthenics vs Weights | `/blog/calisthenics-vs-weights` | ⬜ |
-| 26 | cluster | Weighted Calisthenics | `/blog/weighted-calisthenics` | ⬜ |
-| 26 | cluster | Running for Lifters | `/blog/running-for-lifters` | ⬜ |
+| 26 | cluster | Planche Progression | `/blog/planche-progression` | ✅ |
+| 26 | cluster | Front Lever Progression | `/blog/front-lever-progression` | ✅ |
+| 26 | cluster | Calisthenics vs Weights | `/blog/calisthenics-vs-weights` | ✅ |
+| 26 | cluster | Weighted Calisthenics | `/blog/weighted-calisthenics` | ✅ |
+| 26 | cluster | Running for Lifters | `/blog/running-for-lifters` | ✅ |
 | 27 | cluster | How to Run and Lift | `/blog/how-to-run-and-lift` | ⬜ |
 | 27 | cluster | Couch to 5K | `/blog/couch-to-5k` | ⬜ |
 | 27 | cluster | Zone 2 Training | `/blog/zone-2-training` | ⬜ |
