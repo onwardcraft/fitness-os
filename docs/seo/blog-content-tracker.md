@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 115 / 162 done · 47 to write · 32 batches
+**Progress:** 120 / 162 done · 42 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -123,11 +123,11 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 22 | cluster | Powerlifting for Beginners | `/blog/powerlifting-for-beginners` | ✅ |
 | 22 | cluster | How to Increase Your Squat | `/blog/how-to-increase-your-squat` | ✅ |
 | 22 | cluster | How to Increase Your Bench | `/blog/how-to-increase-your-bench` | ✅ |
-| 23 | cluster | How to Increase Your Deadlift | `/blog/how-to-increase-your-deadlift` | ⬜ |
-| 23 | cluster | Powerlifting vs Bodybuilding | `/blog/powerlifting-vs-bodybuilding` | ⬜ |
-| 23 | cluster | Peaking for a Meet | `/blog/peaking-for-a-meet` | ⬜ |
-| 23 | cluster | Powerlifting Accessory Work | `/blog/powerlifting-accessory-work` | ⬜ |
-| 23 | cluster | Sumo vs Conventional Deadlift | `/blog/sumo-vs-conventional-deadlift` | ⬜ |
+| 23 | cluster | How to Increase Your Deadlift | `/blog/how-to-increase-your-deadlift` | ✅ |
+| 23 | cluster | Powerlifting vs Bodybuilding | `/blog/powerlifting-vs-bodybuilding` | ✅ |
+| 23 | cluster | Peaking for a Meet | `/blog/peaking-for-a-meet` | ✅ |
+| 23 | cluster | Powerlifting Accessory Work | `/blog/powerlifting-accessory-work` | ✅ |
+| 23 | cluster | Sumo vs Conventional Deadlift | `/blog/sumo-vs-conventional-deadlift` | ✅ |
 | 24 | cluster | Bodybuilding for Beginners | `/blog/bodybuilding-for-beginners` | ⬜ |
 | 24 | cluster | Posing Guide | `/blog/posing-guide` | ⬜ |
 | 24 | cluster | Lagging Body Parts | `/blog/lagging-body-parts` | ⬜ |
