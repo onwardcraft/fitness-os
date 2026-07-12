@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 160 / 162 done · 2 to write · 32 batches
+**Progress:** 162 / 162 done · 0 to write · ALL PLANNED POSTS COMPLETE
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -168,5 +168,5 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 31 | cluster | Testosterone and Lifting | `/blog/testosterone-and-lifting` | ✅ |
 | 31 | cluster | Stress and Muscle Growth | `/blog/stress-and-muscle-growth` | ✅ |
 | 31 | cluster | Cortisol and Fat Loss | `/blog/cortisol-and-fat-loss` | ✅ |
-| 32 | cluster | Longevity and Strength Training | `/blog/longevity-and-strength-training` | ✍️ |
-| 32 | cluster | Metabolic Health for Lifters | `/blog/metabolic-health-for-lifters` | ✍️ |
+| 32 | cluster | Longevity and Strength Training | `/blog/longevity-and-strength-training` | ✅ |
+| 32 | cluster | Metabolic Health for Lifters | `/blog/metabolic-health-for-lifters` | ✅ |
