@@ -4,7 +4,7 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 
 **Status legend:** ✅ done · ✍️ writing (agent in flight) · ⬜ to write
 
-**Progress:** 145 / 162 done · 17 to write · 32 batches
+**Progress:** 150 / 162 done · 12 to write · 32 batches
 
 | Batch | Type | Title | Slug | Status |
 |---|---|---|---|---|
@@ -153,11 +153,11 @@ Generated from `docs/seo/fitness-os-master-sitemap.csv`. Written with `/nishaana
 | 28 | cluster | CrossFit for Strength | `/blog/crossfit-for-strength` | ✅ |
 | 28 | cluster | Best Fitness Trackers | `/blog/best-fitness-trackers` | ✅ |
 | 28 | cluster | Best Smart Scales | `/blog/best-smart-scales` | ✅ |
-| 29 | cluster | Heart Rate Monitors Guide | `/blog/heart-rate-monitors-guide` | ⬜ |
-| 29 | cluster | Whoop vs Oura | `/blog/whoop-vs-oura` | ⬜ |
-| 29 | cluster | How Accurate Are Calorie Trackers | `/blog/how-accurate-are-calorie-trackers` | ⬜ |
-| 29 | cluster | Best Workout Apps Guide | `/blog/best-workout-apps-guide` | ⬜ |
-| 29 | cluster | How to Track Workouts | `/blog/how-to-track-workouts` | ⬜ |
+| 29 | cluster | Heart Rate Monitors Guide | `/blog/heart-rate-monitors-guide` | ✅ |
+| 29 | cluster | Whoop vs Oura | `/blog/whoop-vs-oura` | ✅ |
+| 29 | cluster | How Accurate Are Calorie Trackers | `/blog/how-accurate-are-calorie-trackers` | ✅ |
+| 29 | cluster | Best Workout Apps Guide | `/blog/best-workout-apps-guide` | ✅ |
+| 29 | cluster | How to Track Workouts | `/blog/how-to-track-workouts` | ✅ |
 | 30 | cluster | Spreadsheet vs App for Lifting | `/blog/spreadsheet-vs-app-for-lifting` | ⬜ |
 | 30 | cluster | Why Track Progressive Overload | `/blog/why-track-progressive-overload` | ⬜ |
 | 30 | cluster | Best Free Fitness Apps | `/blog/best-free-fitness-apps` | ⬜ |

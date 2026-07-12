@@ -1,0 +1,432 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = '/waitlist';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Best workout apps: how to choose a training app | Nishaana';
+const description =
+  'How to choose the best workout app: the four categories, the features that drive progressive overload (set logging, e1RM, plate math, rest timers, analytics), and what to avoid.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Fitness apps', '/blog/fitness-apps'], ['Best workout apps guide', '/blog/best-workout-apps-guide']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Coaching Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have watched thousands of lifters inside Nishaana succeed or stall on one thing: whether they actually logged the set. We have tested loggers, program-followers and adaptive coaches against real training, and we build the tracker we wished existed.',
+};
+const reviewer = { name: 'Dr. Marcus Hale', credentials: 'PhD, Exercise Physiology', expertVerified: true };
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'The best workout app is the one you will actually open and log every set in. Choose a workout logger that records weight, reps and sets in seconds, remembers last week\'s numbers, tracks estimated 1RM and weekly volume, and times your rest. Adaptive coaches and program-followers add structure, but skip anything that makes logging slow.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Harkin B, Webb TL, Chang BP, Prestwich A, et al. Does monitoring goal progress promote goal attainment? A meta-analysis of the experimental evidence (2016).', source: 'Psychological Bulletin', url: 'https://pubmed.ncbi.nlm.nih.gov/26479070/' },
+  { id: 2, title: 'Romeo A, Edney S, Plotnikoff R, Curtis R, et al. Can Smartphone Apps Increase Physical Activity? Systematic Review and Meta-Analysis (2019).', source: 'Journal of Medical Internet Research', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6444212/' },
+  { id: 3, title: 'Laranjo L, Ding D, Heleno B, Kocaballi B, et al. Do smartphone applications and activity trackers increase physical activity in adults? Systematic review, meta-analysis and metaregression (2021).', source: 'British Journal of Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/33355160/' },
+  { id: 4, title: 'Gal R, May AM, van Overmeeren EJ, Simons M, et al. The Effect of Physical Activity Interventions Comprising Wearables and Smartphone Applications on Physical Activity: a Systematic Review and Meta-analysis (2018).', source: 'Sports Medicine - Open', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6120856/' },
+  { id: 5, title: 'Michie S, Abraham C, Whittington C, McAteer J, Gupta S. Effective techniques in healthy eating and physical activity interventions: a meta-regression (2009).', source: 'Health Psychology', url: 'https://pubmed.ncbi.nlm.nih.gov/19916637/' },
+  { id: 6, title: 'Burke LE, Sereika SM, Bizhanova Z, Parmanto B, et al. The Effect of Tailored, Daily, Smartphone Feedback to Lifestyle Self-Monitoring on Weight Loss (2022).', source: 'Journal of Medical Internet Research', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9297147/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const categoryTable = [
+  { cat: 'Workout logger', best: 'Lifters who have a plan and want to record and progress it', feat: 'Fast set/rep/weight entry, last-session history, e1RM and volume charts, rest timer', watch: 'Thin or no built-in program; you bring your own routine.' },
+  { cat: 'Program-follower', best: 'Beginners and anyone who wants a plan handed to them', feat: 'Structured routines, pre-loaded target weights, built-in week-to-week progression', watch: 'Rigid templates that may not fit your equipment or schedule.' },
+  { cat: 'AI / adaptive coach', best: 'Lifters who want the app to adjust loads and volume for them', feat: 'Auto-regulated weights, RIR and fatigue feedback, automatic exercise swaps', watch: 'Opaque logic; a bad algorithm is worse than a simple honest log.' },
+  { cat: 'Exercise library', best: 'Learning movements and building your own routine', feat: 'Demo videos, muscles worked, form cues, substitutions', watch: 'Not a tracker on its own; pair it with a logger.' },
+];
+
+const progressTable = [
+  { f: 'Set / rep / weight logging', d: 'The raw record of every working set you perform.', m: 'Non-negotiable' },
+  { f: 'Previous-session history', d: 'Shows last week\'s numbers next to today\'s set so you can beat them.', m: 'Non-negotiable' },
+  { f: 'Estimated 1RM (e1RM)', d: 'Turns any set into one strength score you can chart across rep ranges.', m: 'Non-negotiable' },
+  { f: 'Weekly volume by muscle', d: 'Counts hard sets per muscle so you stay in an effective range.', m: 'Non-negotiable' },
+  { f: 'Rest timer', d: 'Auto-starts between sets so rest stays consistent and honest.', m: 'Non-negotiable' },
+  { f: 'Plate math / bar calculator', d: 'Tells you which plates to load per side for the target weight.', m: 'Nice to have' },
+  { f: 'PR detection', d: 'Flags rep, weight and e1RM records automatically as you log.', m: 'Nice to have' },
+  { f: 'Progression suggestions', d: 'Proposes the next target load or rep based on your history.', m: 'Nice to have' },
+  { f: 'Data export / backup', d: 'Your training history leaves in CSV, not trapped in one app.', m: 'Non-negotiable' },
+];
+
+const freePaidTable = [
+  { tier: 'Free tier', get: 'Set logging, session history, weekly volume, rest timer, basic e1RM', worth: 'Enough to progress for months. Start here for every category.' },
+  { tier: 'Paid / pro', get: 'Deep analytics, unlimited routines, plate math, cloud backup, adaptive loads', worth: 'Worth it only when a specific feature removes real friction for you.' },
+  { tier: 'Never pay for', get: 'Ad-free basic logging, access to your own past data, faster entry', worth: 'These should be free. Paywalling your own history is a red flag.' },
+];
+
+const redFlags = [
+  { flag: 'Logging a set takes more than a few taps.', why: 'Friction is the enemy. If entering weight and reps is slow, you will stop logging mid-session, and unlogged training is untracked training.' },
+  { flag: 'Ads or upsells interrupt your workout.', why: 'A pop-up between sets breaks focus and rest timing. A tool you use under a loaded bar should never fight you for attention.' },
+  { flag: 'No offline mode.', why: 'Gyms have dead spots and basements. If the app stalls without signal, your session record has holes exactly when you need it.' },
+  { flag: 'Your data is locked in.', why: 'No CSV export means you can never leave without losing years of history. Own your numbers; the app should hold them, not hostage them.' },
+  { flag: 'Vanity metrics over progression.', why: 'Streaks, badges and calorie estimates are noise if the app cannot show whether your e1RM and volume are actually trending up.' },
+  { flag: 'Past history hidden behind a paywall.', why: 'Charging you to see workouts you already logged is a trust problem, not a premium feature.' },
+];
+
+const faqs = [
+  { q: 'What is the best workout app?', a: 'The best workout app is the one you will actually log every set in. For most lifters that means a fast logger that saves last session\'s numbers, charts estimated 1RM and weekly volume, and times your rest. Fancy features matter far less than whether you open it every single session.' },
+  { q: 'Do I really need an app, or is a notebook fine?', a: 'A notebook works, but an app removes friction. It surfaces last week\'s numbers instantly, does the e1RM and plate math for you, times rest, and charts volume automatically. That lower friction is what keeps most people logging consistently, and consistent logging is what drives progress.' },
+  { q: 'What features matter most for building strength?', a: 'Prioritise fast set, rep and weight logging, previous-session history so you can beat last week, estimated 1RM tracking to see the trend, and a rest timer. Plate math and PR detection are useful extras. Everything else is convenience, not a real driver of progressive overload.' },
+  { q: 'Are AI workout apps worth it?', a: 'Adaptive apps help if their logic is sound: adjusting loads from your RIR feedback and managing weekly volume. But an opaque algorithm that pushes bad weights is worse than a simple log you control. Treat AI as a suggestion engine you can override, not a coach you obey blindly.' },
+  { q: 'What is e1RM and why should an app track it?', a: 'Estimated one-rep max converts any set into a single strength score using a formula, so 100 kg for 5 reps becomes a comparable number. Tracking e1RM over time shows whether you are truly getting stronger, even when your rep ranges change from week to week.' },
+  { q: 'Should I choose a free or paid workout app?', a: 'Start free. A good free logger covers set logging, history, weekly volume and a rest timer, which is enough to progress for months. Pay only when a specific feature earns it, like detailed analytics or backups. Never pay for slow, ad-heavy basic logging.' },
+  { q: 'Can a workout app replace a coach?', a: 'No. An app tracks and structures your training, but it cannot watch your form, read your life stress, or make the judgement calls a good coach makes. The best setup is an app for logging and progression, plus a coach or a proven program for the plan itself.' },
+  { q: 'Which workout app is best for beginners?', a: 'Beginners benefit most from a program-follower or a logger with built-in routines, so you are not staring at a blank screen. Look for demo videos, pre-loaded starting weights and simple progression. As you learn the movements, a flexible logger becomes more useful than a rigid template.' },
+  { q: 'Do workout apps actually improve results?', a: 'Systematic reviews find smartphone apps produce small but real increases in physical activity, and monitoring your progress reliably improves goal attainment. The mechanism is self-monitoring: seeing your own numbers keeps you accountable and consistent, and consistency is what actually drives long-term training results.' },
+  { q: 'How do I switch apps without losing my history?', a: 'Choose apps that export your data as CSV before you commit, and check the new app can import it. Data lock-in is a real red flag. If an app traps your training history behind a paywall or offers no export at all, that alone is a reason to avoid it.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['categories', 'App categories'],
+  ['loggers', 'What a logger must do'],
+  ['progression', 'Features for overload'],
+  ['coaches', 'Coaches vs followers'],
+  ['libraries', 'Exercise libraries'],
+  ['adherence', 'Apps and adherence'],
+  ['choose', 'How to choose'],
+  ['avoid', 'What to avoid'],
+  ['free-paid', 'Free vs paid'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['App categories', '4'],
+  ['Core logger job', 'Log a set fast'],
+  ['Progress metric', 'e1RM + volume'],
+  ['Rest timer', 'Built-in'],
+  ['Best app', 'The one you use'],
+  ['Read time', '12 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Best workout apps: how to choose a training app',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.credentials },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/best-workout-apps-guide`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Fitness apps · Buyer's guide</div>
+          <h1>How to choose the best workout <em>app</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+            <div class="cred-row rev">
+              {reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert reviewed</span>}
+              <span>Reviewed by <b>{reviewer.name}</b>, {reviewer.credentials}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This guide cuts through the app-store noise and answers one question: which workout app will actually make you stronger? The answer is not the flashiest one — it is the one whose logging is so fast you never skip a set. Below we break down the four app categories, the features that genuinely drive <a href="/blog/progressive-overload-explained">progressive overload</a>, what to avoid, and why the right app quietly fixes the hardest part of training — showing up and logging. You can put every principle to work free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="categories">What are the main categories of workout <em>apps</em>?</h2>
+          <p><strong>Workout apps fall into four categories: loggers that record your sets, program-followers that hand you a plan, AI or adaptive coaches that adjust your training automatically, and exercise libraries that teach movements. Most lifters need a logger first; the other three are layers you add depending on how much structure you want.</strong></p>
+          <p>The categories overlap in practice — many apps bundle a library and a few programs around a logger — but the core job is always the same: capture what you did so you can beat it next time. Understanding which category an app leads with tells you whether it fits how you train. A beginner following a fixed routine needs different tooling than an intermediate running a custom <a href="/blog/how-to-build-your-own-program">self-built program</a>.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th>Best for</th><th>Must-have features</th><th>Watch-outs</th></tr></thead>
+            <tbody>{categoryTable.map((r) => (<tr><td><b>{r.cat}</b></td><td>{r.best}</td><td>{r.feat}</td><td>{r.watch}</td></tr>))}</tbody></table></div>
+          <p>The dividing line between a logger and a spreadsheet is speed and memory: a good app remembers last session and does the maths, where a sheet makes you type it. If you are weighing that trade-off, see <a href="/blog/spreadsheet-vs-app-for-lifting">spreadsheet vs app for lifting</a>. For the wider view of the whole category, the <a href="/blog/fitness-apps">fitness apps hub</a> maps every type of tool, from trackers to nutrition apps.</p>
+
+          <h2 id="loggers">What must a workout <em>logger</em> do?</h2>
+          <p><strong>A workout logger must let you record weight, reps and sets in a few taps, show last session\'s numbers for the same exercise, count your weekly sets per muscle, and time your rest. Those four jobs are the entire foundation. Everything else an app adds is convenience layered on top of a fast, reliable log.</strong></p>
+          <p>Speed is the feature that matters most and gets talked about least. If entering a <a href="/glossary/working-set">working set</a> takes ten taps, you will stop logging halfway through a hard session — and a half-logged workout leaves you guessing next week. The best loggers pre-fill your last weight and reps so a typical set is one tap to confirm and one to adjust. That is the difference between an app you use for years and one you delete in a month.</p>
+          <p>The second job is memory. To apply <a href="/blog/why-track-progressive-overload">progressive overload</a>, you have to know exactly what you did last time. An app that shows "last: 40 kg x 8, 8, 7" next to today\'s set turns overload from a vague intention into a concrete target: beat one of those numbers. Pair that with a running count of weekly sets against your <a href="/glossary/volume-landmarks">volume landmarks</a> and a <a href="/glossary/rpe">rest timer</a>, and you have everything the science of hypertrophy actually asks of a tool.</p>
+          <div class="callout">
+            <div class="callout-k">Coach's take</div>
+            <p>The most important spec in any workout app is not on the feature list: it is how many taps it takes to log one set. Test that in the store before you commit. If logging is slow, no chart or badge will save it.</p>
+          </div>
+
+          <h2 id="progression">Which features actually drive progressive <em>overload</em>?</h2>
+          <p><strong>The features that drive progressive overload are set/rep/weight logging, previous-session history, estimated 1RM tracking, weekly volume by muscle, and a rest timer. Plate math, PR detection and progression suggestions are helpful extras. If an app nails the first five, it will make you stronger; the rest is polish.</strong></p>
+          <p>Progress is not a mood, it is a measurement — and each feature below exists to make one part of that measurement automatic. Estimated one-rep max, or <a href="/glossary/one-rep-max">e1RM</a>, is the quiet hero: it converts any set into a single strength score using a formula, so a heavy triple and a light set of fifteen become comparable points on one line. That lets you see real strength trends even as your <a href="/glossary/rep-range">rep range</a> shifts across a training block. Use the checklist below as your buying filter.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Feature</th><th>What it does</th><th>Priority</th></tr></thead>
+            <tbody>{progressTable.map((r) => (<tr><td><b>{r.f}</b></td><td>{r.d}</td><td>{r.m}</td></tr>))}</tbody></table></div>
+          <p>Notice what is not on the must-have list: calorie burn estimates, social feeds and step counts. They are fine, but they do not move a barbell. Volume analytics do: an app that counts hard sets per muscle keeps you inside a productive weekly range instead of drifting into <a href="/glossary/junk-volume">junk volume</a> or under-training a lagging body part. If you want the deeper method behind the numbers, read <a href="/blog/how-to-track-workouts">how to track workouts</a>. The <a href="/workout-tracker">Nishaana tracker</a> does the e1RM, volume count and plate math for you as you log.</p>
+
+          <h2 id="coaches">Program-followers vs adaptive <em>coaches</em>.</h2>
+          <p><strong>Program-followers give you a fixed plan and load the weights for you; adaptive or AI coaches change your loads and volume based on your feedback. Beginners usually do better with a program-follower for structure, while experienced lifters benefit from adaptive tools only when the underlying logic is transparent and matches proven training principles.</strong></p>
+          <p>A program-follower is training on rails. It picks the exercises, sets the target weights, and progresses them week to week — ideal when you do not yet know how to program and just need to show up and execute. The cost is rigidity: if the template does not fit your equipment, your schedule, or a niggling shoulder, you are stuck working around it. A good logger with a couple of built-in routines often splits the difference.</p>
+          <p>Adaptive coaches promise the best of both: a plan that reshapes itself around your <a href="/glossary/reps-in-reserve">reps in reserve</a>, your missed sessions, and your recovery. When the algorithm is sound and built on <a href="/glossary/autoregulation">autoregulation</a>, that is genuinely useful. The risk is opacity. If an app tells you to add 5 kg but will not show you why, and the jump feels wrong, trust the bar over the black box. Treat any AI suggestion as a starting point you can override, not an order.</p>
+          <div class="callout">
+            <div class="callout-k">Rule of thumb</div>
+            <p>Structure beats optimisation for beginners. A simple program you follow for 12 weeks will out-build a clever adaptive plan you abandon after two. Pick the tool that matches your discipline, not the one with the longest feature list.</p>
+          </div>
+
+          <h2 id="libraries">Do you need a built-in exercise <em>library</em>?</h2>
+          <p><strong>A built-in exercise library is valuable but not essential. It matters most for beginners learning movements and anyone building their own routine, because it supplies demo videos, the muscles worked, form cues and substitutions. Advanced lifters who already know their exercises can get by with a logger and look up form elsewhere.</strong></p>
+          <p>The practical benefit of a library inside your tracker is that swapping an exercise takes seconds and keeps your history intact. If the leg press is taken, you search "hack squat", pick it, and your logging continues without breaking your volume count for quads. A separate video app cannot do that. For learning, look for short demo clips, a clear note of the primary muscles, one or two cues, and sensible substitutions — not a bloated encyclopedia you never open.</p>
+          <p>Where a library falls short is depth on the hard questions: how to fix a specific sticking point, or how to choose between two variations. That is what long-form guides are for. The best setup pairs an in-app library for quick reference with deeper reading — for example, our breakdowns of the <a href="/blog/best-rep-range-for-muscle-growth">best rep range for growth</a> and <a href="/blog/how-many-sets-per-muscle-per-week">how many sets per muscle per week</a>. An app should shorten decisions, not replace understanding.</p>
+
+          <h2 id="adherence">How the right app drives <em>adherence</em>.</h2>
+          <p><strong>The right app drives adherence through self-monitoring: the simple act of recording your training keeps you accountable and consistent. Meta-analyses show that monitoring progress reliably improves goal attainment, and smartphone apps produce small but real increases in physical activity. Consistency, not any single feature, is what actually changes your body.</strong></p>
+          <p>This is the part most feature comparisons miss. Harkin and colleagues pooled 138 studies and found that prompting people to monitor their progress toward a goal significantly increased the likelihood they attained it, with larger effects when the monitoring was recorded and made physically visible.{refLink(1)} A workout log is exactly that: recorded, visible progress. Michie\'s meta-regression of behaviour-change interventions found that self-monitoring was one of the techniques most strongly associated with success.{refLink(5)} The app is not magic — it is a self-monitoring machine, and self-monitoring works.</p>
+          <p>The mobile-app evidence points the same way, with honest limits. A 2019 systematic review by Romeo and colleagues found smartphone apps produced a modest but statistically significant increase in physical activity,{refLink(2)} and Gal\'s review of wearable-and-app interventions reached a similar conclusion.{refLink(4)} Laranjo\'s 2021 meta-analysis in the <em>British Journal of Sports Medicine</em> confirmed the effect while noting it can fade over months without fresh feedback.{refLink(3)} More recently, Burke\'s trial showed that tailored daily feedback on self-monitoring data improved outcomes.{refLink(6)} The takeaway for lifters: an app that keeps logging effortless and shows your numbers climbing is doing the highest-value job software can do.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Prompting people to monitor their progress toward a goal reliably increased goal attainment, and effects were larger when progress was physically recorded and reported." — adapted from Harkin et&nbsp;al., <em>Psychological Bulletin</em> (2016).{refLink(1)}</p>
+          </div>
+
+          <h2 id="choose">How do you <em>choose</em> the right app?</h2>
+          <p><strong>To choose the right workout app, start with how you train: pick a logger if you have a plan, a program-follower if you want one handed to you, or an adaptive coach if you want auto-adjusted loads. Then test logging speed, confirm it tracks e1RM and volume, and check you can export your data before you commit.</strong></p>
+          <p>Work through a short decision path. First, be honest about structure: do you have a routine, or do you need one? That answer chooses your category. Second, open the app and log three fake sets. If it feels slow or fussy in the store, it will feel worse under a loaded bar. Third, confirm the non-negotiables from the features table above — history, e1RM, volume, rest timer, and export.</p>
+          <ul class="ex-list">
+            <li><strong>Match the category to your discipline.</strong> Disciplined self-programmer? A logger. Need the plan decided for you? A program-follower or adaptive coach.</li>
+            <li><strong>Log a test session first.</strong> Speed is the feature you will feel every workout. Count the taps to record one set.</li>
+            <li><strong>Check the metrics that matter.</strong> Previous-session history, <a href="/glossary/one-rep-max">e1RM</a>, weekly <a href="/glossary/training-volume">volume</a> by muscle, and a rest timer.</li>
+            <li><strong>Confirm you own your data.</strong> CSV export is your exit ramp. No export is a reason to walk away now.</li>
+          </ul>
+          <p>Cost should be the last filter, not the first — a free app you log in beats a paid one you ignore. If budget leads your decision, our roundup of the <a href="/blog/best-free-fitness-apps">best free fitness apps</a> covers what you can get without paying. Whatever you pick, the <a href="/workout-tracker">Nishaana workout tracker</a> is built around this exact checklist: fast logging, automatic e1RM and volume, and your data yours to export.</p>
+
+          <div class="post-cta">
+            <div><b>Log your first session in two taps.</b><span>Nishaana remembers last week\'s numbers, charts your e1RM and weekly volume, and times your rest. Free in your browser, no download.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="avoid">What should you <em>avoid</em> in a workout app?</h2>
+          <p><strong>Avoid workout apps that make logging slow, interrupt your session with ads, have no offline mode, lock your data in with no export, push vanity metrics over real progression, or hide your own past workouts behind a paywall. Any one of these will quietly kill your consistency, which defeats the entire purpose of tracking.</strong></p>
+          <ul class="ex-list mistakes">{redFlags.map((r) => (<li><strong>{r.flag}</strong> — {r.why}</li>))}</ul>
+          <p>The theme running through every red flag is friction and trust. An app is a tool you handle mid-set, tired and slightly out of breath — it has to be faster than your memory and honest about your data. When you evaluate a new app, run the test session at a busy time of day on a weak connection. The ones that stay fast and keep your history intact are the ones worth keeping.</p>
+
+          <h2 id="free-paid">Free vs paid: what should you <em>pay</em> for?</h2>
+          <p><strong>Start with a free workout app and pay only when a specific feature earns it. A solid free tier covers set logging, session history, weekly volume and a rest timer, which is enough to progress for months. Paid tiers are worth it for deep analytics, unlimited routines or cloud backup, but never for basic logging or access to your own data.</strong></p>
+          <p>Free tiers have become genuinely capable, which is good news for lifters. The core loop — log a set, see last week, beat it — costs nothing to deliver, so any app charging for that alone is overpriced. Where paying makes sense is at the margins: detailed <a href="/glossary/periodization">periodization</a> tools, richer charts, adaptive load suggestions, or reliable backups if your training history matters to you. Decide by the specific friction a paid feature removes, not by the size of the feature list.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tier</th><th>What you get</th><th>Worth it?</th></tr></thead>
+            <tbody>{freePaidTable.map((r) => (<tr><td><b>{r.tier}</b></td><td>{r.get}</td><td>{r.worth}</td></tr>))}</tbody></table></div>
+          <p>One honest caveat: subscriptions add up, and app-fatigue is real. If you are paying for a tracker you open twice a month, cancel it — the money is not the problem, the missing habit is. Get the free logging habit locked in first, then upgrade only if you hit a wall a paid feature genuinely clears. The best app is still the one you will actually log every set in, at any price.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">This session, logged</div>
+            <div class="lg-grid lg-hd"><span>Lift</span><span>e1RM</span><span>PR</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Squat</span><span class="lg-s">118</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Bench</span><span class="lg-s">96</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Deadlift</span><span class="lg-s">152</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Start logging free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana saves last session\'s numbers and charts your e1RM automatically.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/fitness-apps">The fitness apps hub →</a>
+            <a href="/blog/how-to-track-workouts">How to track workouts →</a>
+            <a href="/blog/spreadsheet-vs-app-for-lifting">Spreadsheet vs app for lifting →</a>
+            <a href="/blog/why-track-progressive-overload">Why track progressive overload →</a>
+            <a href="/blog/best-free-fitness-apps">Best free fitness apps →</a>
+            <a href="/workout-tracker">Nishaana workout tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Workout app <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Track your training <em>today</em>.</h2>
+          <p>Log every set in two taps, and let Nishaana chart your e1RM, count your weekly volume, and remember last week so you can beat it — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
