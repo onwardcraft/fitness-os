@@ -23,6 +23,10 @@ export interface Bindings {
   BETTER_AUTH_SECRET: string;
   APP_ORIGIN_WEB: string;
   APP_SCHEME: string;
+  // Optional — enables the Better Auth hosted dashboard (dash plugin) when set.
+  BETTER_AUTH_API_KEY?: string;
+  BETTER_AUTH_API_URL?: string;
+  BETTER_AUTH_KV_URL?: string;
 }
 
 export interface Variables {
