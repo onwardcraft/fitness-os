@@ -4,6 +4,7 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import exercises from '../../data/exercises.json';
 import content from '../../data/exercises-content.json';
+import { fallbackSteps, fallbackMistakes, fallbackSetsReps } from '../../lib/exercise-fallback';
 
 const APP = 'https://app.nishaana.com';
 const SITE = 'https://nishaana.com';
@@ -41,20 +42,11 @@ const description = (c?.metaDescription ||
 
 const breadcrumb = [['Home', '/'], ['Exercises', '/exercises'], [muscleGroup, `/exercises/muscle/${groupSlug(muscleGroup)}`], [name, `/exercises/${entry.slug}`]];
 
-const answer = c?.answer || `The ${name} is a ${difficulty.toLowerCase()}-level ${kind} ${eq} exercise that primarily targets the ${primaryMuscle}. Set up with a braced, stable base, move through a full range of motion under control, and progressively add weight or reps over time to keep getting stronger.`;
+const answer = c?.answer || `The ${name} is a ${difficulty.toLowerCase()}-level ${kind} ${eq} lift that trains the ${primaryMuscle}. Use it when you want more ${mg.toLowerCase()} work with ${equipment.toLowerCase() === 'bodyweight' ? 'no extra kit' : equipment.toLowerCase()}. Keep the range honest, add load only when every rep looks the same.`;
 
-const steps = c?.steps?.length ? c.steps : [
-  `Set up at the ${eq} with a stable, braced position — feet planted and core tight.`,
-  `Take a grip or stance that lets your ${mg} drive the movement through its full range of motion.`,
-  `Lower under control, then drive back to the start, keeping tension on the ${primaryMuscle.toLowerCase()}.`,
-  `Avoid momentum, breathe through each rep, and stop 1–2 reps short of failure on most working sets.`,
-];
+const steps = c?.steps?.length ? c.steps : fallbackSteps(entry);
 
-const mistakes = c?.commonMistakes?.length ? c.commonMistakes : [
-  { mistake: 'Using momentum or bouncing instead of controlled tension.', fix: '' },
-  { mistake: 'Cutting the range of motion short to move more weight.', fix: '' },
-  { mistake: 'Adding load before the current weight is clean for every rep.', fix: '' },
-];
+const mistakes = c?.commonMistakes?.length ? c.commonMistakes : fallbackMistakes(entry);
 
 const faqs = c?.faq?.length ? c.faq : [
   { q: `What muscles does the ${name} work?`, a: `The ${name} primarily targets the ${primaryMuscle}, training the ${muscleGroup} as the main muscle group${isCompound ? ', along with supporting muscles as a compound movement' : ''}.` },
@@ -117,7 +109,7 @@ const facts = [
   ['Force', c?.forceType || (isCompound ? 'Push/Pull' : '—')],
   ['Limbs', c?.limbUse || '—'],
   ['Level', difficulty],
-  ['Sets × reps', c?.setsReps?.length ? `${c.setsReps[0].sets} × ${c.setsReps[0].reps}` : '—'],
+  ['Sets × reps', c?.setsReps?.length ? `${c.setsReps[0].sets} × ${c.setsReps[0].reps}` : `${fallbackSetsReps(entry)[0].sets} × ${fallbackSetsReps(entry)[0].reps}`],
   ['MET', c?.met ? String(c.met) : '—'],
 ];
 const demoSets = [{ w: '—', r: '10' }, { w: '—', r: '10' }, { w: '—', r: '8' }];
@@ -125,7 +117,7 @@ const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'nume
 const refLink = (id) => id ? ` [${id}]` : '';
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} robots={c ? undefined : 'noindex, follow'}>
   <Nav />
   <main>
     <nav class="crumbs wrap" aria-label="Breadcrumb">
