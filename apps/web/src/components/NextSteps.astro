@@ -1,0 +1,37 @@
+---
+// Contextual "what to do next" block. Replaces dead-end product pages with a
+// deliberate onward path: concept -> tool -> program -> product.
+// Each link is chosen per page, not templated — see `links` prop.
+interface Item { href: string; title: string; note: string }
+interface Props { heading?: string; links: Item[] }
+const { heading = 'Where to go next', links } = Astro.props as Props;
+---
+{links?.length > 0 && (
+  <section class="nxt" aria-labelledby="nxt-h">
+    <h2 id="nxt-h">{heading}</h2>
+    <ul class="nxt-grid">
+      {links.map((l) => (
+        <li>
+          <a href={l.href}>
+            <b>{l.title}</b>
+            <span>{l.note}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .nxt { max-width: 1180px; margin: 0 auto; padding: 56px 24px 8px; }
+  .nxt h2 { font: 700 clamp(1.4rem, 2.2vw, 1.85rem) var(--fd); letter-spacing: -.02em; margin: 0 0 20px; }
+  .nxt-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
+              grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .nxt-grid a { display: block; height: 100%; background: var(--card); border: 1px solid var(--line);
+                border-radius: var(--r2); padding: 18px 20px; text-decoration: none;
+                transition: border-color .2s, transform .2s; }
+  .nxt-grid a:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .nxt-grid b { display: block; font: 700 1.02rem var(--fd); color: var(--txt); margin-bottom: 5px; }
+  .nxt-grid span { display: block; font-size: .92rem; line-height: 1.5; color: var(--sub); }
+  @media (max-width: 600px) { .nxt { padding: 40px 16px 4px; } }
+</style>

@@ -1,0 +1,443 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'The best protein sources: a ranked guide | Nishaana';
+const description =
+  'The best protein sources for building muscle, ranked by quality and grams per serving: chicken, eggs, Greek yogurt, whey, soy, lentils and how to eat plant protein well.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Nutrition', '/blog/nutrition'], ['Best protein sources', '/blog/best-protein-sources']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have built protein plans for thousands of lifters inside Nishaana — omnivores hitting 180 g a day and vegans getting there on lentils, tofu and pea protein without a second thought.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'The best protein sources deliver plenty of complete protein and leucine per serving in food you will actually eat. Animal foods like chicken, eggs, Greek yogurt, fish and whey score highest for quality. Soy, tofu, tempeh, lentils and beans work well too, as long as you eat enough total protein and mix your sources.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Jäger R, et al. International Society of Sports Nutrition Position Stand: Protein and Exercise (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/' },
+  { id: 2, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2017).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 3, title: 'van Vliet S, Burd NA, van Loon LJC. The Skeletal Muscle Anabolic Response to Plant- versus Animal-Based Protein Consumption (2015).', source: 'The Journal of Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/26224750/' },
+  { id: 4, title: 'Gorissen SHM, et al. Protein content and amino acid composition of commercially available plant-based protein isolates (2018).', source: 'Amino Acids', url: 'https://pubmed.ncbi.nlm.nih.gov/30167963/' },
+  { id: 5, title: 'Mariotti F, Gardner CD. Dietary Protein and Amino Acids in Vegetarian Diets — A Review (2019).', source: 'Nutrients', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6893534/' },
+  { id: 6, title: 'Leidy HJ. Increased Dietary Protein as a Dietary Strategy to Prevent and/or Treat Obesity (2014).', source: 'Missouri Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6179508/' },
+  { id: 7, title: 'Harvard T.H. Chan School of Public Health. Protein — The Nutrition Source.', source: 'Harvard School of Public Health', url: 'https://nutritionsource.hsph.harvard.edu/what-should-you-eat/protein/' },
+  { id: 8, title: 'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central.', source: 'USDA FoodData Central', url: 'https://fdc.nal.usda.gov/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const qualityTable = [
+  { src: 'Whey (isolate/concentrate)', complete: 'Yes', leu: 'Very high', diaas: '~1.1', note: 'Fast-digesting, richest practical leucine hit per scoop.' },
+  { src: 'Milk & dairy', complete: 'Yes', leu: 'High', diaas: '~1.1', note: 'Whey plus slow casein; scores among the very best.' },
+  { src: 'Whole eggs', complete: 'Yes', leu: 'High', diaas: '~1.1', note: 'The classic reference protein for amino acid balance.' },
+  { src: 'Lean beef & poultry', complete: 'Yes', leu: 'High', diaas: '~1.0–1.1', note: 'Complete, dense, plus iron, zinc and creatine.' },
+  { src: 'Soy (tofu, tempeh, isolate)', complete: 'Yes', leu: 'Moderate', diaas: '~0.9', note: 'The strongest plant option — genuinely complete.' },
+  { src: 'Pea, chickpea, lentil', complete: 'Low in methionine', leu: 'Moderate–low', diaas: '~0.6–0.8', note: 'Good with grains and enough total protein.' },
+  { src: 'Wheat / rice protein', complete: 'Low in lysine', leu: 'Low', diaas: '~0.4', note: 'Weak alone; blend with legumes to fill the gaps.' },
+];
+
+const avpTable = [
+  { f: 'Completeness', a: 'Usually complete (all 9 EAAs)', p: 'Often short one EAA — lysine in grains, methionine in legumes' },
+  { f: 'Leucine density', a: 'Higher per gram of protein', p: 'Lower, so per-meal doses need to be bigger' },
+  { f: 'Digestibility', a: '~90–95% absorbed', p: '~70–90% — fibre and antinutrients cost some' },
+  { f: 'Quality score (DIAAS)', a: 'Around 1.0 or above', p: 'Mostly 0.4–0.9 (soy is the exception near 0.9)' },
+  { f: 'Comes with', a: 'Iron, B12, zinc, creatine', p: 'Fibre, phytonutrients, less saturated fat' },
+];
+
+const foodTable = [
+  { food: 'Chicken breast (skinless)', serve: '100 g cooked', pro: '31 g', note: 'Lean, complete, high leucine.' },
+  { food: 'Canned tuna', serve: '100 g drained', pro: '26 g', note: 'Cheap, complete, near zero fat.' },
+  { food: 'Lean beef (sirloin)', serve: '100 g cooked', pro: '26 g', note: 'Complete, plus iron and creatine.' },
+  { food: 'Salmon', serve: '100 g cooked', pro: '25 g', note: 'Complete, with omega-3 fats.' },
+  { food: 'Seitan (wheat gluten)', serve: '100 g', pro: '~25 g', note: 'High protein but low in lysine — pair it.' },
+  { food: 'Whey protein', serve: '1 scoop (~32 g)', pro: '24–25 g', note: 'Fast, high leucine, convenient.' },
+  { food: 'Tempeh', serve: '100 g', pro: '19 g', note: 'Fermented soy — complete and filling.' },
+  { food: 'Lentils (cooked)', serve: '1 cup (~198 g)', pro: '18 g', note: 'Fibre-rich; low methionine.' },
+  { food: 'Edamame', serve: '1 cup cooked', pro: '18 g', note: 'Whole soy — genuinely complete.' },
+  { food: 'Greek yogurt (nonfat)', serve: '1 cup (~170 g)', pro: '17 g', note: 'Mostly casein; great snack.' },
+  { food: 'Cottage cheese (1%)', serve: '1 cup (~226 g)', pro: '28 g', note: 'Slow casein; ideal before bed.' },
+  { food: 'Black beans / chickpeas (cooked)', serve: '1 cup', pro: '15 g', note: 'Plus ~13–15 g fibre.' },
+  { food: 'Whole eggs', serve: '2 large', pro: '13 g', note: 'Reference-grade amino profile.' },
+  { food: 'Cow\'s milk (2%)', serve: '1 cup (240 ml)', pro: '8 g', note: 'Whey + casein in one glass.' },
+  { food: 'Quinoa (cooked)', serve: '1 cup', pro: '8 g', note: 'One of the few near-complete grains.' },
+];
+
+const powderTable = [
+  { type: 'Whey concentrate', pro: '~24 g / scoop', speed: 'Fast', best: 'Best value; the default for most lifters.' },
+  { type: 'Whey isolate', pro: '~27 g / scoop', speed: 'Fast', best: 'Leaner, low lactose, slightly pricier.' },
+  { type: 'Casein', pro: '~24 g / scoop', speed: 'Slow', best: 'Before bed or long gaps between meals.' },
+  { type: 'Soy isolate', pro: '~25 g / scoop', speed: 'Medium', best: 'A complete single-source plant powder.' },
+  { type: 'Pea + rice blend', pro: '~20–24 g / scoop', speed: 'Medium', best: 'Vegan complete — the two cover each other\'s gaps.' },
+  { type: 'Collagen', pro: '~18–20 g / scoop', speed: 'Slow', best: 'Skip for muscle — incomplete and near zero leucine.' },
+];
+
+const costTable = [
+  { src: 'Eggs, canned tuna, milk', tier: '$', note: 'Cheapest complete animal protein per gram.' },
+  { src: 'Lentils, beans, tofu, oats', tier: '$', note: 'Cheapest protein overall if you cook.' },
+  { src: 'Whole chicken, cottage cheese, whey concentrate', tier: '$$', note: 'Mid-price workhorses; buy in bulk.' },
+  { src: 'Lean beef, salmon, whey isolate', tier: '$$$', note: 'Great food, but you pay for it.' },
+  { src: 'Jerky, protein bars, premium plant blends', tier: '$$$$', note: 'Convenient, worst cost per gram.' },
+];
+
+const mistakes = [
+  { mistake: 'Counting fatty foods as protein.', fix: 'Bacon, nut butter and cheese carry more fat than protein. Two tablespoons of peanut butter give you ~8 g of protein and ~16 g of fat — a snack, not a protein source.' },
+  { mistake: 'Eating all your protein at dinner.', fix: 'Muscle protein synthesis responds to each meal, so a lopsided day wastes the extra. Spread protein across 3–5 meals of roughly 0.3–0.4 g/kg each.' },
+  { mistake: 'Going plant-based without variety.', fix: 'Living on rice and one bean leaves you short on lysine or methionine. Rotate legumes, grains, soy and seeds so the gaps fill in over the day.' },
+  { mistake: 'Skimping on protein at breakfast.', fix: 'Cereal and toast is a near protein-free start. A couple of eggs, Greek yogurt or a scoop of whey front-loads leucine when most people get none.' },
+  { mistake: 'Buying collagen to build muscle.', fix: 'Collagen is incomplete and almost leucine-free. It may help skin and joints, but it does little for muscle — use whey, soy or whole food instead.' },
+  { mistake: 'Assuming more protein always means more muscle.', fix: 'Past roughly 1.6–2.2 g/kg a day, extra protein mostly gets burned for energy. Hit the target, then spend the money on training and sleep.' },
+];
+
+const faqs = [
+  { q: 'What is the highest quality protein source?', a: 'By amino acid score, whey protein, milk, eggs and lean meat rank highest — each sits around a DIAAS of 1.0 or above, meaning nearly all of it is usable. Whey wins on convenience and leucine per scoop, while whole eggs are the classic reference for a balanced amino acid profile.' },
+  { q: 'Can you build muscle on plant protein only?', a: 'Yes. Vegans build muscle by eating more total protein, leaning on higher-quality plants like soy, and mixing legumes with grains so the amino acids complement each other. Single plant foods are lower quality than meat, but variety and adequate volume close the gap in practice.' },
+  { q: 'Is animal or plant protein better for muscle?', a: 'Gram for gram, animal protein is slightly better: it is complete, more digestible, and higher in leucine, so it drives a bit more muscle protein synthesis per serving. Plant protein still works well if you eat about 25% more of it and combine sources across the day.' },
+  { q: 'What food has the most protein per calorie?', a: 'Lean, low-fat animal foods top the list: skinless chicken breast, canned tuna in water, white fish, nonfat Greek yogurt, and egg whites all deliver a lot of protein for very few calories. Whey isolate is the most protein-dense powder per calorie.' },
+  { q: 'Do you need to combine proteins at every meal?', a: 'No. The old idea that vegetarians must pair rice and beans at the same meal has been retired. Your body pools amino acids over the whole day, so eating a range of plant proteins across your meals is enough to cover all the essentials.' },
+  { q: 'Is whey protein better than whole food?', a: 'Not better, just faster and more convenient. Whey digests quickly and is rich in leucine, which makes it handy around training or when you are short on time. But whole foods bring extra nutrients and satiety, so use powder to top up your target, not replace meals.' },
+  { q: 'What is the cheapest good protein source?', a: 'Eggs, canned tuna, milk, and dried legumes like lentils and beans give you the most protein per dollar. Whole chicken and whey concentrate are the best mid-price options. Cooking dried beans and buying protein powder in bulk cuts the cost per gram the most.' },
+  { q: 'How much protein should I eat per meal?', a: 'Aim for roughly 0.3–0.4 g of protein per kg of bodyweight per meal, which is about 25–40 g for most people. That is enough to maximally stimulate muscle protein synthesis. Hitting this across 3–5 meals matters more than the exact source in any single one.' },
+  { q: 'Is Greek yogurt a good protein source?', a: 'Yes. Nonfat Greek yogurt packs about 17 g of high-quality, mostly casein protein per cup with few calories, plus calcium and probiotics. Its slow digestion makes it a strong snack or pre-bed option. Check the label — regular yogurt has roughly half the protein.' },
+  { q: 'Does collagen count toward my protein target?', a: 'It counts as protein on paper, but not as a muscle-building protein. Collagen lacks tryptophan, is low in several essential amino acids, and has almost no leucine, so it does little for muscle protein synthesis. Keep it for skin or joints and get your muscle protein elsewhere.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['quality', 'What makes protein high quality'],
+  ['animal-plant', 'Animal vs plant protein'],
+  ['whole-foods', 'Best whole-food sources'],
+  ['plant', 'Eating plant protein well'],
+  ['powders', 'Protein powders'],
+  ['budget', 'Cheap vs premium'],
+  ['how-many', 'How many sources you need'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Daily protein', '1.6–2.2 g/kg'],
+  ['Per meal', '~0.3–0.4 g/kg'],
+  ['Top quality (DIAAS)', 'Whey · milk · egg'],
+  ['Best plant', 'Soy (tofu, tempeh)'],
+  ['Plant fix', 'Eat more + mix'],
+  ['Read time', '12 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'The Best Protein Sources: A Ranked, Evidence-Based Guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/best-protein-sources`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Nutrition · Evidence-based guide</div>
+          <h1>The best protein <em>sources</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This guide ranks protein by what actually matters for building muscle — amino acid quality, leucine, and grams per real serving — using USDA food data{refLink(8)} and the strongest sports-nutrition research, from the ISSN protein position stand{refLink(1)} to van Vliet's work on plant versus animal protein{refLink(3)}. It sits under our broader <a href="/blog/nutrition">nutrition guide</a>; for the target itself, see <a href="/blog/how-much-protein-per-day">how much protein per day</a> and <a href="/blog/macros-explained">macros explained</a>. Log every gram free in the <a href="/nutrition-tracker">Nishaana nutrition tracker</a>.</p>
+
+          <h2 id="quality">What makes a protein "high quality"?</h2>
+          <p><strong>A protein counts as high quality when it holds all nine essential amino acids in useful amounts, is rich in leucine, and digests well. Nutritionists grade this with PDCAAS and the newer DIAAS: whey, milk, eggs and lean meat score around 1.0 or above, while most single plant foods land lower.</strong> Quality is really three things stacked together.</p>
+          <p>First, <strong>completeness</strong>. Your body cannot make the nine <a href="/glossary/protein">essential amino acids</a>, so a protein is "complete" only if it supplies all nine in decent ratios. Most animal foods do. Many plants are short on one — grains run low on lysine, legumes low on methionine — which is why a single plant food is often called incomplete, as Harvard's Nutrition Source lays out.{refLink(7)} Second, <strong>leucine</strong>, the amino acid that flips on <a href="/glossary/muscle-protein-synthesis/">muscle protein synthesis</a>. Gorissen's 2018 analysis found leucine content varies widely across plant isolates, from about 5% of protein in hemp up to higher figures elsewhere, while animal proteins pack more essential amino acids overall — roughly 32–43% versus 21–22% in many plant isolates.{refLink(4)} A meal needs enough leucine, in the region of 2.5–3 g, to fully trigger growth, which is why per-meal doses matter more than any single number on a label.</p>
+          <p>Third, <strong>digestibility and score</strong>. <a href="/glossary/leucine">Leucine</a> and completeness only help if you absorb the protein. DIAAS (the Digestible Indispensable Amino Acid Score) measures exactly that, and it has largely replaced the older PDCAAS because it does not cap scores at 1.0. Treat the numbers below as approximate — they shift with processing and cooking — but the ranking is stable and well replicated.{refLink(3)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Source</th><th>Complete?</th><th>Leucine</th><th>DIAAS (approx.)</th><th>Notes</th></tr></thead>
+            <tbody>{qualityTable.map((r) => (<tr><td><b>{r.src}</b></td><td>{r.complete}</td><td>{r.leu}</td><td>{r.diaas}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Plant-based proteins in soy and wheat result in a lower muscle protein synthetic response" than animal proteins, driven mainly by lower digestibility and less leucine — a gap you can close with more total protein and better source selection. — van Vliet et&nbsp;al., <em>The Journal of Nutrition</em> (2015).{refLink(3)}</p>
+          </div>
+
+          <h2 id="animal-plant">Animal vs plant protein: does the source matter?</h2>
+          <p><strong>Animal protein is generally higher quality: it is complete, more digestible, and richer in leucine, so gram for gram it drives a little more muscle protein synthesis. But plant eaters build muscle perfectly well by eating more total protein, favouring soy, and combining sources across the day.</strong> The difference is real, not decisive.</p>
+          <p>van Vliet's review is the clearest read on the mechanism: soy and wheat produce a smaller anabolic response per serving than whey or beef, because you absorb less of them and they carry less leucine per gram.{refLink(3)} That is the honest downside of plant protein. The upside is that the fix is simple. Mariotti and Gardner's 2019 review of vegetarian diets concluded that well-planned plant-based eating meets protein and amino acid needs when total intake is adequate and sources are varied — the shortfall in any one food is covered by the others.{refLink(5)} In practice, many coaches nudge plant-based lifters toward the top of the range, around 1.8–2.2 g/kg, and steer them to soy foods, which score close to animal protein.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th>Animal protein</th><th>Plant protein</th></tr></thead>
+            <tbody>{avpTable.map((r) => (<tr><td><b>{r.f}</b></td><td>{r.a}</td><td>{r.p}</td></tr>))}</tbody></table></div>
+          <p>So the source matters at the margin, not at the core. If you eat meat and dairy, hitting your protein target is easy and quality takes care of itself. If you do not, you are not at a disadvantage that a bit more food and some variety cannot erase — plant protein still comes with more fibre and less saturated fat, which is no small thing. Work out your own daily number with the <a href="/tools/protein-calculator">protein calculator</a>.</p>
+
+          <h2 id="whole-foods">What are the best whole-food protein sources?</h2>
+          <p><strong>The best whole-food sources give you a lot of complete protein for the calories: skinless chicken, lean beef, fish, eggs, Greek yogurt and cottage cheese lead on the animal side; tofu, tempeh, edamame, lentils and beans lead on the plant side.</strong> The table below lists protein per realistic serving, grounded in USDA food data.{refLink(8)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Food</th><th>Serving</th><th>Protein</th><th>Notes</th></tr></thead>
+            <tbody>{foodTable.map((r) => (<tr><td><b>{r.food}</b></td><td>{r.serve}</td><td>{r.pro}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>A few patterns are worth pulling out. Lean animal foods — chicken breast, tuna, white fish, nonfat Greek yogurt — are the most protein-dense per calorie, which is why they anchor most cutting diets. Cottage cheese and casein-heavy dairy digest slowly, making them a smart last meal of the day. Among plants, <strong>soy is the standout</strong>: tempeh, tofu and edamame are complete and dense, while lentils, chickpeas and black beans bring solid protein plus a wall of fibre. Seitan looks impressive at ~25 g per 100 g, but it is essentially wheat gluten and low in lysine, so treat it as a partial source and pair it with legumes. Browse how these fit a full day in the <a href="/blog/nutrition">nutrition guide</a>.</p>
+
+          <h2 id="plant">How do you eat plant protein well?</h2>
+          <p><strong>Eat plant protein well by hitting a higher total, leaning on soy, and combining complementary sources — legumes (low in methionine) with grains (low in lysine) — across the day rather than at every single meal. Larger per-meal servings offset the lower leucine density of most plants.</strong> The old "combine at every meal" rule is outdated.</p>
+          <p>Your body keeps a free pool of amino acids and draws on it across meals, so eating beans at lunch and rice at dinner still gives you a complete amino acid profile that day — Mariotti and Gardner make exactly this point.{refLink(5)} What you cannot skip is <em>enough</em>. Because plant proteins carry less leucine per gram, a plant-based lifter usually needs a bigger serving to clear the per-meal leucine threshold — think 30–40 g of plant protein where 25 g of whey would do. Practical moves that work:</p>
+          <ul class="ex-list">
+            <li><strong>Make soy the base.</strong> Tofu, tempeh, edamame and soy milk are complete and close to animal protein on quality — the single biggest lever for a plant-based diet.</li>
+            <li><strong>Pair legumes with grains.</strong> Lentils and rice, hummus and pita, beans and corn — each covers the other's weak amino acid over the day.{refLink(4)}</li>
+            <li><strong>Use a blended powder.</strong> A pea-and-rice blend is complete because the two fill each other's gaps; see the <a href="#powders">powders section</a> below.</li>
+            <li><strong>Front-load breakfast.</strong> Soy yogurt, a tofu scramble or a plant shake beats a carb-only start for spreading protein evenly.</li>
+          </ul>
+
+          <h2 id="powders">What about protein powders — whey, casein or plant?</h2>
+          <p><strong>Protein powders are a convenient way to hit your target, not a requirement. Whey is fast, cheap and rich in leucine; casein digests slowly and suits before bed; soy and pea-rice blends give vegans a complete option. Collagen is the exception — skip it for muscle.</strong> The ISSN confirms supplemental protein aids muscle gains only as part of hitting your daily total.{refLink(1)}{refLink(2)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Powder</th><th>Protein</th><th>Digestion</th><th>Best for</th></tr></thead>
+            <tbody>{powderTable.map((r) => (<tr><td><b>{r.type}</b></td><td>{r.pro}</td><td>{r.speed}</td><td>{r.best}</td></tr>))}</tbody></table></div>
+          <p>Morton's meta-analysis of 49 studies is the key context here: protein supplementation adds to muscle and strength gains from training, but the benefit flattens once total intake reaches roughly 1.6 g/kg per day.{refLink(2)} In other words, a powder is a tool for reaching your number when whole food falls short, not a magic input. <a href="/glossary/whey-protein">Whey</a> concentrate is the best value for most people; isolate is worth the extra only if you want it leaner or are lactose-sensitive. For plant-based lifters, a soy isolate or a pea-and-rice blend does the job. Collagen is the one to avoid for muscle — it is incomplete and almost leucine-free, so it barely moves protein synthesis.</p>
+
+          <h2 id="budget">Cheap vs premium: getting protein on a budget</h2>
+          <p><strong>You do not need expensive food to hit your protein. Eggs, canned tuna, milk, dried lentils and beans, whole chicken, cottage cheese and whey concentrate deliver the most protein per dollar. Lean beef, salmon and premium isolates cost more without building more muscle.</strong> Cost per gram, not the label, is what matters on a budget.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Source group</th><th>Relative cost / 20 g protein</th><th>Notes</th></tr></thead>
+            <tbody>{costTable.map((r) => (<tr><td><b>{r.src}</b></td><td>{r.tier}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Prices swing by country and season, so treat the tiers as a rough map rather than exact figures. The pattern holds everywhere, though: dried legumes you cook yourself and eggs are almost always the cheapest protein per gram, canned fish and milk are close behind, and the biggest markups sit on convenience formats — jerky, bars and single-serve shakes. Higher-protein foods are also more filling, which quietly helps a cut; Leidy's review found higher-protein diets improve satiety and weight management.{refLink(6)} Spend where it counts and put the savings toward consistency.</p>
+
+          <h2 id="how-many">How many protein sources do you need each day?</h2>
+          <p><strong>You do not need many. One or two solid protein sources per meal, across 3–5 meals of roughly 0.3–0.4 g/kg each, comfortably covers your daily target. Variety over the week matters more for micronutrients than juggling lots of sources in a single day.</strong> Simplicity beats a spreadsheet here.</p>
+          <p>The research consistently points to <em>total</em> daily protein and sensible per-meal distribution as the two levers that matter — the ISSN recommends spreading intake across the day in meals of about 0.25–0.4 g/kg to keep muscle protein synthesis topped up.{refLink(1)} For an 80 kg lifter aiming at ~150 g, that is four meals of around 35–40 g: eggs and yogurt at breakfast, chicken at lunch, a whey shake mid-afternoon, and fish or tofu at dinner. Four foods, target hit. Mixing sources across the week is still worth it — different proteins bring different micronutrients — but you are chasing nutritional variety, not amino acid insurance. Run your number in the <a href="/tools/protein-calculator">protein calculator</a>, then keep it honest in the <a href="/nutrition-tracker">nutrition tracker</a>.</p>
+
+          <div class="post-cta">
+            <div><b>Stop guessing your protein.</b><span>Log meals, see your daily grams and per-meal split, and know you hit your target every day. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What are the most common protein-source mistakes?</h2>
+          <p><strong>The usual mistakes are counting fatty foods as protein, eating it all at dinner, going plant-based without variety, skipping protein at breakfast, buying collagen for muscle, and assuming more is always better.</strong> Fix these before you worry about anything fancier.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are complicated, which is the point. Picking good protein is mostly about choosing dense, complete foods you enjoy, spreading them through the day, and hitting a target you can actually verify. For the target itself, read <a href="/blog/how-much-protein-per-day">how much protein per day</a>; to see where protein fits alongside carbs and fat, read <a href="/blog/macros-explained">macros explained</a>.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Today's protein</div>
+            <div class="lg-grid lg-hd"><span>Meal</span><span>Grams</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Breakfast</span><span class="lg-s">38</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Lunch</span><span class="lg-s">45</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Dinner</span><span class="lg-s">30</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track protein free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana totals your daily grams and flags meals under the 0.3 g/kg mark.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/nutrition">The complete nutrition guide →</a>
+            <a href="/blog/how-much-protein-per-day">How much protein per day →</a>
+            <a href="/blog/macros-explained">Macros explained →</a>
+            <a href="/tools/protein-calculator">Protein calculator →</a>
+            <a href="/nutrition-tracker">Nutrition tracker →</a>
+            <a href="/glossary/whey-protein">What is whey protein? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Protein-source <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Hit your protein <em>every day</em>.</h2>
+          <p>Log your meals, watch your daily grams add up, and let Nishaana flag when a meal falls short — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

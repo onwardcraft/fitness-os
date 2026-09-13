@@ -1,0 +1,408 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Whoop vs Oura: which recovery wearable wins? | Nishaana';
+const description =
+  'Whoop vs Oura compared: band vs ring, HRV and resting HR, sleep staging, strain vs readiness, accuracy caveats, subscription cost and who each device suits.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Fitness technology', '/blog/fitness-technology'], ['Whoop vs Oura', '/blog/whoop-vs-oura']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have spent years pairing recovery wearables with real training blocks — reading HRV and sleep trends off Whoop straps and Oura rings for hundreds of Nishaana lifters, runners and shift-workers to decide when to push and when to back off.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Whoop is a screenless wrist band built around training strain and recovery, so it suits athletes tracking load. Oura is a titanium ring built around sleep and readiness, so it suits people who prioritise rest and want an unobtrusive device. Both measure HRV, resting heart rate and sleep, and both charge a subscription for the data.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Dial MB, Hollander ME, Vatne EA, Emerson AM, et al. Validation of nocturnal resting heart rate and heart rate variability in consumer wearables (Oura Gen 3/4 and Whoop 4.0 vs ECG) (2025).', source: 'Physiological Reports', url: 'https://pubmed.ncbi.nlm.nih.gov/40834291/' },
+  { id: 2, title: 'Khan S, Ibrahim AF, Vasudevan SS, Quatela OE, et al. The Oura Ring Versus Medical-Grade Sleep Studies: A Systematic Review and Meta-Analysis (2025).', source: 'OTO Open', url: 'https://pubmed.ncbi.nlm.nih.gov/41230431/' },
+  { id: 3, title: 'Miller DJ, Roach GD, Lastella M, et al. A Validation Study of a Commercial Wearable Device (WHOOP) to Automatically Detect and Estimate Sleep against polysomnography (2021).', source: 'Biosensors (Basel)', url: 'https://pubmed.ncbi.nlm.nih.gov/34201016/' },
+  { id: 4, title: 'de Zambotti M, Cellini N, Goldstone A, Colrain IM. Wearable Sleep Technology in Clinical and Research Settings (2019).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/30789439/' },
+  { id: 5, title: 'Shaffer F, Ginsberg JP. An Overview of Heart Rate Variability Metrics and Norms (2017).', source: 'Frontiers in Public Health', url: 'https://pubmed.ncbi.nlm.nih.gov/29034226/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const headToHead = [
+  { d: 'Form factor', w: 'Screenless band worn on the wrist or bicep', o: 'Titanium ring worn on a finger' },
+  { d: 'Core metrics', w: 'HRV, resting HR, respiratory rate, skin temperature, blood oxygen', o: 'HRV, resting HR, respiratory rate, skin temperature, blood oxygen' },
+  { d: 'Headline score', w: 'Recovery % plus a cumulative daily Strain score', o: 'Readiness score plus a Sleep score' },
+  { d: 'Sleep tracking', w: 'Stages, sleep performance, and a nightly sleep-need target', o: 'Stages, sleep score, chronotype and bedtime guidance' },
+  { d: 'Display', w: 'None — app only', o: 'None — app only' },
+  { d: 'Battery', w: 'Several days per charge; a slide-on pack lets you charge without removing it', o: 'Several days per charge on a small dock' },
+  { d: 'Cost model', w: 'Recurring membership; the hardware comes bundled with it', o: 'One-time ring purchase plus a membership to unlock full scores' },
+  { d: 'Best for', w: 'Athletes and lifters managing training load', o: 'Sleep-first users who want an unobtrusive device' },
+];
+
+const pickTable = [
+  { who: 'You are a lifter or endurance athlete managing training load', pick: 'Whoop', why: 'Strain quantifies cardiovascular effort and ties recovery to your workouts.' },
+  { who: 'Sleep and all-day comfort are your top priority', pick: 'Oura', why: 'A ring is unobtrusive to sleep in and has the stronger consumer sleep pedigree.' },
+  { who: 'You do a lot of barbell work or grappling', pick: 'Oura (or band on bicep)', why: 'A ring can dig in under a loaded bar; Whoop offers a bicep sleeve to avoid it.' },
+  { who: 'You want temperature trends and cycle insights', pick: 'Either', why: 'Both track skin temperature; Oura has a longer track record with cycle features.' },
+  { who: 'You dislike any recurring fee', pick: 'Neither is ideal', why: 'Both charge a subscription; Oura at least lets you keep basic data if you lapse.' },
+  { who: 'You want a screen, notifications or GPS', pick: 'Neither', why: 'These are recovery trackers, not smartwatches — buy a Garmin or Apple Watch instead.' },
+];
+
+const metricTable = [
+  { m: 'Heart rate variability (HRV)', what: 'Beat-to-beat variation, a proxy for autonomic recovery', note: 'Both sample it overnight; use your own rolling baseline, not the raw number.' },
+  { m: 'Resting heart rate (RHR)', what: 'Lowest stable overnight heart rate', note: 'A rising multi-night RHR is one of the most reliable early stress signals.' },
+  { m: 'Respiratory rate', what: 'Breaths per minute during sleep', note: 'Very stable night to night; a jump can flag illness before you feel it.' },
+  { m: 'Skin temperature', what: 'Deviation from your personal baseline', note: 'Trends, not absolute degrees — useful for illness and cycle tracking.' },
+  { m: 'Sleep stages', what: 'Light, deep and REM estimates', note: 'The least accurate metric on any consumer wearable; read stage trends loosely.' },
+  { m: 'Daily load / activity', what: 'Whoop Strain vs Oura activity score', note: 'Whoop leans harder into quantifying training stress; Oura leans into steps and movement.' },
+];
+
+const faqs = [
+  { q: 'Is Whoop or Oura more accurate?', a: 'Neither wins outright. Validation work shows both estimate resting heart rate and HRV well against ECG, while sleep-stage accuracy is modest for both, as it is for all consumer wearables. Choose on form factor and features, then trust your own multi-week trend rather than any single night.' },
+  { q: 'Do I need a subscription for Whoop and Oura?', a: 'Effectively yes for both. Whoop bundles the hardware into a required membership, so there is no device without a subscription. Oura sells the ring outright but paywalls most scores and insights behind a monthly membership, leaving only limited data if you cancel.' },
+  { q: 'Can a ring track workouts as well as a band?', a: 'Not as precisely during hard training. A finger ring loses signal when your hand grips or clenches, so Oura is weaker for live workout heart rate. Whoop, worn on the wrist or bicep, captures continuous effort and turns it into a Strain score built for training.' },
+  { q: 'Does Whoop or Oura have a screen?', a: 'Neither has a screen. Both are deliberately display-free — all data lives in the phone app. If you want on-wrist notifications, a watch face, GPS or contactless payments, you want a smartwatch like an Apple Watch or Garmin instead of a dedicated recovery tracker.' },
+  { q: 'Which is better for sleep tracking?', a: 'Oura is generally considered the stronger sleep device thanks to its ring form, comfort in bed and long focus on sleep. That said, both estimate the same stages with similar real-world accuracy, so the practical gap for tracking nightly sleep duration and consistency is small.' },
+  { q: 'What is the difference between Whoop Strain and Oura Readiness?', a: 'Strain is a forward-looking load metric — how much cardiovascular stress you accumulate during a day. Readiness is a backward-looking recovery metric — how prepared your body is this morning based on last night. Whoop centres load; Oura centres recovery, though both report each side.' },
+  { q: 'Can you wear Oura or Whoop while lifting weights?', a: 'You can, with caveats. An Oura ring can press uncomfortably under a loaded barbell and may scratch, so many lifters move it or remove it for heavy sets. Whoop on the wrist or a bicep sleeve avoids that problem and keeps recording effort throughout.' },
+  { q: 'How long does the battery last on each?', a: 'Both last several days on a charge rather than a full week of a basic tracker or the day of a smartwatch. Whoop adds a slide-on battery pack so you can top up without taking the band off, which helps keep the overnight data stream unbroken.' },
+  { q: 'Do these wearables measure blood pressure or diagnose conditions?', a: 'No. Whoop and Oura are wellness devices, not medical instruments. They estimate heart rate, HRV, breathing and temperature trends to guide behaviour, but they do not measure blood pressure or diagnose sleep apnoea, arrhythmia or any illness. Treat flagged changes as a prompt to see a clinician.' },
+  { q: 'Which should a beginner buy first?', a: 'If you mostly want to sleep better and build healthier habits, start with Oura for its comfort and sleep focus. If you train hard and want load management tied to recovery, start with Whoop. Either way, the value is the trend over weeks, not any one reading.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['at-a-glance', 'At a glance'],
+  ['form-factor', 'Band vs ring'],
+  ['metrics', 'What each measures'],
+  ['sleep', 'Sleep tracking'],
+  ['scores', 'Strain vs readiness'],
+  ['accuracy', 'Accuracy caveats'],
+  ['subscription', 'Subscription and cost'],
+  ['which', 'Which to pick'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Whoop form', 'Wrist band'],
+  ['Oura form', 'Finger ring'],
+  ['Shared metrics', 'HRV, RHR, sleep'],
+  ['Whoop headline', 'Strain + recovery'],
+  ['Oura headline', 'Readiness + sleep'],
+  ['Both charge', 'Subscription'],
+  ['Read time', '16 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Whoop vs Oura: which recovery wearable wins?',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/whoop-vs-oura`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Fitness technology · Wearable comparison</div>
+          <h1>Whoop vs <em>Oura</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This comparison stays honest about what these devices are: recovery tools whose value is trend-tracking and behaviour change, not clinical precision. We lean on independent validation studies — from consumer-wearable HRV and heart-rate accuracy work{refLink(1)} to Oura and Whoop sleep validation against lab polysomnography{refLink(2)}{refLink(3)} — and skip the price and spec numbers that change every release. Log the training these tools are meant to support in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="at-a-glance">Whoop vs Oura at a glance</h2>
+          <p><strong>Whoop is a screenless wrist band built around training strain and recovery, while Oura is a titanium ring built around sleep and readiness. Both measure HRV, resting heart rate, breathing, temperature and sleep, and both lock the useful data behind a subscription. The right pick comes down to what you track most: load or rest.</strong></p>
+          <p>These two dominate the <a href="/blog/fitness-technology">fitness technology</a> recovery category because they made a deliberate trade: no screen, no notifications, no distraction — just continuous physiology feeding one or two daily scores. That focus is their strength and their limit. If you want a watch face, GPS or contactless pay, neither is for you and a broader <a href="/blog/best-fitness-trackers">fitness tracker</a> makes more sense. If you want an honest read on how recovered you are before deciding whether to push a session, they are the sharpest consumer tools available.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dimension</th><th>Whoop</th><th>Oura</th></tr></thead>
+            <tbody>{headToHead.map((r) => (<tr><td><b>{r.d}</b></td><td>{r.w}</td><td>{r.o}</td></tr>))}</tbody></table></div>
+          <p>The rest of this guide breaks down each row: the physical trade-off of a band against a ring, what the sensors actually capture, how good the numbers really are, and the subscription reality that catches a lot of buyers off guard.</p>
+
+          <h2 id="form-factor">Band vs ring: which form factor fits your life?</h2>
+          <p><strong>Whoop is a fabric band you wear on the wrist or a bicep sleeve, so it stays put through heavy training and charges without coming off. Oura is a discreet titanium ring you barely notice, especially in bed, but it can press under a loaded barbell and is harder to fit if your finger size shifts. Form factor is the first real decision.</strong></p>
+          <p>The ring wins on comfort and invisibility. There is nothing on your wrist, nothing to catch on a sleeve, and most people forget they are wearing it within a day — which is exactly why Oura has become the default for sleep-led users who found a watch too bulky to sleep in. The trade-off shows up under the bar: a rigid ring can dig into your palm during a <a href="/exercises">heavy pull or press</a>, and grappling or climbing can scratch it. Many lifters simply move it to a non-working hand or take it off for top sets.</p>
+          <p>The band wins on training robustness. Worn on the wrist — or on the bicep, where Whoop offers a sleeve to keep it clear of your wrists entirely — it holds contact through gymnastics, lifting and contact sport, and its slide-on battery pack lets you recharge mid-day without breaking the overnight data stream. The cost is that it is still a strap on your arm, which some people find less pleasant to sleep in than a ring. There is no universally better answer here; there is only which compromise you will actually tolerate every day.</p>
+
+          <div class="callout">
+            <div class="callout-k">Coach take</div>
+            <p>The best wearable is the one you will wear every night without thinking about it. A ring you take off because it annoys you, or a band you stop charging, both collect the same amount of useful data: none. Pick the form factor you will forget you are wearing.</p>
+          </div>
+
+          <h2 id="metrics">What does each device actually measure?</h2>
+          <p><strong>Whoop and Oura measure nearly the same core signals: heart rate variability, resting heart rate, respiratory rate, skin temperature and blood oxygen, plus sleep stages. The sensors and math differ, but the menu is almost identical. The real difference is what each device does with the data — Whoop frames it as training load, Oura frames it as readiness to perform.</strong></p>
+          <p>All of these come from optical <a href="/glossary/heart-rate-variability">heart rate variability</a> and heart-rate sensing on the skin, sampled most heavily while you sleep and lie still. HRV is the headline metric both lean on: the beat-to-beat variation in your heartbeat that reflects autonomic nervous-system balance. Higher, more stable HRV against your own baseline generally signals good recovery; a sharp drop can flag stress, illness or under-recovery. Crucially, HRV is deeply individual — Shaffer and Ginsberg's widely cited overview stresses that norms vary enormously by age, sex and measurement method, so your number is only meaningful compared with your own rolling average, never against a friend.{refLink(5)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Metric</th><th>What it is</th><th>How to read it</th></tr></thead>
+            <tbody>{metricTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.what}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>The most reliable everyday signal is not HRV at all — it is <a href="/glossary/recovery-heart-rate">resting heart rate</a>. A resting heart rate that climbs several beats above your norm across a few nights is one of the earliest, steadiest markers that you are fighting stress, poor sleep or an oncoming cold. Respiratory rate behaves similarly: rock-steady most nights, and a small jump can precede symptoms you can feel. Skin temperature is best read as a trend away from baseline rather than a thermometer reading. For the physiology behind all of this, our <a href="/glossary/vo2-max">VO2 max</a> and <a href="/glossary/recovery">recovery</a> entries give the background.</p>
+
+          <h2 id="sleep">How do they compare for sleep tracking?</h2>
+          <p><strong>Oura is widely regarded as the stronger sleep device because a ring is comfortable to sleep in and the brand has focused on sleep from the start. In practice, both Whoop and Oura estimate the same sleep stages with broadly similar real-world accuracy, so the meaningful gap is comfort and presentation rather than raw stage precision.</strong></p>
+          <p>Both devices break your night into light, deep and REM sleep, report total sleep time and efficiency, and grade the night with a score — Oura as a Sleep score, Whoop as sleep performance against a nightly sleep-need target. This is where honesty matters most: <a href="/glossary/sleep">sleep</a>-stage estimation is the weakest link on every consumer wearable. A 2025 systematic review and meta-analysis of the Oura ring against medical-grade sleep studies found it tracks total sleep and basic staging reasonably but is far less reliable at pinpointing specific stages, especially deep and REM.{refLink(2)} Whoop shows the same pattern: its validation against laboratory polysomnography found solid agreement for detecting sleep versus wake, but weaker agreement when splitting sleep into individual stages.{refLink(3)}</p>
+          <p>de Zambotti and colleagues make the broader point plainly — consumer sleep trackers are good at telling you roughly how long and how consistently you slept, and much shakier at telling you exactly how much deep or REM sleep you got.{refLink(4)} That is fine, because the behaviours that actually improve sleep respond to the reliable numbers: a steady bedtime, adequate total duration, and a downward trend in disturbances. Use either device to fix those, not to obsess over a deep-sleep percentage. Our guide on <a href="/blog/how-to-recover-faster">how to recover faster</a> covers turning these trends into action, and the <a href="/recovery-tracker">recovery tracker</a> lets you log how you actually felt alongside them.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>Across validation studies, consumer wearables reliably estimate sleep duration and sleep-versus-wake, but classify individual sleep stages with only modest accuracy — a limitation shared by both Oura and Whoop, per Oura meta-analysis and Whoop polysomnography data.{refLink(2)}{refLink(3)}</p>
+          </div>
+
+          <h2 id="scores">Strain vs readiness: two different philosophies</h2>
+          <p><strong>Whoop centres a daily Strain score — a forward-looking measure of the cardiovascular load you build up through training and activity — then pairs it with a recovery percentage each morning. Oura centres a Readiness score — a backward-looking read on how recovered you are today based on last night. Whoop asks how hard you should go; Oura asks how rested you are.</strong></p>
+          <p>This is the clearest philosophical split between the two. Whoop was designed for athletes who want to manage load: it accumulates Strain across the day on a scale, tells you a target Strain based on your recovery, and closes the loop by scoring whether you overshot or undershot. If your training is periodised and you care about matching effort to readiness, that framing is genuinely useful and maps neatly onto ideas like <a href="/glossary/overreaching">overreaching</a> and the planned <a href="/glossary/deload">deload</a>.</p>
+          <p>Oura approaches the same physiology from the recovery side. Its Readiness score blends overnight HRV, resting heart rate, temperature and prior activity into a single morning verdict, with less emphasis on quantifying how hard your workout was. For someone whose main goal is sleeping better, managing stress or staying healthy through a busy stretch, that recovery-first lens is often more actionable than a Strain number. Neither approach is wrong — they are optimised for different questions. An athlete chasing performance leans Whoop; a professional chasing consistent energy and sleep leans Oura. Both still report the other side; it is a matter of where the emphasis and the coaching sit.</p>
+
+          <h2 id="accuracy">How accurate are Whoop and Oura, really?</h2>
+          <p><strong>For resting heart rate and HRV measured overnight, both Whoop and Oura are accurate enough to trust the trend, with validation studies showing close agreement against ECG. For sleep staging and any workout-intensity heart rate, both are weaker. Treat every score as a directional signal on your own baseline, not a lab measurement.</strong></p>
+          <p>The strongest evidence is encouraging on the metrics that matter most. A 2025 validation study tested nocturnal resting heart rate and HRV from several consumer wearables — including recent Oura ring generations and Whoop 4.0 — against a clinical ECG reference and found the devices captured these overnight cardiac metrics with good validity.{refLink(1)} That is exactly the use case both are built for: still, sleeping, sampling for hours. Where accuracy falls off is predictable. Optical sensors struggle during intense exercise when blood flow and motion spike, so live workout heart rate — especially from a finger ring during gripping movements — is the least trustworthy number either device produces.</p>
+          <p>Sleep staging sits in the middle, as covered above: fine for duration, loose for specific stages.{refLink(2)}{refLink(3)}{refLink(4)} The practical rule is the same one good coaches apply to any metric: never react to a single reading. A bad HRV night after a late meal and two drinks tells you nothing; a five-day slide in HRV alongside a rising resting heart rate and worse sleep tells you plenty. These are wellness devices, not diagnostic ones — they do not measure blood pressure or diagnose sleep apnoea or arrhythmia, and a persistent, unexplained change is a reason to see a clinician, not to trust the app.</p>
+
+          <div class="post-cta">
+            <div><b>Your wearable flags recovery. Nishaana acts on it.</b><span>Log workouts, sleep and how you felt in one place, and let the data guide when to push and when to deload. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="subscription">The subscription model: what you actually pay for</h2>
+          <p><strong>Both Whoop and Oura run on subscriptions, but differently. Whoop bundles the hardware into a required recurring membership, so there is no owning the device outright. Oura sells the ring as a one-time purchase, then paywalls most scores and insights behind a monthly membership, leaving only limited data if you stop paying.</strong></p>
+          <p>This is the single biggest thing buyers overlook, so be clear-eyed about it. With Whoop, the membership <em>is</em> the product — cancel and the band stops being useful, but you never paid a large upfront hardware cost. With Oura, you buy the ring once and then decide whether the ongoing membership is worth it; without it you keep a stripped-back experience rather than the full readiness and sleep scoring. We are deliberately not quoting figures here because pricing and tiers change with every product cycle; check the current terms on each brand's site before you commit, and factor the recurring cost into the decision the way you would any subscription.</p>
+          <p>The takeaway for value: if you want to minimise ongoing spend, Oura is the softer landing because the hardware is yours and lapsing does not brick it. If you would rather avoid a big upfront outlay and treat recovery tracking as a service, Whoop's bundled model fits. Either way, the honest framing is that you are renting insight, not buying a gadget — and that insight is only worth paying for if you actually change behaviour based on it.</p>
+
+          <h2 id="which">Which one should you pick?</h2>
+          <p><strong>Pick Whoop if you are an athlete or serious lifter who wants training load tied to recovery and does not mind a band. Pick Oura if sleep, comfort and an unobtrusive device matter most and you would rather own the hardware. If you want a screen, GPS or notifications, pick neither and buy a smartwatch.</strong></p>
+          <p>There is no single winner because they optimise for different people. Match the device to your dominant use case rather than to a spec sheet, and remember that both deliver value only through weeks of consistent wear. The table below maps common profiles to the sensible choice.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>If this is you</th><th>Pick</th><th>Why</th></tr></thead>
+            <tbody>{pickTable.map((r) => (<tr><td>{r.who}</td><td><b>{r.pick}</b></td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Whichever you choose, the wearable is only half the system. It tells you how recovered you are; it does not decide your training. Feed those readings into a plan — push hard on green days, pull back a deload week when the trend turns — and log the sessions so the two data streams line up. Browse the <a href="/programs">Nishaana programs</a>, then track every set in the <a href="/workout-tracker">workout tracker</a> so your recovery numbers actually change what you do in the gym.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">This week's recovery</div>
+            <div class="lg-grid lg-hd"><span>Night</span><span>HRV</span><span>OK?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Mon</span><span class="lg-s">62</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Tue</span><span class="lg-s">58</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wed</span><span class="lg-s">44</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track recovery free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana pairs your sleep and HRV trend with training load so you know when to back off.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/fitness-technology">The fitness technology hub →</a>
+            <a href="/blog/best-fitness-trackers">Best fitness trackers →</a>
+            <a href="/blog/wearables-and-recovery">Wearables and recovery →</a>
+            <a href="/blog/heart-rate-monitors-guide">Heart rate monitors guide →</a>
+            <a href="/blog/how-to-recover-faster">How to recover faster →</a>
+            <a href="/glossary/heart-rate-variability">What is HRV? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Whoop vs Oura <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Turn recovery data into <em>results</em>.</h2>
+          <p>Whichever wearable you wear, log your training and readiness in one place and let Nishaana guide when to push and when to rest — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

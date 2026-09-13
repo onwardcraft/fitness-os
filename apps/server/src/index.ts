@@ -23,6 +23,17 @@ export interface Bindings {
   BETTER_AUTH_SECRET: string;
   APP_ORIGIN_WEB: string;
   APP_SCHEME: string;
+  // Optional — enables the Better Auth hosted dashboard (dash plugin) when set.
+  BETTER_AUTH_API_KEY?: string;
+  BETTER_AUTH_API_URL?: string;
+  BETTER_AUTH_KV_URL?: string;
+  // Optional — admin signup notifications via Resend. When RESEND_API_KEY and
+  // NOTIFY_EMAIL_TO are set, each new signup emails NOTIFY_EMAIL_TO.
+  RESEND_API_KEY?: string;
+  NOTIFY_EMAIL_TO?: string;
+  NOTIFY_EMAIL_FROM?: string;
+  // Google Apps Script web-app URL that logs each login to the tracking sheet.
+  GSHEET_WEBHOOK_URL?: string;
 }
 
 export interface Variables {

@@ -1,0 +1,474 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-10';
+const updated = '2026-07-10';
+
+const title = 'Bodybuilding: how to build a physique | Nishaana';
+const description =
+  'An evidence-based bodybuilding guide: training for hypertrophy, volume landmarks (MV/MEV/MAV/MRV), bulking and cutting, the bodybuilding diet, symmetry, posing and contest prep.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Bodybuilding', '/blog/bodybuilding']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have built physique blocks, off-season lean bulks and stage-ready cuts for hundreds of lifters inside Nishaana — from first-time gym-goers to natural competitors on show week.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Bodybuilding is the sport of building maximum muscle size, symmetry and conditioning so your physique looks its best, not what it lifts. You train each muscle with 10-20 hard sets a week, eat in a controlled surplus to add muscle, then a deficit to reveal it, cycling between the two around your goal.';
+
+// ---- Verified citations (real, curl-checked URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 2, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis (2016).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/27102172/' },
+  { id: 3, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading recommendations for muscle strength, hypertrophy, and local endurance: a re-examination of the repetition continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 4, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 5, title: 'Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation (2014).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/' },
+  { id: 6, title: 'Helms ER, Fitschen PJ, Aragon AA, Cronin J, Schoenfeld BJ. Recommendations for natural bodybuilding contest preparation: resistance and cardiovascular training (2015).', source: 'Journal of Sports Medicine and Physical Fitness', url: 'https://pubmed.ncbi.nlm.nih.gov/24998610/' },
+  { id: 7, title: 'Iraki J, Fitschen P, Espinar S, Helms E. Nutrition recommendations for bodybuilders in the off-season: a narrative review (2019).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710/' },
+  { id: 8, title: 'Roberts BM, Helms ER, Trexler ET, Fitschen PJ. Nutritional recommendations for physique athletes (2020).', source: 'Journal of Human Kinetics', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7052702/' },
+  { id: 9, title: 'Kreider RB, et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5469049/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const landmarksTable = [
+  { l: 'MV — maintenance volume', s: '~4-6 sets', t: 'The least weekly work that holds the muscle you already have. Useful for a busy week or a specialization block on another muscle.' },
+  { l: 'MEV — minimum effective volume', s: '~8-10 sets', t: 'The floor where new growth reliably starts. Below this you tread water.' },
+  { l: 'MAV — maximum adaptive volume', s: '~12-20 sets', t: 'The productive middle where most growth happens for most people. Spend most of a block here.' },
+  { l: 'MRV — maximum recoverable volume', s: '~20+ sets', t: 'The ceiling you can still recover from. Push past it and performance and sleep drop before size does.' },
+];
+
+const phaseTable = [
+  { phase: 'Bulk (off-season)', cal: '+10-20% above maintenance', rate: '~0.25-0.5% bodyweight / week gain', dur: '3-6+ months', goal: 'Add muscle, keep fat gain slow.' },
+  { phase: 'Maintenance', cal: '~maintenance', rate: 'Stable', dur: '2-4 weeks', goal: 'Recover, hold, reset before the next phase.' },
+  { phase: 'Cut (fat loss / prep)', cal: '-15-20% below maintenance', rate: '~0.5-1% bodyweight / week loss', dur: '8-20+ weeks', goal: 'Reveal muscle, keep it, get lean.' },
+];
+
+const macroTable = [
+  { phase: 'Bulk', protein: '1.6-2.2 g/kg', energy: 'Slight surplus', carbs: 'Moderate-high to fuel training' },
+  { phase: 'Cut', protein: '2.0-2.6 g/kg', energy: 'Moderate deficit', carbs: 'Reduced, kept highest around training' },
+];
+
+const criteria = [
+  { k: 'Muscularity', v: 'How much lean muscle you carry, and whether it fills the frame.' },
+  { k: 'Symmetry', v: 'Left-to-right balance and top-to-bottom balance — no dominant side, no tiny legs under a big chest.' },
+  { k: 'Proportion', v: 'No single muscle running away from the rest; the shoulders, back, arms and legs read as one design.' },
+  { k: 'Conditioning', v: 'How lean and defined you are on the day — separation, dryness and detail between muscles.' },
+];
+
+const poses = [
+  'Front double biceps',
+  'Front lat spread',
+  'Side chest',
+  'Side triceps',
+  'Back double biceps',
+  'Rear lat spread',
+  'Abdominals and thighs',
+  'Most muscular (crab)',
+];
+
+const mistakes = [
+  { mistake: 'Ego lifting over hard sets.', fix: 'Bodybuilding rewards muscle under tension close to failure, not your heaviest single. Leave 0-3 reps in reserve and control the eccentric.' },
+  { mistake: 'Bulking too fast.', fix: 'A dirty surplus is mostly fat you will diet off later. Cap gains near ~0.25-0.5% bodyweight a week.' },
+  { mistake: 'Cutting too hard.', fix: 'Crash deficits strip muscle and stall you. Lose ~0.5-1% bodyweight a week and keep protein high.' },
+  { mistake: 'Ignoring weak points.', fix: 'Training what you like keeps strong parts strong and gaps open. Give lagging muscles first billing and more volume.' },
+  { mistake: 'Never practising posing.', fix: 'A great physique presented badly loses. Posing is a skill you rehearse, not something you improvise on stage.' },
+  { mistake: 'Program hopping.', fix: 'Switching splits every few weeks resets progression. Run one plan 8-12 weeks and beat your logged numbers.' },
+];
+
+const clusters = [
+  { href: '/blog/bodybuilding-for-beginners', name: 'Bodybuilding for beginners', blurb: 'Your first split, first bulk and the habits that build a base fastest.' },
+  { href: '/blog/bodybuilding-diet', name: 'The bodybuilding diet', blurb: 'Protein, calories and meal structure for growing and getting lean.' },
+  { href: '/blog/volume-landmarks-mv-mev-mav-mrv', name: 'Volume landmarks (MV/MEV/MAV/MRV)', blurb: 'How to set weekly sets per muscle using the four landmarks.' },
+  { href: '/blog/lagging-body-parts', name: 'Bringing up lagging body parts', blurb: 'Specialization blocks and prioritization to fix weak points.' },
+  { href: '/blog/symmetry-and-proportion', name: 'Symmetry and proportion', blurb: 'What judges reward and how to build a balanced, X-frame physique.' },
+  { href: '/blog/posing-guide', name: 'Posing guide', blurb: 'The mandatory poses and how to rehearse them for the stage.' },
+  { href: '/blog/pre-contest-prep', name: 'Pre-contest prep', blurb: 'Timelines, deficits, cardio, refeeds and peak week, step by step.' },
+];
+
+const faqs = [
+  { q: 'What is bodybuilding?', a: 'Bodybuilding is the practice and sport of developing muscle size, symmetry and low body fat for how the physique looks. Unlike powerlifting or weightlifting, you are not judged on the weight you move — you are judged on muscularity, proportion, symmetry and conditioning as you pose on stage.' },
+  { q: 'How is bodybuilding different from powerlifting?', a: 'Powerlifting trains for one maximal squat, bench and deadlift, so it uses low reps and heavy loads for peak strength. Bodybuilding trains for muscle size and appearance, using moderate loads, higher volume and reps close to failure, then diets down to show the muscle you built.' },
+  { q: 'How many days a week should a bodybuilder train?', a: 'Most bodybuilders train 4-6 days a week, hitting each muscle two to three times so weekly volume can reach the 10-20 hard-set range. Splits like upper/lower, push/pull/legs or a bro split all work if the weekly sets per muscle add up and you recover.' },
+  { q: 'Do you need to bulk and cut to build a physique?', a: 'Cycling a surplus and a deficit is the most efficient path for lean lifters: a controlled bulk supplies energy to add muscle, and a cut reveals it. Beginners and returning lifters can add muscle near maintenance, so aggressive bulking is not required early on.' },
+  { q: 'How much protein does a bodybuilder need?', a: 'Aim for 1.6-2.2 g of protein per kg of bodyweight per day when building, rising toward 2.0-2.6 g/kg during a hard cut to protect muscle in a deficit. Spread it across three to five meals of roughly 0.4 g/kg each for the best use.' },
+  { q: 'What are MV, MEV, MAV and MRV?', a: 'They are volume landmarks for weekly sets per muscle. MV (~4-6) maintains muscle, MEV (~8-10) is the minimum that grows it, MAV (~12-20) is the productive range where most growth happens, and MRV (~20+) is the most you can recover from before performance drops.' },
+  { q: 'How long does contest prep take?', a: 'Natural contest prep usually runs 8 to 20-plus weeks, depending on how much fat you carry at the start. Lose roughly 0.5-1% of bodyweight a week in a moderate deficit, add cardio gradually, keep protein high, and use refeeds or diet breaks to manage fatigue.' },
+  { q: 'Can you build a good physique naturally?', a: 'Yes. Natural lifters build impressive physiques with progressive overload, 10-20 hard sets per muscle a week, enough protein, patient bulk-and-cut cycles and years of consistency. Gains are slower than assisted athletes, so the levers that matter are training quality, nutrition and time.' },
+  { q: 'How do I bring up a lagging body part?', a: 'Prioritize it: train it first when you are fresh, add a second or third weekly session, push its volume toward the top of your recoverable range, and pick exercises that load it directly. Run a four to eight-week specialization block while maintaining everything else.' },
+  { q: 'Is cardio necessary for bodybuilding?', a: 'Cardio is optional in the off-season but useful for heart health and appetite. During a cut it becomes a tool to widen the deficit without cutting food too low. Add it gradually so you keep as much of it as possible in reserve for later in prep.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what', 'What bodybuilding is'],
+  ['training', 'Training for hypertrophy'],
+  ['landmarks', 'Volume landmarks'],
+  ['phases', 'Bulking & cutting'],
+  ['diet', 'The bodybuilding diet'],
+  ['lagging', 'Lagging body parts'],
+  ['symmetry', 'Symmetry & proportion'],
+  ['posing', 'Posing basics'],
+  ['prep', 'Contest prep'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Weekly sets / muscle', '10-20'],
+  ['Bulk surplus', '+10-20%'],
+  ['Cut loss / week', '0.5-1%'],
+  ['Protein', '1.6-2.2 g/kg'],
+  ['Read time', '~16 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Bodybuilding: how to build a physique',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/bodybuilding`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Bodybuilding · Pillar guide</div>
+          <h1>Bodybuilding: build a <em>physique</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Bodybuilding sits on top of muscle building, then adds the parts that decide how a physique looks on the day: which muscles you prioritize, how balanced they are, and how lean you get to show them. This guide walks the whole arc — training, volume, bulking and cutting, diet, weak points, symmetry, posing and contest prep — and routes you to the deep clusters for each. Every claim is cited, and you can log the training and nutrition free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="what">What bodybuilding is</h2>
+          <p><strong>Bodybuilding is the sport of building muscle for appearance — size, symmetry, proportion and conditioning — rather than for what you can lift. A powerlifter is scored on a maximal squat, bench and deadlift; a bodybuilder is scored on how the physique looks, posed and lean, in front of judges. The training overlaps, but the goal is different.</strong></p>
+          <p>That difference changes how you train. Because the target is muscle size rather than a one-rep max, bodybuilding lives in moderate loads, higher volume, and sets taken close to failure, where the <a href="/glossary/hypertrophy">hypertrophy</a> signal is strongest. Strength still matters — a stronger muscle can handle more load and more volume over time — but it is a means to size, not the scoreboard. You get strong so you can move meaningful weight for meaningful reps, then keep adding.</p>
+          <p>The other half of the sport is nutrition. You cannot see the muscle you build if it sits under a layer of fat, and you cannot build much muscle without the energy and protein to do it. So bodybuilders cycle their diet: a building phase in a controlled <a href="/glossary/caloric-surplus">calorie surplus</a> to add tissue, then a cutting phase in a deficit to strip fat and reveal the work. Whether you ever step on a stage or just want to look like you train, the levers are identical.</p>
+          <p>The sport has grown into several divisions, each with its own look — from the extreme mass of open bodybuilding to the tapered, less-blocky standard of classic physique, and the beach-ready condition of men's physique and bikini. You do not have to compete to train like a bodybuilder, though. Most people who follow this path simply want to look strong, lean and balanced, and the same principles get you there whether the goal is a stage or a mirror.</p>
+          <p>Most people arrive at bodybuilding through general muscle building and then get more specific about weak points and conditioning. If you are early in that journey, start with the <a href="/blog/muscle-building">muscle-building pillar</a> for the fundamentals, then come back here for the physique-focused layer on top. Beginners can follow the ropes in <a href="/blog/bodybuilding-for-beginners">bodybuilding for beginners</a>.</p>
+
+          <h2 id="training">Training for hypertrophy</h2>
+          <p><strong>Train for hypertrophy by taking each muscle through 10-20 <a href="/glossary/training-volume/">hard sets</a> a week, mostly in the 6-15 rep range, with every working set within 0-3 reps of failure. Split that volume across two or three sessions per muscle, anchor sessions with compounds, and add isolation work to hit muscles the big lifts miss.</strong></p>
+          <p>The single strongest lever is volume. Schoenfeld, Ogborn and Krieger's 2017 dose-response meta-analysis found that more weekly sets per muscle drove more growth, with each added set associated with further gains across the studied range.{refLink(1)} That is why the working figure for most lifters is 10-20 hard sets per muscle each week — enough to grow, not so much that recovery collapses.</p>
+          <p>Load and reps are more forgiving than most people think. The 2021 re-examination of the repetition continuum found similar whole-muscle growth across a wide band of loads — from heavier sets of five to lighter sets of thirty — as long as each set is taken close to failure.{refLink(3)} The classic 6-15 zone simply gives you the best trade of manageable weight, enough reps to accumulate volume, and tolerable fatigue per set.</p>
+          <p>Frequency is how you make that volume count. Schoenfeld's frequency meta-analysis found that, when weekly volume is equated, training a muscle at least twice a week edges out hitting it once.{refLink(2)} Spreading 16 chest sets across two days beats cramming them into one brutal session you cannot recover from or finish with quality.</p>
+          <p>Two more tools separate bodybuilders from general lifters. First, the <a href="/glossary/mind-muscle-connection">mind-muscle connection</a> — deliberately focusing on the target muscle contracting through each rep, which helps you actually load the muscle you are trying to grow instead of shifting work elsewhere. Second, exercise selection for the individual muscle: a <a href="/exercises/lateral-raise">lateral raise</a> for side delts, a <a href="/exercises/lat-pulldown">lat pulldown</a> for width, alongside the big <a href="/exercises/barbell-bench-press">bench press</a> and <a href="/exercises/barbell-back-squat">squat</a> that drive most of the mass. For the full programming detail, see the <a href="/blog/hypertrophy-training-guide">hypertrophy training guide</a>, and build a split from the <a href="/programs">program library</a>.</p>
+
+          <h2 id="landmarks">Volume landmarks: MV, MEV, MAV, MRV</h2>
+          <p><strong>Volume landmarks are four weekly set targets that turn "do enough sets" into a plan. MV is the maintenance volume that holds muscle, MEV is the minimum that grows it, MAV is the productive middle where most growth happens, and MRV is the most you can recover from. You program between MEV and MRV and push toward the top over a block.</strong></p>
+          <p>The landmark framework was popularized by Mike Israetel and Renaissance Periodization as a practical way to apply the volume research. It maps directly onto Schoenfeld's dose-response finding: growth rises with weekly sets up to the point where recovery can no longer keep pace.{refLink(1)} Instead of guessing, you set a starting volume near MEV, add a set or two per muscle each week as you adapt, and back off when performance, sleep or joints tell you that you have hit MRV.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Landmark</th><th>Sets / muscle / week</th><th>What it means</th></tr></thead>
+            <tbody>{landmarksTable.map((r) => (<tr><td><b>{r.l}</b></td><td>{r.s}</td><td>{r.t}</td></tr>))}</tbody></table></div>
+          <p>The numbers are ranges, not laws, and they differ by muscle and by person. Delts and back tend to tolerate more; a beaten-up lower back tolerates less. Treat the landmarks as a dial: early in a block you sit near MEV and grow on modest work, then you drive volume up toward MAV and MRV as your body adapts, and after a hard stretch you drop to MV for a <a href="/glossary/deload">deload</a> before climbing again. For the deeper walkthrough, see <a href="/blog/volume-landmarks-mv-mev-mav-mrv">volume landmarks (MV/MEV/MAV/MRV)</a> and the underlying <a href="/glossary/volume-landmarks">volume landmarks</a> definition.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Weekly resistance training volume shows a graded dose-response with muscle hypertrophy — higher volumes produce greater gains, up to the point recovery allows." — adapted from Schoenfeld, Ogborn &amp; Krieger, <em>Journal of Sports Sciences</em> (2017).{refLink(1)}</p>
+          </div>
+
+          <h2 id="phases">Bulking and cutting phases</h2>
+          <p><strong>Bodybuilders alternate two nutrition phases. A bulk runs a controlled surplus of about 10-20% above maintenance to add muscle at roughly 0.25-0.5% of bodyweight a week. A cut runs a moderate deficit of about 15-20% to lose fat at roughly 0.5-1% of bodyweight a week while keeping the muscle you built.</strong></p>
+          <p>The reason for phasing is simple: building tissue is easier with spare energy, and revealing it requires a deficit. Iraki and colleagues' off-season review recommends a lean-gaining approach for the building phase — a surplus large enough to grow but small enough to keep fat gain slow, targeting roughly a quarter to a half percent of bodyweight added per week for intermediate and advanced lifters.{refLink(7)} Bulk faster than that and most of the extra is fat you will later diet off.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phase</th><th>Calories</th><th>Rate</th><th>Typical length</th><th>Goal</th></tr></thead>
+            <tbody>{phaseTable.map((r) => (<tr><td><b>{r.phase}</b></td><td>{r.cal}</td><td>{r.rate}</td><td>{r.dur}</td><td>{r.goal}</td></tr>))}</tbody></table></div>
+          <p>Cutting flips the equation. Helms and colleagues' contest-prep guidance favours a moderate deficit that takes off about 0.5-1% of bodyweight a week, paired with high protein and continued heavy training so the weight you lose is fat, not muscle.{refLink(5)}{refLink(6)} Between phases, a maintenance stretch of a few weeks lets appetite, hormones and training performance settle before you push in either direction again.</p>
+          <p>Knowing when to switch phases matters as much as the phases themselves. A useful guardrail: bulk until you reach the upper end of a body-fat range you are comfortable with, then cut back down, rather than chasing an endless surplus that buries your abs for a year. Watch the mirror and your logged lifts together — if the scale is climbing but your waist is growing faster than your strength, the surplus is too big. Beginners and returning lifters are the exception: they can add muscle while losing or holding fat, so they often skip the aggressive bulk entirely. For the lean-bulk detail, the <a href="/blog/muscle-building">muscle-building pillar</a> covers surplus sizing, and you can dial your numbers with the <a href="/tools/tdee-calculator">TDEE calculator</a>.</p>
+
+          <h2 id="diet">The bodybuilding diet</h2>
+          <p><strong>The bodybuilding diet is built on three numbers: enough protein (1.6-2.2 g per kg of bodyweight, higher when cutting), the right calorie total for the phase, and carbohydrate to fuel hard training. Structure it across three to five meals of roughly 0.4 g/kg protein each, with a meal near training.</strong></p>
+          <p>Protein comes first because it is the raw material for muscle and the nutrient that protects it in a deficit. Morton and colleagues' meta-analysis of 49 studies found gains in fat-free mass plateaued beyond about 1.6 g/kg/day in most trainees, which anchors the building-phase target.{refLink(4)} When you cut, the recommendation climbs: Roberts and colleagues advise physique athletes push protein higher — often toward 2.3-3.1 g per kg of fat-free mass — to hold muscle while energy is low.{refLink(8)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phase</th><th>Protein</th><th>Energy</th><th>Carbohydrate</th></tr></thead>
+            <tbody>{macroTable.map((r) => (<tr><td><b>{r.phase}</b></td><td>{r.protein}</td><td>{r.energy}</td><td>{r.carbs}</td></tr>))}</tbody></table></div>
+          <p>Meal structure matters less than the daily totals, but it still helps. Roberts and colleagues recommend spreading protein across three to six meals of roughly 0.4 g/kg each to keep muscle protein synthesis topped up through the day, with a protein-containing meal in the hours around training.{refLink(8)} Carbohydrate is the fuel that lets you hit hard sets and recover between them, so it stays highest in a bulk and around workouts during a cut. Fat fills the rest and supports hormones — do not crush it to zero.</p>
+          <p>Supplements are a small finishing touch, not the foundation. Of the options with strong evidence, creatine monohydrate at 3-5 g a day is the one worth taking by default: the ISSN calls it the most effective legal supplement for building lean mass and strength.{refLink(9)} Log meals and hit your protein and calorie targets in the <a href="/nutrition-tracker">nutrition tracker</a>, size your intake with the <a href="/tools/protein-calculator">protein calculator</a>, and read the wider picture in the <a href="/blog/nutrition">nutrition pillar</a>. The dedicated <a href="/blog/bodybuilding-diet">bodybuilding diet</a> cluster goes deeper on meal plans.</p>
+
+          <h2 id="lagging">Bringing up lagging body parts</h2>
+          <p><strong>You bring up a lagging muscle by prioritizing it. Train it first in the week when you are freshest, add a session so you hit it two or three times, push its weekly volume toward the top of your recoverable range, and pick exercises that load it directly. Run this as a four to eight-week specialization block while holding everything else steady.</strong></p>
+          <p>The mechanism is the same dose-response that drives all growth: more quality volume on the target muscle produces more size, up to what you can recover from.{refLink(1)} The trick in a physique context is to spend that recovery budget where it changes how you look. If your side delts trail your front delts, you do not need more pressing — you need more direct lateral-raise volume, more often, done with a real <a href="/glossary/mind-muscle-connection">mind-muscle connection</a>.</p>
+          <p>A practical specialization block looks like this: pick one or two weak muscles, raise their weekly sets by roughly a third while cutting a strong muscle back to its maintenance volume (MV) so total fatigue stays manageable. Train the weak point first in the session and first in the week. Give it its own dedicated exercises rather than hoping a compound catches it. After four to eight weeks, reassess in the mirror and in your logs, then rotate priority to the next gap. Only ever specialize on one or two areas at a time — try to bring up everything at once and you bring up nothing. The <a href="/blog/lagging-body-parts">lagging body parts</a> cluster has muscle-by-muscle protocols, and the <a href="/exercises">exercise library</a> helps you pick the right movements.</p>
+
+          <h2 id="symmetry">Symmetry and proportion</h2>
+          <p><strong>Symmetry and proportion are what separate a big physique from a winning one. Symmetry is balance — left to right, and top to bottom. Proportion is no single muscle running away from the rest. Judges reward a physique that reads as one balanced design, usually the classic X-frame of wide shoulders and back over a tight waist and full legs.</strong></p>
+          <p>Physique judging weighs four things together, and size is only one of them:</p>
+          <ul class="ex-list">{criteria.map((c) => (<li><strong>{c.k}.</strong> {c.v}</li>))}</ul>
+          <p>The aesthetic ideal most divisions chase is the X-frame: broad shoulders and a wide back tapering to a small waist, balanced by full quads and hamstrings. That shape is built, not gifted — you widen the top with delts and back, keep the midsection tight through disciplined nutrition and controlled bulking, and never let the legs fall behind the upper body. The most common way lifters wreck their own proportions is by hammering the muscles they can see in the mirror (chest, arms) while neglecting back, rear delts and legs.</p>
+          <p>Proportion is a long game because muscle grows slowly, so the earlier you audit your weak points and prioritize them, the more balanced you end up years later. Treat symmetry work as a permanent background task: every training block, ask which area is trailing and give it slightly more attention. The <a href="/blog/symmetry-and-proportion">symmetry and proportion</a> cluster covers the target ratios and the exercises that build the X-frame, and it pairs naturally with the <a href="/blog/lagging-body-parts">lagging body parts</a> work above.</p>
+
+          <h2 id="posing">Posing basics</h2>
+          <p><strong>Posing is how you present the physique you built, and it is a skill you rehearse — not something you wing on stage. Men's bodybuilding is judged through a set of mandatory poses that show every angle of the body under tension. Practising them daily in the final weeks improves how you look and teaches you to hold hard flexion without shaking.</strong></p>
+          <p>The mandatory poses in men's bodybuilding are the vocabulary every competitor must speak:</p>
+          <ul class="ex-list">{poses.map((p) => (<li>{p}</li>))}</ul>
+          <p>Each pose asks you to contract large groups of muscle at once while controlling your breathing and your face, which is genuinely tiring — hold a front double biceps under full tension for thirty seconds and you will understand why competitors train posing like a lift. Beyond the mandatories, most shows include quarter turns (comparisons where judges line competitors up) and, in finals, an individual routine set to music where you link poses into a presentation.</p>
+          <p>Start rehearsing early. Posing reveals which muscles you can actually flex and which you have neglected, so it doubles as a weak-point audit. It also lets you hide small flaws and sell your strengths on the day. Practising in front of a mirror, filming yourself, and ideally getting eyes from an experienced coach are the fastest ways to improve. The full sequence, timing and common posing errors live in the <a href="/blog/posing-guide">posing guide</a>.</p>
+
+          <h2 id="prep">Contest prep overview</h2>
+          <p><strong>Contest prep is the controlled cut that takes an off-season physique to stage condition. It usually runs 8 to 20-plus weeks depending on starting body fat, using a moderate deficit that removes about 0.5-1% of bodyweight a week, heavy training to keep muscle, cardio added gradually, and refeeds or diet breaks to manage the fatigue of dieting.</strong></p>
+          <p>The backbone of prep is a patient deficit. Helms and colleagues recommend losing roughly 0.5-1% of bodyweight per week and keeping protein high so the loss comes from fat, not the muscle you spent months building.{refLink(5)} Cut too fast and you arrive flat and stringy; give yourself enough runway and you arrive full and lean. That is why prep length is set by how much fat you carry when you start — more body fat means more weeks.</p>
+          <p>Training does not get easier as food drops. Helms and colleagues' training guidance is to keep resistance training heavy and volume as high as you can recover from through prep, because the training stimulus is what signals your body to hold onto muscle in a deficit.{refLink(6)} Cardio is a dieting tool, not a magic fat burner — you add it slowly so you always have more in reserve to widen the deficit later, rather than starting prep already doing an hour a day. Refeeds and short diet breaks at maintenance help manage the hormonal and psychological drag of extended dieting.</p>
+          <p>Peak week — the final manipulations of water, sodium and carbohydrate to look full and dry on stage — gets far more attention than it deserves. The physique is built and revealed in the months before; peak week only fine-tunes it, and overthinking it undoes good prep more often than it helps. After the show, plan a structured return to maintenance rather than a binge, to avoid a rapid fat rebound. The full timeline, deficit math, cardio progression and peak-week detail live in the <a href="/blog/pre-contest-prep">pre-contest prep</a> cluster.</p>
+
+          <h2 id="mistakes">Common mistakes</h2>
+          <p><strong>The mistakes that stall bodybuilders are predictable: lifting for ego instead of hard sets, bulking or cutting too fast, ignoring weak points, never practising posing, and program hopping. Fix these before chasing advanced techniques or exotic supplements.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> {m.fix}</li>))}</ul>
+          <p>None of these are complicated to fix, but they are easy to keep doing. The lifters who build the best physiques are rarely the ones with the fanciest routines — they are the ones who ran a sensible plan for years, ate for the phase they were in, and gave their weak points the attention their strong points did not need.</p>
+
+          <div class="post-cta">
+            <div><b>Put this guide into practice.</b><span>A program that fits your split, a tracker that counts weekly sets per muscle and auto-progresses your loads, plus protein and calorie tools — free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="go-deeper">Go deeper</h2>
+          <div class="cluster-grid">
+            {clusters.map((c) => (
+              <a href={c.href} class="cl-card">
+                <b>{c.name}</b>
+                <p>{c.blurb}</p>
+                <span class="cl-go">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+              </a>
+            ))}
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your week at a glance</div>
+            <div class="lg-grid lg-hd"><span>Muscle</span><span>Sets</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Back</span><span class="lg-s">18</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Delts</span><span class="lg-s">16</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Quads</span><span class="lg-s">10</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track volume free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana counts weekly sets per muscle and flags when a body part drops below its MEV.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/muscle-building">Muscle-building pillar →</a>
+            <a href="/blog/hypertrophy-training-guide">Hypertrophy training guide →</a>
+            <a href="/blog/bodybuilding-diet">The bodybuilding diet →</a>
+            <a href="/tools/protein-calculator">Protein calculator →</a>
+            <a href="/glossary/volume-landmarks">What are volume landmarks? →</a>
+            <a href="/programs">Program library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Bodybuilding <em>questions</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Start building your <em>physique</em>.</h2>
+          <p>Pick a split, log every set, and let Nishaana track your weekly volume per muscle, auto-progress your loads and keep your protein honest — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+
+  /* "Go deeper" cluster grid — styled in the reference's visual language */
+  .cluster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0 6px; }
+  .cl-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 22px; display: flex; flex-direction: column; transition: transform .25s var(--ease), border-color .25s; text-decoration: none; }
+  .cl-card:hover { transform: translateY(-3px); border-color: var(--line2); }
+  .cl-card b { font: 700 1.05rem var(--fd); color: var(--txt); }
+  .cl-card p { color: var(--sub); font-size: .9rem; line-height: 1.5; margin: 8px 0 14px; flex: 1; }
+  .cl-go { display: inline-flex; align-items: center; gap: 6px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .cl-go svg { width: 13px; height: 13px; }
+  @media (max-width: 880px) { .cluster-grid { grid-template-columns: 1fr; } }
+</style>

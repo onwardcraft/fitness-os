@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { HeaderPage, Screen, TextField, BigButton } from "@/components/ui";
 import { useActivity, useLogActivity } from "@/features/lifestyle/api";
+import { localDateString } from "@/lib/dates";
 import { color, font, radius, spacing } from "@/lib/theme";
 
 const GOAL = 10000;
@@ -11,11 +12,11 @@ export default function Steps() {
   const { data } = useActivity();
   const logActivity = useLogActivity();
   const logs = [...(data?.activityLogs ?? [])].sort((a, b) => b.logDate.localeCompare(a.logDate));
-  const today = logs.find((l) => l.logDate === new Date().toISOString().slice(0, 10));
+  const today = logs.find((l) => l.logDate === localDateString());
   const [steps, setSteps] = useState(today ? String(today.steps) : "");
 
   const onLog = async () => {
-    await logActivity.mutateAsync({ logDate: new Date().toISOString().slice(0, 10), steps: Number(steps) || 0 });
+    await logActivity.mutateAsync({ logDate: localDateString(), steps: Number(steps) || 0 });
   };
 
   const pct = Math.min(100, Math.round(((today?.steps ?? 0) / GOAL) * 100));

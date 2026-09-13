@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPost } from "@/lib/api";
+import { localDateString } from "@/lib/dates";
 
 export interface MacroTargets {
   calories: number;
@@ -45,11 +46,7 @@ export interface DaySummary {
   meals: Meal[];
 }
 
-function today(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-export function useNutritionDay(date: string = today()) {
+export function useNutritionDay(date: string = localDateString()) {
   return useQuery({
     queryKey: ["nutrition", "day", date],
     queryFn: () => apiGet<DaySummary>(`/api/nutrition/day?date=${date}`),
@@ -88,7 +85,7 @@ export function useAddMealEntry() {
   });
 }
 
-export function useWaterDay(date: string = today()) {
+export function useWaterDay(date: string = localDateString()) {
   return useQuery({
     queryKey: ["water", date],
     queryFn: () => apiGet<{ totalMl: number; logs: { id: string; amountMl: number; loggedAt: string }[] }>(

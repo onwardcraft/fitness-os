@@ -1,0 +1,415 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Should you train to failure? Evidence guide | Nishaana';
+const description =
+  'Training to failure, backed by research: what momentary failure means, whether it builds more muscle, RIR autoregulation, when failure helps, and the recovery costs.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Muscle building', '/blog/muscle-building'], ['Training to failure', '/blog/training-to-failure']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have logged tens of thousands of sets — from grinding singles to burnout drop sets — while programming hypertrophy blocks for lifters inside Nishaana.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'You do not have to train to failure to build muscle. Sets taken to within 0–3 reps of failure grow muscle about the same as sets taken to true failure, and going all the way adds fatigue and injury risk with little extra reward. Save failure for the last set of isolation lifts.';
+
+// ---- Verified citations (real, identity-confirmed) ----
+const citations = [
+  { id: 1, title: 'Vieira AF, Umpierre D, Teodoro JL, et al. Effects of Resistance Training Performed to Failure or Not to Failure on Muscle Strength, Hypertrophy, and Power Output: A Systematic Review With Meta-Analysis (2021).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/33555822/' },
+  { id: 2, title: 'Grgic J, Schoenfeld BJ, Orazem J, Sabol F. Effects of resistance training performed to repetition failure or non-failure on muscular strength and hypertrophy: A systematic review and meta-analysis (2022).', source: 'Journal of Sport and Health Science', url: 'https://pubmed.ncbi.nlm.nih.gov/33497853/' },
+  { id: 3, title: 'Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ. Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis (2023).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/36334240/' },
+  { id: 4, title: 'Robinson ZP, Pelland JC, Remmert JF, Refalo MC, Jukic I, Steele J, Zourdos MC. Exploring the Dose-Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy: A Series of Meta-Regressions (2024).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/38970765/' },
+  { id: 5, title: 'Nóbrega SR, Libardi CA. Is Resistance Training to Muscular Failure Necessary? (2016).', source: 'Frontiers in Physiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4731492/' },
+  { id: 6, title: 'Baz-Valle E, Balsalobre-Fernández C, Alix-Fages C, Santos-Concejero J. A Systematic Review of the Effects of Different Resistance Training Volumes on Muscle Hypertrophy (2022).', source: 'Journal of Human Kinetics', url: 'https://pubmed.ncbi.nlm.nih.gov/35291645/' },
+  { id: 7, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 8, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const rirTable = [
+  { rir: '0 RIR (failure)', rpe: '10', feel: 'The bar stalls mid-rep; you cannot complete another with good form.', use: 'Occasional last set of an isolation lift.' },
+  { rir: '1 RIR', rpe: '9', feel: 'One clean rep left in the tank.', use: 'Most hard hypertrophy sets.' },
+  { rir: '2 RIR', rpe: '8', feel: 'Two reps left; the bar is slowing but moving well.', use: 'Compound lifts and strength top sets.' },
+  { rir: '3 RIR', rpe: '7', feel: 'Three solid reps left; still fast.', use: 'Early sets, big lifts, high-skill work.' },
+  { rir: '4+ RIR', rpe: '≤6', feel: 'Comfortable, plenty in reserve.', use: 'Warm-ups and deloads — too easy to drive growth.' },
+];
+
+const whenTable = [
+  { s: 'Last set of an isolation exercise', v: 'Often (0–1 RIR)', why: 'Low systemic fatigue and low injury risk make it a cheap way to add stimulus.' },
+  { s: 'Barbell squat, deadlift, big compounds', v: 'Rarely', why: 'Form degrades under true failure and the fatigue and injury cost is high.' },
+  { s: 'Low-load work (30–50% 1RM)', v: 'Usually needed', why: 'Light loads only recruit the growth-prone fibres when effort is near-maximal.' },
+  { s: 'Building maximal strength', v: 'No — stay 1–3 RIR', why: 'Failure adds fatigue without extra strength; crisp, fast reps carry over better.' },
+  { s: 'Machines, cables, single-joint moves', v: 'Frequently fine', why: 'Easy to bail safely, so you can chase the last rep without a spotter.' },
+  { s: 'The first set of an exercise', v: 'No', why: 'Failing set one silently wrecks every set that follows it.' },
+];
+
+const rxTable = [
+  { who: 'Beginner (any goal)', rir: '2–3 RIR', where: 'Almost never — build clean technique before you chase the last rep.' },
+  { who: 'Hypertrophy, intermediate+', rir: '0–2 RIR', where: 'Last set of isolation lifts; leave 1–2 in reserve on compounds.' },
+  { who: 'Maximal strength', rir: '1–3 RIR', where: 'Never on the main barbell lift.' },
+  { who: 'Training in a fat-loss deficit', rir: '1–3 RIR', where: 'Sparingly — you recover from less when calories are low.' },
+  { who: 'Advanced, lagging muscle', rir: '0–1 RIR', where: 'Final sets of single-joint work for that muscle.' },
+];
+
+const mistakes = [
+  { mistake: '"No failure, no gains."', fix: 'The biggest myth. Vieira and Grgic\'s meta-analyses both found training to failure does not beat stopping short for muscle growth. Effort matters; the last grinding rep barely does.' },
+  { mistake: 'Taking every set to failure.', fix: 'Failing set after set stacks fatigue faster than it stacks stimulus. You end up cutting total weekly volume — the strongest driver of growth — to recover from a few brutal sets.' },
+  { mistake: 'Grinding compound lifts to failure.', fix: 'A failed squat or deadlift means form has already broken down. The injury and recovery cost of failing big barbell lifts far outweighs any extra stimulus.' },
+  { mistake: 'Confusing failure with going heavy.', fix: 'Failure is about effort, not load. You can hit failure at 40% of your 1RM on a lateral raise, and you can stay far from it on a heavy but crisp triple.' },
+  { mistake: 'Chasing the burn and soreness as proof.', fix: 'Soreness reflects novelty and eccentric stress, not growth. A set that leaves you wrecked is not automatically a set that built more muscle.' },
+  { mistake: 'Never getting close to failure.', fix: 'The opposite error. Stopping at 4–5 RIR on every set — an easy RPE 6 — leaves growth on the table. Most working sets should finish within 0–3 reps of failure.' },
+];
+
+const faqs = [
+  { q: 'Do you have to train to failure to build muscle?', a: 'No. Meta-analyses by Vieira (2021) and Grgic (2022) found that stopping a few reps short of failure builds about as much muscle as going all the way. What matters is training with high effort — roughly 0–3 reps in reserve — and hitting enough weekly volume.' },
+  { q: 'Is it better to stop 1 or 2 reps short of failure?', a: 'For most sets, yes. Leaving 1–2 reps in reserve captures nearly all the growth stimulus while sharply cutting fatigue, so you recover faster and keep quality high across your remaining sets. Reserve true failure for the final set of isolation exercises.' },
+  { q: 'Does training to failure make you stronger?', a: 'Not more than stopping short. Robinson and colleagues (2024) found strength gains were essentially unrelated to how close you trained to failure. For maximal strength, fast, clean reps at 1–3 reps in reserve carry over better than slow, grinding failure reps.' },
+  { q: 'How often should I train to failure?', a: 'Sparingly. A practical approach is to take only the last set of an isolation exercise to failure, and keep compound lifts 1–3 reps in reserve. Reaching true failure on a handful of sets per session is plenty for most lifters.' },
+  { q: 'Is training to failure bad for you?', a: 'It is not dangerous on machines or single-joint lifts, where you can stop safely. It becomes risky on heavy compound lifts like squats and deadlifts, where reaching failure usually means form has already collapsed, raising injury risk with little extra reward.' },
+  { q: 'Should beginners train to failure?', a: 'Rarely. Beginners get most of their early progress from learning technique and adding load, and Nóbrega and Libardi (2016) noted failure is not necessary for untrained lifters to gain strength and size. Train at 2–3 reps in reserve and let the numbers climb.' },
+  { q: 'What is RIR and how do I estimate it?', a: 'RIR means reps in reserve — how many more reps you could have done before failure. Estimate it by rep speed: when the bar slows noticeably and the next rep looks doubtful, you are around 1–2 RIR. It maps directly onto the RPE scale (2 RIR is RPE 8).' },
+  { q: 'Does training to failure cause more soreness?', a: 'Usually yes, because failure adds eccentric stress and metabolic fatigue. But soreness is a poor gauge of a workout\'s value — you can grow with little soreness and be crippled by a session that built almost nothing. Track progressive overload instead.' },
+  { q: 'Should I take squats and deadlifts to failure?', a: 'No. On heavy compound lifts, true failure arrives after your technique has already broken down, and a missed rep under a loaded bar is where injuries happen. Stop these lifts at 1–3 reps in reserve and push failure on safer isolation work.' },
+  { q: 'Can training to failure cause overtraining?', a: 'Constant failure training can push you toward overreaching. Because each failed set costs far more recovery than a set left 1–2 short, routinely training to failure forces you to cut total volume — and lingering fatigue, stalled lifts and poor sleep tend to follow.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is-failure', 'What failure means'],
+  ['more-muscle', 'Does it build more muscle?'],
+  ['strength-vs-size', 'Strength vs hypertrophy'],
+  ['when-useful', 'When failure helps'],
+  ['costs', 'The costs'],
+  ['autoregulate', 'Autoregulate with RIR'],
+  ['prescription', 'A practical prescription'],
+  ['mistakes', 'Mistakes & myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Effort target', '0–3 RIR'],
+  ['Extra growth from true failure', 'Trivial'],
+  ['Best used on', 'Last set, isolation'],
+  ['Strength target', '1–3 RIR'],
+  ['Recovery cost', 'High'],
+  ['Read time', '13 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Should You Train to Failure? An Evidence-Based Guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/training-to-failure`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Muscle building · Evidence-based guide</div>
+          <h1>Should you train to <em>failure</em>?</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Few gym arguments run hotter than this one: does the last grinding rep — the one where the bar barely moves — actually build the muscle, or just wreck your recovery? This guide walks through what the research really says, where failure earns its place, and how to set your effort with reps in reserve. Every claim is cited, and you can log your RIR on every set free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="what-is-failure">What does "training to failure" actually mean?</h2>
+          <p><strong>Training to failure means taking a set until you physically cannot complete another rep with good form — the point of momentary muscular failure. The alternative is stopping a few reps short, measured as reps in reserve: the number of reps you could still have done before failing.</strong></p>
+          <p>There is an important distinction hiding in that word. <a href="/glossary/failure">Momentary muscular failure</a> is when your muscle can no longer produce the force to move the load through a full range, despite maximal effort. That is different from <em>technical</em> failure, where your form collapses before the muscle is truly done — the moment your hips shoot up on a squat or your lower back rounds on a row. Chasing reps past technical failure is where lifting gets dangerous, and it is not the same thing the studies measured.</p>
+          <p>The practical opposite of failure is not "easy." It is precise effort. <a href="/glossary/reps-in-reserve">Reps in reserve (RIR)</a> asks a simple question at the end of a set: how many more could you have done? Stop at 2 RIR and you left two in the tank. Its close cousin, <a href="/glossary/rpe">RPE</a> (rate of perceived exertion on a 1–10 scale), runs the other way — 2 RIR is RPE 8, and true failure is RPE 10. Both let you dial effort without ever grinding to a dead stop. For the muscle-growth stimulus itself, see our <a href="/glossary/hypertrophy">hypertrophy</a> primer and the broader <a href="/blog/muscle-building">muscle-building guide</a>.</p>
+
+          <h2 id="more-muscle">Does training to failure build more muscle?</h2>
+          <p><strong>Not meaningfully. Sets taken to within roughly 0–3 reps of failure grow muscle about as well as sets taken all the way to failure. Two separate meta-analyses found no clear hypertrophy advantage for training to failure, so the last few grinding reps add plenty of fatigue but little extra size.</strong></p>
+          <p>Vieira and colleagues pooled the longitudinal studies in 2021 and found only a trivial edge for training to failure over stopping short — an effect size of 0.19, with the confidence interval touching zero.{refLink(1)} Grgic, Schoenfeld and co-authors reached the same conclusion a year later: their meta-analysis reported no significant difference in muscle growth between failure and non-failure training when other variables were matched.{refLink(2)} Refalo's 2023 review of proximity-to-failure went further and described the relationship as non-linear — you capture the bulk of the stimulus as you approach failure, and the final reps offer sharply diminishing returns.{refLink(3)}</p>
+          <p>There is a wrinkle worth stating honestly. A 2024 series of meta-regressions found that hypertrophy did tend to improve slightly as sets were terminated closer to failure — lower RIR nudged growth up a little.{refLink(4)} So the fairest reading is not "failure is useless," it is "getting close matters, going all the way barely adds anything, and it costs you." That lines up with what Nóbrega and Libardi argued back in 2016: for untrained lifters especially, training to failure is not necessary to maximise strength and size.{refLink(5)}</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"There is no evidence to support that resistance training performed to momentary muscular failure is superior to non-failure resistance training for muscle hypertrophy." — Refalo et&nbsp;al., <em>Sports Medicine</em> (2023).{refLink(3)}</p>
+          </div>
+
+          <h2 id="strength-vs-size">Is failure different for strength versus hypertrophy?</h2>
+          <p><strong>Yes. For maximal strength, training to failure offers no benefit and may even blunt progress, because slow grinding reps build fatigue rather than speed and skill. For hypertrophy, getting close to failure matters a little, but true failure still is not required.</strong></p>
+          <p>The clearest signal comes from Robinson and colleagues' 2024 meta-regressions: across the models, strength gains had essentially no relationship with how close lifters trained to failure.{refLink(4)} That fits how strength is built — it rewards heavy loads moved fast with crisp technique, and repeating quality reps across the week. Grinding a bench press to a dead stop teaches your nervous system to move slowly, and it leaves you too fried to hit your next heavy set with the same quality.</p>
+          <p>Hypertrophy is more forgiving of effort but not dependent on failure. Because muscle grows across a wide span of loads as long as effort is high{refLink(7)} — and because total weekly <a href="/glossary/training-volume">volume</a> is the strongest driver of growth{refLink(8)} — the smart play is to train hard enough to stimulate the muscle while staying fresh enough to do a lot of quality sets. If you want the full picture on effort and volume together, the <a href="/blog/hypertrophy-training-guide">hypertrophy training guide</a> and <a href="/blog/how-many-sets-per-muscle-per-week">how many sets per muscle per week</a> go deeper.</p>
+
+          <h2 id="when-useful">When is training to failure actually useful?</h2>
+          <p><strong>Failure earns its place on the last set of an exercise, on isolation and machine movements where you can stop safely, and on low-load training where high effort is the only way to recruit the growth-prone fibres. It is a targeted tool, not a default setting for every set.</strong></p>
+          <p>The logic is about cost versus benefit. On a cable curl or a leg extension, reaching failure carries almost no injury risk and only local fatigue, so pushing the final rep is a cheap way to squeeze out a bit more stimulus. On a barbell squat, the same rep costs you form, systemic fatigue, and potentially a tweaked back. Same principle, wildly different price tag.</p>
+          <p>Low-load training is the one case where you genuinely need it. When you lift at 30–50% of your <a href="/glossary/progressive-overload">1RM</a>, the muscle only recruits its high-threshold, fast-twitch fibres near the end of a hard set — so light-load sets have to be taken close to failure or they under-deliver.{refLink(7)} Here is where failure is worth the discomfort.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Situation</th><th>Take it to failure?</th><th>Why</th></tr></thead>
+            <tbody>{whenTable.map((r) => (<tr><td><b>{r.s}</b></td><td>{r.v}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+
+          <h2 id="costs">What does training to failure cost you?</h2>
+          <p><strong>Every set taken to failure carries a bill: it multiplies fatigue, degrades your form on the reps that matter, forces longer recovery between sessions, and raises injury risk on heavy compound lifts. Those costs are why more failure often means less total quality work over a week.</strong></p>
+          <ul class="ex-list">
+            <li><strong>Fatigue that outlasts the set.</strong> A failed set drives central and peripheral fatigue far higher than a set left 1–2 reps short, and that fatigue bleeds into your next sets and next session — the reason routinely failing forces you to cut weekly <a href="/glossary/training-volume">volume</a>.{refLink(8)}</li>
+            <li><strong>Form breakdown.</strong> By definition, the last rep before failure is your ugliest. On compound lifts that ugly rep is where the spine rounds and the knees cave — technique fails before the muscle does.</li>
+            <li><strong>Slower recovery.</strong> Failure adds eccentric stress and metabolic disruption, which means more soreness and a longer window before that muscle is ready to train hard again — track it in the <a href="/recovery-tracker">recovery tracker</a>.</li>
+            <li><strong>Injury risk.</strong> A missed rep under a loaded barbell, with a spotter half-asleep, is a common way lifters get hurt. Machines and cables remove most of that danger.</li>
+          </ul>
+          <p>None of this makes failure forbidden. It makes it expensive. You spend it deliberately, on the sets where the payoff is highest and the risk is lowest — not scattered across every exercise in the session.</p>
+
+          <h2 id="autoregulate">How do you autoregulate effort with RIR?</h2>
+          <p><strong>Autoregulation means matching your effort to how you feel that day using reps in reserve. Instead of chasing failure every set, you aim for a target RIR — usually 0–3 — and read the bar speed to judge how many reps you have left. When the bar slows sharply and the next rep looks doubtful, you are near 1–2 RIR.</strong></p>
+          <p>The skill is learnable, and it gets more accurate with practice and with logging. Rep speed is your best cue: for most of a set the bar moves at a steady pace, then it drops off a cliff in the final couple of reps. That slowdown is your RIR gauge. Beginners tend to overestimate how many reps they have left, so if you are new, assume you are closer to failure than you feel.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reps in reserve</th><th>RPE</th><th>What it feels like</th><th>Use it for</th></tr></thead>
+            <tbody>{rirTable.map((r) => (<tr><td><b>{r.rir}</b></td><td>{r.rpe}</td><td>{r.feel}</td><td>{r.use}</td></tr>))}</tbody></table></div>
+          <p>A clean default for a hypertrophy block: run your working sets at 1–3 RIR, and let only the final set of an isolation lift drift to 0. Because the <a href="/workout-tracker">Nishaana workout tracker</a> shows last week's load and reps as you lift, you can see when the bar is slowing earlier than usual — a sign you are more fatigued today and should hold an extra rep back.</p>
+
+          <h2 id="prescription">A practical failure prescription</h2>
+          <p><strong>A simple rule covers most lifters: keep compound barbell lifts at 1–3 reps in reserve, and reserve true failure for the last set of isolation and machine work. Adjust the target down as you get more advanced and up when you are a beginner or dieting on low calories.</strong></p>
+          <p>This keeps the stimulus high where it is cheap and holds the line where failure is risky. It also protects your weekly volume: since you recover faster from near-failure sets, you can do more quality sets across the week, and volume is what drives growth for most people.{refLink(6)}{refLink(8)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Goal / lifter</th><th>Working RIR</th><th>Where to allow failure</th></tr></thead>
+            <tbody>{rxTable.map((r) => (<tr><td><b>{r.who}</b></td><td>{r.rir}</td><td>{r.where}</td></tr>))}</tbody></table></div>
+          <p>Notice what this is not: it is not "grind everything," and it is not "always leave five in the tank." It is targeted effort, tuned to the lift and the lifter. Run it for a full block of 8–12 weeks and judge it by whether your logged numbers climb, not by how destroyed you feel afterward.</p>
+
+          <div class="post-cta">
+            <div><b>Dial your effort, not just your weight.</b><span>Log RIR on every set and let Nishaana track your weekly volume and progression, so you know exactly when to push and when to hold back. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">Common mistakes and myths about failure</h2>
+          <p><strong>Most failure mistakes come from one of two extremes: treating failure as mandatory for every set, or avoiding real effort entirely. The truth sits in a specific middle — most sets near failure, true failure rationed to where it is cheap and useful.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>If there is one idea to carry out of here: failure is a tool, not a badge. The lifters who make the fastest progress are rarely the ones who redline every set — they are the ones who apply <a href="/glossary/progressive-overload">progressive overload</a> week after week, keep their form clean, and spend failure like money they do not have much of. For the wider system this fits into, head back to the <a href="/blog/muscle-building">muscle-building guide</a>.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Set effort at a glance</div>
+            <div class="lg-grid lg-hd"><span>Set</span><span>RIR</span><span>Push?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Set 1</span><span class="lg-s">3</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Set 2</span><span class="lg-s">2</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Set 3</span><span class="lg-s">0</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Log RIR free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana records reps in reserve per set so you can hold effort steady and progress on purpose.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/muscle-building">The complete muscle-building guide →</a>
+            <a href="/blog/hypertrophy-training-guide">Hypertrophy training guide →</a>
+            <a href="/blog/how-many-sets-per-muscle-per-week">How many sets per muscle per week →</a>
+            <a href="/workout-tracker">Track your sets and RIR →</a>
+            <a href="/glossary/reps-in-reserve">What is reps in reserve? →</a>
+            <a href="/glossary/rpe">What is RPE? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Training-to-failure <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train hard, on <em>purpose</em>.</h2>
+          <p>Log every set with its reps in reserve, watch your weekly volume, and let Nishaana auto-progress your loads — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,426 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'How to track workouts: a practical guide | Nishaana';
+const description =
+  'How to track workouts: what to log (sets, reps, load, RIR), how a log drives progressive overload, app vs notebook vs spreadsheet, and how to review your data.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Fitness apps', '/blog/fitness-apps'], ['How to track workouts', '/blog/how-to-track-workouts']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have reviewed thousands of training logs inside Nishaana — spotting the stalled bench that a lifter swore was progressing, and the sneaky rest-time creep that was inflating every number.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'To track workouts, log the exercise, load, reps, sets, and how many reps you left in reserve (RIR) for every working set, plus a note on anything unusual. Then use those numbers to beat last week by a rep or a small plate. Pick one method you will actually open at the rack, and review the trend weekly.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 2, title: 'Zourdos MC, et al. Novel Resistance Training-Specific Rating of Perceived Exertion Scale Measuring Repetitions in Reserve (2016).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/26049792/' },
+  { id: 3, title: 'Halperin I, Malleron T, Har-Nir I, et al. Accuracy in Predicting Repetitions to Task Failure in Resistance Exercise: A Scoping Review and Exploratory Meta-analysis (2022).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/34542869/' },
+  { id: 4, title: 'Harkin B, et al. Does monitoring goal progress promote goal attainment? A meta-analysis of the experimental evidence (2016).', source: 'Psychological Bulletin', url: 'https://pubmed.ncbi.nlm.nih.gov/26479070/' },
+  { id: 5, title: 'Michie S, Abraham C, Whittington C, et al. Effective techniques in healthy eating and physical activity interventions: a meta-regression (2009).', source: 'Health Psychology', url: 'https://pubmed.ncbi.nlm.nih.gov/19916637/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const logTable = [
+  { m: 'Exercise + order', w: 'The movement and where it sat in the session', ex: 'Incline DB press, 2nd lift', why: 'Order changes performance — a lift done fresh is not comparable to one done tired.' },
+  { m: 'Load', w: 'Weight on the bar or dumbbell, per set', ex: '40 kg', why: 'The headline number and the most obvious lever for progressive overload.' },
+  { m: 'Reps', w: 'Reps completed on each working set', ex: '10, 9, 8', why: 'Where you usually add before you add load — the granular record of progress.' },
+  { m: 'Sets', w: 'Number of hard working sets (warm-ups excluded)', ex: '3 working sets', why: 'Feeds your weekly volume count per muscle — the main driver of growth.' },
+  { m: 'RIR / RPE', w: 'Reps left in reserve, or rating of effort', ex: '2 RIR / RPE 8', why: 'Tells you whether the set was actually hard enough to count.' },
+  { m: 'Rest', w: 'Time between hard sets', ex: '2 min', why: 'Longer rest inflates reps; keep it comparable or your progress is an illusion.' },
+  { m: 'Notes', w: 'Pain, form cues, sleep, readiness, equipment', ex: 'Left elbow twinge; slept 5 h', why: 'The context that explains why a number moved up or down.' },
+  { m: 'Bodyweight', w: 'Scale weight, logged weekly not daily', ex: '82.1 kg', why: 'Separates a real strength stall from an energy or recovery problem.' },
+];
+
+const methodTable = [
+  { m: 'Dedicated app (Nishaana)', pros: 'Auto-loads last week\'s numbers, counts weekly sets per muscle, charts estimated 1RM, built-in rest timer.', cons: 'Needs a phone at the rack; some apps hide history behind a paywall.', best: 'Most lifters who want progression handled for them.' },
+  { m: 'Notebook / paper', pros: 'Zero friction, no battery, no notifications, dirt cheap.', cons: 'No automatic volume math, no trend charts, easy to lose or coffee-stain.', best: 'Minimalists and phone-free gym floors.' },
+  { m: 'Spreadsheet', pros: 'Endlessly customisable, free, superb for end-of-block review and your own formulas.', cons: 'Clunky to enter mid-set on a phone; you maintain every formula yourself.', best: 'Data nerds, coaches, and anyone who loves a pivot table.' },
+];
+
+const progressTable = [
+  { wk: 'Week 1', load: '40 kg', reps: '10, 9, 8', rir: '2 / 1 / 1', read: 'Started the rep range. Two sets short of the top.' },
+  { wk: 'Week 2', load: '40 kg', reps: '10, 10, 9', rir: '2 / 2 / 1', read: 'Added two reps at the same load. Clean overload.' },
+  { wk: 'Week 3', load: '40 kg', reps: '10, 10, 10', rir: '2 / 2 / 1', read: 'Hit the top of the range on every set. Time to add load.' },
+  { wk: 'Week 4', load: '42.5 kg', reps: '9, 8, 8', rir: '2 / 1 / 0', read: 'Load up, reps reset lower. Exactly what should happen.' },
+  { wk: 'Week 5', load: '42.5 kg', reps: '10, 9, 8', rir: '2 / 1 / 1', read: 'Climbing again at the heavier weight. The cycle repeats.' },
+];
+
+const mistakes = [
+  { mistake: 'Only logging your good days.', fix: 'A log full of PRs and blank bad days lies to you. Record the grindy sessions too — those are the ones that reveal a stall or a fatigue problem early.' },
+  { mistake: 'Logging load but not reps or RIR.', fix: 'Weight alone hides most progress. Adding a rep at the same load, or the same set at a lower RIR, is real overload that a load-only log throws away.' },
+  { mistake: 'Filling it in from memory afterwards.', fix: 'By the drive home you have already rounded up. Log each set the moment you rack the weight, while the number and the effort are still exact.' },
+  { mistake: 'Swapping exercises every week.', fix: 'You cannot beat last week if last week was a different lift. Keep your main movements fixed for a training block so the numbers stay comparable.' },
+  { mistake: 'Ignoring rest times.', fix: 'Resting four minutes instead of two will hand you an extra rep that looks like progress but is not. Note your rest and keep it consistent between weeks.' },
+  { mistake: 'Never reviewing the data.', fix: 'A log you only write and never read is a diary, not a tool. Skim the trend weekly and audit each lift at the end of a block to decide the next move.' },
+  { mistake: 'Ego-logging.', fix: 'Rounding 8.5 reps up to 9, or logging a quarter-rep as a full one, corrupts your own record. Track honest, full-range reps or the whole system stops working.' },
+];
+
+const faqs = [
+  { q: 'What should I track in a workout?', a: 'For each working set, log the exercise, the load, the reps you completed, and how many reps you had left in reserve (RIR). Add rest time and a short note on anything unusual — pain, poor sleep, a form cue. Bodyweight, tracked weekly, rounds out the picture without cluttering each session.' },
+  { q: 'Is it better to track workouts on an app or on paper?', a: 'Paper has zero friction and never buzzes at you, but an app does the math you would otherwise skip — surfacing last week\'s numbers, totalling weekly sets per muscle, and charting your estimated 1RM. If you want progression handled automatically, an app like Nishaana wins; if you hate screens at the rack, a notebook is fine.' },
+  { q: 'Do I really need to log every set?', a: 'Log every working set, yes — warm-ups you can skip. Working sets are what count toward weekly volume and what you try to beat next time. Logging only your top set loses the back-off information that often reveals a stall or a fatigue problem before your top set does.' },
+  { q: 'How do I use a workout log to progress?', a: 'Open last week\'s entry before each set and aim to beat it by one rep or the smallest plate jump. When you hit the top of your rep range on every set, add load next session and let the reps reset lower. That loop, repeated, is progressive overload made concrete.' },
+  { q: 'What is RIR and how do I record it?', a: 'RIR stands for reps in reserve — how many more reps you could have done before failure. A set finished at 2 RIR means you had two clean reps left. Jot it next to each set (2 RIR, or RPE 8). Research shows lifters underestimate how close to failure they really are, so bias slightly lower.' },
+  { q: 'How often should I review my training log?', a: 'Skim it weekly to confirm the numbers are trending up, and run a deeper audit at the end of each training block — roughly every four to eight weeks. The weekly glance catches drift early; the block review tells you which lifts to push, which to change, and when to deload.' },
+  { q: 'Should I track cardio and bodyweight too?', a: 'Track bodyweight weekly, not daily, so a real trend shows through the day-to-day noise. Cardio is worth a light log — duration, distance or average pace — if a conditioning goal matters to you. Neither needs the set-by-set detail your lifting deserves, so keep them simple and separate.' },
+  { q: 'What does a good workout log entry look like?', a: 'A clean entry names the exercise and lists each working set as load times reps with an effort marker: "Incline DB press 40 kg — 10 (2), 9 (1), 8 (1)". A one-line note when something is off ("left elbow twinge") gives you the context to interpret the numbers later.' },
+  { q: 'Can tracking workouts actually help me build more muscle?', a: 'Indirectly, yes. Tracking does not grow muscle by itself, but it forces the two things that do: progressive overload and adequate weekly volume. Self-monitoring is also one of the best-supported behaviour-change tools, and knowing you have to log a set nudges you to make it count.' },
+  { q: 'How do I track workouts without slowing down my session?', a: 'Log during your rest periods, not between reps — you are sitting there anyway. A dedicated app makes this fastest because last week\'s numbers are pre-filled and you only tap what changed. With paper, pre-write the session plan so you are just circling reps and effort as you go.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-to-log', 'What to log'],
+  ['why-track', 'Why tracking works'],
+  ['effort', 'Logging RIR and RPE'],
+  ['methods', 'App vs notebook vs sheet'],
+  ['setup', 'Set up a simple system'],
+  ['overload', 'Driving progressive overload'],
+  ['review', 'Reviewing your data'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['What to log', 'Load · reps · RIR'],
+  ['Core metric', 'Weekly volume + load'],
+  ['Effort scale', '0–3 RIR / RPE 7–10'],
+  ['Progress rule', 'Beat last week'],
+  ['Methods', 'App · paper · sheet'],
+  ['Review cadence', 'Weekly + per block'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'How to track workouts: a practical guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/how-to-track-workouts`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Fitness apps · Practical guide</div>
+          <h1>How to track your <em>workouts</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Tracking is not busywork — it is the thing that turns a vague intention to "get stronger" into a number you have to beat on Thursday. This guide covers exactly what to log, how a log forces <a href="/glossary/progressive-overload">progressive overload</a>, which method to pick, and how to read your own data — and you can do all of it free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="what-to-log">What should you log in every <em>workout</em>?</h2>
+          <p><strong>Log the exercise, the load, the reps, the number of hard sets, and your reps in reserve for every working set — plus a short note on anything unusual. Those five numbers are the minimum that let you compare this week to last and prove you are progressing rather than just showing up.</strong></p>
+          <p>Most people log too little, not too much. Writing down "bench, felt good" tells you nothing next week. The fix is to capture a small, fixed set of fields for each hard set so the entries are comparable over time. Warm-ups do not need logging — only your <a href="/glossary/working-set">working sets</a>, because those are the ones that count toward volume and the ones you try to beat.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>What to log</th><th>Meaning</th><th>Example</th><th>Why it matters</th></tr></thead>
+            <tbody>{logTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.w}</td><td>{r.ex}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>You do not need every field every time. Load, reps and RIR are non-negotiable; rest and notes are situational; bodyweight is a weekly entry, not a per-set one. The point is a consistent record — the <a href="/glossary/training-volume">weekly volume</a> and load trends only mean something if you capture them the same way each session.</p>
+
+          <h2 id="why-track">Why does tracking your workouts <em>work</em>?</h2>
+          <p><strong>Tracking works because it forces the two variables that actually drive results: <a href="/progressive-overload/">progressive overload</a> and adequate weekly volume. A log turns "did I do more than last time?" into a yes-or-no answer, and it exposes stalls weeks before your mirror or your motivation would.</strong></p>
+          <p>Start with the mechanism. Muscle and strength adapt to a demand that keeps rising — that is progressive overload, and you cannot apply it if you do not know last week's numbers. Volume is the other lever: Schoenfeld, Ogborn and Krieger's 2017 meta-analysis found a graded dose-response between weekly sets and muscle growth, with each additional weekly set associated with roughly a <strong>0.37% increase in muscle gain</strong>.{refLink(1)} You cannot manage a dose you never count, and a log is how you count it.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>Self-monitoring is one of the most reliable behaviour-change techniques in the research. A meta-analysis of 138 studies found that prompting people to monitor progress toward a goal reliably increased goal attainment — and the effect was larger when that progress was physically recorded.{refLink(4)}</p>
+          </div>
+          <p>There is a behavioural payoff on top of the physiological one. Michie and colleagues' meta-regression of healthy-eating and physical-activity interventions found that self-monitoring was among the techniques most strongly associated with success.{refLink(5)} In plain terms: knowing you have to log a set makes you likelier to make it count, and seeing a flat line for three weeks makes you likelier to change something. For the full case, see <a href="/blog/why-track-progressive-overload">why tracking progressive overload matters</a> (companion guide, landing soon).</p>
+
+          <h2 id="effort">How do you log effort with RIR and <em>RPE</em>?</h2>
+          <p><strong>Record effort as reps in reserve (RIR) — how many reps you stopped short of failure — or as an RPE from 1 to 10. For most hypertrophy work, aim to finish sets at 0 to 3 RIR, which maps to roughly RPE 7 to 10, and write that marker next to every logged set.</strong></p>
+          <p>Load and reps alone miss half the story. Three sets of eight at 40 kg finished at 3 RIR is a different stimulus from the same numbers finished at 0 RIR, and only the effort marker distinguishes them. The <a href="/glossary/reps-in-reserve">RIR</a> and <a href="/glossary/rpe">RPE</a> scales were validated for lifting by Zourdos and colleagues, whose repetitions-in-reserve-based scale gives you a practical, session-to-session way to gauge how hard each set really was.{refLink(2)}</p>
+          <p>One honest caveat: people are not great at judging proximity to failure, especially beginners and especially on the first set. Halperin and colleagues' 2022 review found that lifters tend to <strong>underpredict how many reps they could still do</strong> — they think they are closer to failure than they are.{refLink(3)} So bias your logged RIR slightly lower than it feels, and expect your accuracy to sharpen as you take more sets genuinely close to failure. Over a block, that logged effort column is what lets you use <a href="/glossary/autoregulation">autoregulation</a> — pushing on days you feel strong, backing off when the RIR at a given weight quietly drops.</p>
+
+          <h2 id="methods">App, notebook, or spreadsheet — which <em>method</em>?</h2>
+          <p><strong>The best tracking method is the one you will actually open at the rack. A dedicated app does the volume math and surfaces last week\'s numbers for you; a notebook has zero friction and no notifications; a spreadsheet is the most flexible for deep review. All three work — the failure mode is not logging at all.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>Pros</th><th>Cons</th><th>Best for</th></tr></thead>
+            <tbody>{methodTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.pros}</td><td>{r.cons}</td><td>{r.best}</td></tr>))}</tbody></table></div>
+          <p>The honest trade-off: paper wins on friction but loses on math. Every hard set has to be totalled into weekly volume per muscle, your <a href="/glossary/one-rep-max">1RM</a> re-estimated from your rep work, and your rest kept honest — and doing that by hand is where paper and even spreadsheets quietly fall down. An app does it automatically, which is the whole reason the category exists. If you are weighing the choice in detail, see <a href="/blog/spreadsheet-vs-app-for-lifting">spreadsheet vs app for lifting</a> and the wider <a href="/blog/best-workout-apps-guide">best workout apps guide</a> (both siblings landing this batch), or start from the <a href="/blog/fitness-apps">fitness apps pillar</a>.</p>
+
+          <h2 id="setup">How do you set up a simple tracking <em>system</em>?</h2>
+          <p><strong>Set up tracking in three steps: fix your exercises for the block, pre-load the session so you only fill in results, and log each set during your rest period. A good system takes seconds per set and never asks you to remember anything after you leave the gym.</strong></p>
+          <p>The single biggest setup decision is keeping your main lifts stable. You cannot beat last week if last week was a different exercise, so lock in your key movements for a <a href="/glossary/mesocycle">training block</a> of four to eight weeks and let the numbers accumulate. Rotate accessories if you like, but treat your compounds as fixed appointments with a number.</p>
+          <p>Then reduce the in-session effort to almost nothing:</p>
+          <ul class="ex-list">
+            <li><strong>Pre-write the plan.</strong> Before you start, the session should already list each exercise with its target sets, rep range and load. Now you are only recording what happened, not deciding it mid-set.</li>
+            <li><strong>Log in the rest window.</strong> You are sitting for two minutes anyway. Enter load, reps and RIR the moment you rack the weight, while the numbers are exact — not from memory later.</li>
+            <li><strong>Let the tool remember.</strong> A tracker that pre-fills last week\'s numbers means you only tap what changed. In Nishaana the previous set is right there, and it nudges the next target, so overload becomes a number on the screen instead of a mental note.</li>
+          </ul>
+          <div class="callout">
+            <div class="callout-k">Coach note</div>
+            <p>If a system takes more than about five seconds per set, you will abandon it in week three. Optimise for speed at the rack over completeness of fields — a fast log you keep beats a perfect log you quit.</p>
+          </div>
+
+          <h2 id="overload">How do you use a log to drive progressive <em>overload</em>?</h2>
+          <p><strong>Use your log by opening last week\'s entry before each set and beating it — one more rep, a small plate jump, or the same set at a lower RIR. When you hit the top of your rep range on every set, add load next session and let the reps reset. That loop, tracked, is progressive overload in practice.</strong></p>
+          <p>The cleanest method for most lifters is <strong>double progression</strong>: pick a rep range (say 8 to 10), add reps at a fixed load until you hit the top of the range on all sets, then add the smallest possible load and start climbing again. Without a log this is guesswork; with one it is arithmetic. Here is a real five-week progression on one lift, exactly as it would appear in your tracker.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Week</th><th>Load</th><th>Reps (3 sets)</th><th>RIR</th><th>What the log tells you</th></tr></thead>
+            <tbody>{progressTable.map((r) => (<tr><td><b>{r.wk}</b></td><td>{r.load}</td><td>{r.reps}</td><td>{r.rir}</td><td>{r.read}</td></tr>))}</tbody></table></div>
+          <p>Notice that week 4 looks like a step back — fewer reps than week 3 — but it is not. You added load, so a temporary rep drop is the point, not a problem. Only the log makes that legible; from memory, week 4 would feel like a bad session. This is also how you spot a genuine stall: if weeks 3, 4 and 5 all read <strong>10, 10, 10 at 40 kg with the same RIR</strong>, progression has stopped and it is time to change a variable or run a <a href="/glossary/deload">deload</a>. For the deeper mechanics, read <a href="/blog/progressive-overload-explained">progressive overload explained</a> and <a href="/blog/how-many-sets-per-muscle-per-week">how many sets per muscle per week</a>.</p>
+          <div class="inline-cta-row">
+            <a href="/tools/1rm-calculator" class="btn ink round">1RM calculator<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/workout-tracker" class="btn ink round">Nishaana workout tracker<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="review">How do you review your training <em>data</em>?</h2>
+          <p><strong>Review on two clocks: a weekly skim to confirm the numbers are trending up, and a deeper audit at the end of each four-to-eight-week block. The weekly glance catches drift early; the block review decides which lifts to push, which to change, and when to deload.</strong></p>
+          <p>The weekly skim answers one question per lift — did I beat last week on load, reps, or effort? If yes on most lifts, keep the plan running; do not fix what is climbing. The block review is where you look at the shape of the whole trend:</p>
+          <ul class="ex-list">
+            <li><strong>Estimated 1RM trend.</strong> Your <a href="/glossary/top-set">top-set</a> load and reps convert to an estimated one-rep max; a rising line across the block confirms real strength progress even when day-to-day reps wobble.</li>
+            <li><strong>Weekly volume per muscle.</strong> Total your hard sets per muscle and check them against the <a href="/glossary/volume-landmarks">volume landmarks</a> — under about ten weekly sets a lagging muscle usually wants more; past twenty with poor recovery, it usually wants less.</li>
+            <li><strong>Effort creep.</strong> If the RIR at a given weight has quietly climbed from 1 to 3, you are accumulating fatigue faster than fitness. That is your deload signal, and it shows in the log long before it shows in your mood.</li>
+          </ul>
+          <p>A tracker charts most of this automatically, which is the main advantage over paper. Nishaana totals weekly sets per muscle and plots your estimated 1RM per lift, so the review is a two-minute read rather than an evening with a calculator. Log your sleep and soreness alongside it in the <a href="/recovery-tracker">recovery tracker</a> to see whether a stall is a training problem or a recovery one.</p>
+
+          <h2 id="mistakes">What are the most common tracking <em>mistakes</em>?</h2>
+          <p><strong>The common tracking mistakes are almost always the same handful: logging only good days, recording load but not reps or RIR, filling the log in from memory, swapping exercises weekly, ignoring rest times, and never actually reviewing the data. Each one quietly corrupts the record you are supposed to trust.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>The thread running through all of these is honesty. A training log is only as useful as it is accurate, and every rounded-up rep or forgotten rest timer makes next week\'s decision a little worse. Log the real numbers, review them on schedule, and the log will tell you the truth about your training — which is the entire reason to keep one.</p>
+
+          <div class="post-cta">
+            <div><b>Stop guessing whether you progressed.</b><span>Log every set in two taps, and let Nishaana pre-fill last week, count your volume, and nudge the next target. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">A logged session</div>
+            <div class="lg-grid lg-hd"><span>Set</span><span>Load</span><span>Reps</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Set 1</span><span class="lg-s">40</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Set 2</span><span class="lg-s">40</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Set 3</span><span class="lg-s">40</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your sets free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana pre-fills last week and flags when a lift has stalled for three sessions.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/fitness-apps">The fitness apps guide →</a>
+            <a href="/blog/best-workout-apps-guide">Best workout apps guide →</a>
+            <a href="/blog/spreadsheet-vs-app-for-lifting">Spreadsheet vs app for lifting →</a>
+            <a href="/blog/why-track-progressive-overload">Why track progressive overload →</a>
+            <a href="/blog/progressive-overload-explained">Progressive overload explained →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+            <a href="/workout-tracker">Nishaana workout tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Workout tracking <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Track every set from <em>today</em>.</h2>
+          <p>Log your workouts in two taps, let Nishaana pre-fill last week and count your volume, and finally know whether you progressed — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

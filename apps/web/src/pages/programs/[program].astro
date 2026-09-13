@@ -4,12 +4,13 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import programs from '../../data/programs.json';
 
-const APP = '/waitlist';
+const APP = 'https://app.nishaana.com';
 const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
 export function getStaticPaths() {
-  return programs.map((entry) => {
+  const handbuilt = new Set(['push-pull-legs-guide']);
+  return programs.filter((entry) => !handbuilt.has(entry.slug)).map((entry) => {
     const related = programs
       .filter((p) => p.slug !== entry.slug && p.cats.some((c) => entry.cats.includes(c)))
       .slice(0, 3);
@@ -18,20 +19,75 @@ export function getStaticPaths() {
 }
 
 const { entry, related } = Astro.props;
-const { name, type, level, days, goal, summary, bestFor, progression, schedule } = entry;
+const { name, type, level, days, goal, cats, summary, bestFor, progression, schedule } = entry;
 
 const title = `${name} workout program (full guide) | Nishaana`.slice(0, 60);
 const description = `${summary}`.slice(0, 155);
+// Tools and product features that genuinely apply to THIS program.
+// Slug-specific generators first, then family tools, then the product path.
+const TOOL_BY_SLUG: Record<string, [string, string, string][]> = {
+  '531-workout': [['/tools/531-calculator/', '5/3/1 calculator', 'Work out every set from your training max.']],
+  'nsuns-531': [['/tools/nsuns-generator/', 'nSuns generator', 'Build the full nSuns spreadsheet from your maxes.']],
+  'gzclp': [['/tools/gzclp-generator/', 'GZCLP generator', 'Generate your T1/T2/T3 progressions.']],
+  'push-pull-legs-guide': [['/tools/ppl-generator/', 'PPL generator', 'Build a push/pull/legs week around your lifts.']],
+  'upper-lower': [['/tools/upper-lower-generator/', 'Upper/lower generator', 'Build a balanced four-day split.']],
+};
+const TOOL_BY_TYPE: Record<string, [string, string, string][]> = {
+  strength: [['/tools/1rm-calculator/', '1RM calculator', 'Set working percentages from a recent top set.'],
+             ['/tools/plate-calculator/', 'Plate calculator', 'Stop doing barbell maths between sets.']],
+  powerlifting: [['/tools/1rm-calculator/', '1RM calculator', 'Set working percentages from a recent top set.'],
+                 ['/tools/strength-standards/', 'Strength standards', 'See where your total sits for your bodyweight.']],
+  bodybuilding: [['/tools/volume-landmark-calculator/', 'Volume landmarks', 'Find the weekly set range your muscles respond to.'],
+                 ['/tools/protein-calculator/', 'Protein calculator', 'Hit the intake the training assumes.']],
+  split: [['/tools/volume-landmark-calculator/', 'Volume landmarks', 'Check your weekly hard sets per muscle.'],
+          ['/tools/1rm-calculator/', '1RM calculator', 'Set working weights from a recent top set.']],
+  hybrid: [['/tools/1rm-calculator/', '1RM calculator', 'Set working weights from a recent top set.'],
+           ['/tools/vo2-max-calculator/', 'VO2 max calculator', 'Track the endurance half of the programme.']],
+  calisthenics: [['/tools/pullup-progression/', 'Pull-up progression', 'Work backwards from your first strict rep.'],
+                 ['/tools/pushup-test-calculator/', 'Push-up test', 'Benchmark where your pressing sits today.']],
+  equipment: [['/tools/workout-split-generator/', 'Split generator', 'Build a week around the kit you actually own.'],
+              ['/tools/1rm-calculator/', '1RM calculator', 'Set working weights from a recent top set.']],
+};
+const programTools: [string, string, string][] = [
+  ...(TOOL_BY_SLUG[entry.slug] || []),
+  ...(TOOL_BY_TYPE[type] || []),
+  ['/workout-tracker/', 'Track this program', 'Log every set and see last session\'s numbers as you lift.'],
+  ['/progressive-overload/', 'Progress it automatically', 'Nishaana sets the next weight so the program keeps moving.'],
+].slice(0, 4);
+
 const breadcrumb = [['Home', '/'], ['Programs', '/programs'], [name, `/programs/${entry.slug}`]];
 
 const answer = `The ${name} is a ${level.toLowerCase()} ${goal.toLowerCase()} program run ${days} days a week. ${summary}`.slice(0, 320);
 
 const facts = [['Level', level], ['Days / week', String(days)], ['Goal', goal], ['Type', type.charAt(0).toUpperCase() + type.slice(1)]];
 
+// Equipment need, by program family — grounded in what the schedule actually requires,
+// not a single templated line reused for all 23 programs.
+const equipmentNote = cats.includes('calisthenics')
+  ? `Just your bodyweight and something to hang from for pull-ups/rows — no gym membership needed.`
+  : cats.includes('home') && type === 'equipment'
+    ? `A pair of adjustable dumbbells (or a few fixed pairs spanning your working weights) is enough — no rack or bench required.`
+    : type === 'powerlifting' || type === 'strength'
+      ? `A barbell, plates, a squat rack and a flat bench cover every main lift; a pull-up bar and light dumbbells handle the accessories.`
+      : `A full barbell + dumbbell + cable setup (a standard commercial gym) — the accessory volume leans on machines and cables more than a pure barbell program would.`;
+
+// Typical block length, by program family — linear-progression novice programs run to
+// failure/stall; higher-volume/split programs are usually cycled in blocks.
+const durationNote = ['5x5-workout', 'starting-strength', 'gzclp', 'greyskull-lp', 'madcow-5x5'].includes(entry.slug)
+  ? `Run it until your progression stalls for 2–3 sessions in a row on your main lifts — for most beginners that's 3–6 months. At that point switch to an intermediate program like ${entry.slug === '531-workout' ? 'nSuns' : '5/3/1'} or a split.`
+  : type === 'strength' && (entry.slug === '531-workout' || entry.slug === 'nsuns-531')
+    ? `5/3/1-style programs are built to run indefinitely in repeating cycles — most lifters stay on some version of it for years, adjusting Training Max resets as progress slows.`
+    : type === 'split' || type === 'bodybuilding' || type === 'hybrid'
+      ? `Run it in 8–12 week blocks, then deload for a week and either repeat with fresh numbers or rotate to a different split so the same joints and muscle groups get a break.`
+      : `There's no hard stop — keep adding reps/harder variations as you progress, and revisit your goals every 8–10 weeks.`;
+
 const faqs = [
   { q: `Is the ${name} good for beginners?`, a: level === 'Beginner' ? `Yes — the ${name} is designed for beginners. ${bestFor}` : `The ${name} is a ${level.toLowerCase()} program. ${bestFor} If you are brand new to lifting, start with a beginner full-body or StrongLifts 5x5 program first.` },
   { q: `How many days a week is the ${name}?`, a: `${days} days a week. ${summary}` },
   { q: `How do you progress on the ${name}?`, a: progression },
+  { q: `What equipment do I need for the ${name}?`, a: equipmentNote },
+  { q: `How long should I run the ${name} before switching?`, a: durationNote },
+  ...(related.length > 0 ? [{ q: `How is the ${name} different from the ${related[0].name}?`, a: `The ${name} runs ${days} day${days === 1 ? '' : 's'}/week aimed at ${goal.toLowerCase()}, while the ${related[0].name} runs ${related[0].days} day${related[0].days === 1 ? '' : 's'}/week aimed at ${related[0].goal.toLowerCase()}. Pick the ${name} if ${bestFor.charAt(0).toLowerCase()}${bestFor.slice(1).replace(/\.$/, '')}; pick the other if that fits your schedule or goal better.` }] : []),
   { q: `Can I run the ${name} for free?`, a: `Yes. You can follow the full ${name} schedule free in Nishaana — it loads the weekly plan, pre-fills your sets and auto-progresses your weights as you hit your targets.` },
 ];
 
@@ -69,13 +125,24 @@ const ld = [
         <p><strong>Who it's for:</strong> {bestFor}</p>
 
         <h2>Weekly schedule</h2>
+        <div class="sched-track" id="schedTrack" data-slug={entry.slug} data-training-days={schedule.filter((s) => s.f !== 'Rest').length}>
+          <span id="schedProgress">Track this week — 0/{schedule.filter((s) => s.f !== 'Rest').length} training days done</span>
+          <button type="button" id="schedReset" class="sched-reset">Reset week</button>
+        </div>
         <div class="sched" role="table" aria-label={`${name} weekly schedule`}>
-          <div class="sc-row sc-head" role="row"><span>Day</span><span>Focus</span></div>
-          {schedule.map((s) => (
-            <div class={`sc-row ${s.f === 'Rest' ? 'is-rest' : ''}`} role="row"><span class="sc-d">{s.d}</span><span class="sc-f">{s.f}</span></div>
+          <div class="sc-row sc-head" role="row"><span></span><span>Day</span><span>Focus</span></div>
+          {schedule.map((s, i) => (
+            <div class={`sc-row ${s.f === 'Rest' ? 'is-rest' : ''}`} role="row">
+              {s.f === 'Rest' ? <span class="sc-check" aria-hidden="true"></span> : (
+                <label class="sc-check">
+                  <input type="checkbox" class="sched-day" data-day-index={i} aria-label={`Mark ${s.d} (${s.f}) done`} />
+                </label>
+              )}
+              <span class="sc-d">{s.d}</span><span class="sc-f">{s.f}</span>
+            </div>
           ))}
         </div>
-        <p class="sched-note">Pick the lifts for each day from the <a href="/exercises">exercise library</a>, or let Nishaana fill them in for you.</p>
+        <p class="sched-note">Check off days as you train, or pick the lifts for each day from the <a href="/exercises">exercise library</a> — let Nishaana fill them in and track it for you automatically.</p>
 
         <h2>How to progress</h2>
         <p>{progression} If you stall for two sessions in a row, take a small deload and build back — see <a href="/glossary/progressive-overload">progressive overload</a> for the full method.</p>
@@ -86,6 +153,13 @@ const ld = [
             <span>Nishaana loads the {name}, pre-fills every set, and tells you the exact weight to beat each session — free in your browser.</span>
           </div>
           <a href={APP} class="btn pri round magnetic">Start the program<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+
+        <h2>Tools for this program</h2>
+        <div class="rel-grid">
+          {programTools.map(([href, title, note]) => (
+            <a href={href} class="rel"><b>{title}</b><span>{note}</span></a>
+          ))}
         </div>
 
         {related.length > 0 && (
@@ -111,13 +185,56 @@ const ld = [
         <div class="cta-box">
           <h2>Start the {name} <em>today</em>.</h2>
           <p>Follow the full schedule free in your browser — the app handles the progression for you.</p>
-          <a href={APP} class="btn lg round magnetic ctabtn">Join the waitlist<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          <a href={APP} class="btn lg round magnetic ctabtn">Try for free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
         </div>
       </section>
     </article>
   </main>
   <Footer />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script>
+    const track = document.getElementById('schedTrack');
+    if (track) {
+      const slug = track.dataset.slug;
+      const trainingDays = Number(track.dataset.trainingDays || '0');
+      const progressEl = document.getElementById('schedProgress');
+      const resetBtn = document.getElementById('schedReset');
+      const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('.sched-day'));
+      const storageKey = `nishaana-program-${slug}-week`;
+
+      const load = (): Record<string, boolean> => {
+        try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch { return {}; }
+      };
+      const save = (state: Record<string, boolean>) => localStorage.setItem(storageKey, JSON.stringify(state));
+
+      const render = () => {
+        const state = load();
+        let done = 0;
+        checkboxes.forEach((cb) => {
+          const on = !!state[cb.dataset.dayIndex || ''];
+          cb.checked = on;
+          if (on) done++;
+        });
+        if (progressEl) progressEl.textContent = `Track this week — ${done}/${trainingDays} training days done`;
+      };
+
+      checkboxes.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const state = load();
+          state[cb.dataset.dayIndex || ''] = cb.checked;
+          save(state);
+          render();
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        save({});
+        render();
+      });
+
+      render();
+    }
+  </script>
 </Layout>
 
 <style>
@@ -140,10 +257,18 @@ const ld = [
   .prog-body a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
   .prog-body strong { color: var(--txt); }
 
+  .sched-track { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 12px 18px; margin: 6px 0 14px; }
+  .sched-track span { font: 600 .9rem var(--fb); color: var(--sub); }
+  .sched-reset { font: 600 .82rem var(--fb); color: var(--accent); background: transparent; border: 1px solid rgba(255,122,61,.35); border-radius: 99px; padding: 6px 14px; cursor: pointer; transition: border-color .2s, background .2s; }
+  .sched-reset:hover { border-color: var(--accent); background: var(--wash); }
+
   .sched { border: 1px solid var(--line2); border-radius: var(--r2); overflow: hidden; margin: 6px 0 10px; }
-  .sc-row { display: grid; grid-template-columns: 120px 1fr; align-items: center; }
+  .sc-row { display: grid; grid-template-columns: 40px 120px 1fr; align-items: center; }
   .sc-row > span { padding: 14px 18px; border-bottom: 1px solid var(--line); font: 500 .98rem var(--fb); }
   .sc-head span { font: 700 .72rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .sc-check { padding: 14px 0 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; }
+  .sc-check input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
   .sc-d { font-family: var(--fnum); font-weight: 700; color: var(--accent); }
   .sc-f { color: var(--txt); }
   .sc-row.is-rest .sc-f, .sc-row.is-rest .sc-d { color: var(--faint); }
@@ -178,6 +303,7 @@ const ld = [
 
   @media (max-width: 680px) {
     .rel-grid { grid-template-columns: 1fr; }
-    .sc-row { grid-template-columns: 92px 1fr; }
+    .sc-row { grid-template-columns: 36px 92px 1fr; }
+    .sc-check { padding-left: 10px; }
   }
 </style>

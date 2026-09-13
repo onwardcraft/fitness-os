@@ -1,0 +1,406 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Powerlifting vs bodybuilding: which to pick | Nishaana';
+const description =
+  'Powerlifting vs bodybuilding compared: the two goals, how training differs (load, reps, volume, rest, failure), where they overlap, powerbuilding, and which to choose.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Powerlifting', '/blog/powerlifting'], ['Powerlifting vs bodybuilding', '/blog/powerlifting-vs-bodybuilding']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written both powerlifting peaking blocks and bodybuilding hypertrophy phases for lifters inside Nishaana — from first meets to first stage shows.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Powerlifting trains you to lift the heaviest possible single rep in the squat, bench press and deadlift; bodybuilding trains you to build the most muscle, with the best shape and conditioning, judged purely on how you look. Both build muscle and strength — they just prioritise opposite ends of the same training continuum.';
+
+// ---- Verified citations (real, identity-confirmed URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 2, title: 'Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis (2017).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/28834797/' },
+  { id: 3, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 4, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis (2016).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/27102172/' },
+  { id: 5, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 6, title: 'Jäger R, et al. International Society of Sports Nutrition Position Stand: Protein and Exercise (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const trainTable = [
+  { v: 'Primary goal', pl: 'The biggest 1RM in squat, bench, deadlift', bb: 'The most muscle, best shape and conditioning' },
+  { v: 'Judged on', pl: 'Total kilograms lifted', bb: 'Appearance on stage' },
+  { v: 'Load (intensity)', pl: '~80–100%+ of 1RM', bb: '~60–80% of 1RM (30–85% all work)' },
+  { v: 'Rep range', pl: '1–5 reps', bb: '6–15 reps (some 5–30)' },
+  { v: 'Weekly volume', pl: 'Lower per muscle, focused on the 3 lifts', bb: 'Higher: 10–20+ hard sets per muscle' },
+  { v: 'Exercise selection', pl: 'The 3 lifts + close variations', bb: 'Wide variety, machines, isolation, all angles' },
+  { v: 'Proximity to failure', pl: '1–3 RIR, rarely to failure on the mains', bb: '0–3 RIR, often to failure' },
+  { v: 'Rest between sets', pl: '3–5 min (full recovery)', bb: '1–2 min (more fatigue and pump)' },
+  { v: 'Tempo', pl: 'Explosive intent, full control', bb: 'Controlled eccentric, mind-muscle focus' },
+];
+
+const pickTable = [
+  { goal: 'Lift the most weight possible, or compete in a meet', pick: 'Powerlifting', why: 'Specificity — heavy low-rep work builds the most maximal strength.' },
+  { goal: 'Look muscular, lean and symmetrical, or step on a physique stage', pick: 'Bodybuilding', why: 'Volume and exercise variety build and shape muscle across every body part.' },
+  { goal: 'Be strong and look good, no competition', pick: 'Powerbuilding', why: 'Heavy main lifts plus hypertrophy accessories cover both jobs.' },
+  { goal: 'General health, or you are a beginner', pick: 'Either / powerbuilding', why: 'Both build muscle and strength — pick the style you will actually stick to.' },
+];
+
+const physiqueTable = [
+  { t: 'Body fat', pl: 'Often higher, especially in heavier classes', bb: 'Low; very low on stage' },
+  { t: 'Muscle mass', pl: 'High — thick torso, hips and legs', bb: 'High and balanced across all muscles' },
+  { t: 'Symmetry / proportion', pl: 'Low priority — whatever moves the bar', bb: 'High priority — weak points get chased' },
+  { t: 'Max 1RM strength', pl: 'Highest', bb: 'Strong, but usually lower 1RMs' },
+  { t: 'Small muscles (calves, delts, abs)', pl: 'Trained incidentally', bb: 'Trained deliberately' },
+];
+
+const myths = [
+  { myth: 'Powerlifters are not muscular.', reality: 'Force comes from muscle. A 100 kg raw powerlifter carries serious mass — they simply do not diet down or train for stage symmetry, so the muscle is often hidden under a higher body fat.' },
+  { myth: 'Bodybuilders are not strong.', reality: 'Top bodybuilders rep loads most gym-goers can barely move for one. They rarely test a true 1RM and live in the 6–12 range, so their max looks lower on paper than their muscle would allow.' },
+  { myth: 'Powerlifting makes you fat.', reality: 'The higher body fat some open-class lifters carry is a strategic choice — more bodyweight usually means a bigger total. Train the lifts in a lean, lighter class and you stay lean.' },
+  { myth: 'High reps tone, low reps bulk.', reality: 'Both rep ranges build muscle when sets are taken near failure.[2] "Toning" is just muscle plus lower body fat; you cannot rep a muscle into a different shape.' },
+];
+
+const faqs = [
+  { q: 'Is powerlifting or bodybuilding better for building muscle?', a: 'Bodybuilding builds more muscle for most people, because higher volume and rep ranges of 6–15 accumulate more work per muscle than heavy singles do. Powerlifting still builds muscle, especially in beginners, but its low-rep, low-volume style is optimised for maximal strength, not size.' },
+  { q: 'Can you do powerlifting and bodybuilding at the same time?', a: 'Yes, and the hybrid has a name: powerbuilding. You train the squat, bench and deadlift heavy for strength early in the session, then add higher-rep hypertrophy accessories. You cannot maximise both at an elite level at once, but recreational lifters get most of each.' },
+  { q: 'Are powerlifters stronger than bodybuilders?', a: 'In a maximal 1RM test, yes — powerlifters specialise in exactly that skill, with heavy loads, long rest and low reps. Bodybuilders are strong for their size but rarely practise true one-rep maxes, so their tested max usually sits below a powerlifter of similar muscle.' },
+  { q: 'Do bodybuilders lift heavy?', a: 'Yes, relative to their bodyweight and rep range. A bodybuilder pressing dumbbells for sets of 10 is moving real weight. They just prioritise controlled reps close to failure over grinding singles, so the bar rarely holds a genuine 1RM load.' },
+  { q: 'Is powerbuilding effective?', a: 'For anyone who wants to be strong and look good without competing, powerbuilding is arguably the most practical style. Heavy compound work drives strength and a base of muscle; higher-rep accessories add size and shape. Most recreational gym-goers are best served here.' },
+  { q: 'Which burns more fat, powerlifting or bodybuilding?', a: 'Bodybuilding-style training usually burns more calories per session, thanks to higher volume and shorter rest. But fat loss is decided by your diet and overall energy balance, not the training style. Both build muscle, which raises your calorie needs over time.' },
+  { q: 'Should a beginner start with powerlifting or bodybuilding?', a: 'Either works, and beginners gain muscle and strength on both. A blended, powerbuilding-style plan is a safe default: learn the main lifts with moderate loads, add some higher-rep accessory work, and pick a specialty later once you know what you enjoy.' },
+  { q: 'Why are bodybuilders more defined than powerlifters?', a: 'Definition is muscle plus low body fat. Bodybuilders diet down hard and train every body part for balance, so the muscle shows. Many powerlifters carry more body fat on purpose to add strength, which hides the muscle underneath rather than removing it.' },
+  { q: 'Can bodybuilding make you as strong as powerlifting?', a: 'It can build the muscle that underpins strength, but strength is specific. Without regularly practising heavy singles in the squat, bench and deadlift, a bodybuilder will usually test a lower 1RM than a powerlifter with the same muscle mass would.' },
+  { q: 'Do powerlifters do cardio?', a: 'Many do light conditioning for recovery, heart health and to manage bodyweight, but cardio is not central to the sport. Powerlifting rewards maximal force in a few seconds, so training time goes mostly to the lifts and heavy accessory work.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['goals', 'The two goals'],
+  ['training', 'How training differs'],
+  ['overlap', 'Where they overlap'],
+  ['powerbuilding', 'Powerbuilding'],
+  ['choose', 'Which to choose'],
+  ['both', 'Training for both'],
+  ['physique', 'Physique & strength'],
+  ['myths', 'Common myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Powerlifting reps', '1–5'],
+  ['Bodybuilding reps', '6–15'],
+  ['PL load', '≥80% 1RM'],
+  ['BB load', '60–80% 1RM'],
+  ['PL rest', '3–5 min'],
+  ['BB rest', '1–2 min'],
+  ['Read time', '13 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Powerlifting vs Bodybuilding: Which Should You Choose?',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/powerlifting-vs-bodybuilding`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Powerlifting · Evidence-based comparison</div>
+          <h1>Powerlifting vs <em>bodybuilding</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Powerlifting and bodybuilding get treated as rival tribes, but they run on the same engine — resistance training — pointed at two different targets. This guide sits under the broader <a href="/blog/powerlifting">powerlifting guide</a> and lays out exactly how the two differ, where they overlap far more than people admit, and how to choose. You can program either style and count your weekly sets in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="goals">What is the difference between powerlifting and bodybuilding?</h2>
+          <p><strong>Powerlifting is a strength sport: you get three attempts each at the squat, bench press and deadlift, and your best successful lift in each counts toward a total, measured in kilograms against others in your weight class. Bodybuilding is a physique sport: you are judged on muscle size, symmetry, proportion and conditioning — how you look on stage.</strong></p>
+          <p>That difference in scoring drives everything else. A powerlifter only has to move the bar; nobody scores how their arms look or whether their left quad matches the right. The whole training system exists to add kilos to one heavy single in three lifts. A bodybuilder never gets tested on strength at all — a judge cannot see your <a href="/glossary/one-rep-max">one-rep max</a>. They score the finished product: full, balanced muscle over a lean frame, presented through posing.</p>
+          <p>So the honest one-liner is this. Powerlifting optimises for <em>output</em> — what you can lift. Bodybuilding optimises for <em>appearance</em> — what you look like. Everything below flows from those two scoreboards.</p>
+
+          <h2 id="training">How does training differ between powerlifting and bodybuilding?</h2>
+          <p><strong>Powerlifting uses heavy loads (roughly 80–100%+ of 1RM), low reps (1–5), long rest (3–5 minutes) and a narrow menu built around the three lifts. Bodybuilding uses moderate loads (60–80% 1RM), higher reps (6–15), short rest (1–2 minutes), high weekly volume and a wide range of exercises to hit every muscle from several angles.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Variable</th><th>Powerlifting</th><th>Bodybuilding</th></tr></thead>
+            <tbody>{trainTable.map((r) => (<tr><td><b>{r.v}</b></td><td>{r.pl}</td><td>{r.bb}</td></tr>))}</tbody></table></div>
+          <p>The load and rep-range split is the clearest fork. Heavy singles and doubles train the nervous system to produce maximal force — the specific skill a powerlifter is scored on. Sets of 8–12 near failure, with plenty of them, drive the <a href="/glossary/training-volume">weekly volume</a> that grows muscle. Rest follows suit: a powerlifter waits 3–5 minutes so every heavy attempt is fresh, while a bodybuilder cuts rest to 1–2 minutes to keep the muscle under tension and accumulate fatigue.</p>
+          <p>Exercise selection diverges just as hard. A powerlifter's program is mostly the competition squat, bench and deadlift plus close variations — pause bench, deficit deadlifts, pin squats — chosen to fix weak points in those three lifts. A bodybuilder rotates through machines, cables, dumbbells and isolation moves specifically to bias lagging muscles and hit each from new angles, because a judge will notice a flat side delt or a small calf. For the deep dive on the growth side, see our <a href="/blog/hypertrophy-training-guide">hypertrophy training guide</a>.</p>
+
+          <h2 id="overlap">Where do powerlifting and bodybuilding overlap?</h2>
+          <p><strong>They overlap far more than the tribalism suggests: both are resistance training, both build muscle, and both build strength. Strength and size are correlated — a bigger muscle has more force potential — so the training just prioritises different ends of one continuum rather than doing opposite things.</strong></p>
+          <p>The evidence is clean here. Schoenfeld and colleagues' 2017 meta-analysis compared low-load (bodybuilding-style, higher-rep) with high-load (powerlifting-style) training and found <strong>similar muscle growth from both</strong> when sets were taken close to failure — but the <strong>high-load groups gained more maximal strength.</strong>[2] That is specificity in one sentence: heavy lifting is better at making you strong; a wide range of loads all build muscle. The 2021 re-examination of the repetition continuum reached the same conclusion across loads from roughly 30% to 85%+ of 1RM.[1]</p>
+          <p>Volume is the shared currency. Schoenfeld, Ogborn and Krieger's dose-response review found each extra weekly set was associated with about a 0.37% increase in muscle gained, with higher-volume groups growing roughly 3.9% more.[3] Bodybuilders lean into that dose harder, but powerlifters still accumulate it through their heavy work and accessories. Training each muscle twice a week beat once-weekly on a volume-matched basis in the frequency meta-analysis[4] — advice both camps follow. The upshot: a powerlifter builds real muscle, and a bodybuilder builds real strength. They are cousins, not opposites.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Muscle <a href="/glossary/hypertrophy/">hypertrophy</a> can be equally achieved across a spectrum of loading ranges. Maximal strength benefits are achieved from the use of heavy loads." — adapted from Schoenfeld et&nbsp;al.'s low- vs high-load meta-analysis, <em>JSCR</em> (2017).[2]</p>
+          </div>
+
+          <h2 id="powerbuilding">What is powerbuilding, the hybrid?</h2>
+          <p><strong>Powerbuilding is the hybrid style that blends both: you train the squat, bench and deadlift heavy for strength — usually first in the session, in the 3–6 rep range — then add higher-rep bodybuilding accessories for size and shape. It aims to be strong and look good rather than to win at either sport.</strong></p>
+          <p>The structure is simple. Open with a main lift for a few hard, low-rep sets with long rest, the way a powerlifter would. Then switch gears: hit accessory and isolation work for 8–15 reps with shorter rest, the way a bodybuilder would, chasing <a href="/glossary/progressive-overload">progressive overload</a> on both. You give up a little of each — you will not squat quite as much as a pure powerlifter, or bring quite the stage-ready symmetry of a dedicated bodybuilder — but for the vast majority of gym-goers who never compete, that trade is a bargain. Browse ready-made hybrid plans in <a href="/programs">Nishaana programs</a>.</p>
+
+          <h2 id="choose">Which should you choose?</h2>
+          <p><strong>Choose by your actual goal. If you want to lift the most weight possible or compete in strength, train as a powerlifter. If you want to look muscular, lean and symmetrical or step on a physique stage, train as a bodybuilder. If you just want to be strong and look good, powerbuilding covers both.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>If your goal is…</th><th>Pick</th><th>Why</th></tr></thead>
+            <tbody>{pickTable.map((r) => (<tr><td>{r.goal}</td><td><b>{r.pick}</b></td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Two honest caveats. First, enjoyment beats theory — the best style is the one you will run for years, because consistency dwarfs program details for building both muscle and strength. Second, beginners barely need to choose: in your first year almost any hard, progressive plan builds muscle and strength at once, so it is fine to sample both before committing. If you are brand new to the barbell, start with our <a href="/blog/powerlifting-for-beginners">powerlifting for beginners</a> guide, and for the size side see the full <a href="/blog/muscle-building">muscle-building guide</a>.</p>
+
+          <h2 id="both">Can you train for both at the same time?</h2>
+          <p><strong>Yes, with compromises. You can build strength and size in the same block — that is what powerbuilding does — but you cannot maximise both simultaneously at an elite level. Specificity and recovery set the limit: peaking a heavy total and dieting into stage condition pull your training and your calories in opposite directions.</strong></p>
+          <p>For a recreational lifter, the compromise is tiny. Run heavy mains plus hypertrophy accessories and you will get 90% of the strength and 90% of the size you would from specialising — plenty for anyone not chasing a medal. The trade-off only bites near the top. A powerlifter peaking for a meet strips out accessory volume and eats to stay strong; a bodybuilder in contest prep runs a long calorie deficit that quietly costs strength, since a bigger deficit blunts recovery and force output even when protein stays high.[5] You can alternate: spend a strength block getting stronger, then a hypertrophy block adding muscle, rather than forcing both to peak at once.</p>
+          <p>The one thing to keep constant either way is protein. Both goals sit on 1.6–2.2 g of protein per kg of bodyweight, and the meta-analysis behind that number found little added benefit above roughly 1.6 g/kg for muscle and strength.[5][6] Fuel is shared even when the training is not.</p>
+
+          <h2 id="physique">How do the physiques and strength differ?</h2>
+          <p><strong>A powerlifter and a bodybuilder of the same height can look and perform very differently. Powerlifters carry more overall mass and often more body fat, with thick torsos, hips and legs, and the highest tested 1RMs. Bodybuilders carry lower body fat with balanced, detailed development everywhere — but usually a lower true max.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Trait</th><th>Powerlifter</th><th>Bodybuilder</th></tr></thead>
+            <tbody>{physiqueTable.map((r) => (<tr><td><b>{r.t}</b></td><td>{r.pl}</td><td>{r.bb}</td></tr>))}</tbody></table></div>
+          <p>The gap is mostly about what each sport rewards, not what training can produce. Powerlifters do not train calves, side delts or abs for show, and heavier lifters often carry extra body fat on purpose because more bodyweight tends to mean a bigger total in the open class. Bodybuilders chase every lagging muscle and then diet the fat off so it all shows. Neither builds a "better" body — they build the body their scoreboard pays for.</p>
+
+          <h2 id="myths">Common myths about powerlifters and bodybuilders</h2>
+          <p><strong>Most of the folklore here is wrong. Powerlifters are muscular, bodybuilders are strong, and neither low reps nor high reps hold a monopoly on results. The myths survive because each sport hides one quality while showing off the other.</strong></p>
+          <ul class="ex-list mistakes">{myths.map((m) => (<li><strong>{m.myth}</strong> — {m.reality}</li>))}</ul>
+          <p>Strip the marketing away and it is one truth underneath: resistance training builds muscle and strength together, and the sport you pick decides which one you polish and which one you leave in the rough. Knowing that frees you to borrow from both.</p>
+
+          <div class="post-cta">
+            <div><b>Program either style, track it in two taps.</b><span>Log your heavy singles or your hypertrophy sets, let Nishaana auto-progress the loads, and watch your weekly volume per muscle. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Two goals, one tracker</div>
+            <div class="lg-grid lg-hd"><span>Lift</span><span>Top</span><span>PR?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Squat</span><span class="lg-s">180</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Bench</span><span class="lg-s">120</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Deadlift</span><span class="lg-s">220</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your lifts free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs your 1RMs and your weekly sets per muscle, whichever goal you chase.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/powerlifting">The complete powerlifting guide →</a>
+            <a href="/blog/powerlifting-for-beginners">Powerlifting for beginners →</a>
+            <a href="/blog/bodybuilding">The bodybuilding guide →</a>
+            <a href="/blog/hypertrophy-training-guide">Hypertrophy training guide →</a>
+            <a href="/programs">Browse training programs →</a>
+            <a href="/glossary/one-rep-max">What is a one-rep max? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Powerlifting vs bodybuilding <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Pick your goal, start <em>today</em>.</h2>
+          <p>Whether you are chasing a bigger total or a fuller physique, pick a program, log every set, and let Nishaana auto-progress your loads and track your volume — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

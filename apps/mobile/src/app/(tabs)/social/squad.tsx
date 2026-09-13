@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { HeaderPage, Screen, TextField, BigButton, ProgressBar, SectionTitle } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { useSquads, useSquad, useCreateSquad, useCreateSquadGoal, useCheerSquad } from "@/features/social/squads-api";
+import { localDateString } from "@/lib/dates";
 import { color, font, radius, spacing } from "@/lib/theme";
 
 function addDaysIso(iso: string, days: number): string {
@@ -67,7 +68,7 @@ export default function SquadScreen() {
             <BigButton
               label="Set: 20 workouts this week"
               onPress={() => {
-                const today = new Date().toISOString().slice(0, 10);
+                const today = localDateString();
                 createGoal.mutate({
                   squadId: squad.id,
                   title: "20 workouts this week",

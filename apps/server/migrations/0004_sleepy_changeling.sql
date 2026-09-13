@@ -1,0 +1,1 @@
+ALTER TABLE `set_logs` ADD `set_type` text DEFAULT 'normal' NOT NULL;

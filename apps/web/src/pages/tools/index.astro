@@ -3,54 +3,138 @@ import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 
-const APP = '/waitlist';
+const APP = 'https://app.nishaana.com';
 const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
 const title = 'Free fitness calculators & tools | Nishaana';
 const description =
-  'Free fitness calculators that work in your browser — 1RM, TDEE, macros, protein, BMR and more. Instant results, no signup, plus generators to build your next program.';
+  'Every free Nishaana fitness calculator in one place — 1RM, TDEE, macros, body fat, strength standards, program generators and more. Instant results in your browser, no signup.';
 
 const breadcrumb = [['Home', '/'], ['Tools', '/tools']];
 
-// live = built & working today — derived from `groups` below (all 53 tools are now built)
-
-const featured = [
-  { slug: '1rm-calculator', name: '1RM calculator', blurb: 'Estimate your one-rep max from any set.', icon: 'M4 18l6-6 4 4 6-8' },
-  { slug: 'tdee-calculator', name: 'TDEE calculator', blurb: 'Your daily calorie burn, in one tap.', icon: 'M12 2v20M2 12h20' },
-  { slug: 'macro-calculator', name: 'Macro calculator', blurb: 'Split your calories into protein, carbs & fat.', icon: 'M5 11a7 7 0 0114 0M9 21h6' },
-  { slug: 'protein-calculator', name: 'Protein calculator', blurb: 'How much protein you need per day.', icon: 'M11 4h10M11 12h10M3 4l2 2 3-3' },
-  { slug: 'calorie-calculator', name: 'Calorie calculator', blurb: 'Your target calories for any goal.', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18z' },
-  { slug: 'bmr-calculator', name: 'BMR calculator', blurb: 'Your basal metabolic rate.', icon: 'M3 12h4l3 8 4-16 3 8h4' },
+// Categories, in display order. Every tool is placed in exactly one of these.
+const CATS = [
+  { id: 'strength', label: 'Strength & 1RM', kick: 'Strength' },
+  { id: 'standards', label: 'Standards & benchmarks', kick: 'Standards' },
+  { id: 'body', label: 'Body composition', kick: 'Body' },
+  { id: 'nutrition', label: 'Calories & macros', kick: 'Nutrition' },
+  { id: 'cardio', label: 'Cardio & conditioning', kick: 'Cardio' },
+  { id: 'programming', label: 'Programming', kick: 'Programming' },
+  { id: 'other', label: 'Supplements & recovery', kick: 'Supplements' },
 ];
 
-const groups = [
-  { h: 'Strength & 1RM', items: [
-    ['1RM calculator', '1rm-calculator'], ['Bench press calculator', 'bench-press-calculator'], ['Squat 1RM calculator', 'squat-1rm-calculator'], ['Deadlift 1RM calculator', 'deadlift-1rm-calculator'], ['Rep max calculator', 'rep-max-calculator'], ['e1RM tracker', 'e1rm-calculator'], ['Strength standards', 'strength-standards'], ['Strength level calculator', 'strength-level-calculator'], ['Wilks calculator', 'wilks-calculator'], ['DOTS calculator', 'dots-calculator'], ['IPF GL points', 'ipf-gl-points-calculator'], ['RPE calculator', 'rpe-calculator'], ['Plate calculator', 'plate-calculator'], ['Plate loading chart', 'plate-loading-chart'], ['Warm-up calculator', 'warmup-calculator'], ['1RM percentage chart', '1rm-percentage-chart'],
-  ] },
-  { h: 'Nutrition & body', items: [
-    ['TDEE calculator', 'tdee-calculator'], ['Calorie calculator', 'calorie-calculator'], ['Macro calculator', 'macro-calculator'], ['Protein calculator', 'protein-calculator'], ['BMR calculator', 'bmr-calculator'], ['Maintenance calories', 'maintenance-calorie-calculator'], ['Calorie deficit', 'calorie-deficit-calculator'], ['Bulking calculator', 'bulking-calorie-calculator'], ['Cutting calculator', 'cutting-calorie-calculator'], ['Body fat calculator', 'body-fat-calculator'], ['BMI calculator', 'bmi-calculator'], ['Lean body mass', 'lean-body-mass-calculator'], ['FFMI calculator', 'ffmi-calculator'], ['Ideal weight', 'ideal-weight-calculator'], ['Body frame calculator', 'body-frame-calculator'], ['Water intake', 'water-intake-calculator'], ['Meal planner', 'meal-planner'],
-  ] },
-  { h: 'Program generators', items: [
-    ['Program generator', 'program-generator'], ['Workout split generator', 'workout-split-generator'], ['PPL generator', 'ppl-generator'], ['Upper/Lower generator', 'upper-lower-generator'], ['5/3/1 calculator', '531-calculator'], ['nSuns generator', 'nsuns-generator'], ['GZCLP generator', 'gzclp-generator'], ['Workout builder', 'workout-builder'], ['Volume landmark (MEV/MAV/MRV)', 'volume-landmark-calculator'],
-  ] },
-  { h: 'Cardio & conditioning', items: [
-    ['Calories burned', 'calories-burned-calculator'], ['Heart rate zones', 'heart-rate-zone-calculator'], ['VO₂ max calculator', 'vo2-max-calculator'], ['Running pace', 'running-pace-calculator'], ['Steps to calories', 'steps-to-calories-calculator'], ['Pull-up progression', 'pullup-progression'], ['Push-up test', 'pushup-test-calculator'], ['Grip strength standards', 'grip-strength-standards'], ['Creatine calculator', 'creatine-calculator'], ['Caffeine calculator', 'caffeine-calculator'],
-  ] },
-];
+// Per-tool metadata: human title, one-line blurb, category. Keyed by slug.
+const META = {
+  // Strength & 1RM
+  '1rm-calculator': { title: '1RM calculator', blurb: 'Estimate your one-rep max from any set.', cat: 'strength' },
+  'bench-press-calculator': { title: 'Bench press calculator', blurb: 'Find your max bench from a rep set.', cat: 'strength' },
+  'squat-1rm-calculator': { title: 'Squat 1RM calculator', blurb: 'Estimate your one-rep max squat.', cat: 'strength' },
+  'deadlift-1rm-calculator': { title: 'Deadlift 1RM calculator', blurb: 'Estimate your one-rep max deadlift.', cat: 'strength' },
+  'rep-max-calculator': { title: 'Rep max calculator', blurb: 'Convert any rep max to another — 3RM, 5RM and up.', cat: 'strength' },
+  'e1rm-calculator': { title: 'e1RM tracker', blurb: 'Track your estimated 1RM as it climbs.', cat: 'strength' },
+  '1rm-percentage-chart': { title: '1RM percentage chart', blurb: 'Every percentage-of-1RM training weight at a glance.', cat: 'strength' },
+  'rpe-calculator': { title: 'RPE calculator', blurb: 'Turn RPE and reps into a working weight.', cat: 'strength' },
+  'warmup-calculator': { title: 'Warm-up calculator', blurb: 'Build warm-up sets up to your top weight.', cat: 'strength' },
+  'plate-calculator': { title: 'Plate calculator', blurb: 'Work out which plates to load on each side.', cat: 'strength' },
+  'plate-loading-chart': { title: 'Plate loading chart', blurb: 'A quick chart of common barbell loads.', cat: 'strength' },
 
-const faqs = [
-  { q: 'Are the Nishaana calculators free?', a: 'Yes — every calculator is free, works instantly in your browser, and needs no signup. You can optionally save your results to a free Nishaana account to track them over time.' },
-  { q: 'Do I need to download an app to use them?', a: 'No. All the tools run on the web, on any device. If you want to log workouts and auto-apply your results, you can do that free in the browser too.' },
-  { q: 'Which calculator should I start with?', a: 'For training, the 1RM calculator; for nutrition, the TDEE calculator to find your calories, then the macro calculator to split them. Each tool links to the related ones you will want next.' },
-];
+  // Standards & benchmarks
+  'strength-standards': { title: 'Strength standards', blurb: 'See how your lifts rank by bodyweight.', cat: 'standards' },
+  'strength-level-calculator': { title: 'Strength level calculator', blurb: 'Rate a lift from beginner to elite.', cat: 'standards' },
+  'wilks-calculator': { title: 'Wilks calculator', blurb: 'Score your total with the Wilks formula.', cat: 'standards' },
+  'dots-calculator': { title: 'DOTS calculator', blurb: 'Compare lifts across bodyweights with DOTS.', cat: 'standards' },
+  'ipf-gl-points-calculator': { title: 'IPF GL points calculator', blurb: 'Score a powerlifting total with IPF GL points.', cat: 'standards' },
+  'grip-strength-standards': { title: 'Grip strength standards', blurb: 'Benchmark your grip against the norms.', cat: 'standards' },
+  'pushup-test-calculator': { title: 'Push-up test', blurb: 'See how your push-up count ranks by age.', cat: 'standards' },
+  'pullup-progression': { title: 'Pull-up progression', blurb: 'Plan your path to more pull-ups.', cat: 'standards' },
 
-const live = new Set(groups.flatMap((g) => g.items.map(([, slug]) => slug)));
-const liveItems = groups.flatMap((g) => g.items).filter(([, slug]) => live.has(slug));
+  // Body composition
+  'body-fat-calculator': { title: 'Body fat calculator', blurb: 'Estimate body-fat percentage from measurements.', cat: 'body' },
+  'bmi-calculator': { title: 'BMI calculator', blurb: 'Find your BMI and weight category.', cat: 'body' },
+  'lean-body-mass-calculator': { title: 'Lean body mass calculator', blurb: 'Work out how much of you is lean mass.', cat: 'body' },
+  'ffmi-calculator': { title: 'FFMI calculator', blurb: 'Measure muscle with fat-free mass index.', cat: 'body' },
+  'ideal-weight-calculator': { title: 'Ideal weight calculator', blurb: 'Find a healthy target weight range.', cat: 'body' },
+  'body-frame-calculator': { title: 'Body frame calculator', blurb: 'Size your frame from your wrist.', cat: 'body' },
+
+  // Calories & macros
+  'tdee-calculator': { title: 'TDEE calculator', blurb: 'Your daily calorie burn, in one tap.', cat: 'nutrition' },
+  'calorie-calculator': { title: 'Calorie calculator', blurb: 'Your target calories for any goal.', cat: 'nutrition' },
+  'bmr-calculator': { title: 'BMR calculator', blurb: 'Your basal metabolic rate at rest.', cat: 'nutrition' },
+  'maintenance-calorie-calculator': { title: 'Maintenance calories', blurb: 'The calories that hold your weight steady.', cat: 'nutrition' },
+  'calorie-deficit-calculator': { title: 'Calorie deficit calculator', blurb: 'Set a deficit for steady fat loss.', cat: 'nutrition' },
+  'bulking-calorie-calculator': { title: 'Bulking calculator', blurb: 'Dial in a surplus for lean gains.', cat: 'nutrition' },
+  'cutting-calorie-calculator': { title: 'Cutting calculator', blurb: 'Plan your calories for a clean cut.', cat: 'nutrition' },
+  'macro-calculator': { title: 'Macro calculator', blurb: 'Split your calories into protein, carbs and fat.', cat: 'nutrition' },
+  'protein-calculator': { title: 'Protein calculator', blurb: 'How much protein you need per day.', cat: 'nutrition' },
+
+  // Cardio & conditioning
+  'calories-burned-calculator': { title: 'Calories burned calculator', blurb: 'Calories burned by activity and time.', cat: 'cardio' },
+  'heart-rate-zone-calculator': { title: 'Heart rate zones', blurb: 'Your five training heart-rate zones.', cat: 'cardio' },
+  'vo2-max-calculator': { title: 'VO₂ max calculator', blurb: 'Estimate your aerobic fitness.', cat: 'cardio' },
+  'running-pace-calculator': { title: 'Running pace calculator', blurb: 'Pace, time and distance, solved.', cat: 'cardio' },
+  'steps-to-calories-calculator': { title: 'Steps to calories', blurb: 'Turn your step count into calories.', cat: 'cardio' },
+
+  // Programming
+  'program-generator': { title: 'Program generator', blurb: 'Build a full training plan in seconds.', cat: 'programming' },
+  'workout-split-generator': { title: 'Workout split generator', blurb: 'Match a split to your days per week.', cat: 'programming' },
+  'ppl-generator': { title: 'PPL generator', blurb: 'Build a push / pull / legs week.', cat: 'programming' },
+  'upper-lower-generator': { title: 'Upper/lower generator', blurb: 'Build an upper / lower split.', cat: 'programming' },
+  '531-calculator': { title: '5/3/1 calculator', blurb: 'Set up Wendler 5/3/1 from your maxes.', cat: 'programming' },
+  'nsuns-generator': { title: 'nSuns generator', blurb: 'Generate an nSuns linear-progression week.', cat: 'programming' },
+  'gzclp-generator': { title: 'GZCLP generator', blurb: 'Generate a GZCLP progression week.', cat: 'programming' },
+  'workout-builder': { title: 'Workout builder', blurb: 'Assemble a session, exercise by exercise.', cat: 'programming' },
+  'volume-landmark-calculator': { title: 'Volume landmark calculator', blurb: 'Find your MEV, MAV and MRV per muscle.', cat: 'programming' },
+
+  // Supplements & recovery
+  'creatine-calculator': { title: 'Creatine calculator', blurb: 'Your creatine loading and daily dose.', cat: 'other' },
+  'caffeine-calculator': { title: 'Caffeine calculator', blurb: 'A sensible pre-workout caffeine dose.', cat: 'other' },
+  'water-intake-calculator': { title: 'Water intake calculator', blurb: 'How much water to drink each day.', cat: 'other' },
+  'meal-planner': { title: 'Meal planner', blurb: 'Turn your macros into daily meals.', cat: 'other' },
+};
+
+// Enumerate EVERY tool page in this folder — completeness is guaranteed by the glob,
+// not by the map above. Unmapped slugs fall back to a Title-Cased name in "other".
+const titleCase = (s) => s.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const tools = Object.keys(import.meta.glob('./*.astro', { eager: true }))
+  .map((p) => p.replace(/^\.\//, '').replace(/\.astro$/, ''))
+  .filter((slug) => slug !== 'index')
+  .map((slug) => {
+    const m = META[slug] || {};
+    return {
+      slug,
+      name: m.title || titleCase(slug),
+      blurb: m.blurb || 'Free fitness calculator that runs in your browser.',
+      cat: m.cat && CATS.some((c) => c.id === m.cat) ? m.cat : 'other',
+    };
+  })
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+const total = tools.length;
+
+const groups = CATS
+  .map((c) => ({ ...c, items: tools.filter((t) => t.cat === c.id) }))
+  .filter((g) => g.items.length);
+
 const ld = [
-  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free fitness calculators & tools', itemListElement: liveItems.map(([name, slug], i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${SITE}/tools/${slug}` })) },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Free fitness calculators & tools',
+    description,
+    url: `${SITE}/tools`,
+    mainEntity: {
+      '@type': 'ItemList',
+      name: 'Free fitness calculators & tools',
+      numberOfItems: total,
+      itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE}/tools/${t.slug}` })),
+    },
+  },
 ];
 ---
 
@@ -64,54 +148,60 @@ const ld = [
     <header class="pad-top">
       <div class="wrap hub-head">
         <div class="sec-kick">Free tools</div>
-        <h1>Fitness calculators that actually <em>work</em>.</h1>
-        <p class="answer">Every Nishaana calculator runs instantly in your browser — no signup, no download. Estimate your 1RM, find your calories and macros, plan a program, then save it all to track your progress for free.</p>
+        <h1>Free fitness <em>calculators</em>.</h1>
+        <p class="answer">Every Nishaana calculator in one place — estimate your 1RM, find your calories and macros, check your body composition and strength standards, or generate a full program. All of them run instantly in your browser, with no signup, and you can save any result to a free account.</p>
+        <div class="hero-stat"><b class="fnum">{total}</b><span>calculators, all listed below</span></div>
       </div>
     </header>
 
     <section class="pad-sm">
       <div class="wrap">
-        <div class="sec-head"><div class="sec-kick">Most popular</div><h2 class="sec">Start <em>here</em>.</h2></div>
-        <div class="bento">
-          {featured.map((f) => (
-            <a href={`/tools/${f.slug}`} class="tile col2 reveal">
-              <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={f.icon} /></svg></span>
-              <h3>{f.name}</h3>
-              <p>{f.blurb}</p>
-              <span class="tile-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
-            </a>
-          ))}
+        <div class="filters" role="search">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3-3"></path></svg>
+            <input type="search" id="toolSearch" placeholder="Search calculators by name…" autocomplete="off" aria-label="Search calculators" />
+          </label>
+
+          <div class="chip-row" role="group" aria-label="Filter by category">
+            <span class="chip-lab">Category</span>
+            <button type="button" class="chip is-on" data-val="all">All</button>
+            {groups.map((g) => <button type="button" class="chip" data-val={g.id}>{g.label}</button>)}
+          </div>
+
+          <p class="showing" id="toolCount" aria-live="polite">Showing {total} of {total} calculators</p>
         </div>
       </div>
     </section>
 
-    <section class="pad">
-      <div class="wrap">
-        <div class="sec-head"><div class="sec-kick">All tools</div><h2 class="sec">The full <em>toolkit</em>.</h2></div>
-        <div class="grp-grid">
-          {groups.map((g) => (
-            <div class="grp">
-              <h3 class="grp-h">{g.h}</h3>
-              <ul>
-                {g.items.map(([name, slug]) => (
-                  <li>{live.has(slug)
-                    ? (<a href={`/tools/${slug}`} class="is-live">{name}<span class="dotlive" title="Live now"></span></a>)
-                    : (<span class="soon" title="Coming soon">{name}</span>)}</li>
-                ))}
-              </ul>
+    <div id="toolList">
+      {groups.map((g) => (
+        <section class="pad-sm tool-group" data-group={g.id}>
+          <div class="wrap">
+            <div class="sec-head"><div class="sec-kick">{g.kick}</div><h2 class="sec">{g.label}</h2></div>
+            <div class="tool-grid">
+              {g.items.map((t) => (
+                <a
+                  href={`/tools/${t.slug}`}
+                  class="tool-card"
+                  data-name={`${t.name} ${t.blurb}`.toLowerCase()}
+                  data-cat={t.cat}
+                >
+                  <div class="tc-top">
+                    <h3>{t.name}</h3>
+                    <span class="tc-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+                  </div>
+                  <p class="tc-sum">{t.blurb}</p>
+                </a>
+              ))}
             </div>
-          ))}
-        </div>
-        <p class="note"><span class="dotlive"></span> = live now. The rest are rolling out — they are part of the planned toolkit.</p>
-      </div>
-    </section>
+          </div>
+        </section>
+      ))}
+    </div>
 
-    <section class="pad" id="faq">
+    <section class="pad-sm">
       <div class="wrap">
-        <div class="sec-head"><div class="sec-kick">FAQ</div><h2 class="sec">Tool <em>questions</em>.</h2></div>
-        <div class="faq">
-          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
-        </div>
+        <p class="no-results" id="toolEmpty" hidden>No calculators match those filters. <button type="button" id="toolReset" class="linkbtn">Reset filters</button></p>
       </div>
     </section>
 
@@ -119,7 +209,7 @@ const ld = [
       <div class="wrap">
         <div class="cta-box">
           <h2>Save every result in <em>one</em> place.</h2>
-          <p>Run the tools, then track your numbers over time — free in your browser.</p>
+          <p>Run the calculators, then track your numbers over time — free in your browser.</p>
           <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
         </div>
       </div>
@@ -127,41 +217,106 @@ const ld = [
   </main>
   <Footer />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const search = document.getElementById('toolSearch') as HTMLInputElement | null;
+    const countEl = document.getElementById('toolCount');
+    const emptyEl = document.getElementById('toolEmpty');
+    const resetBtn = document.getElementById('toolReset');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.tool-card'));
+    const groupsEls = Array.from(document.querySelectorAll<HTMLElement>('.tool-group'));
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip[data-val]'));
+    const total = cards.length;
+
+    let activeCat = 'all';
+
+    const apply = () => {
+      const q = (search?.value || '').trim().toLowerCase();
+      let shown = 0;
+      cards.forEach((card) => {
+        const name = card.dataset.name || '';
+        const okText = !q || name.includes(q);
+        const okCat = activeCat === 'all' || card.dataset.cat === activeCat;
+        const visible = okText && okCat;
+        card.hidden = !visible;
+        if (visible) shown++;
+      });
+      groupsEls.forEach((sec) => {
+        const any = Array.from(sec.querySelectorAll<HTMLElement>('.tool-card')).some((c) => !c.hidden);
+        sec.hidden = !any;
+      });
+      if (countEl) countEl.textContent = `Showing ${shown} of ${total} calculators`;
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeCat = chip.dataset.val || 'all';
+        chips.forEach((c) => c.classList.toggle('is-on', c === chip));
+        apply();
+      });
+    });
+
+    search?.addEventListener('input', apply);
+
+    resetBtn?.addEventListener('click', () => {
+      if (search) search.value = '';
+      activeCat = 'all';
+      chips.forEach((c) => c.classList.toggle('is-on', c.dataset.val === 'all'));
+      apply();
+    });
+  </script>
 </Layout>
 
 <style>
   .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
   .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
   .crumbs span[aria-current] { color: var(--txt); }
-  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 30px 0; }
+  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 22px 0; } .pad { padding: 56px 0; }
+  .fnum { font-family: var(--fnum); }
+
   .hub-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
-  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 66ch; }
-  .tile { display: flex; flex-direction: column; } .tile p { flex: 1; }
-  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
-  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); } .tile:hover .tile-go svg { transform: translateX(3px); }
-  .grp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 40px; }
-  .grp-h { font: 700 1.05rem var(--fd); letter-spacing: -.01em; padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line2); }
-  .grp ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
-  .grp li a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 0; color: var(--sub); font: 500 .95rem var(--fb); transition: color .2s; }
-  .grp li a:hover { color: var(--accent); }
-  .grp li a.is-live { color: var(--txt); }
-  .grp li .soon { display: inline-flex; align-items: center; gap: 7px; padding: 7px 0; color: var(--faint); font: 500 .95rem var(--fb); cursor: default; }
-  .grp li .soon::after { content: "soon"; font: 600 .6rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); background: var(--wash); padding: 2px 6px; border-radius: 5px; }
-  .dotlive { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); display: inline-block; box-shadow: 0 0 0 3px var(--wash); flex: none; }
-  .note { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: .88rem; margin-top: 22px; }
-  .faq { max-width: 760px; }
-  .qa { border-bottom: 1px solid var(--line); }
-  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 23px 0; }
-  .qa summary::-webkit-details-marker { display: none; }
-  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
-  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
-  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
-  .qa[open] .pm::after { transform: scaleY(0); }
-  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 23px; max-width: 70ch; }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 68ch; }
+  .hero-stat { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 26px; }
+  .hero-stat b { font: 700 2.2rem var(--fd); color: var(--accent); letter-spacing: -.02em; }
+  .hero-stat span { color: var(--faint); font: 500 .95rem var(--fb); }
+
+  /* Filter bar */
+  .filters { display: flex; flex-direction: column; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 20px 22px; }
+  .search { display: flex; align-items: center; gap: 10px; background: var(--card2); border: 1px solid var(--line2); border-radius: 99px; padding: 11px 18px; }
+  .search svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
+  .search input { flex: 1; background: transparent; border: 0; outline: none; color: var(--txt); font: 500 1rem var(--fb); min-width: 0; }
+  .search input::placeholder { color: var(--faint); }
+  .chip-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .chip-lab { font: 700 .68rem var(--fb); letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-right: 4px; }
+  .chip { font: 600 .86rem var(--fd); color: var(--sub); background: var(--card2); border: 1px solid var(--line2); border-radius: 99px; padding: 8px 15px; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+  .chip:hover { border-color: var(--accent); color: var(--txt); }
+  .chip.is-on { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
+  .showing { font: 600 .85rem var(--fb); color: var(--faint); margin: 0; }
+
+  /* Tool cards */
+  .sec-head { margin-bottom: 20px; }
+  .sec-head .sec { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; }
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 16px; }
+  .tool-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 20px 22px; transition: border-color .2s, transform .2s var(--ease); }
+  .tool-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .tc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .tc-top h3 { font: 700 1.12rem var(--fd); letter-spacing: -.015em; color: var(--txt); }
+  .tc-go { flex: none; color: var(--accent); } .tc-go svg { width: 16px; height: 16px; transition: transform .25s var(--spring); }
+  .tool-card:hover .tc-go svg { transform: translateX(3px); }
+  .tc-sum { color: var(--sub); font-size: .93rem; line-height: 1.58; margin: 0; }
+
+  .no-results { color: var(--sub); font: 500 1rem var(--fb); }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: 600 1rem var(--fb); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
   .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
   .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
   .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
   .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
   .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
-  @media (max-width: 760px) { .grp-grid { grid-template-columns: 1fr; } .grp ul { grid-template-columns: 1fr; } }
+
+  @media (max-width: 560px) {
+    .tool-grid { grid-template-columns: 1fr; }
+    .cta-box { padding: 48px 28px; }
+  }
 </style>

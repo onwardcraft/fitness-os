@@ -3,10 +3,11 @@ import { router } from "expo-router";
 import { HeaderPage, Screen } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { useRoutine, useCheckRoutineItem } from "@/features/lifestyle/api";
+import { localDateString } from "@/lib/dates";
 import { color, font, radius } from "@/lib/theme";
 
 export default function Supplements() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateString();
   const { data } = useRoutine(today);
   const check = useCheckRoutineItem();
   const supplements = (data?.items ?? []).filter((i) => i.type === "supplement");
@@ -31,6 +32,9 @@ export default function Supplements() {
             <Pressable
               style={[s.check, item.completed && s.checkDone]}
               onPress={() => check.mutate({ itemId: item.id, logDate: today, completed: !item.completed })}
+              accessibilityRole="button"
+              accessibilityLabel={item.completed ? `Mark ${item.title} not taken` : `Mark ${item.title} taken`}
+              hitSlop={8}
             >
               {item.completed ? <Icon name="check" color={color.onAccent} size={12} /> : null}
             </Pressable>

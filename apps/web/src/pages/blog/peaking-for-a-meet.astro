@@ -1,0 +1,411 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Peaking for a powerlifting meet: taper guide | Nishaana';
+const description =
+  'How to peak for a powerlifting meet: a week-by-week taper, how to pick openers and third attempts, meet-week logistics, and the taper evidence — all cited.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Powerlifting', '/blog/powerlifting'], ['Peaking for a meet', '/blog/peaking-for-a-meet']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written peaking blocks and handled the platform for lifters across dozens of powerlifting meets — from first-timers chasing a 1,000 lb total to nationally ranked competitors.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Peaking means arriving at your meet fresh and at full strength. In the last two to three weeks you cut training volume by roughly 40–60% while keeping the bar heavy, so accumulated fatigue drains away and the strength you built over the block finally shows up. Most lifters then open near 90% of their max and build to a small third-attempt PR.';
+
+// ---- Verified citations (real, high-authority URLs — curl-checked + identity-confirmed) ----
+const citations = [
+  { id: 1, title: 'Travis SK, Mujika I, Gentles JA, Stone MH, Bazyler CD. Tapering and Peaking Maximal Strength for Powerlifting Performance: A Review (2020).', source: 'Sports (Basel)', url: 'https://pubmed.ncbi.nlm.nih.gov/32917000/' },
+  { id: 2, title: 'Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis (2007).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/17762369/' },
+  { id: 3, title: 'Mujika I, Padilla S. Scientific bases for precompetition tapering strategies (2003).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/12840640/' },
+  { id: 4, title: 'Pritchard HJ, Tod DA, Barnes MJ, Keogh JW. Tapering Practices of New Zealand\'s Elite Raw Powerlifters (2016).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/26670988/' },
+  { id: 5, title: 'Burke BI, Carroll KM, Travis SK, Stone ME, Stone MH. Two Days Versus Four Days of Training Cessation Following a Step-Taper in Powerlifters (2023).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/37639652/' },
+  { id: 6, title: 'Travis SK, Zwetsloot KA, Mujika I, Stone MH, Bazyler CD. Skeletal Muscle Adaptations and Performance Outcomes Following a Step and Exponential Taper in Strength Athletes (2021).', source: 'Frontiers in Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/34777004/' },
+  { id: 7, title: 'American College of Sports Medicine. Progression Models in Resistance Training for Healthy Adults (Position Stand, 2009).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/19204579/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const peakBlock = [
+  { when: '5–6 weeks out', focus: 'Overload / peak strength', vol: 'High–moderate', load: '~80–88% 1RM', note: 'Last big volume push — heavy triples and doubles, all main lifts.' },
+  { when: '3–4 weeks out', focus: 'Intensification', vol: 'Moderate, trending down', load: '~85–92% 1RM', note: 'Singles enter; drop back-off sets and most accessory volume.' },
+  { when: '1–2 weeks out', focus: 'Taper', vol: 'Cut 40–60%', load: '~90–95% 1RM', note: 'Heavy openers and second-attempt singles, far fewer sets.' },
+  { when: 'Meet week', focus: 'Sharpen / deload', vol: 'Very low', load: '~85–90% 1RM, one light single', note: 'Fast, clean, technical reps. Nothing that leaves a mark.' },
+  { when: 'Meet day', focus: 'Compete', vol: '3 attempts / lift', load: '~90 → 95–97 → PR', note: 'Open safe, bank a total, build to a small third-attempt PR.' },
+];
+
+const attemptTable = [
+  { a: 'Opener', pct: '89–91%', rpe: '~8', purpose: 'A weight you could triple on a bad day. Its only job is to put a number on the board so you cannot bomb out.' },
+  { a: 'Second', pct: '94–97%', rpe: '~9', purpose: 'A confident single you have hit in the last few weeks. This is where you secure a solid total.' },
+  { a: 'Third', pct: '100–104%', rpe: '~10', purpose: 'A small personal record — usually 1–2.5 kg over your best. Chase it once the total is safe.' },
+];
+
+const warmup = [
+  { set: 'Empty bar', load: '20 kg', reps: '5–8', rest: 'Move on when loose' },
+  { set: 'Warm-up 1', load: '~40% opener', reps: '5', rest: 'As needed' },
+  { set: 'Warm-up 2', load: '~60% opener', reps: '3', rest: 'As needed' },
+  { set: 'Warm-up 3', load: '~75% opener', reps: '2', rest: 'Watch the flight order' },
+  { set: 'Warm-up 4', load: '~88% opener', reps: '1', rest: 'Time it ~3–4 attempts out' },
+  { set: 'Opener', load: 'On the platform', reps: '1', rest: '—' },
+];
+
+const mistakes = [
+  { mistake: 'Peaking for too long.', fix: 'A taper that drags on past three weeks bleeds fitness. Most raw lifters peak well in 1–3 weeks; only very high-volume programs need longer.' },
+  { mistake: 'Testing maxes in training.', fix: 'Grinding a true 1RM in the gym adds fatigue and risk without adding fitness. Let the singles stay at RPE 8–9 and save the max for the platform.' },
+  { mistake: 'Over-tapering into detraining.', fix: 'Cut volume, not intensity. Drop the heavy bar entirely for two weeks and you feel flat and slow, not fresh — keep touching openers.' },
+  { mistake: 'Aggressive water cutting.', fix: 'Sweating off several kilos to make weight can cost more strength than the class is worth. Compete near your walk-around weight or cut only a little.' },
+  { mistake: 'Opening too heavy.', fix: 'An ego opener at 95% risks a bomb-out — three misses and no total. Open with a weight you own on your worst day.' },
+  { mistake: 'Overhauling the program mid-peak.', fix: 'The peak is for expressing strength, not building it. Adding new exercises or spiking volume now just creates fatigue you cannot clear in time.' },
+];
+
+const faqs = [
+  { q: 'How long should a powerlifting peak be?', a: 'For most raw lifters, one to three weeks of tapering is enough. Bosquet\'s meta-analysis found the best competition results came from a taper of about two weeks. Higher-volume or drug-tested programs sometimes run 3–4 weeks; going much longer than that tends to cost fitness rather than sharpen it.' },
+  { q: 'How much should I cut volume during a taper?', a: 'Reduce total training volume by roughly 40–60% over the taper while keeping intensity and frequency close to normal. Across sports, a 41–60% volume reduction produced the largest performance gains in meta-analysis, and in strength athletes cutting volume this way preserves or slightly improves maximal strength.' },
+  { q: 'What percentage should my opener be?', a: 'Around 90% of your current one-rep max, give or take. A good opener is a weight you could hit for two or three reps even on a rough day — its whole purpose is to guarantee a total so you cannot bomb out. Use the 1RM calculator to estimate it from a recent hard single.' },
+  { q: 'When should I take my last heavy session before a meet?', a: 'Take your last genuinely heavy single about 7–10 days out, then keep the final week light and fast. Research on step-tapers in powerlifters found both two and four days of full training cessation before competition maintained maximal strength, so a few very easy days at the end are fine.' },
+  { q: 'Should I deload the week of a meet?', a: 'Yes. Meet week functions as a deload — very low volume, a few crisp technical singles at opener weight or below, and no grinding. The goal is to arrive fresh, not to prove anything. Keep the bar moving fast so your groove stays sharp without adding fatigue.' },
+  { q: 'Can I set a personal record in training before a meet?', a: 'You can, but you usually should not. Testing a true max in the gym adds fatigue and injury risk without building extra strength, and it burns a PR you would rather bank on the platform. Keep peak-week singles at RPE 8–9 and let the meet reveal the real number.' },
+  { q: 'How do I pick my second and third attempts?', a: 'Base the second on a confident single you have made recently, usually around 94–97% of your max, and secure your total there. Make the third a small PR — often 1–2.5 kg over your best. Adjust both on the day based on how the opener moved.' },
+  { q: 'Is it okay to cut water weight for a meet?', a: 'A small cut of one or two percent of bodyweight the day before weigh-in is manageable for most lifters, especially with 24-hour weigh-ins. Large, aggressive water cuts can blunt strength and leave you flat, so unless you are chasing a records total, competing near your walk-around weight is usually the smarter call.' },
+  { q: 'Why do I feel weak and flat during my taper?', a: 'A little sluggishness in the first days of a taper is normal — your body is still shedding fatigue and adjusting to less work. Strength typically rebounds in the final week as fatigue clears faster than fitness. If you still feel flat on meet day, your taper may have been too long or cut intensity too much.' },
+  { q: 'How long does it take to recover after a meet?', a: 'Plan on 3–7 days of full rest or light movement, then a deload week before returning to normal training. You are more fatigued after a meet than you feel — the adrenaline masks it. Use the downtime to review your attempts on video and set the total you want to chase next.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is', 'Peaking and tapering'],
+  ['fitness-fatigue', 'The fitness–fatigue model'],
+  ['block', 'A sample peaking block'],
+  ['attempts', 'Picking your attempts'],
+  ['evidence', 'What the taper evidence says'],
+  ['meet-week', 'Meet-week logistics'],
+  ['meet-day', 'Meet-day flow'],
+  ['after', 'After the meet'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Taper length', '2–3 weeks'],
+  ['Volume cut', '40–60%'],
+  ['Opener', '~90% 1RM'],
+  ['Last heavy', '7–10 days out'],
+  ['Third attempt', 'small PR'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Peaking for a Powerlifting Meet: A Taper Guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/peaking-for-a-meet`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Powerlifting · Competition prep</div>
+          <h1>Peaking for a powerlifting <em>meet</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This guide lays out how to time your peak — a week-by-week taper, how to choose openers and third attempts, meet-week logistics, and what the taper research shows — with every claim cited. It sits under the broader <a href="/blog/powerlifting">powerlifting guide</a>, and you can program the whole block in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="what-is">What are peaking and tapering?</h2>
+          <p><strong>Peaking is the process of timing your training so your best strength lands on meet day. The taper is the tool that gets you there: in the final two to three weeks you sharply reduce <a href="/glossary/training-volume/">training volume</a>, hold the bar heavy, and let fatigue dissipate so your true one-rep max surfaces when the platform lights turn on.</strong></p>
+          <p>The distinction that matters is fitness versus readiness. Over a training block you build fitness — bigger, more coordinated, more capable muscles. But hard training also parks a layer of fatigue on top that hides some of that fitness. What you can actually lift on a given day is your fitness minus your current fatigue. Peaking does not add fitness in the last few weeks; you cannot. It strips away the fatigue so the fitness you already own shows up on the bar.</p>
+          <p>A taper is not the same as a random <a href="/glossary/deload">deload</a> week. A deload is maintenance — a planned easy week mid-block to shed accumulated fatigue and keep training. A taper is a deliberate ramp-down aimed at a date, where volume falls week over week while intensity stays high. The peak is the outcome you are steering toward: one day, ideally, where everything lines up.</p>
+
+          <h2 id="fitness-fatigue">The fitness–fatigue model behind peaking</h2>
+          <p><strong>The fitness–fatigue model explains why tapering works. Every hard session produces two things: a lasting fitness adaptation and a temporary fatigue that masks it. Your visible performance is fitness minus fatigue, and because fatigue fades faster than fitness, cutting volume late lets the fatigue clear while your strength stays put — so readiness peaks.</strong></p>
+          <p>This two-factor idea, often traced to Banister\'s work on training impulse, is the mechanism reviews point to when they explain the taper.{refLink(1)} Picture two curves after a block of heavy training: a fitness curve that rises slowly and decays slowly, and a fatigue curve that rises fast and decays fast. Early in a taper the two curves are close together, which is why the first few days can feel flat. Give it a week or so and the fatigue curve drops away underneath the fitness curve, and the gap between them — your readiness — opens up.</p>
+          <p>The practical takeaway falls straight out of the model: cut the thing that drives fatigue (volume) and keep the thing that preserves fitness (intensity). Stop lifting heavy altogether and you slide into detraining, where fitness itself starts to slip. That is the tightrope every good peak walks.</p>
+
+          <h2 id="block">A sample peaking block, week by week</h2>
+          <p><strong>A typical powerlifting peak runs three to six weeks: keep heavy, moderate-volume work around five to six weeks out, taper volume down over the final two to three weeks while intensity climbs toward opener weights, then finish with a light sharpening week. The table below counts down the weeks to the platform.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Focus</th><th>Volume</th><th>Intensity</th><th>What it looks like</th></tr></thead>
+            <tbody>{peakBlock.map((r) => (<tr><td><b>{r.when}</b></td><td>{r.focus}</td><td>{r.vol}</td><td>{r.load}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>The engine of the taper is the volume cut. Bosquet and colleagues found the largest competition improvements came from reducing training volume by roughly 41–60%, while holding intensity and session frequency close to normal.{refLink(2)} In plain terms: do far fewer sets, but the sets you keep stay heavy and fast. If your peak week normally has five squat sets across the week, you might do two — a couple of crisp singles at opener weight, and that is it.</p>
+          <p>Note that a peak sits at the end of a <a href="/glossary/periodization">periodized</a> plan; it is not a program on its own. It expresses the strength you spent months building through <a href="/glossary/progressive-overload">progressive overload</a>. Map the whole countdown in the <a href="/workout-tracker">Nishaana workout tracker</a> so you can see volume actually drop week over week instead of guessing.</p>
+
+          <h2 id="attempts">How do you pick your three attempts?</h2>
+          <p><strong>Pick a conservative opener around 90% of your max — a weight you could hit for a double on a bad day — then a second attempt near 95–97% you have made recently, and a third that is a small personal record, usually 1–2.5 kg over your best. Bank the total first, then chase the PR.</strong></p>
+          <p>The single worst outcome at a meet is a bomb-out: three misses on one lift means no total, and the day is over. That is why the opener is chosen for near-certainty, not glory. If you are unsure what your current max even is, estimate it from a recent hard single with the <a href="/tools/1rm-calculator">1RM calculator</a>, then set the opener below it. Rate each planned attempt on the <a href="/glossary/rpe">RPE</a> scale and keep the opener honest at about an 8.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Attempt</th><th>% of 1RM</th><th>Target RPE</th><th>Its job</th></tr></thead>
+            <tbody>{attemptTable.map((r) => (<tr><td><b>{r.a}</b></td><td>{r.pct}</td><td>{r.rpe}</td><td>{r.purpose}</td></tr>))}</tbody></table></div>
+          <p>These percentages hang off your true <a href="/glossary/one-rep-max">one-rep max</a>, so calibrate them to a max you have actually touched in the last few weeks, not a number from six months and a bulk ago. On the day, stay flexible: if the opener flew, you can be a touch greedier on the third; if it ground, protect the total and take a smaller jump.</p>
+
+          <h2 id="evidence">What does the taper evidence actually say?</h2>
+          <p><strong>Across sports, meta-analysis shows a well-run taper improves competition performance by about 2–3% on average, and the biggest gains come from cutting training volume 41–60% while holding intensity and frequency roughly constant over about two weeks. In strength athletes specifically, reducing volume this way preserves or slightly improves maximal strength.</strong></p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"The taper strategy that maximises performance gains reduces training volume by 41–60%, maintains training intensity and frequency, and follows a progressive, non-linear reduction over roughly two weeks." — summarised from Bosquet et&nbsp;al., <em>Medicine &amp; Science in Sports &amp; Exercise</em> (2007).{refLink(2)}</p>
+          </div>
+          <p>Bosquet\'s meta-analysis pooled taper studies across endurance and strength sports and pinned the effective window at around two weeks with intensity held high.{refLink(2)} Mujika and Padilla, reviewing the physiological basis, reached the same core conclusion: volume is the variable to manipulate, and keeping intensity up is what protects the adaptation.{refLink(3)} Travis and colleagues carried this specifically into powerlifting, reviewing how step and exponential tapers apply to maximal strength{refLink(1)} and showing in trained strength athletes that both taper styles maintained or improved performance.{refLink(6)} The honest caveat: much of the strength-specific data comes from small samples, so treat the exact percentages as sensible starting points to individualise, not laws.</p>
+
+          <h2 id="meet-week">Meet-week logistics</h2>
+          <p><strong>In meet week, take your last genuinely heavy single 7–10 days out, then do only light, fast, technical work. Prioritise sleep, keep food and hydration normal, and avoid aggressive water cuts — dropping large amounts of water to make weight can cost you more strength than the weight class is worth.</strong></p>
+          <p>How light the final days should be is reassuringly forgiving. Burke and colleagues compared two versus four days of full training cessation after a step-taper in powerlifters and found both maintained maximal strength, so a handful of very easy days at the end will not undo your peak.{refLink(5)} Practically: a couple of easy openers early in the week, then rest, mobility, and nothing that leaves you sore.</p>
+          <p>Sleep is the multiplier you actually control this week — bank 7–9 hours and treat travel and nerves as things to plan around, not fight. Keep eating the way you have been; meet week is not the time to change your diet. On making weight, be conservative: with modern 24-hour or 2-hour weigh-ins a small cut of one to two percent of bodyweight is manageable, but sweating off several kilos leaves you flat and weak on the platform. Unless you are genuinely fighting for a class record, compete near your walk-around weight.</p>
+
+          <h2 id="meet-day">Meet-day flow: warm-ups, attempts, and commands</h2>
+          <p><strong>On meet day you get three attempts each at the squat, bench, and deadlift, and your best single at each adds to your total. Warm up so your last warm-up sits just below your opener, then time each attempt to the flight order. Know the referee commands cold — a missed command red-lights an otherwise good lift.</strong></p>
+          <p>Warm-ups follow the same ramp you use in the gym, just timed to the room. Watch the flight — the group of lifters ahead of you — and count backward so your final warm-up single lands a few attempts before you are called. Here is a clean squat ramp to an opener; scale the loads to your own numbers.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Set</th><th>Load</th><th>Reps</th><th>Timing</th></tr></thead>
+            <tbody>{warmup.map((r) => (<tr><td><b>{r.set}</b></td><td>{r.load}</td><td>{r.reps}</td><td>{r.rest}</td></tr>))}</tbody></table></div>
+          <p>The commands are where lifts get lost. In the squat you wait for a "squat" signal to descend and a "rack" command to finish. The bench press adds a middle command — you unrack, get a "start", hold at the chest for the "press", then "rack". The deadlift has no start command, but you must hold the lockout and wait for "down". Every rep you plan is only good if you follow the referee; drill the commands in training so they are automatic under adrenaline.</p>
+
+          <h2 id="after">What should you do after the meet?</h2>
+          <p><strong>After a meet you are more fatigued than you feel — adrenaline hides it. Take three to seven days of full rest or light movement, then run a deload week before returning to normal training. While it is fresh, review which attempts you made, where technique broke down, and set the next total you want to chase.</strong></p>
+          <p>There is a real post-competition dip, physical and emotional, and the fix is patience rather than another hard session. Ease back with light technical work, sleep, and food, and let the nervous system reset. When you do return to structured training, that is the moment to rebuild general strength and address weak points — the offseason is where <a href="/blog/powerlifting-accessory-work">accessory work</a> earns its keep, not the peak. If this was your first platform, the <a href="/blog/powerlifting-for-beginners">powerlifting for beginners</a> guide covers what to fix before the next one.</p>
+
+          <h2 id="mistakes">Common peaking mistakes</h2>
+          <p><strong>Most blown peaks trace to the same handful of errors: tapering too long, testing maxes in the gym, over-tapering into detraining, cutting too much water, opening too heavy, or overhauling the program at the worst possible time.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>The thread running through all of these is the same: the peak is for expressing strength you already built, not for building more or proving anything. The ACSM\'s progression guidance is clear that gains come from the accumulated overload of the whole block, not the last two weeks{refLink(7)} — so in the peak, do less, keep it heavy, and trust the work you banked. Log every peak-week single in the <a href="/workout-tracker">workout tracker</a> so "less" stays deliberate instead of drifting into either grinding or nothing.</p>
+
+          <div class="post-cta">
+            <div><b>Program your peak, then just show up.</b><span>Build your taper week by week, log every opener and single, and let Nishaana track your volume drop into meet day. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your taper at a glance</div>
+            <div class="lg-grid lg-hd"><span>Week</span><span>Sets</span><span>Done?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">3 out</span><span class="lg-s">10</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">2 out</span><span class="lg-s">6</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Meet wk</span><span class="lg-s">3</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Plan your peak free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana tracks weekly sets so your volume actually falls into meet day.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/powerlifting">The complete powerlifting guide →</a>
+            <a href="/blog/powerlifting-for-beginners">Powerlifting for beginners →</a>
+            <a href="/blog/powerlifting-accessory-work">Powerlifting accessory work →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+            <a href="/glossary/periodization">What is periodization? →</a>
+            <a href="/workout-tracker">Workout tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Peaking <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Peak for your next meet <em>right</em>.</h2>
+          <p>Build your taper, log every opener and single, and let Nishaana track your volume drop into meet day — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
+</Layout>

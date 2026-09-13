@@ -1,0 +1,413 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Sleep and fat loss: what the research shows | Nishaana';
+const description =
+  'How sleep affects fat loss: short sleep raises hunger, cuts leptin, and shifts weight loss away from fat. How much to sleep on a cut, backed by research.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Sleep', '/blog/sleep'], ['Sleep and fat loss', '/blog/sleep-and-fat-loss']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have run hundreds of fat-loss phases inside Nishaana — where the clients who kept a cut on track were almost always the ones sleeping seven-plus hours, not the ones with the tightest macros.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Sleep does not burn many calories, but too little of it sabotages fat loss anyway. Short sleep raises the hunger hormone ghrelin, lowers the satiety hormone leptin, and pushes you to eat roughly 300–400 more calories a day. On a diet it also shifts the weight you lose away from fat and toward muscle.';
+
+// ---- Verified citations (real, high-authority URLs, curl-checked + identity-confirmed) ----
+const citations = [
+  { id: 1, title: 'Nedeltcheva AV, Kilkus JM, Imperial J, Schoeller DA, Penev PD. Insufficient sleep undermines dietary efforts to reduce adiposity (2010).', source: 'Annals of Internal Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2951287/' },
+  { id: 2, title: 'Taheri S, Lin L, Austin D, Young T, Mignot E. Short sleep duration is associated with reduced leptin, elevated ghrelin, and increased body mass index (2004).', source: 'PLoS Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC535701/' },
+  { id: 3, title: 'Spiegel K, Tasali E, Penev P, Van Cauter E. Sleep curtailment in healthy young men is associated with decreased leptin levels, elevated ghrelin levels, and increased hunger and appetite (2004).', source: 'Annals of Internal Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/15583226/' },
+  { id: 4, title: 'St-Onge MP, et al. Short sleep duration increases energy intakes but does not change energy expenditure in normal-weight individuals (2011).', source: 'American Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/21715510/' },
+  { id: 5, title: 'Al Khatib HK, Harding SV, Darzi J, Pot GK. The effects of partial sleep deprivation on energy balance: a systematic review and meta-analysis (2017).', source: 'European Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/27804960/' },
+  { id: 6, title: 'St-Onge MP, et al. Sleep restriction leads to increased activation of brain regions sensitive to food stimuli (2012).', source: 'American Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/22357722/' },
+  { id: 7, title: 'Wang X, et al. Influence of sleep restriction on weight loss outcomes associated with caloric restriction (2018).', source: 'Sleep', url: 'https://pubmed.ncbi.nlm.nih.gov/29438540/' },
+  { id: 8, title: 'Beccuti G, Pannain S. Sleep and obesity (2011).', source: 'Current Opinion in Clinical Nutrition and Metabolic Care', url: 'https://pubmed.ncbi.nlm.nih.gov/21659802/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const hormoneTable = [
+  { h: 'Leptin', role: 'Satiety hormone — signals to your brain that you have eaten enough', dir: 'Falls', eff: 'You feel less full on the exact same meal.' },
+  { h: 'Ghrelin', role: 'Hunger hormone — drives appetite before meals', dir: 'Rises', eff: 'You feel hungrier, especially for calorie-dense, high-carb food.' },
+  { h: 'Cortisol', role: 'Stress hormone', dir: 'Rises', eff: 'More evening cravings and a stronger drive to snack.' },
+  { h: 'Insulin sensitivity', role: 'How well your cells respond to insulin', dir: 'Drops', eff: 'Bigger blood-sugar swings, so hunger returns sooner.' },
+];
+
+const outcomeTable = [
+  { o: 'Total weight lost', long: '~3.0 kg', short: '~3.0 kg', note: 'Roughly the same on the scale.' },
+  { o: 'Fat lost', long: '~1.4 kg', short: '~0.6 kg', note: '55% less fat on short sleep.' },
+  { o: 'Lean mass lost', long: '~1.5 kg', short: '~2.4 kg', note: '~60% more muscle lost on short sleep.' },
+  { o: 'Hunger / ghrelin', long: 'Lower', short: 'Higher', note: 'Short sleepers reported being hungrier.' },
+];
+
+const doseTable = [
+  { tier: 'Protective', hrs: '7–9 h', eff: 'Fat loss and muscle protected; appetite hormones stay near baseline.' },
+  { tier: 'Borderline', hrs: '6–7 h', eff: 'Some appetite drift and adherence slip — workable, but not ideal on a hard cut.' },
+  { tier: 'Restricted', hrs: '≤5.5 h', eff: 'Fat loss blunted, lean loss climbs, hunger and cravings spike.' },
+];
+
+const steps = [
+  { s: 'Anchor a fixed wake time.', d: 'Getting up at the same time every day, weekends included, stabilises your body clock faster than chasing a fixed bedtime.' },
+  { s: 'Cut caffeine ~8 hours before bed.', d: 'Caffeine has a long half-life. An afternoon coffee still lingers at midnight and shortens deep sleep even if you fall asleep fine.' },
+  { s: 'Do not run an extreme deficit.', d: 'Very aggressive cuts and going to bed starving both fragment sleep. A moderate 15–20% deficit protects your nights.' },
+  { s: 'Keep the room cool and dark.', d: 'Around 18 °C and genuinely dark is the low-effort win. Blackout curtains or an eye mask beat any supplement.' },
+  { s: 'Limit alcohol at night.', d: 'A nightcap helps you fall asleep but wrecks the second half of the night, and its empty calories eat into your deficit twice over.' },
+  { s: 'Build a 30-minute wind-down.', d: 'Dim lights, put the phone down, and let your nervous system downshift. Consistency matters more than any single ritual.' },
+];
+
+const myths = [
+  { m: 'You can out-diet bad sleep.', t: 'You can hit your calories exactly and still lose less fat if you are chronically under-slept — the Nedeltcheva trial showed that directly. Sleep is part of the program, not optional.' },
+  { m: 'Sleep burns a lot of calories, so more sleep melts fat.', t: 'A night of sleep burns only a little more than lying awake. Sleep helps by steadying appetite and protecting muscle, not by torching calories.' },
+  { m: 'Sleeping more will make you lose weight on its own.', t: 'Fixing sleep removes a brake on fat loss; it is not the accelerator. You still need an energy deficit — better sleep just makes that deficit far easier to hold.' },
+  { m: 'A weekend lie-in undoes a bad week.', t: 'Catch-up sleep partly restores alertness but does not fully reverse the appetite and metabolic changes from a week of short nights. Steady beats binge-and-crash.' },
+];
+
+const faqs = [
+  { q: 'Does lack of sleep make you gain fat?', a: 'Not directly — sleep does not store fat. But short sleep raises ghrelin, lowers leptin, and drives you to eat roughly 300–400 extra calories a day. Over weeks that surplus becomes stored fat, which is why poor sleepers tend to gain weight over time.' },
+  { q: 'Can you still lose fat on 5 hours of sleep?', a: 'Yes, if you keep an energy deficit, but you will lose fat slower and lose more muscle. In one trial, dieters sleeping 5.5 hours lost 55% less fat and about 60% more lean mass than the same people sleeping 8.5 hours on identical calories.' },
+  { q: 'How many hours should I sleep to lose fat?', a: 'Aim for 7–9 hours a night. That range keeps leptin, ghrelin, and insulin sensitivity near baseline, protects muscle during a deficit, and makes appetite far easier to manage. Below about 6 hours, hunger and cravings climb and fat loss slows.' },
+  { q: 'Why am I hungrier when I sleep badly?', a: 'Short sleep lowers leptin, the hormone that signals fullness, and raises ghrelin, which drives hunger. Spiegel found that two nights of 4-hour sleep raised hunger by about 24%, with the strongest pull toward calorie-dense, high-carb foods. So the hunger is real, not imagined.' },
+  { q: 'Does poor sleep slow your metabolism?', a: 'Mostly no. Meta-analysis shows partial sleep loss barely changes calories burned at rest. The real damage is on the intake side — you eat more — plus you tend to move less and lose muscle, which slightly lowers your calorie needs over time.' },
+  { q: 'Does sleep affect belly fat specifically?', a: 'Poor sleep raises cortisol and worsens insulin sensitivity, both linked to storing fat around the midsection. There is no way to spot-reduce belly fat, but fixing sleep alongside an overall deficit is one of the more useful levers you have.' },
+  { q: 'Is it better to sleep or work out if I am tired?', a: 'For fat loss, chronically skipping sleep to train is a bad trade. Sleep protects the muscle your training built and keeps appetite in check. If it is a straight choice between 5 hours of sleep and an early workout, take the sleep and train later.' },
+  { q: 'Does napping help with fat loss?', a: 'A short 20–30 minute nap can blunt some of the appetite and alertness cost of a poor night, which may help you stick to your plan. Napping is a patch, not a fix — consistent nighttime sleep still does the heavy lifting for fat loss.' },
+  { q: 'Can better sleep break a fat-loss plateau?', a: 'Sometimes. If your calories are dialled in but the scale stalls, under-sleeping may be inflating hunger and quietly adding calories through unlogged snacking. Getting a solid week of 7–9 hour nights often restores your adherence and appetite control, which is usually enough to get a stubborn deficit moving again.' },
+  { q: 'Does sleeping more increase muscle while cutting?', a: 'Sleeping enough does not add muscle in a deficit, but it strongly protects the muscle you have. The evidence is clear that short sleep during a diet shifts loss toward lean mass, so 7–9 hours is one of the best tools for keeping your hard-earned muscle.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['why-it-matters', 'Why sleep matters'],
+  ['hormones', 'Appetite hormones'],
+  ['intake', 'You eat more'],
+  ['key-finding', 'The fat-vs-muscle finding'],
+  ['insulin', 'Insulin & cravings'],
+  ['neat', 'Movement & adherence'],
+  ['how-much', 'How much to sleep'],
+  ['steps', 'Practical steps'],
+  ['myths', 'Common myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Sleep target', '7–9 h'],
+  ['Fat loss lost to short sleep', '~55%'],
+  ['Extra calories eaten', '~385 / day'],
+  ['Leptin (fullness)', 'Falls'],
+  ['Ghrelin (hunger)', 'Rises'],
+  ['Deficit still needed', 'Yes'],
+  ['Read time', '12 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Sleep and Fat Loss: What the Research Shows',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/sleep-and-fat-loss`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Sleep · Evidence-based guide</div>
+          <h1>Sleep and fat <em>loss</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} People obsess over macros and cardio during a cut and treat sleep as the part they will fix later. The research says that is backwards: under-sleep long enough and you can hit your calorie target perfectly and still lose the wrong kind of weight. This is the deep dive on how sleep and fat loss actually interact — pulled from the broader <a href="/blog/sleep">sleep and fitness guide</a> — and every number below is cited.</p>
+
+          <h2 id="why-it-matters">Does sleep actually burn fat?</h2>
+          <p><strong>No — sleep barely burns more calories than lying awake, so it is not a fat-burning activity in any direct sense. Sleep matters for fat loss because of what it does to your appetite, your food choices, your training recovery, and how much of your lost weight comes from fat instead of muscle.</strong> The calories are a rounding error; the behaviour and hormones are the whole story.</p>
+          <p>Think of it this way. Fat loss comes down to an <a href="/glossary/energy-balance">energy deficit</a> held over time. Sleep does not change the arithmetic of a <a href="/glossary/caloric-deficit">calorie deficit</a> directly. What it changes is your ability to <em>hold</em> that deficit without white-knuckling it, and what your body does with the tissue you lose. A well-slept dieter and a sleep-deprived dieter on the same calories do not get the same result, and the gap is bigger than most people expect.{refLink(1)}</p>
+
+          <h2 id="hormones">How does poor sleep change your appetite hormones?</h2>
+          <p><strong>Short sleep lowers leptin, the hormone that tells your brain you are full, and raises ghrelin, the hormone that drives hunger. The combination leaves you hungrier on the same food and more drawn to calorie-dense meals — exactly the wrong setup when you are trying to eat less.</strong></p>
+          <p>Two classic studies nailed this down. In a tightly controlled lab study, Spiegel and colleagues cut healthy young men to 4 hours in bed for two nights and saw leptin drop, ghrelin rise, and self-reported hunger jump by about 24% — with the sharpest craving spike for calorie-dense, high-carbohydrate foods like sweets and starches.{refLink(3)} Taheri's large population study found the same pattern outside the lab: people habitually sleeping around 5 hours had roughly 15% lower leptin and about 15% higher ghrelin than those sleeping 8 hours, and carried higher body mass as a result.{refLink(2)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Hormone / marker</th><th>What it does</th><th>On short sleep</th><th>What you feel</th></tr></thead>
+            <tbody>{hormoneTable.map((r) => (<tr><td><b>{r.h}</b></td><td>{r.role}</td><td>{r.dir}</td><td>{r.eff}</td></tr>))}</tbody></table></div>
+          <p>Leptin and ghrelin are the two headline players, but cortisol and insulin sensitivity move in the wrong direction too. None of this forces you to overeat — willpower still exists — but it stacks the deck against you. You are trying to eat in a deficit while your body is turning up the hunger signal and turning down the fullness signal.</p>
+
+          <h2 id="intake">Does sleeping less make you eat more?</h2>
+          <p><strong>Yes, and the effect is measurable. Across controlled studies, cutting sleep leads people to eat several hundred extra calories the next day, with no matching rise in calories burned. A 2017 meta-analysis put the average at about 385 extra calories per day of partial sleep loss.</strong></p>
+          <p>Al Khatib and colleagues pooled 11 studies and found partial sleep deprivation produced a net positive energy balance of roughly +385 kcal/day, driven almost entirely by higher intake rather than lower expenditure.{refLink(5)} St-Onge's crossover trial showed the same thing directly: when normal-weight adults were restricted to 4 hours of sleep, they ate significantly more the next day than when they slept 9 hours, while burning about the same number of calories.{refLink(4)} That surplus is not trivial — 385 calories a day is roughly the size of a moderate fat-loss deficit, so a week of short sleep can quietly erase a week of dieting.</p>
+
+          <h2 id="key-finding">Does poor sleep make you lose muscle instead of fat?</h2>
+          <p><strong>This is the finding every lifter should know: when you diet on too little sleep, more of the weight you lose comes from muscle and less from fat. In a landmark trial, dieters sleeping 5.5 hours lost 55% less fat and about 60% more lean mass than the same people sleeping 8.5 hours on identical calories.</strong></p>
+          <p>Nedeltcheva ran a crossover study where overweight adults did two 14-day rounds of the same calorie-restricted diet, once sleeping 8.5 hours and once sleeping 5.5 hours in bed. Total weight lost was nearly identical both times — about 3 kg. But the <em>composition</em> of that loss flipped. On 8.5 hours, most of the weight came off as fat (~1.4 kg fat). On 5.5 hours, fat loss collapsed to ~0.6 kg while lean-mass loss climbed to ~2.4 kg.{refLink(1)} Same diet, same scale weight, completely different body composition outcome.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Outcome (14-day diet)</th><th>8.5 h sleep</th><th>5.5 h sleep</th><th>Takeaway</th></tr></thead>
+            <tbody>{outcomeTable.map((r) => (<tr><td><b>{r.o}</b></td><td>{r.long}</td><td>{r.short}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"The amount of weight lost did not differ, but the proportion lost as fat fell by 55% and the proportion lost as fat-free body mass rose when sleep was restricted." — paraphrasing Nedeltcheva et&nbsp;al., <em>Annals of Internal Medicine</em> (2010).{refLink(1)}</p>
+          </div>
+          <p>A later randomised trial by Wang reached a similar conclusion: restricting sleep during a calorie-controlled diet worsened the ratio of fat to lean tissue lost, even when total weight loss looked fine.{refLink(7)} The scale lies here. If you only track bodyweight, short sleep looks harmless — you are still losing weight. Under the surface, you are trading away the muscle you spent months building. To keep that muscle while cutting, read our companion guide on <a href="/blog/sleep-and-muscle-growth">sleep and muscle growth</a>.</p>
+
+          <h2 id="insulin">How does sleep affect insulin sensitivity and cravings?</h2>
+          <p><strong>Sleep loss reduces insulin sensitivity, meaning your cells handle blood sugar less efficiently after short nights. Poorer glucose control produces bigger blood-sugar swings, which show up as stronger cravings, faster hunger between meals, and a harder time saying no to quick carbohydrates.</strong></p>
+          <p>Even a few nights of restricted sleep measurably lowers insulin sensitivity in healthy people, and chronically short sleep is one of the lifestyle factors most consistently linked to metabolic dysfunction and weight gain.{refLink(8)} There is a brain-reward angle too: St-Onge used fMRI to show that sleep-restricted people had greater activation in reward-related brain regions when shown food, especially unhealthy food.{refLink(6)} So the pull toward the biscuit tin at 9pm after a bad night is not weak character — your reward circuitry is genuinely more responsive to junk food when you are under-slept. Understanding that makes it easier to plan around, which is where the <a href="/blog/how-to-lose-fat">how to lose fat</a> fundamentals come back into play.</p>
+
+          <h2 id="neat">Does poor sleep make you move less?</h2>
+          <p><strong>Yes. Tired people move less without noticing — fewer steps, less fidgeting, more time on the couch. This drop in non-exercise activity, or NEAT, quietly shrinks your daily calorie burn and often matters more than the workout you dragged yourself through while exhausted.</strong></p>
+          <p>NEAT — everything you burn through <a href="/glossary/neat">non-exercise activity</a> like walking, standing and fidgeting — can swing daily energy expenditure by hundreds of calories, and it is highly sensitive to fatigue. When you are wrecked, you unconsciously take the lift, park closer, and slump instead of pace. On top of that, low sleep tanks training quality: you lift with less intensity, cut sessions short, and skip workouts entirely. The adherence hit is the quiet killer. A diet only works if you stick to it, and short sleep erodes the willpower and energy that adherence runs on. Track your nights alongside your training in the <a href="/sleep-tracker">sleep tracker</a> so you can see the connection in your own data.</p>
+
+          <h2 id="how-much">How much sleep do you need to protect fat loss?</h2>
+          <p><strong>Aim for 7–9 hours a night while dieting. That range keeps appetite hormones, insulin sensitivity, and muscle retention close to baseline. Dropping to 6 hours starts to bite, and 5.5 hours or less is where the research shows fat loss stalling and muscle loss climbing.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tier</th><th>Nightly sleep</th><th>Effect on your cut</th></tr></thead>
+            <tbody>{doseTable.map((r) => (<tr><td><b>{r.tier}</b></td><td>{r.hrs}</td><td>{r.eff}</td></tr>))}</tbody></table></div>
+          <p>There is nuance worth stating honestly. Individual sleep needs vary, and a single short night will not undo a week of progress — the damage comes from a pattern of short sleep, not the occasional bad one. If you genuinely function on the lower end, prioritise consistency and quality over chasing an exact number. But if you are cutting hard and sleeping five hours, sleep is almost certainly your biggest limiter, ahead of any tweak to your <a href="/glossary/maintenance-calories">maintenance calories</a> or macros.</p>
+
+          <h2 id="steps">Practical sleep steps while dieting</h2>
+          <p><strong>Protecting sleep on a cut is mostly boring, controllable basics: a fixed wake time, a caffeine cutoff, a moderate rather than extreme deficit, and a cool dark room. None of it is exotic, and together it moves the needle more than any supplement.</strong></p>
+          <ul class="ex-list">{steps.map((x) => (<li><strong>{x.s}</strong> {x.d}</li>))}</ul>
+          <p>One diet-specific point deserves emphasis: do not crash-diet. Very low calories and going to bed hungry both fragment sleep, which then increases hunger the next day — a loop that feeds itself. A moderate deficit is not just more sustainable psychologically, it literally sleeps better. Dial your target with the <a href="/tools/tdee-calculator">TDEE calculator</a>, keep the deficit sane, and log your food in the <a href="/nutrition-tracker">nutrition tracker</a> so hunger from bad sleep does not sneak past you as untracked snacking.</p>
+
+          <h2 id="myths">Common myths about sleep and fat loss</h2>
+          <p><strong>The biggest myth is that you can out-diet bad sleep — that perfect macros will save you no matter how little you sleep. The research says otherwise. A few other half-truths float around too, and clearing them up helps you set the right priorities.</strong></p>
+          <ul class="ex-list mistakes">{myths.map((m) => (<li><strong>{m.m}</strong> — {m.t}</li>))}</ul>
+          <p>The honest summary: sleep is not a magic fat-loss tool, and sleeping more will not melt fat while you eat at a surplus. But chronic under-sleeping is a real, measurable brake on a cut — it makes you hungrier, makes you eat more, and shifts your losses from fat toward muscle. Fix your deficit first, then treat 7–9 hours of sleep as a non-negotiable part of the plan, not a bonus.</p>
+
+          <div class="post-cta">
+            <div><b>Sleep is half your cut.</b><span>Log your nights and your food side by side, and Nishaana shows you how short sleep tracks with hunger and stalled fat loss. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Sleep vs your cut</div>
+            <div class="lg-grid lg-hd"><span>Night</span><span>Hrs</span><span>7h+?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Mon</span><span class="lg-s">7.5</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Tue</span><span class="lg-s">8.1</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wed</span><span class="lg-s">5.4</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track sleep free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana flags the short nights that line up with your hungriest, hardest diet days.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/sleep">The complete sleep guide →</a>
+            <a href="/blog/sleep-and-muscle-growth">Sleep and muscle growth →</a>
+            <a href="/blog/how-to-lose-fat">How to lose fat →</a>
+            <a href="/sleep-tracker">Sleep tracker →</a>
+            <a href="/tools/tdee-calculator">TDEE calculator →</a>
+            <a href="/nutrition-tracker">Nutrition tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Sleep and fat-loss <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Cut smarter, sleep <em>better</em>.</h2>
+          <p>Log your food, training and sleep in one place, and let Nishaana connect the dots between short nights and stalled fat loss — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

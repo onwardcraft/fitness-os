@@ -11,6 +11,7 @@ import {
   type StyleProp,
   type TextStyle,
   type ViewStyle,
+  type PressableStateCallbackType,
 } from "react-native";
 import Animated, {
   FadeInDown,
@@ -27,6 +28,12 @@ import { color, font, glow, layout, radius, shadow, spacing, type } from "@/lib/
 import { useResponsive } from "@/lib/responsive";
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
+
+// react-native-web's Pressable passes {pressed, hovered, focused} to a style
+// function, but @types/react-native's PressableStateCallbackType only
+// declares `pressed` (it's an RNW-only runtime extension) — extend it here
+// rather than losing type-checking on every focus-ring callsite.
+type WebPressableState = PressableStateCallbackType & { focused?: boolean; hovered?: boolean };
 
 // ---------- ring progress (score ring, rest timer, etc.) ----------
 
@@ -331,7 +338,11 @@ function PressableScale({
         onPressIn={() => (scale.value = withSpring(0.97, { damping: 14, stiffness: 260 }))}
         onPressOut={() => (scale.value = withSpring(1, { damping: 14, stiffness: 260 }))}
         onPress={onPress}
-        style={style}
+        // react-native-web's Pressable accepts a style function exposing
+        // {focused}; there's otherwise no app-controlled focus ring at all on
+        // web, only whatever the browser defaults to on a plain div (often
+        // nothing, since these render without a native <button>).
+        style={(state: WebPressableState) => [style, Platform.OS === "web" && state.focused && s.webFocusRing]}
         accessibilityRole={accessibilityRole}
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ disabled: !!disabled, ...accessibilityState }}
@@ -418,7 +429,7 @@ export function BackButton({ onPress, accessibilityLabel = "Go back" }: { onPres
   return (
     <Pressable
       onPress={onPress}
-      style={s.backBtn}
+      style={(state: WebPressableState) => [s.backBtn, Platform.OS === "web" && state.focused && s.webFocusRing]}
       hitSlop={10}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -445,7 +456,7 @@ export function HeaderPage({
     <View style={s.hdrRow}>
       <BackButton onPress={onBack} />
       <Text style={s.pageTitle}>{title}</Text>
-      <View style={{ width: 38, alignItems: "flex-end" }}>{rightSlot}</View>
+      <View style={{ width: 44, alignItems: "flex-end" }}>{rightSlot}</View>
     </View>
   );
 }
@@ -561,7 +572,7 @@ export function ToggleRow({
 
   return (
     <Pressable
-      style={s.row}
+      style={(state: WebPressableState) => [s.row, Platform.OS === "web" && state.focused && s.webFocusRing]}
       onPress={() => onChange(!value)}
       accessibilityRole="switch"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
@@ -632,7 +643,7 @@ export function Chip({
   return (
     <Pressable
       onPress={onPress}
-      style={[s.chip, selected && s.chipSel]}
+      style={(state: WebPressableState) => [s.chip, selected && s.chipSel, Platform.OS === "web" && state.focused && s.webFocusRing]}
       accessibilityRole="checkbox"
       accessibilityLabel={label}
       accessibilityState={{ checked: !!selected }}
@@ -667,7 +678,7 @@ export function SegmentedControl<T extends string>({
       {options.map((o) => (
         <Pressable
           key={o.value}
-          style={s.segBtn}
+          style={(state: WebPressableState) => [s.segBtn, Platform.OS === "web" && state.focused && s.webFocusRing]}
           onPress={() => onChange(o.value)}
           accessibilityRole="tab"
           accessibilityLabel={o.label}
@@ -681,6 +692,12 @@ export function SegmentedControl<T extends string>({
 }
 
 const s = StyleSheet.create({
+  webFocusRing: {
+    outlineWidth: 2,
+    outlineColor: color.accent,
+    outlineStyle: "solid",
+    outlineOffset: 2,
+  } as ViewStyle,
   ringCenter: { flex: 1, alignItems: "center", justifyContent: "center" },
   pbarTrack: { height: 9, borderRadius: 9, backgroundColor: color.card2, overflow: "hidden", marginTop: 7 },
   pbarFill: { height: "100%", borderRadius: 9 },
@@ -740,10 +757,13 @@ const s = StyleSheet.create({
   smallBtnGhost: { backgroundColor: "transparent", borderWidth: 1, borderColor: color.line },
   smallBtnLabel: { fontFamily: font.bodyBold, fontSize: 12.5, color: color.onAccent },
   smallBtnLabelGhost: { color: color.text },
+  // 44x44 is the real tappable box, not just a hitSlop-expanded 38x38 — hitSlop
+  // isn't forwarded to the underlying element on react-native-web, so relying
+  // on it alone leaves the web build under the 44px minimum touch target.
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 13,
     borderWidth: 1,
     borderColor: color.line,
     alignItems: "center",

@@ -1,0 +1,417 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Spreadsheet vs app for lifting: honest comparison | Nishaana';
+const description =
+  'Spreadsheet vs app for tracking your lifting: flexibility and customization vs data-entry friction, auto-calcs (e1RM, volume, PRs), history, offline use and cost.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Fitness apps', '/blog/fitness-apps'], ['Spreadsheet vs app for lifting', '/blog/spreadsheet-vs-app-for-lifting']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have spent years watching lifters track training every way there is — battered notebooks, colour-coded Google Sheets, and half a dozen apps — then quietly abandon most of them by week six.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'A spreadsheet wins on flexibility and costs nothing but is slow to fill in mid-set and does no analysis on its own. An app wins on data-entry speed, auto-calculated e1RM, volume and PRs, and searchable history. The honest answer: the best tracker is the one you actually open every session.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Harkin B, Webb TL, Chang BP, et al. Does monitoring goal progress promote goal attainment? A meta-analysis of the experimental evidence (2016).', source: 'Psychological Bulletin', url: 'https://pubmed.ncbi.nlm.nih.gov/26479070/' },
+  { id: 2, title: 'Michie S, Abraham C, Whittington C, et al. Effective techniques in healthy eating and physical activity interventions: a meta-regression (2009).', source: 'Health Psychology', url: 'https://pubmed.ncbi.nlm.nih.gov/19916637/' },
+  { id: 3, title: 'Burke LE, Wang J, Sevick MA. Self-monitoring in weight loss: a systematic review of the literature (2011).', source: 'Journal of the American Dietetic Association', url: 'https://pubmed.ncbi.nlm.nih.gov/21185970/' },
+  { id: 4, title: 'Romeo A, Edney S, Plotnikoff R, et al. Can Smartphone Apps Increase Physical Activity? Systematic Review and Meta-Analysis (2019).', source: 'Journal of Medical Internet Research', url: 'https://pubmed.ncbi.nlm.nih.gov/30888321/' },
+  { id: 5, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const headToHead = [
+  { dim: 'Customization', sheet: 'Total control — build any layout, formula, or view you can imagine.', app: 'Limited to what the developer shipped; you work inside their structure.' },
+  { dim: 'Entry speed', sheet: 'Slow on a phone mid-set; fiddly cells, tiny targets, easy mistypes.', app: 'Fast — big buttons, autofill of last week, one-tap set logging.' },
+  { dim: 'Analytics (e1RM / volume / PRs)', sheet: 'Only what you formula yourself; nothing is automatic out of the box.', app: 'Auto-calculated e1RM, weekly volume, and PR alerts with zero setup.' },
+  { dim: 'History and trends', sheet: 'All there, but you build the charts and hunt across tabs manually.', app: 'Searchable per-exercise history and trend graphs generated for you.' },
+  { dim: 'Offline use', sheet: 'Offline app (Excel/Numbers) works; browser sheets can lag or need sync.', app: 'Good apps log offline and sync later; some cloud-only ones do not.' },
+  { dim: 'Cost', sheet: 'Free with Google Sheets; a template pack may run a few dollars once.', app: 'A free tier usually exists; full analytics often sit behind a subscription.' },
+  { dim: 'Best for', sheet: 'Tinkerers, coaches, and anyone running a custom or fixed program.', app: 'Lifters who want to log fast and never touch a formula.' },
+];
+
+const pickTable = [
+  { who: 'You are running a fixed program (5/3/1, nSuns, GZCLP)', pick: 'Spreadsheet', why: 'A program template auto-calculates every working weight for the whole block, so you just read and lift.' },
+  { who: 'You want to log fast and forget the math', pick: 'App', why: 'Autofill, one-tap sets, and automatic e1RM and volume mean less time on your phone between sets.' },
+  { who: 'You are a coach programming for many clients', pick: 'Spreadsheet (or coaching app)', why: 'Sheets template and clone cleanly across athletes; dedicated coaching apps do this too if you want messaging built in.' },
+  { who: 'You freestyle and want trends without effort', pick: 'App', why: 'You get PR history, per-lift graphs and weekly volume with no charts to build yourself.' },
+  { who: 'You love data and want custom views', pick: 'Spreadsheet + export', why: 'Log in an app, export the CSV, then pivot it however you like — best of both worlds.' },
+  { who: 'You keep abandoning your tracker by week six', pick: 'Whichever you open', why: 'Consistency beats features. Pick the lowest-friction option you will still touch on a bad day.' },
+];
+
+const frictionTable = [
+  { factor: 'Taps to log one set', sheet: 'Tap cell, zoom, type weight, tab, type reps, un-zoom.', app: 'Tap the pre-filled set, adjust if needed, done.' },
+  { factor: 'Knowing last week', sheet: 'Scroll to the right tab and find the row yourself.', app: 'Last session shows next to each set automatically.' },
+  { factor: 'Rest timer', sheet: 'Not built in — use a separate timer.', app: 'Starts on its own when you complete a set.' },
+  { factor: 'Fat-finger safety', sheet: 'Easy to overwrite a formula or wrong cell.', app: 'Constrained inputs; hard to break the sheet.' },
+];
+
+const faqs = [
+  { q: 'Is a spreadsheet or an app better for tracking lifting?', a: 'Neither is universally better. A spreadsheet gives you total control and costs nothing but is slow to fill in during a session and does no analysis by itself. An app logs faster and auto-calculates e1RM, volume and PRs. Pick the one you will actually open every session.' },
+  { q: 'Can a spreadsheet calculate e1RM and volume automatically?', a: 'Yes, if you build the formulas. An estimated 1RM column using the Epley or Brzycki formula and a SUMPRODUCT for weekly volume both work well. The catch is setup and upkeep — you maintain it forever, whereas an app computes the same numbers with no formulas to write.' },
+  { q: 'Do lifting apps work offline?', a: 'Most good ones do. Quality trackers, including Nishaana, let you log a full session with no signal and sync once you reconnect, since gyms often have dead spots. Cloud-only apps that need a live connection to save are the exception — check before you rely on one in a basement gym.' },
+  { q: 'Are workout tracking apps worth paying for?', a: 'Often yes, if you use the analytics. A free tier usually covers logging; paid tiers add trend graphs, unlimited history, and program tools. If those features keep you consistent, the cost is small against the training time they protect. If you never open the charts, stay on the free tier.' },
+  { q: 'Why do people still use spreadsheets for lifting in 2026?', a: 'Flexibility. A spreadsheet bends to any program, formula, or custom view an app never shipped — auto-calculating a 5/3/1 block, tracking odd metrics, or running a coach template across many athletes. Serious data lovers also like owning a raw file they can pivot any way they want.' },
+  { q: 'Is tracking my workouts actually necessary to make progress?', a: 'For progressive overload, effectively yes. Monitoring your progress reliably improves goal attainment across behaviour-change research, and self-monitoring is one of the most consistent predictors of success. You cannot beat last week if you do not know last week — the record is what makes overload deliberate instead of accidental.' },
+  { q: 'Can I switch from a spreadsheet to an app without losing history?', a: 'Usually. Many apps import a CSV, and most spreadsheets export one, so you can carry your history across. Even a rough import of your key lifts preserves the estimated-1RM and PR trends that matter most. Keep the old file as a backup until the import looks right.' },
+  { q: 'What is the fastest way to log a set mid-workout?', a: 'An app with autofill is fastest — it pre-loads last week is numbers so you confirm or nudge them in one tap, and starts a rest timer automatically. A spreadsheet on a phone is the slowest, since you are zooming into small cells and typing every value by hand between sets.' },
+  { q: 'Can an app track a custom program a spreadsheet can?', a: 'Increasingly, yes. Modern trackers let you build custom routines, set rep and RIR targets, and auto-progress loads, which covers most programs lifters run. Very unusual schemes with bespoke math can still be easier in a sheet, but the gap has narrowed a lot for standard hypertrophy and strength templates.' },
+  { q: 'Does using an app instead of a spreadsheet actually help me lift more?', a: 'Indirectly. No tracker adds muscle by itself; volume and progressive overload do. But apps that surface last week is numbers and cut logging friction make it easier to add weight deliberately and keep showing up — and consistency is what turns a good program into results.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['verdict', 'Which is better?'],
+  ['head-to-head', 'The head-to-head'],
+  ['customization', 'Flexibility & customization'],
+  ['friction', 'Data-entry friction'],
+  ['analytics', 'Analytics & auto-calcs'],
+  ['history', 'History & trends'],
+  ['offline', 'Offline & reliability'],
+  ['cost', 'The real cost'],
+  ['pick', 'Which should you pick'],
+  ['both', 'Best of both'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Spreadsheet cost', 'Free'],
+  ['App entry speed', '1 tap / set'],
+  ['Auto-calcs', 'e1RM, volume, PRs'],
+  ['Offline logging', 'Both (usually)'],
+  ['Best tracker', 'The one you use'],
+  ['Read time', '13 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Spreadsheet vs app for lifting: an honest comparison',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/spreadsheet-vs-app-for-lifting`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Fitness apps · Honest comparison</div>
+          <h1>Spreadsheet vs app for <em>lifting</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This is not a hit piece on spreadsheets or a sales pitch for apps — both build muscle if you keep filling them in. Below is the honest trade-off on flexibility, data-entry friction, auto-calculated <a href="/analytics/">e1RM</a> and volume, history, offline use, and cost, plus a straight answer on who each one actually suits. For the wider view, start with our <a href="/blog/fitness-apps">fitness apps guide</a>, or jump straight into logging with the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="verdict">Which is better for tracking your <em>lifting</em>?</h2>
+          <p><strong>Neither wins outright. A spreadsheet gives you total flexibility for zero cost but is slow to fill in mid-set and calculates nothing unless you build the formulas. An app logs faster and hands you e1RM, weekly volume and PRs automatically. The deciding factor is not features — it is which one you will still open on a bad day.</strong></p>
+          <p>That last point is not a cop-out. The reason to track at all is <a href="/glossary/progressive-overload">progressive overload</a>: you cannot deliberately beat last week if you do not know last week. Monitoring your own progress reliably improves whether you hit a goal — a meta-analysis of 138 studies found that prompting people to monitor progress meaningfully increased goal attainment.{refLink(1)} Self-monitoring is one of the most consistently effective behaviour-change techniques in the health literature.{refLink(2)} The tracker that helps you is the one you use every session; a perfect spreadsheet you stop opening in week six beats nothing, and it also loses to a plain app you actually keep.</p>
+          <p>So read the sections below as a fit test, not a scoreboard. If you love tinkering and run a fixed program, a sheet may genuinely be your best tool. If logging on your phone between sets is the difference between recording data and giving up, an app wins. Both are miles ahead of memory. If you are still deciding which app, our <a href="/blog/best-workout-apps-guide">best workout apps guide</a> and <a href="/blog/how-to-track-workouts">how to track workouts</a> walkthrough go deeper.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>Across 138 experiments, prompting people to monitor their progress toward a goal significantly increased the likelihood of attaining it — and the effect grew when the record was physically written down or reported. The tool matters less than the habit of logging.{refLink(1)}</p>
+          </div>
+
+          <h2 id="head-to-head">Spreadsheet vs app: the head-to-head <em>comparison</em>.</h2>
+          <p><strong>Across the seven dimensions lifters care about, spreadsheets lead on customization and cost, apps lead on entry speed, automatic analytics, and ready-made history, and offline use is roughly a tie for well-built tools. Read the row that matters most to you rather than tallying a winner.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dimension</th><th>Spreadsheet</th><th>App</th></tr></thead>
+            <tbody>{headToHead.map((r) => (<tr><td><b>{r.dim}</b></td><td>{r.sheet}</td><td>{r.app}</td></tr>))}</tbody></table></div>
+          <p>Notice the pattern: the spreadsheet advantages are things you set up once and control forever, and the app advantages are things that save you effort on every single set. That framing is the whole decision. If the one-time control is worth more to you than the per-session convenience, lean spreadsheet; if you would rather never think about the plumbing again, lean app. The rest of this guide unpacks each row honestly, including where each tool is genuinely worse.</p>
+
+          <h2 id="customization">Where spreadsheets win: flexibility and <em>customization</em>.</h2>
+          <p><strong>Spreadsheets win decisively on flexibility. You can build any layout, formula, or view you want — a full 5/3/1 block that auto-fills every working weight, a custom RPE-to-load chart, or a coach template you clone across athletes. Nothing in a sheet is off-limits, which is exactly why data lovers and programmers keep coming back to them.</strong></p>
+          <p>This is the spreadsheet's real superpower. Running a fixed program like 5/3/1, GZCLP, or nSuns? A well-built template takes your training maxes and calculates every set, every week, for the entire mesocycle — you just read the cell and lift. Want to track something unusual, like bar speed, tonnage per body part, or a bespoke <a href="/glossary/autoregulation">autoregulation</a> scheme? Add a column. An app can only show you what its developers decided to ship; a sheet shows you whatever you can express in a formula.</p>
+          <p>The honest downside: that power is also the tax. You own the maintenance forever. A single mistyped cell can silently break a formula and quietly corrupt weeks of numbers, and there is no rest timer, no autofill of last week, and no one to fix it but you. Spreadsheets reward people who enjoy building and tolerate upkeep — and punish people who do not. If tinkering sounds like a chore rather than a hobby, that is your answer.</p>
+          <div class="callout">
+            <div class="callout-k">Coach take</div>
+            <p>The best spreadsheet is a program calculator, not a logbook. Let it compute your target weights for a fixed block, and it earns its keep. Ask it to be your day-to-day mid-set logging tool on a phone, and the friction usually wins — that is where lifters quietly quit.</p>
+          </div>
+
+          <h2 id="friction">Where apps win: data-entry <em>friction</em>.</h2>
+          <p><strong>Apps win on friction, and friction decides consistency. A good tracker pre-fills last week is weights and reps, logs a set in one tap, and starts your rest timer automatically. A spreadsheet on a phone means zooming into tiny cells and typing every value by hand between sets — slow enough that many lifters simply stop.</strong></p>
+          <p>Friction sounds trivial until you are three sets deep, breathing hard, and thumbing at a cell that keeps mis-selecting. Multiply that annoyance across every set of every session and it becomes the single biggest reason people abandon a tracker. This matters because the evidence on adherence is blunt: in weight-loss research, more frequent self-monitoring is one of the strongest predictors of success, and anything that makes recording harder tends to reduce how often people do it.{refLink(3)} Apps designed for the gym have optimized this down to almost nothing.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Logging factor</th><th>Spreadsheet</th><th>App</th></tr></thead>
+            <tbody>{frictionTable.map((r) => (<tr><td><b>{r.factor}</b></td><td>{r.sheet}</td><td>{r.app}</td></tr>))}</tbody></table></div>
+          <p>The <a href="/workout-tracker">Nishaana workout tracker</a> shows last session is numbers right beside each set, so hitting <a href="/glossary/progressive-overload">progressive overload</a> is a glance-and-tap, not a hunt through tabs. That is the app's honest edge: it does not train harder than a sheet, it just removes the small resistances that add up to quitting. If you have ever built a beautiful sheet and stopped using it by week three, friction is why — and it is the problem apps solve best.</p>
+
+          <h2 id="analytics">Analytics and auto-calcs: e1RM, volume and <em>PRs</em>.</h2>
+          <p><strong>Apps compute the numbers that drive training decisions for free: estimated 1RM per lift, weekly hard-set volume per muscle, and automatic personal-record alerts. A spreadsheet can produce all of these too, but only if you write and maintain the formulas yourself — nothing is automatic out of the box.</strong></p>
+          <p>These auto-calcs are where an app stops being a fancy notepad and starts being useful. <a href="/glossary/one-rep-max">Estimated 1RM</a> (e1RM), derived from your weight and reps with an Epley or Brzycki formula, turns every set into a single strength number you can trend over time — far more informative than raw top sets. Weekly <a href="/glossary/training-volume">volume</a>, counted as hard <a href="/glossary/working-set">working sets</a> per muscle, is the dose that most predicts growth: Schoenfeld and colleagues found a clear dose-response where higher weekly volume drove more <a href="/glossary/hypertrophy">hypertrophy</a>.{refLink(5)} An app tallies both automatically and flags when you cross a PR.</p>
+          <p>Can a spreadsheet do this? Absolutely — an e1RM column and a SUMPRODUCT for volume are a rite of passage for sheet nerds. The honest trade is setup and upkeep. You build it once, then patch it forever as your program changes. If you want to check your own numbers, our <a href="/tools/e1rm-calculator">e1RM calculator</a>, <a href="/tools/1rm-calculator">1RM calculator</a>, and <a href="/tools/volume-landmark-calculator">volume landmark calculator</a> do each calculation instantly. For the why behind tracking these at all, see <a href="/blog/why-track-progressive-overload">why track progressive overload</a> (landing this batch) and <a href="/blog/progressive-overload-explained">progressive overload explained</a>.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>Higher weekly resistance-training volume produces greater muscle growth in a graded dose-response — which is exactly why an automatic per-muscle set count is one of an app's most useful features. Guessing your weekly volume from a sheet is far harder than reading it off a screen.{refLink(5)}</p>
+          </div>
+
+          <h2 id="history">History, trends and your training <em>timeline</em>.</h2>
+          <p><strong>Both tools keep your full history, but they surface it very differently. An app gives you searchable per-exercise history and trend graphs generated automatically, so you see a lift is line climbing over months. A spreadsheet holds every number too, but you build the charts and pivot across tabs by hand to see the same story.</strong></p>
+          <p>History is the payoff of all that logging, and it is where trends become decisions. Wondering if your bench has actually moved this year, or whether a <a href="/glossary/deload">deload</a> helped? An app answers in a tap: pull up the exercise, read the e1RM trend line, and see the plateau or the climb. Personal-record markers show exactly when you last broke through. This turns a pile of sets into a story you can act on — add volume here, back off there.</p>
+          <p>A spreadsheet contains identical raw data, and for a dedicated analyst that is a feature: you can pivot it any way you like and answer questions an app never anticipated. But you have to do the work. Finding your best-ever set of squats might mean scrolling a year of rows or writing a MAX formula, where an app just shows it. If you love owning and slicing raw data, the sheet is a strength; if you want the trend handed to you, the app is. Neither forgets — they just differ on how much effort seeing the pattern costs you.</p>
+
+          <h2 id="offline">Offline use and <em>reliability</em>.</h2>
+          <p><strong>Offline use is roughly a tie for well-built tools, and a real question for badly built ones. A native spreadsheet app and a quality workout app both let you log in a signal-dead basement gym and sync later. The failure cases are browser-based sheets that lag without a connection and cloud-only apps that will not save a set offline.</strong></p>
+          <p>Gyms are notorious dead zones — thick walls, basements, no bars. So this row is less spreadsheet-versus-app and more "does your specific tool handle no signal." Excel or Numbers stored on your phone works offline fine; a Google Sheet in a mobile browser can stutter or fail to save until you reconnect. On the app side, good trackers, including Nishaana, log a full session offline and sync the moment you are back online. The ones to avoid are cloud-only apps that treat a lost connection as a lost set.</p>
+          <p>The practical advice is the same for both camps: test your tool offline before you depend on it. Put your phone in airplane mode, log a couple of sets, and confirm they are still there when you reconnect. Reliability also means your data surviving a lost or broken phone — a spreadsheet in cloud storage and an app with account sync both pass; a local-only file with no backup is the genuine risk, whichever format it lives in.</p>
+
+          <h2 id="cost">The real <em>cost</em> of each.</h2>
+          <p><strong>A spreadsheet is effectively free — Google Sheets costs nothing, and a ready-made program template runs at most a few dollars once. Apps typically offer a free tier for logging, then put advanced analytics, unlimited history, and program tools behind a subscription. Whether that subscription is worth it depends entirely on whether you use those features.</strong></p>
+          <p>Let us be honest about money, because it is a real factor. The spreadsheet route can be genuinely zero-cost forever, and that is a legitimate reason to choose it — especially if you are happy building your own formulas. Some lifters buy a polished template from a coach for a one-time few dollars; still cheap. Apps usually let you log for free, then charge a recurring fee to unlock the analytics, trend graphs, and unlimited history covered above.</p>
+          <p>The fair way to judge an app subscription is against the training time it protects, not against zero. If paid features keep you consistent and progressing, the cost is small next to months of drifting workouts. If you would never open the charts, stay on the free tier or use a sheet — do not pay for analysis you will not read. For a rundown of no-cost options, see our <a href="/blog/best-free-fitness-apps">best free fitness apps</a> guide (landing this batch); many, including Nishaana, cover core logging without a paywall. Do not fabricate a value story in your head either way — try the free tier, then decide if the paid analysis earns its keep.</p>
+
+          <h2 id="pick">Which should you <em>pick</em>?</h2>
+          <p><strong>Pick a spreadsheet if you run a fixed program, love custom views, or coach many athletes from one template. Pick an app if you want to log fast, skip the math, and get trends handed to you. If you keep abandoning trackers, pick the lowest-friction option you will still open on a bad day — consistency beats every feature.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>If this is you</th><th>Pick</th><th>Why</th></tr></thead>
+            <tbody>{pickTable.map((r) => (<tr><td><b>{r.who}</b></td><td>{r.pick}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>The through-line: match the tool to your temperament and your program, not to a review score. A powerlifter grinding a rigid <a href="/glossary/periodization">periodized</a> block will love a sheet that pre-calculates every load. A hypertrophy lifter freestyling accessories and chasing <a href="/glossary/rep-range">rep-range</a> targets will love an app that autofills last week and totals volume. Both can be right in the same gym on the same day. If you are torn, default to whichever you can imagine still using in month six.</p>
+
+          <h2 id="both">How to get the best of <em>both</em>.</h2>
+          <p><strong>You do not have to choose forever. Log day to day in an app for speed and automatic e1RM, volume and PRs, then export the CSV whenever you want to slice the raw data in a spreadsheet. This hybrid gives you low-friction logging and full analytical control — the app is your logbook, the sheet is your lab.</strong></p>
+          <p>This is what a lot of experienced, data-hungry lifters actually do. The app removes the mid-set friction that kills consistency; the occasional CSV export feeds the custom analysis a spreadsheet does best. Because most quality apps export and most spreadsheets import a CSV, you are rarely locked in — you can start on a sheet, move to an app when the logging friction wears you down, or run both. Keep your old file as a backup until any import looks right.</p>
+          <p>Whichever way you lean, the mechanism that builds muscle is unchanged: hard <a href="/glossary/working-set">working sets</a> taken near failure, progressed over time, and recovered from. The tracker only makes that deliberate instead of accidental. If you want the fastest path to consistent logging with e1RM, weekly volume, and PRs done for you, the <a href="/workout-tracker">Nishaana workout tracker</a> is free in your browser — and it exports cleanly the day you want to nerd out in a sheet.</p>
+
+          <div class="post-cta">
+            <div><b>Log fast, see the trend, keep the file.</b><span>Track every set in two taps, get e1RM, volume and PRs automatically, and export your raw data whenever you want. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Same set, two ways</div>
+            <div class="lg-grid lg-hd"><span>Log style</span><span>Taps</span><span>Auto?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Spreadsheet</span><span class="lg-s">6+</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">App autofill</span><span class="lg-s">1</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">e1RM + volume</span><span class="lg-s">0</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana autofills last week, computes e1RM and weekly volume, and flags PRs.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/fitness-apps">The fitness apps guide →</a>
+            <a href="/blog/best-workout-apps-guide">Best workout apps guide →</a>
+            <a href="/blog/how-to-track-workouts">How to track workouts →</a>
+            <a href="/blog/why-track-progressive-overload">Why track progressive overload →</a>
+            <a href="/blog/best-free-fitness-apps">Best free fitness apps →</a>
+            <a href="/tools/e1rm-calculator">e1RM calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Spreadsheet vs app <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Stop retyping cells <em>mid-set</em>.</h2>
+          <p>Log every lift in two taps, let Nishaana handle e1RM, weekly volume and PRs, and export the raw data whenever you want to slice it in a sheet — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

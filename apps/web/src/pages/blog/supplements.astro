@@ -1,0 +1,457 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-10';
+const updated = '2026-07-10';
+
+const title = 'Supplements for muscle and performance: the evidence | Nishaana';
+const description =
+  'An honest, evidence-graded guide to fitness supplements: what actually works (creatine, protein, caffeine), what is situational, and what to skip — with real doses and cited studies.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Supplements', '/blog/supplements']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have talked thousands of lifters inside Nishaana out of expensive supplement stacks that were never going to work — and toward the two or three that actually do.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Most supplements do nothing worth paying for. Only a few clear a high evidence bar: creatine monohydrate (3–5 g a day) is the standout for strength and lean mass, protein powder is convenient food, and caffeine reliably sharpens performance. Beta-alanine, citrulline, vitamin D and fish oil help in narrow cases; BCAAs and testosterone boosters are skippable.';
+
+// ---- Verified citations (real, high-authority; every URL curl-checked → 200) ----
+const citations = [
+  { id: 1, title: 'Kreider RB, et al. International Society of Sports Nutrition Position Stand: Safety and Efficacy of Creatine Supplementation in Exercise, Sport, and Medicine (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5469049/' },
+  { id: 2, title: 'Jäger R, et al. International Society of Sports Nutrition Position Stand: Protein and Exercise (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/' },
+  { id: 3, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 4, title: 'Guest NA, et al. International Society of Sports Nutrition Position Stand: Caffeine and Exercise Performance (2021).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7777221/' },
+  { id: 5, title: 'Trexler ET, et al. International Society of Sports Nutrition Position Stand: Beta-Alanine (2015).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4501114/' },
+  { id: 6, title: 'Vårvik FT, et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis (2026).', source: 'Nutrients', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13304508/' },
+  { id: 7, title: 'Owens DJ, Allison R, Close GL. Vitamin D and the Athlete: Current Perspectives and New Challenges (2018).', source: 'Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5790847/' },
+  { id: 8, title: 'Jeromson S, Gallagher IJ, Galloway SDR, Hamilton DL. Omega-3 Fatty Acids and Skeletal Muscle Health (2015).', source: 'Marine Drugs', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4663562/' },
+  { id: 9, title: 'Wolfe RR. Branched-chain amino acids and muscle protein synthesis in humans: myth or reality? (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5568273/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const verdict = [
+  { s: 'Creatine monohydrate', v: 'Works', dose: '3–5 g / day', note: 'The most-studied legal supplement there is; small, reliable gains in strength and lean mass.' },
+  { s: 'Protein powder (whey/casein/soy)', v: 'Works (as food)', dose: 'Enough to reach 1.6–2.2 g/kg', note: 'A convenient way to hit your protein target — whole food does the exact same job.' },
+  { s: 'Caffeine', v: 'Works', dose: '3–6 mg/kg, ~60 min pre', note: 'A dependable boost to strength, endurance and focus. Watch tolerance and sleep.' },
+  { s: 'Beta-alanine', v: 'Situational', dose: '3.2–6.4 g / day', note: 'Helps sustained efforts of roughly 1–4 minutes. The skin tingles are harmless.' },
+  { s: 'Citrulline malate', v: 'Situational', dose: '6–8 g pre-workout', note: 'Small, inconsistent effect on reps and soreness. A "maybe", not a must.' },
+  { s: 'Vitamin D', v: 'Situational', dose: '1,000–2,000 IU if low', note: 'Only useful if a blood test shows you are deficient. Fixes a gap, not a lever.' },
+  { s: 'Fish oil (omega-3)', v: 'Situational', dose: '1–3 g EPA+DHA / day', note: 'General-health case is stronger than the muscle case. Reasonable if you eat little fish.' },
+  { s: 'BCAAs / EAAs', v: 'Skip', dose: '—', note: 'Redundant once total protein is adequate. Save the money for real food.' },
+  { s: 'Testosterone boosters', v: 'Skip', dose: '—', note: 'No reliable effect on testosterone or muscle in men with normal levels.' },
+];
+
+const creatineTable = [
+  { phase: 'Straight dose (recommended)', how: '3–5 g every day, any time', note: 'Stores saturate in ~3–4 weeks. Simplest approach for almost everyone.' },
+  { phase: 'Loading (optional, faster)', how: '20 g/day (4 × 5 g) for 5–7 days, then 3–5 g', note: 'Saturates in about a week. Can cause mild stomach upset in some.' },
+  { phase: 'On a rest day', how: 'Still take your 3–5 g', note: 'It works by keeping stores topped up, so daily is what matters — not timing.' },
+];
+
+const proteinTable = [
+  { weight: '60 kg (132 lb)', low: '96 g', high: '132 g' },
+  { weight: '70 kg (154 lb)', low: '112 g', high: '154 g' },
+  { weight: '80 kg (176 lb)', low: '128 g', high: '176 g' },
+  { weight: '90 kg (198 lb)', low: '144 g', high: '198 g' },
+  { weight: '100 kg (220 lb)', low: '160 g', high: '220 g' },
+];
+
+const mistakes = [
+  { mistake: 'Buying the stack before the basics.', fix: 'No powder fixes low protein, junk volume or bad sleep. Nail training and diet first, then add creatine.' },
+  { mistake: 'Chasing proprietary blends.', fix: 'If a pre-workout hides doses inside a "blend", you cannot tell if anything is dosed to work. Buy single, disclosed ingredients.' },
+  { mistake: 'Under-dosing what works.', fix: 'Creatine at 1 g or beta-alanine at 800 mg does little. Use the doses the studies actually used.' },
+  { mistake: 'Treating supplements as food.', fix: 'A protein shake is a tool to top up a shortfall, not a replacement for meals that also carry fibre and micronutrients.' },
+  { mistake: 'Skipping third-party testing.', fix: 'The supplement industry is loosely regulated. If you compete, only use NSF Certified for Sport or Informed Sport products.' },
+];
+
+const clusters = [
+  { href: '/blog/creatine-guide', name: 'Creatine: the complete guide', blurb: 'Dosing, loading, timing, safety and the myths — the one supplement worth the money.' },
+  { href: '/blog/whey-protein-guide', name: 'Whey protein guide', blurb: 'Whey vs casein vs plant, how much to use, and when a shake beats a meal.' },
+  { href: '/blog/pre-workout-guide', name: 'Pre-workout guide', blurb: 'What is actually in the tub, which ingredients are dosed to work, and what is filler.' },
+  { href: '/blog/bcaa-worth-it', name: 'Are BCAAs worth it?', blurb: 'Why branched-chain aminos are redundant once your total protein is on point.' },
+  { href: '/blog/best-supplements-for-muscle-gain', name: 'Best supplements for muscle gain', blurb: 'The short, honest shortlist ranked by evidence — and the long list to ignore.' },
+  { href: '/blog/caffeine-and-performance', name: 'Caffeine and performance', blurb: 'Doses, timing, tolerance and the sleep trade-off behind the most reliable legal booster.' },
+  { href: '/blog/beta-alanine', name: 'Beta-alanine explained', blurb: 'Who it helps, the tingle, and how long it takes to build up in your muscles.' },
+  { href: '/blog/citrulline-malate', name: 'Citrulline malate', blurb: 'The pump ingredient — what the pooled evidence really says about reps and soreness.' },
+  { href: '/blog/vitamin-d-and-lifting', name: 'Vitamin D and lifting', blurb: 'Why it only helps if you are deficient, and how to test before you supplement.' },
+  { href: '/blog/fish-oil-for-athletes', name: 'Fish oil for athletes', blurb: 'The health case, the muscle case, and how much EPA and DHA actually matters.' },
+];
+
+const faqs = [
+  { q: 'Do you really need supplements to build muscle?', a: 'No. You build muscle from progressive training, enough protein (1.6–2.2 g/kg) and sleep — none of which come in a tub. Creatine adds a small, real edge and protein powder is convenient, but neither is required. Fix the basics before you spend a cent.' },
+  { q: 'What is the one supplement worth taking?', a: 'Creatine monohydrate. At 3–5 g a day it is the most-researched legal supplement, with consistent gains in strength and lean mass and a strong safety record over decades of study. If you buy nothing else, buy plain creatine monohydrate and take it daily.' },
+  { q: 'Is creatine safe?', a: 'Yes, for healthy people. The ISSN reviewed the evidence and found creatine monohydrate safe for long-term use, with no proven harm to the kidneys or liver in healthy adults. The extra scale weight early on is water inside the muscle, not fat.' },
+  { q: 'Do I need protein powder?', a: 'Only if you struggle to hit your protein target from food. Powder is fast, cheap protein — nothing more magical than chicken or Greek yogurt. If you already reach 1.6–2.2 g/kg from meals, a tub adds convenience, not extra muscle.' },
+  { q: 'Are pre-workouts worth it?', a: 'The active ingredient that reliably works is caffeine, at 3–6 mg/kg. Beta-alanine and citrulline may add a little for the right efforts. Everything else is usually under-dosed filler, so a coffee plus dosed single ingredients often beats a proprietary blend.' },
+  { q: 'Do BCAAs build muscle?', a: 'Not if your total protein is adequate. Muscle protein synthesis needs all nine essential amino acids, and whole protein already supplies them. Reviews conclude BCAAs alone cannot meaningfully raise muscle building when you eat enough protein — they are mostly expensive flavoured water.' },
+  { q: 'Do testosterone boosters work?', a: 'For men with normal testosterone, no reliable product raises it enough to build extra muscle. Most "test boosters" are unproven herb blends. The things that genuinely help testosterone are boring: enough sleep, lifting, managing bodyfat and fixing a real deficiency.' },
+  { q: 'What supplements should a beginner take?', a: 'Almost none. Get training, protein and sleep consistent for a few months first — that is where the results are. If you want one addition, creatine monohydrate at 3–5 g daily is safe, cheap and evidence-backed. Add a protein powder only to fill a genuine shortfall.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-they-do', 'What supplements actually do'],
+  ['tiers', 'The evidence tiers'],
+  ['creatine', 'Creatine'],
+  ['protein', 'Protein powder'],
+  ['caffeine', 'Caffeine & pre-workout'],
+  ['situational', 'Beta-alanine & citrulline'],
+  ['health', 'Vitamin D & fish oil'],
+  ['skip', 'What to skip'],
+  ['safety', 'Safety & testing'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Proven winner', 'Creatine'],
+  ['Creatine dose', '3–5 g/day'],
+  ['Protein target', '1.6–2.2 g/kg'],
+  ['Caffeine', '3–6 mg/kg'],
+  ['Read time', '~15 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Supplements for muscle and performance: the evidence',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/supplements`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Supplements · Pillar guide</div>
+          <h1>Supplements for muscle and performance: the <em>evidence</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Here is the uncomfortable truth the supplement aisle would rather you didn't hear: the vast majority of what is on those shelves does nothing you can measure. A tiny handful is genuinely worth the money, a few more help in specific situations, and the rest is marketing. This pillar sorts every popular category into works, situational, or skip — with the real doses and the studies behind each call — and links down to a deep guide on each one. You can log the diet side of all of it free in the <a href="/nutrition-tracker">Nishaana nutrition tracker</a>.</p>
+
+          <h2 id="what-they-do">What supplements actually do</h2>
+          <p><strong>Supplements sit on top of a foundation; they cannot replace it. Training close to failure, eating 1.6–2.2 g of protein per kg of bodyweight, and sleeping enough drive almost all of your results. The best supplement on earth adds a few percent to that — and only if the foundation is already in place.</strong></p>
+          <p>Think of it as a ladder. The bottom rungs — <a href="/progressive-overload/">progressive overload</a>, total <a href="/glossary/protein">protein</a>, calories, and recovery — carry the weight of your progress. Morton and colleagues' 2018 meta-analysis of 49 studies found that protein supplementation helps build muscle only up to about 1.62 g/kg per day, after which extra protein does nothing extra.{refLink(3)} That is the whole game in one number: get the foundation right and there is very little left for a pill to add.</p>
+          <p>So what can a supplement legitimately do? Three narrow things. It can top up a nutrient you are genuinely short on (protein, vitamin D). It can let you do slightly more work in a session (creatine, caffeine, beta-alanine). Or it can make hitting a target more convenient (a shake instead of cooking). None of those are magic, and none of them matter if you are skipping sessions, under-eating protein, or sleeping five hours. Chase the basics first — the pillar on <a href="/blog/muscle-building">how to build muscle</a> covers them — and treat everything below as the last 5%, not the first.</p>
+          <p>The other thing worth naming up front: the industry is loosely regulated. In most countries a supplement does not have to prove it works, or even that the label is accurate, before it goes on sale. That is why "clinically dosed", "advanced formula" and "proprietary blend" mean nothing on their own. Evidence, dose and testing are the only three questions that matter, and we'll apply them to every category below.</p>
+
+          <h2 id="tiers">The evidence tiers: works, situational, skip</h2>
+          <p><strong>Sort supplements into three honest tiers. "Works" means strong, repeated evidence for a real effect at a known dose — creatine, protein and caffeine. "Situational" means it helps a specific person or effort — beta-alanine, citrulline, vitamin D, fish oil. "Skip" means the evidence says save your money — BCAAs and testosterone boosters.</strong></p>
+          <p>Grading beats a simple yes/no because context decides value. Vitamin D is useless if your blood levels are fine and genuinely helpful if you are deficient. Beta-alanine does nothing for a one-rep max but helps a brutal set of twenty. The tier tells you the ceiling; your situation tells you whether you'll reach it. Here is the whole landscape on one card:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Supplement</th><th>Verdict</th><th>Dose</th><th>Notes</th></tr></thead>
+            <tbody>{verdict.map((r) => (<tr><td><b>{r.s}</b></td><td>{r.v}</td><td>{r.dose}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Notice how short the "works" list is. Three items — and one of them (protein) is just food in powder form. That is not pessimism, it is what the highest-quality evidence supports. If a product isn't on this table, it isn't that we forgot it; it is that the evidence for it is thin, the effect is tiny, or the marketing outruns the data. For the ranked shortlist aimed specifically at hypertrophy, see the cluster on the <a href="/blog/best-supplements-for-muscle-gain">best supplements for muscle gain</a>. The rest of this guide walks each tier in order.</p>
+
+          <h2 id="creatine">Creatine: the one that actually earns its place</h2>
+          <p><strong>Creatine monohydrate is the standout. Take 3–5 g every day and it reliably increases strength, power and lean mass by helping your muscles regenerate energy between hard efforts. The International Society of Sports Nutrition calls it the most effective legal supplement for building muscle and improving high-intensity performance.</strong>{refLink(1)}</p>
+          <p>The mechanism is simple. Creatine tops up phosphocreatine, the fuel your muscles burn in the first few seconds of any heavy or explosive effort. More phosphocreatine means you can grind out an extra rep or two, session after session — and over months, that extra work adds up to more muscle and strength. The ISSN position stand reviewed decades of research and concluded creatine is both safe and effective for long-term use in healthy people, with no proven harm to kidneys or liver.{refLink(1)}</p>
+          <p>You do not need to be clever about it. Monohydrate is the only form worth buying — the fancier versions (HCL, buffered, "liquid creatine") cost more and work no better. Timing barely matters because the effect comes from keeping your stores saturated, not from a pre-workout hit. Here is how to dose it:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Approach</th><th>How</th><th>Notes</th></tr></thead>
+            <tbody>{creatineTable.map((r) => (<tr><td><b>{r.phase}</b></td><td>{r.how}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Creatine monohydrate is the most effective ergogenic nutritional supplement currently available to athletes in terms of increasing high-intensity exercise capacity and lean body mass during training." — International Society of Sports Nutrition position stand (2017).{refLink(1)}</p>
+          </div>
+          <p>One honest caveat: the scale jumps 1–2 kg in the first weeks. That is water drawn into the muscle, not fat, and it is part of how creatine works — do not panic and quit. The full detail on loading, non-responders and the myths lives in the <a href="/blog/creatine-guide">complete creatine guide</a>.</p>
+
+          <h2 id="protein">Protein powder: food you can drink</h2>
+          <p><strong>Protein powder is not a muscle-building supplement in the magic sense — it is a convenient, cheap way to hit your daily protein target. Whey, casein and quality plant blends all work. What builds muscle is total daily protein of 1.6–2.2 g/kg; the powder is simply one easy way to get there.</strong>{refLink(2)}</p>
+          <p>The ISSN protein position stand is blunt about this: it is the total amount and quality of protein across the day that drives adaptation, and supplements are a practical tool to reach that total, not a superior source.{refLink(2)} A scoop of whey and a chicken breast with the same protein do the same job for your muscles. So the real question is never "which powder?" but "am I actually hitting my number?" Use the targets below and check yourself honestly:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bodyweight</th><th>Protein at 1.6 g/kg</th><th>Protein at 2.2 g/kg</th></tr></thead>
+            <tbody>{proteinTable.map((r) => (<tr><td><b>{r.weight}</b></td><td>{r.low}</td><td>{r.high}</td></tr>))}</tbody></table></div>
+          <p>Whey is fast-digesting and cheap; casein is slower and fine before bed; soy and pea blends match whey closely when the dose and leucine content are matched. If you tolerate dairy and want value, whey wins on cost per gram. If you don't, a good plant blend is a genuine equal, not a compromise. The one thing a powder should never do is crowd out whole meals — those bring fibre, <a href="/glossary/macros">the other macros</a> and micronutrients a shake doesn't. Treat it as a top-up when cooking isn't practical. Log every scoop and meal in the <a href="/nutrition-tracker">nutrition tracker</a> so your protein target stops being a guess, and read the <a href="/blog/whey-protein-guide">whey protein guide</a> for the whey-versus-plant breakdown.</p>
+
+          <h2 id="caffeine">Caffeine and pre-workout</h2>
+          <p><strong>Caffeine is the most reliable legal performance booster there is. Around 3–6 mg per kg of bodyweight, taken 45–60 minutes before training, improves strength, endurance, power and focus for most people. The ISSN confirms these effects are well-established across a wide range of exercise.</strong>{refLink(4)}</p>
+          <p>For an 80 kg lifter that is roughly 240–480 mg — about two to three strong coffees, or a measured dose of caffeine powder or tablets. The ISSN caffeine position stand found consistent benefits for muscular endurance, strength, sprinting, jumping and sustained aerobic work, with individual response varying by genetics and habitual intake.{refLink(4)} It is cheap, it is legal, and it works — which is exactly why it is the one ingredient in every pre-workout that actually earns its place.</p>
+          <p>Which raises the pre-workout question. Most tubs are 90% caffeine's job plus a scatter of under-dosed extras and pretty colours. Two additions can genuinely contribute — beta-alanine and citrulline, covered next — but only at real doses, which many blends don't reach. If a label hides amounts inside a "proprietary blend", you cannot verify the dose, so you cannot trust it. A dosed single-ingredient stack, or plain coffee plus creatine, beats most commercial pre-workouts on both cost and honesty.</p>
+          <p>Two limits to respect. First, tolerance climbs fast; cycle down every few weeks so the effect doesn't fade. Second, caffeine has a long half-life — training late and dosing high wrecks the sleep that actually builds your muscle, so keep afternoon and evening doses small. The deep dive on timing, tolerance and the sleep trade-off is in <a href="/blog/caffeine-and-performance">caffeine and performance</a>, and the tub-by-tub breakdown is in the <a href="/blog/pre-workout-guide">pre-workout guide</a>.</p>
+
+          <h2 id="situational">Situational aids: beta-alanine and citrulline</h2>
+          <p><strong>Beta-alanine and citrulline are the "maybe" tier — they help specific efforts, not everything. Beta-alanine (3.2–6.4 g/day) buffers muscle acid and improves sustained efforts of roughly one to four minutes. Citrulline malate (6–8 g pre-workout) may add a rep or reduce soreness, but the pooled evidence is small and inconsistent.</strong>{refLink(5)}{refLink(6)}</p>
+          <p>Beta-alanine works by raising muscle carnosine, which soaks up the hydrogen ions that make a hard set burn and fail. The ISSN beta-alanine position stand found it meaningfully improves performance in continuous, high-intensity efforts lasting about 60 to 240 seconds — think a savage set of 20, a 400 m row, or the back half of a circuit.{refLink(5)} It does nothing for a heavy triple. The harmless side effect is paraesthesia — the skin tingle — which you can blunt by splitting the dose. It takes two to four weeks of daily use to build up, so it is a daily supplement, not a pre-workout one.</p>
+          <p>Citrulline is the pump ingredient. It raises nitric oxide, which widens blood vessels and gives that full, veiny feeling mid-set. Does that translate to more reps or less soreness? A 2026 systematic review and three-level meta-analysis found the overall effect on exercise performance was small and often not statistically reliable, with high variation between studies.{refLink(6)} Translation: it might give you a rep here or there, it won't hurt, but do not expect it to change your physique. If you enjoy the pump and the dose is real (6–8 g of citrulline malate), fine — just know what you're paying for. The full picture is in <a href="/blog/beta-alanine">beta-alanine explained</a> and <a href="/blog/citrulline-malate">citrulline malate</a>.</p>
+
+          <h2 id="health">Fill-the-gap health supplements: vitamin D and fish oil</h2>
+          <p><strong>Vitamin D and fish oil are not performance boosters — they fix nutritional gaps that can hold back a deficient person. Vitamin D (1,000–2,000 IU/day) only helps if a blood test shows you are low. Omega-3 fish oil (1–3 g of EPA plus DHA) has a solid general-health case and a smaller, less certain muscle case.</strong>{refLink(7)}{refLink(8)}</p>
+          <p>Vitamin D matters because deficiency is common — especially in winter, at higher latitudes, and for anyone who trains indoors and covers up outdoors. Owens and colleagues' 2018 review in Sports Medicine found that correcting a genuine deficiency supports muscle function, bone health and immunity in athletes, while supplementing someone who is already sufficient adds little.{refLink(7)} The move is not to guess — it is to test. Get a blood 25(OH)D reading; if you're low, 1,000–2,000 IU a day usually restores it. If you're fine, you don't need it. That is the whole story, covered further in <a href="/blog/vitamin-d-and-lifting">vitamin D and lifting</a>.</p>
+          <p>Fish oil is similar logic with a slightly weaker muscle case. The omega-3 fatty acids EPA and DHA have well-supported benefits for heart health and inflammation, and a review of omega-3 and skeletal muscle found plausible but modest roles in <a href="/glossary/muscle-protein-synthesis/">muscle protein synthesis</a> and recovery — strongest in older adults and those who eat little oily fish.{refLink(8)} If you eat fish two or three times a week you probably don't need a capsule. If you don't, 1–3 g of combined EPA and DHA a day is a sensible, low-cost insurance policy — for health more than for gains. See <a href="/blog/fish-oil-for-athletes">fish oil for athletes</a> for the dosing detail.</p>
+
+          <h2 id="skip">What to skip: BCAAs and testosterone boosters</h2>
+          <p><strong>Two popular categories are genuinely not worth your money. BCAAs (branched-chain amino acids) are redundant once your total protein is adequate, because whole protein already contains them alongside the other essentials. Testosterone boosters do not reliably raise testosterone or build muscle in men with normal levels.</strong>{refLink(9)}</p>
+          <p>The BCAA pitch is that leucine, isoleucine and valine trigger muscle building. That part is true — but muscle protein synthesis needs all nine essential amino acids, and you can't build with three when the other six are missing. Wolfe's 2017 review, titled "Branched-chain amino acids and muscle protein synthesis in humans: myth or reality?", concluded that BCAAs alone cannot meaningfully stimulate muscle protein synthesis; they need the full amino acid pool that whole protein provides.{refLink(9)} If you already eat 1.6–2.2 g/kg of protein, a scoop of BCAAs adds nothing but flavour. They can look appealing for fasted training, but a small dose of whole protein or simply eating does the same job better. The honest verdict lives in <a href="/blog/bcaa-worth-it">are BCAAs worth it?</a></p>
+          <p>Testosterone boosters are the bigger waste. The category is a grab-bag of herbs — tribulus, fenugreek, D-aspartic acid, ashwagandha and others — sold on the promise of more testosterone and therefore more muscle. In men with normal testosterone, no over-the-counter product reliably raises it enough to change body composition, and many show no hormonal effect at all in controlled trials. The things that genuinely protect and support your testosterone are unglamorous: sleep 7–9 hours, keep bodyfat in a healthy range, lift, manage stress, and treat a diagnosed deficiency with a doctor — not a tub. If a supplement promises to "skyrocket" your hormones, that promise is the product.</p>
+
+          <h2 id="safety">Safety and third-party testing</h2>
+          <p><strong>Because supplements are loosely regulated, the label is a claim, not a guarantee. What is in the tub — and whether it is contaminated with a banned substance — is not verified by any government before sale. Third-party certification (NSF Certified for Sport, Informed Sport) is the only reliable proof that a product contains what it says and nothing it shouldn't.</strong></p>
+          <p>This matters for two groups especially. If you get drug-tested — in any sport, at any level — a contaminated supplement can end your season even when you never intended to cheat. Independent testing has repeatedly found products spiked with undeclared stimulants, steroids or their precursors, often inside "proprietary blends" that hide what's really there. NSF Certified for Sport and Informed Sport test individual batches against banned-substance lists, so their seal is worth looking for. If you compete, treat it as non-negotiable.</p>
+          <p>For everyone else, the risk is smaller but the principle holds: buy single, disclosed ingredients from reputable brands, and be sceptical of anything that hides its doses or promises dramatic results. Stick to the doses the research actually used — the ones in the verdict table above — rather than the mega-doses some labels push. More is not safer, and with fat-soluble vitamins like D it can eventually be harmful. When in doubt, a blood test and a conversation with a doctor beats guessing, particularly if you have a health condition or take medication.</p>
+          <p>The reassuring part: the three supplements that actually work — creatine, protein and caffeine — have long, well-studied safety records at their normal doses. You are not choosing between "effective" and "safe" here. The effective ones happen to be the boring, well-understood ones, which is exactly why they made the list.</p>
+
+          <h2 id="mistakes">Common supplement mistakes</h2>
+          <p><strong>The mistakes that waste money on supplements are predictable: buying the stack before nailing the basics, chasing proprietary blends, under-dosing what works, treating shakes as meals, and ignoring third-party testing. Fix these five and you'll spend a fraction of what most lifters do — for better results.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>The pattern behind all five is the same: supplements are the last 5%, and most people shop as if they're the first 95%. Get your training, protein and sleep repeatable, add creatine, use protein powder to fill gaps, and reach for caffeine when you need it. That short, cheap, evidence-backed list will out-perform the loaded shelf in someone else's cupboard every time.</p>
+
+          <div class="post-cta">
+            <div><b>Build the habits, not the stack.</b><span>Track your protein, calories and training free — the foundation every supplement sits on top of.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="go-deeper">Go deeper</h2>
+          <div class="cluster-grid">
+            {clusters.map((c) => (
+              <a href={c.href} class="cl-card">
+                <b>{c.name}</b>
+                <p>{c.blurb}</p>
+                <span class="cl-go">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+              </a>
+            ))}
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">A stack that actually works</div>
+            <div class="lg-grid lg-hd"><span>Supplement</span><span>Dose</span><span>Take?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Creatine</span><span class="lg-s">5 g</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Protein</span><span class="lg-s">gap</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Caffeine</span><span class="lg-s">3–6</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your intake free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana tracks protein and calories so you know whether a shake is filling a real gap.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/creatine-guide">Complete creatine guide →</a>
+            <a href="/blog/best-supplements-for-muscle-gain">Best supplements for muscle gain →</a>
+            <a href="/blog/muscle-building">How to build muscle (pillar) →</a>
+            <a href="/nutrition-tracker">Nutrition tracker →</a>
+            <a href="/programs">Program library →</a>
+            <a href="/blog">All Nishaana articles →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Supplement <em>questions</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Spend on results, not <em>tubs</em>.</h2>
+          <p>Get the foundation right first. Track your protein, calories and training with Nishaana — free in your browser, no download — and let the short list of proven supplements do the small job they're actually good for.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+
+  /* "Go deeper" cluster grid — styled in the reference's visual language */
+  .cluster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0 6px; }
+  .cl-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 22px; display: flex; flex-direction: column; transition: transform .25s var(--ease), border-color .25s; text-decoration: none; }
+  .cl-card:hover { transform: translateY(-3px); border-color: var(--line2); }
+  .cl-card b { font: 700 1.05rem var(--fd); color: var(--txt); }
+  .cl-card p { color: var(--sub); font-size: .9rem; line-height: 1.5; margin: 8px 0 14px; flex: 1; }
+  .cl-go { display: inline-flex; align-items: center; gap: 6px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .cl-go svg { width: 13px; height: 13px; }
+  @media (max-width: 880px) { .cluster-grid { grid-template-columns: 1fr; } }
+</style>

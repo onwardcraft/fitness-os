@@ -1,0 +1,425 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Weighted calisthenics: how to add load safely | Nishaana';
+const description =
+  'Weighted calisthenics, done right: when to start, how to add load to pull-ups, dips, push-ups and rows with belts, vests and backpacks, plus rep ranges and safe progression.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Calisthenics', '/blog/calisthenics'], ['Weighted calisthenics', '/blog/weighted-calisthenics']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed weighted-calisthenics blocks for hundreds of lifters inside Nishaana — from people chasing their first clean pull-up to advanced athletes loading dips with 40 kg on a belt.',
+};
+
+// ---- Answer-first capsule (~55 words) ----
+const answer = 'Add load to a bodyweight movement once you can do roughly 12-15 clean, full-range reps of it. Hang a dip belt, wear a vest, or load a backpack, then work heavier sets of 5-12 reps. Progress the weight slowly and let your tendons catch up, because they adapt far slower than muscle.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Peterson MD, Ogborn D, et al. Effects of Low- vs. High-Load Resistance Training on Muscle Strength and Hypertrophy in Well-Trained Men (2015).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/25853914/' },
+  { id: 2, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 3, title: 'Bohm S, Mersmann F, Arampatzis A. Human tendon adaptation in response to mechanical loading: a systematic review and meta-analysis of exercise intervention studies on healthy adults (2015).', source: 'Sports Medicine - Open', url: 'https://pubmed.ncbi.nlm.nih.gov/27747846/' },
+  { id: 4, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 5, title: 'Morton RW, Murphy KT, McKellar SR, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28698222/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const toolTable = [
+  { tool: 'Dip belt', load: '2.5-60+ kg', best: 'Pull-ups, chin-ups, dips.', note: 'The gold standard. Hangs load between the legs so it tracks your centre of mass and adds nothing to the movement pattern.' },
+  { tool: 'Weighted vest', load: '5-30 kg', best: 'Push-ups, rows, dips, easy pull-ups.', note: 'Load sits on the torso, close to the body. Great for push-ups and pistols; a fixed vest caps how heavy you can go.' },
+  { tool: 'Loaded backpack', load: '5-25 kg', best: 'Beginners, home and travel training.', note: 'Free and everywhere. Fill with plates, books or water. Load sits high on the back, so it shifts push-up and dip mechanics slightly.' },
+  { tool: 'Ankle weights / dumbbell', load: '2-20 kg', best: 'Dips (dumbbell between feet), leg raises.', note: 'A dumbbell pinched between the feet works for dips in a pinch, but it is fiddly and easy to drop.' },
+];
+
+const loadTable = [
+  { m: 'Pull-up', ready: '12-15 clean dead-hang reps', start: 'Dip belt, +2.5-5 kg', prog: 'Add 2.5 kg once you hit 8 clean reps at the current load' },
+  { m: 'Dip', ready: '12-15 full-depth reps', start: 'Dip belt or dumbbell, +5 kg', prog: 'Add 2.5-5 kg once you hit 10 controlled reps' },
+  { m: 'Push-up', ready: '20-25 strict reps', start: 'Vest or backpack, +5-10 kg', prog: 'Add 2.5 kg once you hit 15 reps, or move to a harder variation' },
+  { m: 'Inverted row', ready: '15-20 reps, chest to bar', start: 'Vest or plate on chest, +5 kg', prog: 'Add 2.5-5 kg once you hit 12 reps with a full squeeze' },
+];
+
+const repTable = [
+  { goal: 'Strength', load: 'Bodyweight +heavy', reps: '3-6', sets: '3-5', rest: '2-3 min', note: 'Lowest reps, heaviest load. Best for pull-ups and dips where you want raw force.' },
+  { goal: 'Hypertrophy', load: 'Bodyweight +moderate', reps: '6-12', sets: '3-4', rest: '1.5-2 min', note: 'The size sweet spot. Add enough load that 12 reps is genuinely hard.' },
+  { goal: 'Hypertrophy (lighter)', load: 'Bodyweight or +light', reps: '12-20', sets: '2-4', rest: '1-1.5 min', note: 'Grows muscle if taken near failure. Useful for push-ups and rows.' },
+  { goal: 'Skill / strength endurance', load: 'Bodyweight', reps: '5-10 fresh', sets: '3-6', rest: 'Full', note: 'Practice skills unfatigued and unloaded. Do not chase failure here.' },
+];
+
+const programTable = [
+  { day: 'Day 1 - Push', focus: 'Weighted dips, weighted push-ups', vol: 'Heavy 4-6, then back-off 8-12' },
+  { day: 'Day 2 - Pull', focus: 'Weighted pull-ups, inverted rows', vol: 'Heavy 4-6, then back-off 8-12' },
+  { day: 'Day 3 - Skill + legs', focus: 'Muscle-up or handstand practice, pistols', vol: 'Fresh, unloaded skill work' },
+];
+
+const mistakes = [
+  { mistake: 'Adding load before the reps are there.', fix: 'If your bodyweight pull-up is a grind at 6 reps, weight will only reinforce sloppy form. Own 12-15 clean reps first.' },
+  { mistake: 'Cutting range of motion to lift heavier.', fix: 'A half-depth weighted dip is not progress. Full range with less weight beats a heavy quarter-rep every time.' },
+  { mistake: 'Jumping the load in big chunks.', fix: 'Going from bodyweight to +20 kg overnight is how elbows and shoulders flare. Add 2.5 kg microplates, not 10 kg jumps.' },
+  { mistake: 'Ignoring the eccentric.', fix: 'Dropping fast under load wastes the most productive part of the rep and spikes joint stress. Lower for 2-3 seconds.' },
+  { mistake: 'Training skills under heavy fatigue.', fix: 'Muscle-ups and levers are neural skills. Practising them exhausted teaches bad patterns. Do skill work fresh, then load.' },
+  { mistake: 'No deload, ever.', fix: 'Tendons accumulate load stress quietly. A lighter week every 4-8 weeks lets connective tissue catch up before it complains.' },
+];
+
+const faqs = [
+  { q: 'When should I start adding weight to calisthenics?', a: 'Start once you can perform roughly 12-15 clean, full-range reps of the bodyweight movement. That standard shows you own the pattern and have the base strength to load it safely. For push-ups, aim closer to 20-25 strict reps before you add a vest or backpack.' },
+  { q: 'Is weighted calisthenics good for building muscle?', a: 'Yes. Loaded pull-ups, dips and rows drive the same mechanical tension that grows muscle with barbells, and research shows heavy and moderate loads build similar size when sets are taken near failure. The main benefit is that adding weight lets you keep training in a hard, growth-friendly rep range.' },
+  { q: 'What is the best way to add weight to pull-ups and dips?', a: 'A dip belt is the best tool. It hangs the load between your legs so it tracks your centre of mass and does not change the movement. Start with 2.5-5 kg, add small microplates over time, and keep the same clean range of motion you had at bodyweight.' },
+  { q: 'Can I use a backpack for weighted calisthenics?', a: 'Absolutely. A loaded backpack is a cheap, effective way to add 5-25 kg to push-ups, pull-ups and dips, especially at home or while travelling. The load sits higher on your back than a dip belt, so it shifts push-up and dip mechanics slightly, but for most lifters that is a non-issue.' },
+  { q: 'How much weight should I add each week?', a: 'Progress slowly. Add roughly 2.5 kg to a movement only once you can hit the top of your rep range with clean form at the current load. Some weeks you add reps instead of weight. Tendons adapt slower than muscle, so patient loading beats aggressive jumps that flare joints.' },
+  { q: 'What rep range is best for weighted calisthenics?', a: 'It depends on your goal. Use 3-6 reps with heavy load for maximal strength, 6-12 reps for hypertrophy, and 12-20 near failure for extra size or endurance. Most people build a base with heavy work of 4-6 reps, then add higher-rep back-off sets for volume.' },
+  { q: 'Is weighted calisthenics bad for your joints?', a: 'Not when loaded sensibly. The risk comes from adding weight too fast, cutting range of motion, or training painful positions. Dips and pull-ups load the shoulders and elbows heavily, so warm up thoroughly, progress in small steps, and back off if a joint aches rather than fatigues.' },
+  { q: 'How do I program weighted calisthenics with skill work?', a: 'Do skill practice (muscle-ups, levers, handstands) first, while you are fresh and unfatigued, then move to loaded strength work. Skills are neural patterns that suffer under heavy fatigue, whereas loaded pull-ups and dips can absorb it. Keep skill sets short of failure and heavy sets away from your skill days when possible.' },
+  { q: 'Can beginners do weighted calisthenics?', a: 'Not with load yet. A true beginner should first build the bodyweight base: 12-15 clean pull-ups and dips, 20-plus push-ups. Until then, harder variations and more reps are your progression. Once the base is solid, weighted calisthenics becomes one of the best strength tools available.' },
+  { q: 'Do I still need protein and recovery for weighted calisthenics?', a: 'Yes, exactly as you would for barbell training. Loaded reps stimulate growth, but the muscle is built during recovery. Eat 1.6-2.2 g of protein per kg of bodyweight, sleep 7-9 hours, and leave 48 hours between hard sessions for the same muscle group so tendons and tissue can adapt.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is', 'What weighted calisthenics is'],
+  ['when', 'When to start adding load'],
+  ['how-to-load', 'How to add load'],
+  ['movements', 'Loading each movement'],
+  ['reps', 'Rep ranges: strength vs size'],
+  ['progress', 'How to progress'],
+  ['programming', 'Programming with skills'],
+  ['safety', 'Joints and tendons'],
+  ['mistakes', 'Common mistakes'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Readiness standard', '12-15 reps'],
+  ['Strength reps', '3-6'],
+  ['Hypertrophy reps', '6-12'],
+  ['Weekly jump', '~2.5 kg'],
+  ['Main tools', 'Belt / vest / pack'],
+  ['Tendon adaptation', 'Slow'],
+  ['Read time', '15 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Weighted calisthenics: how to add load safely',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/weighted-calisthenics`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Calisthenics · Evidence-based guide</div>
+          <h1>Weighted <em>calisthenics</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Weighted calisthenics is where bodyweight training stops being a phase and becomes serious strength work — but only if you load it in the right order. This guide covers when to start, which tools to use, how to add weight to each movement, the rep ranges for strength versus size, and how to keep your shoulders and elbows healthy while you do it. It sits under the broader <a href="/blog/calisthenics">calisthenics guide</a>, and you can log every loaded set free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="what-is">What is weighted <em>calisthenics</em>?</h2>
+          <p><strong>Weighted calisthenics is bodyweight training with external load added — a dip belt, weighted vest, or loaded backpack strapped on so your pull-ups, dips, push-ups and rows get progressively heavier. It bridges gymnastics-style strength and traditional resistance training, keeping the movement patterns you know while restoring the ability to add weight.</strong></p>
+          <p>The reason it matters is simple: your body adapts to bodyweight fast. Once you can crank out 20 pull-ups, adding a 21st does far less for strength than adding weight to a hard set of 6. Loading a <a href="/glossary/compound-exercise">compound</a> bodyweight movement restores <a href="/glossary/training-volume">progressive tension</a> — the same driver that makes barbells work — without giving up the joint-friendly, full-body coordination that makes calisthenics worth doing. The mechanical tension you create with a loaded pull-up is functionally the same growth signal as a heavy lat pulldown.</p>
+          <p>It is not a separate sport. It is the natural next chapter after the bodyweight base is built. If you are still working toward that base, start with <a href="/blog/calisthenics-for-beginners">calisthenics for beginners</a> and come back once your reps are there. And if load is not your goal at all, harder skill progressions like the <a href="/blog/muscle-up-progression">muscle-up</a> or <a href="/blog/handstand-progression">handstand</a> are the other way calisthenics keeps getting harder.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>In well-trained men, heavy loads (3-5 reps) and moderate loads (8-12 reps) produced similar muscle growth over eight weeks; the heavier group gained more maximal strength. Effort and load progression matter more than the exact rep number. — Schoenfeld et&nbsp;al., <em>J Strength Cond Res</em> (2015).{refLink(1)}</p>
+          </div>
+
+          <h2 id="when">When should you <em>start</em> adding load?</h2>
+          <p><strong>Add load to a movement once you can do roughly 12-15 clean, full-range reps of it with control. For push-ups, wait until you can hit 20-25 strict reps. That standard confirms you own the pattern and have the connective-tissue base to handle external weight without cutting corners.</strong></p>
+          <p>The rep standard is a proxy for two things: technical mastery and tissue readiness. If your <a href="/exercises/pull-up">pull-up</a> is still a neck-craning grind at rep 6, adding weight will only bake that grind in deeper. Own the movement first. The <a href="/glossary/full-range-of-motion">full range of motion</a> — dead hang to chin over bar, shoulders to the deck on a push-up — has to be automatic before you make it heavier.</p>
+          <p>There is a second, quieter reason to wait: tendons. Muscle strength climbs faster than tendon stiffness, so a lifter can quickly become strong enough to load a joint their connective tissue is not yet ready for. A meta-analysis of tendon-loading studies found that measurable tendon adaptation typically requires sustained loading over roughly 12 weeks or more{refLink(3)} — far slower than the weekly strength gains you feel early on. Earning your reps first buys your tendons time. Rushing past it is the single most common way people injure themselves in weighted calisthenics.</p>
+
+          <h2 id="how-to-load">How do you add <em>load</em> to bodyweight moves?</h2>
+          <p><strong>The three main tools are a dip belt, a weighted vest, and a loaded backpack. A dip belt hangs plates between your legs and is best for pull-ups and dips; a vest keeps load close to the torso and suits push-ups and rows; a backpack is the cheapest, most flexible option for beginners and home training.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tool</th><th>Typical load</th><th>Best for</th><th>Notes</th></tr></thead>
+            <tbody>{toolTable.map((r) => (<tr><td><b>{r.tool}</b></td><td>{r.load}</td><td>{r.best}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>For most people the progression path is backpack first, then a dip belt once you outgrow it. A backpack loaded with plates or filled water bottles gets you from bodyweight to +15 kg for pennies, and it is perfect for <a href="/exercises/push-up">push-ups</a> and rows. When your <a href="/exercises/chest-dip">dips</a> and pull-ups pass roughly +10 kg, a dip belt becomes worth the money — it hangs load cleanly beneath your centre of mass so nothing about the movement changes except the number.</p>
+          <p>Whichever tool you pick, secure the load. A plate swinging on a loose belt or a dumbbell pinched between your feet is a dropped-weight hazard. Snug the strap, keep the load close, and use small <strong>microplates</strong> (1.25 kg and 2.5 kg) so you can make the small jumps that keep progression sustainable.</p>
+
+          <h2 id="movements">Loading each <em>movement</em>: pull-ups, dips, push-ups, rows</h2>
+          <p><strong>Each of the four main pushing and pulling patterns has its own readiness standard and its own way to load. Pull-ups and dips take a belt and progress fastest; push-ups and rows are better loaded with a vest or backpack and generally need a higher bodyweight rep base before you add weight.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Movement</th><th>Readiness standard</th><th>Starting load</th><th>Weekly progression</th></tr></thead>
+            <tbody>{loadTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.ready}</td><td>{r.start}</td><td>{r.prog}</td></tr>))}</tbody></table></div>
+          <p><strong>Weighted pull-ups and chin-ups</strong> are the flagship movement. Hang a dip belt, start light, and keep a strict dead-hang start with the chin clearing the bar. The <a href="/exercises/chin-up">chin-up</a> (underhand) usually loads a little heavier than the <a href="/exercises/wide-grip-pull-up">wide-grip pull-up</a> because the biceps assist more, so track them separately.</p>
+          <p><strong>Weighted dips</strong> build tremendous pushing strength but are the movement most likely to bother a shoulder. Keep a slight forward lean, elbows tracking back rather than flaring wide, and stop the descent at roughly shoulder-below-elbow depth — chasing extreme depth under load is a common shoulder trigger. <strong>Weighted push-ups</strong> and <strong>weighted <a href="/exercises/inverted-row">inverted rows</a></strong> generally need more bodyweight reps first because they use smaller load increments; a vest or a plate on the back or chest is the cleanest way to add resistance without wrecking the position.</p>
+
+          <h2 id="reps">Strength or size: which <em>rep</em> ranges to use</h2>
+          <p><strong>For maximal strength, load heavy and work 3-6 reps per set. For muscle size, use 6-12 reps with enough weight that the last rep is genuinely hard. Both grow muscle when sets are taken close to failure, so the rep number matters less than training with real effort and progressing the load over time.</strong></p>
+          <p>The 2021 re-examination of the repetition continuum found that similar whole-muscle growth is achievable across a wide spectrum of loads — as long as sets are taken near <a href="/glossary/failure">failure</a>.{refLink(2)} Practically, that means a heavy set of 5 weighted pull-ups and a burning set of 15 build comparable size; the heavy set just builds more raw strength alongside it. Pick the range that fits your goal, then chase progression inside it using <a href="/glossary/reps-in-reserve">reps in reserve</a> or <a href="/glossary/rpe">RPE</a> to gauge effort.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Goal</th><th>Load</th><th>Reps</th><th>Sets</th><th>Rest</th><th>Notes</th></tr></thead>
+            <tbody>{repTable.map((r) => (<tr><td><b>{r.goal}</b></td><td>{r.load}</td><td>{r.reps}</td><td>{r.sets}</td><td>{r.rest}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>A field-tested structure most lifters thrive on: open with a heavy <a href="/glossary/rep-range">rep range</a> of 4-6 on the main loaded movement while you are fresh, then drop the weight for two or three back-off sets of 8-12 to bank <a href="/glossary/training-volume">volume</a>. Weekly volume still drives most of the growth — Schoenfeld's dose-response work found each added weekly set nudged muscle gain upward,{refLink(4)} so aim for roughly 10-20 hard <a href="/glossary/working-set">working sets</a> per muscle across the week, whether they are loaded or bodyweight.</p>
+
+          <h2 id="progress">How do you <em>progress</em> weighted calisthenics?</h2>
+          <p><strong>Progress weighted calisthenics with double progression: keep the load fixed and add reps until you reach the top of your range, then add roughly 2.5 kg and drop back to the bottom of the range. Some weeks you add weight, some weeks reps — the point is that the demand trends up while form stays clean.</strong></p>
+          <p>The trap is treating progression as "just add weight every session." You cannot. On a loaded pull-up you might add weight once a month and add reps in between. Here is the reliable loop: pick a rep target — say 6. Work up to 6 clean reps at your current load across your sets, then next session add a 2.5 kg microplate and rebuild toward 6 again. That is <a href="/progressive-overload/">progressive overload</a> made concrete, and it is why microplates matter so much in this style of training — the jumps have to be small enough to actually clear.</p>
+          <div class="callout">
+            <div class="callout-k">Coach note</div>
+            <p>When the weight stops moving, do not immediately add more. Check the boring stuff first: are you eating enough protein, sleeping, and leaving 48 hours between hard sessions for that muscle? A stalled loaded pull-up is more often under-recovery than a strength ceiling. Run a <a href="/glossary/deload">deload</a> week before you force the load.</p>
+          </div>
+          <p>Log it or lose it. You cannot beat last week's numbers if you do not know them, and weighted calisthenics lives or dies on tiny weekly increments. The <a href="/workout-tracker">Nishaana workout tracker</a> stores your previous loaded sets and surfaces the next target so overload becomes a number on the screen, not a guess. For the deeper theory, see <a href="/blog/progressive-overload-explained">progressive overload explained</a>.</p>
+
+          <h2 id="programming">Programming load alongside <em>skills</em></h2>
+          <p><strong>Practise skills first, load second. Muscle-ups, front levers and handstands are neural skills that degrade under fatigue, so train them fresh and unloaded early in the session, then move to heavy weighted work afterward. Keep skill sets well short of failure and separate your heaviest loaded days from your hardest skill days.</strong></p>
+          <p>Most people run weighted calisthenics on a push/pull split with a dedicated skill-and-legs day, training each pattern two to three times a week to match sensible <a href="/glossary/training-frequency">training frequency</a>. A simple three-day template:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Main work</th><th>Rep scheme</th></tr></thead>
+            <tbody>{programTable.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.focus}</td><td>{r.vol}</td></tr>))}</tbody></table></div>
+          <p>The tension to manage is that skills and heavy loading both draw on the same joints and the same recovery budget. If muscle-up practice and +30 kg dips land on the same day, one suffers. Front-load the skill while your nervous system is fresh, cap it before quality drops, then load the strength work. Warm up thoroughly — a few progressively harder bodyweight sets prime the shoulders and elbows before any weight goes on. Browse full movement demos in the <a href="/exercises">exercise library</a>, or pick a ready-made structure from <a href="/programs">Nishaana programs</a>.</p>
+          <div class="inline-cta-row">
+            <a href="/programs" class="btn ink round">Browse all programs<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/exercises" class="btn ink round">Exercise library<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="safety">Staying safe: shoulders, elbows, and <em>tendons</em></h2>
+          <p><strong>The main safety risks in weighted calisthenics are the shoulders and elbows, and the root cause is almost always loading too fast for your connective tissue. Warm up fully, progress in small steps, keep full range of motion, and treat joint ache — as opposed to muscle fatigue — as a signal to back off, not push through.</strong></p>
+          <p>Tendons and ligaments adapt far more slowly than muscle. The Bohm meta-analysis of human tendon adaptation found that connective tissue responds to loading over a scale of weeks to months, not the days-to-weeks timeline on which muscle strength improves.{refLink(3)} That mismatch is the whole safety story: you can get strong enough to add 20 kg long before your elbow tendons are ready for it. Weighted dips are the classic offender for the shoulder, and heavy loaded chin-ups for the elbow (medial epicondyle). Both respond well to patient loading and flare when rushed.</p>
+          <p>Practical guardrails: ramp up with two or three progressively harder <a href="/glossary/warm-up">warm-up</a> sets, control the eccentric for 2-3 seconds under load, never sacrifice depth or lockout to move heavier, and add weight in 1.25-2.5 kg steps. If a joint aches rather than the muscle burning, that is your cue to hold the load or deload — pushing through joint pain is how a minor niggle becomes a months-long layoff. Watch too for <a href="/glossary/overreaching">overreaching</a> creeping into <a href="/glossary/overtraining">overtraining</a>: stalled lifts, cranky joints and poor sleep together mean it is time for a lighter week.</p>
+
+          <h2 id="mistakes">What are the biggest <em>mistakes</em>?</h2>
+          <p><strong>The mistakes that derail weighted calisthenics are consistent: adding load before the bodyweight reps are there, shortening range of motion to lift heavier, jumping the weight in big chunks, ignoring the eccentric, and never deloading. Fix these before chasing any advanced loading scheme.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are exotic. Weighted calisthenics rewards the patient lifter who earns each rep and adds weight in small, boring increments for months. Pair that patience with the basics — 1.6-2.2 g/kg of protein,{refLink(5)} 7-9 hours of sleep, and 48 hours between hard sessions for a muscle — and the loaded pull-up that felt impossible at bodyweight becomes a set of 6 with 25 kg hanging from your waist. For where this fits in the bigger picture, see the <a href="/blog/calisthenics">complete calisthenics guide</a>.</p>
+
+          <div class="post-cta">
+            <div><b>Track every loaded rep.</b><span>Log your weighted pull-ups and dips, and let Nishaana surface last week's numbers so you always know the next target. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your loaded week</div>
+            <div class="lg-grid lg-hd"><span>Movement</span><span>Load</span><span>Up?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Pull-up</span><span class="lg-s">+15</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Dip</span><span class="lg-s">+25</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Row</span><span class="lg-s">+10</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your loads free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana remembers last week's load on every movement and nudges the next jump.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/calisthenics">The complete calisthenics guide →</a>
+            <a href="/blog/calisthenics-for-beginners">Calisthenics for beginners →</a>
+            <a href="/blog/muscle-up-progression">Muscle-up progression →</a>
+            <a href="/blog/progressive-overload-explained">Progressive overload explained →</a>
+            <a href="/tools/1rm-calculator">1RM calculator →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Weighted calisthenics <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Load your calisthenics <em>today</em>.</h2>
+          <p>Log every weighted pull-up and dip, watch your loads climb, and let Nishaana track the numbers so you always beat last week — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { HeaderPage, Screen, TextField, BigButton } from "@/components/ui";
 import { useWeightLogs, useLogWeight } from "@/features/progress/api";
+import { localDateString } from "@/lib/dates";
 import { color, font, radius, spacing } from "@/lib/theme";
 
 export default function BodyWeight() {
@@ -12,7 +13,7 @@ export default function BodyWeight() {
   const [weight, setWeight] = useState(logs[0] ? String(logs[0].weightKg) : "");
 
   const onLog = async () => {
-    await logWeight.mutateAsync({ logDate: new Date().toISOString().slice(0, 10), weightKg: Number(weight) });
+    await logWeight.mutateAsync({ logDate: localDateString(), weightKg: Number(weight) });
   };
 
   return (

@@ -7,3 +7,4 @@ export * from "./plan-templates";
 export * from "./plan-generator";
 export * from "./routine-templates";
 export * from "./schemas";
+export * from "./plates";

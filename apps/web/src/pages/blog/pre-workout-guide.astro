@@ -1,0 +1,436 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'The pre-workout supplement guide: what actually works | Nishaana';
+const description =
+  'A pre-workout guide graded by evidence: caffeine works, citrulline and beta-alanine are modest, creatine is not acute, and proprietary blends waste your money.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Supplements', '/blog/supplements'], ['Pre-workout guide', '/blog/pre-workout-guide']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have spent years fielding the same supplement question from lifters inside Nishaana: "which pre-workout should I buy?" We read the labels, checked the doses against the research, and cut through the marketing.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'A pre-workout supplement is a drink or powder taken before training to raise energy, focus and output. Nearly all of the real benefit comes from one ingredient: caffeine. Citrulline and beta-alanine add modest, specific gains; creatine helps but not acutely; proprietary blends and underdosed "pixie dust" are where your money is wasted.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Guest NS, et al. International Society of Sports Nutrition position stand: caffeine and exercise performance (2021).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7777221/' },
+  { id: 2, title: 'Trexler ET, et al. International Society of Sports Nutrition position stand: Beta-Alanine (2015).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4501114/' },
+  { id: 3, title: 'Kreider RB, et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5469049/' },
+  { id: 4, title: 'Harty PS, et al. Multi-ingredient pre-workout supplements, safety implications, and performance outcomes: a brief review (2018).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6083567/' },
+  { id: 5, title: 'Trexler ET, et al. Acute Effects of Citrulline Supplementation on High-Intensity Strength and Power Performance: A Systematic Review and Meta-Analysis (2019).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/30895562/' },
+  { id: 6, title: 'Kerksick CM, et al. Timing, Optimal Dose and Intake Duration of Dietary Supplements with Evidence-Based Use in Sports Nutrition (2016).', source: 'Journal of Exercise Nutrition & Biochemistry', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5545206/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const ingredientTable = [
+  { ing: 'Caffeine', job: 'Energy, focus, more reps and power output', verdict: 'Works', grade: 'Strong', dose: '3–6 mg per kg bodyweight' },
+  { ing: 'Citrulline / citrulline malate', job: 'Blood flow ("pump"), a few extra reps on some sets', verdict: 'Modest', grade: 'Moderate', dose: '6–8 g citrulline, or ~8 g citrulline malate' },
+  { ing: 'Beta-alanine', job: 'Muscular endurance on 1–4 minute efforts; causes tingles', verdict: 'Works (chronic)', grade: 'Moderate', dose: '3.2–6.4 g per day, taken for weeks' },
+  { ing: 'Creatine monohydrate', job: 'Strength and size over weeks — not an acute pre-workout kick', verdict: 'Works, not acute', grade: 'Strong', dose: '3–5 g per day, timing barely matters' },
+  { ing: 'Betaine (TMG)', job: 'Power output claims', verdict: 'Mixed', grade: 'Weak', dose: '2.5 g per day' },
+  { ing: '"Proprietary blend" / pixie dust', job: 'Long, exotic ingredient lists at hidden doses', verdict: 'Avoid', grade: 'None', dose: 'Unknown — that is the problem' },
+];
+
+const doseTable = [
+  { ing: 'Caffeine', dose: '3–6 mg/kg (≈200–400 mg for most adults)', when: '30–60 min before', note: 'The one ingredient that reliably moves performance. Start low.' },
+  { ing: 'Citrulline malate', dose: '8 g (or 6–8 g pure L-citrulline)', when: '30–60 min before', note: 'Modest rep and pump benefit; harmless if it does little for you.' },
+  { ing: 'Beta-alanine', dose: '3.2–6.4 g daily', when: 'Any time of day', note: 'Works by building up over weeks — a single pre-workout dose does nothing acutely.' },
+  { ing: 'Creatine monohydrate', dose: '3–5 g daily', when: 'Any time of day', note: 'Effect is from being topped up, not from timing it before a set.' },
+];
+
+const diyTable = [
+  { ing: 'Caffeine (pill, or a strong coffee)', dose: '150–300 mg', why: 'The active ingredient that does most of the work.' },
+  { ing: 'Citrulline malate', dose: '8 g', why: 'Optional. A modest pump and a few extra reps on higher-rep sets.' },
+  { ing: 'Creatine monohydrate', dose: '5 g', why: 'Not for the acute kick — this is just a convenient daily slot to take it.' },
+  { ing: 'Salt + water', dose: 'Pinch of salt in ~500 ml', why: 'Hydration and blood volume; cheap and underrated.' },
+  { ing: 'Beta-alanine (optional)', dose: '3–5 g', why: 'Only worth it if you will take it every day for weeks. Expect tingling.' },
+];
+
+const mistakes = [
+  { mistake: 'Buying for the ingredient list, not the doses.', fix: 'A label with 20 ingredients at fairy-dust amounts loses to a plain tub of caffeine and citrulline at real doses. Check milligrams, not the number of names.' },
+  { mistake: 'Trusting a "proprietary blend".', fix: 'A blend hides how much of each ingredient you get. If a brand will not show per-ingredient doses, assume the expensive stuff is underdosed and priced to look impressive.' },
+  { mistake: 'Taking it too close to training.', fix: 'Caffeine peaks around 30–60 minutes after you drink it. Slamming it as you walk in means the effect lands in your warm-up cool-down, not your working sets.' },
+  { mistake: 'Training late and ruining sleep.', fix: 'Caffeine has a half-life of roughly 5–6 hours. A 6 pm scoop is still half-active at midnight. Skip the stim or go non-stim for evening sessions.' },
+  { mistake: 'Chasing the tingles and "feels".', fix: 'The beta-alanine itch and the niacin flush are sensations, not performance. A strong "feel" tells you nothing about whether the tub actually helped you lift more.' },
+  { mistake: 'Stacking stims all day.', fix: 'Pre-workout, plus coffee, plus a fat burner, plus an energy drink adds up fast. Total daily caffeine over ~400 mg for most adults brings jitters, a racing heart and a crash.' },
+  { mistake: 'Expecting creatine to work as a pre-workout hit.', fix: 'Creatine builds up in muscle over weeks. It belongs in your daily routine, not on your "do I feel it today" checklist. Take 3–5 g every day and forget the timing.' },
+];
+
+const faqs = [
+  { q: 'Do pre-workout supplements actually work?', a: 'Partly. The caffeine in them reliably improves focus, endurance and power output, which is why most people feel a real difference. The rest of a typical formula ranges from mildly helpful (citrulline, beta-alanine over time) to pointless filler. You are mostly paying for caffeine in a flavoured powder.' },
+  { q: 'What is the most important ingredient in pre-workout?', a: 'Caffeine, by a wide margin. The ISSN position stand rates caffeine as an effective performance aid at 3–6 mg per kilogram of bodyweight for strength, power and endurance. Every other common pre-workout ingredient offers a smaller, more specific, or slower effect than caffeine does.' },
+  { q: 'When should I take pre-workout?', a: 'About 30–45 minutes before you train. Caffeine blood levels peak roughly 30–60 minutes after you drink it, so timing it that far ahead means the effect lands during your working sets rather than your warm-up. Taking it as you start lifting is too late.' },
+  { q: 'Do I even need a pre-workout supplement?', a: 'No. You can get almost all the benefit from a cup of coffee or a caffeine pill plus daily creatine, for a fraction of the price. Pre-workout is a convenience product, not a requirement. Sleep, food and a real training plan matter far more than any scoop.' },
+  { q: 'Why does pre-workout make me tingle and itch?', a: 'That is beta-alanine causing paresthesia, a harmless nerve-tingling sensation, usually across the face, neck and hands. It is not a sign the product is "working" — it just means the dose was large enough to trigger the tingles. Splitting the dose reduces it.' },
+  { q: 'Is pre-workout bad for you?', a: 'For healthy adults, sensible doses are generally safe, but the caffeine drives most side effects: jitters, a racing heart, anxiety, digestive upset and disrupted sleep. People with heart conditions, high blood pressure, or who are pregnant should avoid stimulant pre-workouts or speak to a doctor first.' },
+  { q: 'Can I take pre-workout every day?', a: 'You can, but daily high-dose caffeine builds tolerance, so the buzz fades and you need more for the same effect. Cycling off the stimulant every few weeks, or keeping some sessions caffeine-free, keeps it working. The non-caffeine ingredients are fine to take daily.' },
+  { q: 'What is the difference between stim and non-stim pre-workout?', a: 'Stim pre-workouts are built around caffeine and other stimulants for the energy hit. Non-stim ("stim-free") versions drop the caffeine and rely on citrulline, beta-alanine and similar ingredients. Non-stim is the choice for evening training or high caffeine sensitivity, but it loses the biggest performance lever.' },
+  { q: 'Is caffeine or pre-workout better?', a: 'Plain caffeine gives you the single most effective ingredient at a known dose for pennies. A full pre-workout adds citrulline, beta-alanine and flavour on top, at a higher price. If you only care about performance per dollar, caffeine wins; if you want the convenience and pump, pre-workout is fine.' },
+  { q: 'Does pre-workout help you build muscle?', a: 'Only indirectly. It does not build muscle itself, but by letting you train with more focus and squeeze out extra reps, it can raise your training quality and volume over time. The muscle still comes from progressive overload, protein and recovery, not the scoop.' },
+  { q: 'How much caffeine is in a pre-workout?', a: 'Most contain 150–300 mg per serving, though some "high-stim" products push 350 mg or more. Check the label and count everything else you drink that day. Total daily caffeine above roughly 400 mg for healthy adults is where side effects climb sharply.' },
+  { q: 'Can I make my own pre-workout?', a: 'Yes, and it is cheaper. A caffeine pill or coffee, 8 g of citrulline malate, 5 g of creatine, and a pinch of salt in water covers the ingredients with real evidence. You control the doses and skip the proprietary blends and flavour markups entirely.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-it-is', 'What a pre-workout is'],
+  ['ingredients', 'What works vs filler'],
+  ['doses', 'Effective doses'],
+  ['timing', 'When to take it'],
+  ['need', 'Do you even need one'],
+  ['proprietary', 'Blends & underdosing'],
+  ['side-effects', 'Side effects'],
+  ['stim', 'Stim vs non-stim'],
+  ['diy', 'A DIY pre-workout'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Main active', 'Caffeine'],
+  ['Caffeine dose', '3–6 mg/kg'],
+  ['Take it', '30–45 min before'],
+  ['Citrulline', '6–8 g'],
+  ['Beta-alanine', '3.2–6.4 g/day'],
+  ['Creatine', '3–5 g/day'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'The Pre-Workout Supplement Guide: What Actually Works',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/pre-workout-guide`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Supplements · Evidence-based guide</div>
+          <h1>The pre-workout supplement <em>guide</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This guide grades every common pre-workout ingredient against the peer-reviewed evidence — the ISSN position stands on caffeine{refLink(1)} and beta-alanine{refLink(2)}, the Harty review of multi-ingredient pre-workouts{refLink(4)}, and the citrulline meta-analysis{refLink(5)} — so you can tell the working ingredients from the marketing. For the wider picture, start with our <a href="/blog/supplements">supplements guide</a>.</p>
+
+          <h2 id="what-it-is">What is a pre-workout supplement?</h2>
+          <p><strong>A pre-workout supplement is a drink, powder or capsule taken 20–45 minutes before training to increase energy, focus, blood flow and short-term performance. Most products are a mix of stimulants and performance ingredients, but the reliable effect comes almost entirely from one component: caffeine.</strong></p>
+          <p>Walk down the supplement aisle and every tub promises "explosive energy" and "insane pumps." Strip away the branding and you find the same short list of ingredients repeated at different doses: caffeine, <a href="/glossary/citrulline-malate">citrulline malate</a>, <a href="/glossary/beta-alanine">beta-alanine</a>, sometimes <a href="/glossary/creatine-loading">creatine</a>, plus flavouring and a handful of extras that sound impressive on a label. The Harty review of multi-ingredient pre-workout supplements found that while these products can improve acute performance, the effects are driven by a few well-studied ingredients, and study quality across the category is uneven.{refLink(4)}</p>
+          <p>So a pre-workout is not magic. It is a convenient delivery vehicle for caffeine, with a few supporting actors of varying usefulness. Once you see it that way, the buying decision gets a lot simpler — and a lot cheaper.</p>
+
+          <h2 id="ingredients">Which pre-workout ingredients actually work?</h2>
+          <p><strong>Caffeine is the only pre-workout ingredient with strong, consistent evidence for an acute performance boost. Citrulline and beta-alanine help modestly and specifically, creatine works but not acutely, betaine is mixed, and proprietary blends hide their doses. Grade the ingredients, not the marketing.</strong></p>
+          <p>Here is the honest scorecard. "Grade" reflects the strength and consistency of the human evidence, not how good the ad copy is.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ingredient</th><th>What it does</th><th>Verdict</th><th>Evidence</th><th>Effective dose</th></tr></thead>
+            <tbody>{ingredientTable.map((r) => (<tr><td><b>{r.ing}</b></td><td>{r.job}</td><td>{r.verdict}</td><td>{r.grade}</td><td>{r.dose}</td></tr>))}</tbody></table></div>
+          <p><strong>Caffeine</strong> is the headliner. The ISSN position stand concludes that caffeine reliably improves muscular endurance, strength, and high-intensity performance at 3–6 mg per kilogram of bodyweight.{refLink(1)} That is the ingredient you actually feel, and the one doing most of the work in any tub you buy.</p>
+          <p><strong>Citrulline</strong> (usually sold as citrulline malate) raises blood flow and can add a few reps on some sets. Trexler and colleagues' 2019 meta-analysis found a small but real benefit for high-intensity strength and power performance — genuine, but far smaller than caffeine's effect.{refLink(5)} <strong>Beta-alanine</strong> buffers acid in the muscle and helps on efforts lasting roughly one to four minutes, but only after you have taken it daily for several weeks to load your muscle carnosine; a single pre-workout scoop does nothing acute except make you tingle.{refLink(2)}</p>
+          <p><strong>Creatine</strong> is one of the best-supported supplements in all of sports nutrition, but it is not a pre-workout ingredient in the "feel it today" sense.{refLink(3)} It works by saturating your muscles over weeks, so the timing barely matters — more on that below. <strong>Betaine</strong> shows mixed results for power, and the long tail of exotic-sounding extras rarely has the dose or the data to justify the hype.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Caffeine improves various aspects of exercise performance... an optimal timing of caffeine ingestion is likely 60 min prior to exercise. Doses of 3 to 6 mg/kg of body mass are most commonly used and are effective." — Guest et&nbsp;al., ISSN position stand, <em>JISSN</em> (2021).{refLink(1)}</p>
+          </div>
+
+          <h2 id="doses">What are the effective doses?</h2>
+          <p><strong>Effective doses are well established: caffeine at 3–6 mg per kilogram of bodyweight, citrulline malate at around 8 grams, beta-alanine at 3.2–6.4 grams daily over weeks, and creatine at 3–5 grams daily. Anything meaningfully below these does not do what the label implies.</strong></p>
+          <p>Doses are where most products fall apart. An ingredient can be genuinely effective and still useless in your tub if there is not enough of it. Use the table below as your label-checking cheat sheet, and match it against the per-serving amounts printed on the product.{refLink(6)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ingredient</th><th>Effective dose</th><th>When</th><th>Notes</th></tr></thead>
+            <tbody>{doseTable.map((r) => (<tr><td><b>{r.ing}</b></td><td>{r.dose}</td><td>{r.when}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>For a 80 kg (176 lb) lifter, 3–6 mg/kg of caffeine works out to roughly 240–480 mg — though most people do well starting at the low end, around 150–200 mg, and only nudging up if needed. Run your own number and check your daily total with the <a href="/tools/caffeine-calculator">caffeine calculator</a>, and if you take creatine, the <a href="/tools/creatine-calculator">creatine calculator</a> sets your daily dose.</p>
+
+          <h2 id="timing">When should you take pre-workout?</h2>
+          <p><strong>Take a stimulant pre-workout roughly 30–45 minutes before you train. Caffeine blood levels peak about 30–60 minutes after you drink it, so timing it that far ahead means the effect lands during your working sets, not your warm-up. Taking it as you start lifting is too late.</strong></p>
+          <p>The 30–45 minute window is the sweet spot for most people: long enough for caffeine to kick in, short enough that you are not already coming down before your last set.{refLink(1)}{refLink(6)} If you are a fast responder, 20 minutes may feel like plenty; if you have a big meal in your stomach, absorption slows and you may want to lean toward the longer end.</p>
+          <p>The ingredients that work by building up — beta-alanine and creatine — do not care when you take them relative to training. Their whole effect comes from being present in your muscle day after day, so take them at whatever time you will actually remember. Pinning creatine to "pre-workout" is a marketing habit, not a physiological need.{refLink(3)}</p>
+
+          <h2 id="need">Do you even need a pre-workout?</h2>
+          <p><strong>No. A cup of coffee or a caffeine pill plus daily creatine gives you nearly all the evidence-backed benefit of a commercial pre-workout, at a fraction of the price. Pre-workout is a convenience and flavour product, not a performance requirement — sleep, food and a real training plan matter far more.</strong></p>
+          <p>This is the part the industry would rather you skipped. Since caffeine does most of the heavy lifting, and creatine works regardless of timing, you can replicate the useful half of almost any pre-workout with two cheap staples. The tub adds citrulline, beta-alanine, flavour and a scoop — nice to have, not need to have.</p>
+          <p>Before you spend anything on a pre-workout, get the free levers right first. No supplement offsets short sleep, low protein or a program with no <a href="/glossary/reps-in-reserve">effort progression</a>. If your <a href="/blog/how-to-build-muscle">training and nutrition</a> are dialled in and you simply want a reliable caffeine hit before hard sessions, then a pre-workout — or plain coffee — is a reasonable convenience. Just know what you are actually paying for.</p>
+
+          <div class="post-cta">
+            <div><b>Turn the extra reps into progress.</b><span>A pre-workout only helps if the harder session gets logged and built on. Track every set free in the Nishaana workout tracker and let it auto-progress your loads.</span></div>
+            <a href="/workout-tracker" class="btn pri round magnetic">Track your training<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="proprietary">Why are proprietary blends and underdosing a problem?</h2>
+          <p><strong>A proprietary blend lists several ingredients under one combined weight, so you never learn how much of each you are getting. This lets brands put a pinch of the expensive, effective ingredients behind a heavy dose of cheap filler like caffeine — the ingredients you pay a premium for are almost always underdosed.</strong></p>
+          <p>Say a label reads "Explosive Matrix — 6 g" and lists citrulline, beta-alanine, betaine and five other names. That 6 g could be 5.5 g of citrulline and a token dusting of everything else, or the reverse. You cannot tell, and that is the point. The Harty review flagged transparency and dosing as ongoing weaknesses in the category, since many products do not disclose enough to judge whether the active ingredients are present at effective amounts.{refLink(4)}</p>
+          <p>The fix is simple: buy products that print every ingredient's dose in milligrams. If a brand hides its amounts behind a blend, assume the good stuff is underdosed and the tub is mostly caffeine plus flavour. "Pixie dust" — an ingredient added at a fraction of its studied dose so it can appear on the label — is the single most common way pre-workout money gets wasted.</p>
+
+          <h2 id="side-effects">What are the side effects of pre-workout?</h2>
+          <p><strong>Most pre-workout side effects come from caffeine: jitters, a racing heart, anxiety, digestive upset, and disrupted sleep if taken too late. Beta-alanine causes harmless skin tingling, and high-dose stimulant products can cause a post-session energy crash. Doses matter, and stacking multiple caffeine sources is where trouble starts.</strong></p>
+          <ul class="ex-list">
+            <li><strong>Jitters and racing heart.</strong> Too much caffeine at once, especially if you are sensitive or under-slept, brings shakiness and a pounding pulse that hurt performance more than they help.</li>
+            <li><strong>Wrecked sleep.</strong> Caffeine has a half-life of roughly 5–6 hours, so an afternoon or evening dose is still active at bedtime. Poor sleep quietly undoes the recovery your training depends on.</li>
+            <li><strong>The tingles (paresthesia).</strong> Beta-alanine causes a harmless pins-and-needles feeling across the face, neck and hands.{refLink(2)} Annoying, not dangerous — and splitting the dose reduces it.</li>
+            <li><strong>Digestive upset.</strong> Some people get an unsettled stomach from high-stim products, large citrulline doses, or artificial sweeteners in the flavouring.</li>
+            <li><strong>The crash.</strong> A big stimulant hit can leave you flat an hour or two after training. Lower doses and avoiding an all-day caffeine pile-up keep it in check.</li>
+          </ul>
+          <p>Keep total daily caffeine under about 400 mg if you are a healthy adult, and remember pre-workout is not your only source — coffee, tea, energy drinks and fat burners all add up. Anyone with a heart condition, high blood pressure, an anxiety disorder, or who is pregnant should avoid stimulant pre-workouts or check with a doctor first.{refLink(1)}</p>
+
+          <h2 id="stim">Stimulant vs non-stim pre-workout: which should you pick?</h2>
+          <p><strong>Stimulant pre-workouts are built around caffeine for the energy hit; non-stim ("stim-free") versions drop the caffeine and lean on citrulline, beta-alanine and pump ingredients. Choose non-stim for evening training or if you are caffeine-sensitive — but accept that you are giving up the single most effective ingredient.</strong></p>
+          <p>The honest trade-off: caffeine is the ingredient with the strongest performance evidence, so a non-stim product is, by design, dropping your biggest lever.{refLink(1)} What is left — citrulline for pump, beta-alanine for endurance — is real but modest. That does not make non-stim useless; it makes it a specific tool.</p>
+          <p>Reach for non-stim when you train late and need to protect sleep, when you already get plenty of caffeine earlier in the day, or when stimulants make you anxious. A practical middle path many lifters use: take citrulline and creatine daily regardless, and add caffeine only before the sessions where you actually want the push. That way you are not blunting your caffeine sensitivity with a daily habit.</p>
+
+          <h2 id="diy">How do you make your own pre-workout?</h2>
+          <p><strong>You can build a better pre-workout than most tubs for less money: a caffeine pill or strong coffee, about 8 grams of citrulline malate, 5 grams of creatine, and a pinch of salt in water. You control every dose and skip the proprietary blends and flavour markups entirely.</strong></p>
+          <p>The point of a DIY mix is transparency. You know exactly what goes in and how much, so nothing is underdosed and nothing is hidden. Here is a straightforward template — scale the caffeine to your bodyweight and tolerance.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ingredient</th><th>Dose</th><th>Why it is in there</th></tr></thead>
+            <tbody>{diyTable.map((r) => (<tr><td><b>{r.ing}</b></td><td>{r.dose}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Take the caffeine and citrulline 30–45 minutes before you lift; the creatine and beta-alanine can go in any time. Mix the powders into water or juice — a little tart flavour hides the taste. If you would rather not measure, plain black coffee plus a daily creatine dose already covers the two ingredients that matter most. Log your caffeine and creatine alongside your meals in the <a href="/nutrition-tracker">nutrition tracker</a> so your daily totals stay honest.</p>
+
+          <h2 id="mistakes">What are the most common pre-workout mistakes?</h2>
+          <p><strong>The usual pre-workout mistakes are buying for the ingredient list instead of the doses, trusting proprietary blends, taking it too close to training, ruining sleep with late stimulants, and chasing the tingles as if sensation equals performance.</strong> Fix these and you get more from less.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of this is complicated. Pre-workout is a caffeine-delivery product with a few useful extras, so treat it like one: check the doses, respect your daily caffeine ceiling, and put the free levers — sleep, protein, <a href="/progressive-overload/">progressive overload</a> — first. For where the rest of your supplement budget should go, see our <a href="/blog/supplements">supplements overview</a> and the deeper <a href="/blog/creatine-guide">creatine guide</a>.</p>
+
+          <div class="post-cta">
+            <div><b>Make every hard session count.</b><span>Pick a program, log every set in two taps, and let Nishaana auto-progress your loads and track your weekly volume. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Pre-workout, graded</div>
+            <div class="lg-grid lg-hd"><span>Ingredient</span><span>Dose</span><span>Works?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Caffeine</span><span class="lg-s">3–6 mg/kg</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Citrulline</span><span class="lg-s">8 g</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Blend</span><span class="lg-s">?</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href="/workout-tracker" class="btn pri round magnetic lg-btn">Log your training free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">A pre-workout only pays off if the harder session turns into logged, progressive volume.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/supplements">The complete supplements guide →</a>
+            <a href="/blog/creatine-guide">Creatine: the full guide →</a>
+            <a href="/blog/caffeine-and-performance">Caffeine and performance →</a>
+            <a href="/tools/caffeine-calculator">Caffeine calculator →</a>
+            <a href="/tools/creatine-calculator">Creatine calculator →</a>
+            <a href="/nutrition-tracker">Track your nutrition →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Pre-workout <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train harder, then <em>log</em> it.</h2>
+          <p>The caffeine gets you the extra reps. Nishaana turns them into progress — pick a program, log every set, and auto-progress your loads. Free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,424 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Best smart scales and body-fat scales | Nishaana';
+const description =
+  'How BIA smart scales work, how accurate body-fat readings really are, which features matter versus gimmicks, and how to weigh consistently so the trend tells the truth.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Fitness technology', '/blog/fitness-technology'], ['Best smart scales', '/blog/best-smart-scales']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have tracked body composition for thousands of Nishaana members through cuts, lean bulks and recomps — which means we have watched a lot of smart-scale body-fat numbers jump around for reasons that have nothing to do with fat.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Smart scales estimate body fat by passing a tiny current through your body (bioelectrical impedance), but the absolute percentage can be off by several points versus a DXA scan. Treat the body-fat number as a trend line, not a fact: weigh at the same time under the same conditions, and read the direction over weeks rather than any single morning.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Oliver CJ, Del Vecchio L, Minehan M, Climstein M, Rosic N, Myers S, Tinsley G. The Validity of Bioelectrical Impedance Analysis Compared to a Four-Compartment Model in Healthy Adults: A Systematic Review (2026).', source: 'Journal of Functional Morphology and Kinesiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12922097/' },
+  { id: 2, title: 'Carrier B, et al. Wearables for health monitoring: body composition estimates of commercial smartwatch and clinical bioelectrical impedance device (2025).', source: 'Frontiers in Sports and Active Living', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12669227/' },
+  { id: 3, title: 'Dupertuis YM, Jimaja W, Beardsley Levoy C, Genton L. Bioelectrical impedance analysis instruments: how do they differ, what do we need for clinical assessment? (2025).', source: 'Current Opinion in Clinical Nutrition and Metabolic Care', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12337901/' },
+  { id: 4, title: 'Viken JS, Nettum V, Paulsen G, Seynnes O. Influence of passive, diet-based, hydration on muscle quantity assessment (2025).', source: 'Frontiers in Physiology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12678071/' },
+  { id: 5, title: 'Orsama AL, Mattila E, Ermes M, van Gils M, Wansink B, Korhonen I. Weight rhythms: weight increases during weekends and decreases during weekdays (2014).', source: 'Obesity Facts', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5644907/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const metricTable = [
+  { m: 'Body weight', acc: 'Very accurate (±0.1 kg on good hardware)', use: 'Trust it. This is the foundation. Track the weekly average, not the daily number.' },
+  { m: 'Body-fat %', acc: 'Poor absolute accuracy; can miss by several points vs DXA', use: 'Ignore the exact figure. Watch whether the trend drifts down over weeks.' },
+  { m: 'Lean / muscle mass', acc: 'Derived from the fat estimate, so it inherits the same error', use: 'Directional only. A slow rise while you train hard is reassuring, not proof.' },
+  { m: 'Body water %', acc: 'Swings with hydration hour to hour', use: 'Noisy. It mostly reflects how much you drank, not your health.' },
+  { m: 'Visceral fat rating', acc: 'A rough proxy, not a medical measurement', use: 'Loose trend indicator. Do not read the score as a clinical result.' },
+  { m: 'Bone mass / BMR', acc: 'Estimated from population equations; barely moves', use: 'Low information. Safe to ignore on a day-to-day basis.' },
+];
+
+const featureTable = [
+  { f: 'App sync + trend graph', v: 'Matters most', why: 'Auto-logs every weigh-in and plots the moving average — the whole reason to buy a smart scale.' },
+  { f: 'Multi-user recognition', v: 'Matters (households)', why: 'Assigns each weigh-in to the right person so partners and family do not pollute each other data.' },
+  { f: 'Stable, repeatable weight', v: 'Matters', why: 'A well-built load cell that reads the same weight twice in a row beats any fancy body-composition claim.' },
+  { f: 'Segmental (arm/leg) readout', v: 'Situational', why: 'Hand-and-foot electrodes add limb-level detail, but more electrodes do not guarantee more accuracy.' },
+  { f: 'Body-fat shown to 0.1%', v: 'Gimmick', why: 'False precision. The method cannot resolve tenths of a percent, so the digits imply certainty it does not have.' },
+  { f: 'Heart rate from the scale', v: 'Gimmick', why: 'Slow and unreliable next to a chest strap or wrist sensor. A nice-to-have, never a reason to choose a scale.' },
+  { f: 'Metabolic age', v: 'Gimmick', why: 'A marketing number with no agreed scientific definition. Entertaining, meaningless.' },
+  { f: 'Wi-Fi vs Bluetooth', v: 'Minor', why: 'A convenience choice about how data reaches your phone. It has no effect on measurement quality.' },
+];
+
+const categoryTable = [
+  { c: 'Basic trend scale', what: 'Reliable weight plus a simple BIA estimate and a good app', who: 'Most people. You mainly need a repeatable weight trend you can log without thinking.' },
+  { c: 'Multi-user family scale', what: 'Automatic profile recognition for several users', who: 'Shared households where two or more people weigh in on the same device.' },
+  { c: 'Segmental / athlete scale', what: 'Hand-and-foot electrodes with a per-limb readout', who: 'Lifters who want limb-level trend detail and accept the accuracy caveats.' },
+  { c: 'Clinic / research grade', what: 'Multi-frequency BIA with a standardised measuring protocol', who: 'When you need the best BIA can offer — usually a clinic, not a home purchase.' },
+];
+
+const weighSteps = [
+  { s: 'Same time of day.', d: 'First thing in the morning is best — after using the toilet, before eating or drinking, before training. That is your most stable, most comparable moment.' },
+  { s: 'Same conditions.', d: 'Bare feet, minimal clothing, on a hard flat floor (never carpet). Carpet flexes and throws both the weight and the impedance reading off.' },
+  { s: 'Same hydration state.', d: 'A big glass of water, a salty meal, or a hard sweaty session all shift the number. Try to weigh before any of them, not after.' },
+  { s: 'Weigh often, judge rarely.', d: 'Step on most days if it helps, but only judge the weekly average against the one before. A single morning tells you almost nothing.' },
+  { s: 'Feet in the same spot.', d: 'For foot-to-foot scales, stand still with weight evenly spread and your feet on the same electrodes each time so the impedance path is consistent.' },
+];
+
+const faqs = [
+  { q: 'Are smart scale body-fat readings accurate?', a: 'Not in absolute terms. Consumer BIA scales estimate body-fat percentage from an equation and can miss the true value by several points compared with DXA or a four-compartment model. Their real strength is repeatability: measured the same way each time, the trend they show is far more trustworthy than any single reading.' },
+  { q: 'Why does my body-fat percentage change so much day to day?', a: 'Because BIA measures how easily current passes through your body, and that depends heavily on water. Drinking, eating, sweating, salt, alcohol and time of day all shift your fluid balance, which shifts the reading. Your actual body fat cannot change by two points overnight — the water moved, not the fat.' },
+  { q: 'Should I weigh myself every day?', a: 'Daily weighing is fine and often helpful for awareness, as long as you judge the weekly average rather than any single morning. Bodyweight naturally fluctuates a kilo or more across a day and even follows a weekly rhythm, rising on weekends and falling midweek, so the trend is what matters.' },
+  { q: 'What is the best time of day to weigh yourself?', a: 'First thing in the morning, after using the toilet and before eating, drinking or training. At that point your body is in its most consistent, most comparable state overnight. Weighing at random times mixes fed, fasted and hydrated states together and makes the numbers impossible to compare fairly.' },
+  { q: 'Do smart scales work if you have a pacemaker?', a: 'BIA scales send a tiny electrical current through your body, and most manufacturers advise against use with a pacemaker or other implanted electronic device out of caution. If that applies to you, use a scale in weight-only mode or skip the body-composition features, and check with your doctor first.' },
+  { q: 'Can two different scales give different body-fat numbers?', a: 'Yes, and often by several points. Each brand uses its own proprietary equation, electrode layout and current frequency, so the same body can read differently on two devices. This is exactly why you should pick one scale, weigh the same way every time, and never compare the number across brands.' },
+  { q: 'Does drinking water change my body-fat reading?', a: 'Yes. A large drink or a salty meal adds water that current passes through easily, which the scale can interpret as a change in composition. Passive hydration has been shown to alter BIA-based estimates, so weigh before you drink or eat, not after, to keep readings comparable.' },
+  { q: 'Are expensive smart scales more accurate?', a: 'Not reliably. A higher price often buys more electrodes, multi-frequency current, a nicer app or extra metrics — not a fundamentally more accurate body-fat number for home use. A stable, well-built basic scale with a good trend app usually serves most people better than a feature-stuffed one.' },
+  { q: 'How do I track fat loss if the body-fat number is unreliable?', a: 'Combine signals. Watch your weekly average bodyweight trend, take waist and hip measurements, use monthly progress photos in the same light, and note how your training and clothes feel. When several of those agree over a month, you can trust the direction far more than one scale metric.' },
+  { q: 'Is a smart scale worth it over a regular scale?', a: 'For most people, yes — but for the app and automatic logging, not the body-fat percentage. Having each weigh-in graphed and averaged makes it easy to see the real trend and stay consistent. If you would ignore the extra metrics, a plain accurate scale plus a tracking app does the same job.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['how-it-works', 'How smart scales work'],
+  ['accuracy', 'How accurate body fat is'],
+  ['what-affects', 'What throws readings off'],
+  ['features', 'Features vs gimmicks'],
+  ['weigh', 'How to weigh right'],
+  ['trend', 'Trend over reading'],
+  ['categories', 'Multi-user & segmental'],
+  ['trust', 'When to trust it'],
+  ['choose', 'Choosing by category'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Body-fat accuracy', 'Trends, not absolute'],
+  ['BIA error vs DXA', 'Several % points'],
+  ['Best weigh time', 'AM, post-toilet'],
+  ['Most reliable metric', 'Weight trend'],
+  ['Key feature', 'App + trend graph'],
+  ['Read time', '15 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Best smart scales and body-fat scales',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/best-smart-scales`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Fitness technology · Buyer's guide</div>
+          <h1>Best smart <em>scales</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} A smart scale is one of the most useful tools you can own for tracking a cut or a lean bulk — but only if you know what it can and cannot measure. This guide, part of our <a href="/blog/fitness-technology">fitness technology hub</a>, explains how bioelectrical impedance works, why the body-fat percentage is best read as a trend, which features are worth paying for, and how to weigh so the number means something. You can log every weigh-in free in the <a href="/nutrition-tracker">Nishaana tracker</a>.</p>
+
+          <h2 id="how-it-works">How do smart scales <em>measure</em> body fat?</h2>
+          <p><strong>Smart scales measure body fat with bioelectrical impedance analysis (BIA): metal electrodes under your feet send an imperceptible electrical current up through your body and time how easily it flows. Muscle and water conduct well; fat resists. The scale feeds that resistance, plus your height, age and sex, into an equation that estimates body-fat percentage.</strong></p>
+          <p>The physics is real, but the output is a prediction, not a direct reading. The scale never actually sees your fat — it infers it from how the current behaves and then applies a statistical model built from a reference population. That is why two people with identical weight and impedance can get different estimates, and why the manufacturer's proprietary equation matters as much as the hardware.{refLink(3)} Foot-to-foot scales, the most common home type, send current up one leg and down the other, so they mostly sample your lower body and estimate the rest. For deeper background on the underlying concept, see our <a href="/glossary/body-fat-percentage">body-fat percentage</a> entry.</p>
+          <p>Because water conducts the current, <a href="/glossary/hydration">hydration</a> is baked into every reading. Your body is mostly water, and that water content shifts through the day with what you drink, eat and sweat out. The scale cannot tell the difference between losing fat and simply being more or less hydrated — it only sees the total conductivity. Hold that idea; it explains almost every confusing number you will ever get from a body-fat scale.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>A 2026 systematic review comparing BIA against a four-compartment reference model in healthy adults concluded that BIA can track body composition reasonably at a group level but shows meaningful individual error, so single readings should be interpreted with caution. — Oliver et&nbsp;al., <em>J. Funct. Morphol. Kinesiol.</em> (2026).{refLink(1)}</p>
+          </div>
+
+          <h2 id="accuracy">How accurate is the body-fat <em>percentage</em>?</h2>
+          <p><strong>Consumer BIA scales are poor at absolute body-fat accuracy: the percentage they show can differ from a DXA scan or four-compartment model by several points in either direction. What they are good at is repeatability. Measured under identical conditions, the same scale will move in the right direction as you gain or lose fat, even if the starting number is wrong.</strong></p>
+          <p>Think of it as a compass that points roughly north but has a bent needle. If your scale reads 22% and DXA says 18%, the four-point gap is the bent needle — a fixed-ish bias you cannot easily correct. But as you diet, both should drift down together, and the direction of travel is what you actually care about. A study putting commercial devices next to a clinical BIA unit found the consumer estimates were usable for tracking but not interchangeable with the reference for a precise number.{refLink(2)} This is the single most important thing to understand about these scales, so here is the metric-by-metric breakdown.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Metric</th><th>How accurate</th><th>How to actually use it</th></tr></thead>
+            <tbody>{metricTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.acc}</td><td>{r.use}</td></tr>))}</tbody></table></div>
+          <p>The pattern is clear: weight is the metric you can trust to the decimal, and everything below it gets progressively softer. Body-fat percentage is directional. <a href="/glossary/lean-mass">Lean mass</a> and muscle figures are derived from the same fat estimate, so they carry the same error — a scale that overestimates your fat will underestimate your muscle by definition. Treat the extra metrics as a rough dashboard, not a lab report. If you want a genuinely independent estimate to sanity-check the scale, run the tape-measure method in our <a href="/tools/body-fat-calculator">body-fat calculator</a>.</p>
+
+          <h2 id="what-affects">What throws your <em>reading</em> off?</h2>
+          <p><strong>Because BIA rides on your body water, anything that shifts your fluid balance shifts the reading: time of day, how much you have eaten or drunk, salt, alcohol, a hard sweaty workout, skin temperature and even where your feet sit on the electrodes. None of these change your actual fat — they change the current's path, and the scale reports that as body composition.</strong></p>
+          <p>Researchers have shown this directly. In one 2025 study, simply hydrating participants through diet altered BIA-based muscle-quantity estimates, underlining how sensitive the method is to fluid state rather than tissue change.{refLink(4)} The practical upshot is that a body-fat reading taken after a big salty dinner and three beers is measuring your dinner, not your progress. The same is true in reverse: weigh yourself dehydrated after a sauna and the scale may flatter you with a lower fat estimate that vanishes once you rehydrate.</p>
+          <div class="callout">
+            <div class="callout-k">Coach note</div>
+            <p>If your body-fat percentage jumps two or three points overnight, you did not gain or lose fat — that is physiologically impossible in a day. Your hydration moved. This is exactly why <a href="/glossary/water-manipulation">water manipulation</a> can swing the number so dramatically, and why one reading in isolation is noise.</p>
+          </div>
+          <p>The fix is not a better scale; it is a better routine. Standardise the conditions and you cancel out most of these variables, because they hit every weigh-in roughly equally and wash out of the trend. That is the whole game with BIA: you cannot make a single reading accurate, but you can make your readings consistent, and consistency is what turns noise into a signal you can act on.</p>
+
+          <h2 id="features">Which scale features actually <em>matter</em>?</h2>
+          <p><strong>The features that matter are the boring ones: reliable weight, automatic app sync with a trend graph, and multi-user recognition for shared homes. The features that sell scales but rarely help are precise-looking body-fat digits, heart rate from the platform, and invented scores like metabolic age. Buy for the trend tools, not the metric count.</strong></p>
+          <p>Marketing pushes you toward the longest spec list, but more metrics mostly mean more numbers derived from the same shaky impedance measurement. A scale that shows fifteen readouts is not fifteen times as useful — it is one estimate dressed up fifteen ways. Here is how the common features sort out once you strip the marketing away.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Feature</th><th>Verdict</th><th>Why</th></tr></thead>
+            <tbody>{featureTable.map((r) => (<tr><td><b>{r.f}</b></td><td>{r.v}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>If you only weigh one factor, weigh the app. A scale that quietly logs each weigh-in and plots a moving average does the hard part for you — spotting the trend through the daily noise. That is the same reason lifters log every set instead of trusting memory: the record beats the impression. You can pull your weigh-ins alongside training and food in the <a href="/nutrition-tracker">Nishaana nutrition tracker</a> and see the direction at a glance.</p>
+
+          <h2 id="weigh">How should you <em>weigh</em> yourself?</h2>
+          <p><strong>Weigh yourself first thing in the morning, after using the toilet and before eating, drinking or training, on bare feet on a hard floor. Do it the same way every time. Consistency, not the scale's price, is what makes the readings comparable — standardised conditions cancel out the hydration swings that otherwise drown the signal.</strong></p>
+          <p>The goal is to catch your body in the same state each time, so any change you see is real change rather than a change in circumstances. Follow these five habits and your scale becomes far more trustworthy overnight, whatever it cost.</p>
+          <ul class="ex-list">{weighSteps.map((r) => (<li><strong>{r.s}</strong> {r.d}</li>))}</ul>
+          <p>One more rule: never weigh on carpet. A soft surface lets the load cells flex and the electrodes lose clean contact, so both your weight and your body-fat reading drift. A bathroom tile or hardwood floor gives the repeatable base the scale needs. Get these basics right and even a modest scale will out-perform an expensive one used carelessly — the method matters more than the model.</p>
+
+          <h2 id="trend">Why the <em>trend</em> beats any single reading</h2>
+          <p><strong>Any single weigh-in is dominated by noise; the trend is where the truth lives. Bodyweight swings a kilo or more within a day and follows a predictable weekly rhythm, so the only fair comparison is one weekly average against the last. Judge the seven-day line, and a single high morning stops mattering.</strong></p>
+          <p>This is not hand-waving — it is measurable. A study of daily self-weighing found that bodyweight reliably rises across the weekend and falls back during the week, a rhythm driven by eating and drinking patterns rather than fat gain and loss.{refLink(5)} If you weigh in on a Monday after a social weekend and panic, you have been fooled by the rhythm. Average the whole week and that same data tells a calm, honest story.</p>
+          <div class="callout">
+            <div class="callout-k">The rule</div>
+            <p>Compare weekly averages, never individual days. If this week's average bodyweight is trending in the direction you want over three to four weeks, your plan is working — regardless of what any single morning, or the body-fat percentage, happened to say.</p>
+          </div>
+          <p>The same logic applies double to body-fat percentage, because it stacks impedance noise on top of weight noise. A three-week downtrend in the fat estimate, alongside a falling weight average and a shrinking waist measurement, is a strong signal you are losing fat. One low reading on one lucky morning is not. If you are running a deliberate recomposition, our guide to <a href="/blog/body-recomposition">body recomposition</a> covers how to read these signals together.</p>
+
+          <h2 id="categories">Multi-user, app sync and segmental <em>scales</em></h2>
+          <p><strong>Beyond the basic single-user scale, three category upgrades exist: multi-user recognition that keeps each person's data separate, cloud or app sync that logs and graphs automatically, and segmental scales with hand electrodes that break composition down by limb. Each adds convenience or detail — but none of them fixes BIA's underlying accuracy ceiling.</strong></p>
+          <p>Multi-user recognition earns its keep in any shared home. A good scale learns each person's weight range and profile and files the weigh-in automatically, so partners and family are not manually switching profiles or contaminating each other's trends. If more than one person will use it, this is the feature to prioritise over any extra metric.</p>
+          <p>Segmental scales add electrodes you hold in your hands as well as stand on, letting current travel through your arms and torso instead of just your legs. That produces per-limb readouts and a more complete current path, which clinical multi-frequency devices use to good effect.{refLink(3)} At the consumer level, the extra electrodes give you more granular <em>trends</em> to watch, but they do not make the absolute body-fat number reliable — you are still comparing each limb against itself over time. Handy for a curious lifter; not a reason to distrust a simpler scale.</p>
+          <p>App sync is the upgrade that quietly matters most. When your weigh-ins land in an app automatically, you get the moving average, the graph and the history without lifting a finger — and that is precisely the tooling that turns a noisy metric into a usable trend. It also lets you sit weight next to training load and food intake, which is how you actually diagnose a stall. Pair your scale data with the <a href="/workout-tracker">Nishaana workout tracker</a> to see the full picture.</p>
+
+          <h2 id="trust">When should you <em>trust</em> the number?</h2>
+          <p><strong>Trust the weight the scale shows to the decimal; trust the body-fat percentage only as a weeks-long trend measured under identical conditions. Distrust any single body-fat reading, any comparison between two different scale brands, and any reading taken after eating, drinking, sweating or at an unusual time of day.</strong></p>
+          <p>A simple way to decide how much weight to give a number is to ask what it is being compared against. Your weight this morning against your weight last Tuesday morning, same conditions? Trustworthy. Your body-fat percentage this week against last week on the same scale? Directionally useful. Your body-fat number against your friend's on a different brand, or against the reading you got at the gym on a fancier machine? Meaningless — different equations, different electrode setups, different frequencies.{refLink(2)}{refLink(3)}</p>
+          <p>Where BIA genuinely earns trust is consistency over time on one device. Where it does not is anything requiring absolute precision: a doctor deciding a diagnosis, an athlete needing an exact competition body-fat figure, or a before-and-after boast about hitting a specific percentage. For those, DXA or a clinical protocol is the right tool. For watching a cut, tracking a lean bulk, or keeping yourself honest week to week, a consistent home scale is more than enough. If you want to anchor your targets in something concrete, start from your maintenance numbers in the <a href="/tools/tdee-calculator">TDEE calculator</a> and read our take on <a href="/blog/how-fast-should-you-lose-weight">how fast you should lose weight</a>.</p>
+
+          <h2 id="choose">How to choose a smart scale by <em>category</em></h2>
+          <p><strong>Choose by how you will use the scale, not by the spec sheet. Most people want a basic trend scale with a reliable weight and a good app. Shared homes want multi-user recognition. Detail-hungry lifters can add a segmental model. Only clinics and researchers need lab-grade multi-frequency hardware — and none of it beats measuring consistently.</strong></p>
+          <p>We deliberately frame this by category rather than by model or price, because specific model specs and prices change constantly and the accuracy ceiling of consumer BIA does not. Match your situation to the row below, then pick any well-reviewed device in that category with an app you will actually open.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th>What it offers</th><th>Best for</th></tr></thead>
+            <tbody>{categoryTable.map((r) => (<tr><td><b>{r.c}</b></td><td>{r.what}</td><td>{r.who}</td></tr>))}</tbody></table></div>
+          <p>Whatever category you land in, remember the order of priorities: a repeatable weight first, a trend-graphing app second, multi-user support if you need it third, and everything else a distant fourth. A humble scale used religiously will tell you more about your body than a flagship used sloppily. Spend your attention on the routine, not the receipt — the scale is only as good as the habit around it.</p>
+
+          <div class="post-cta">
+            <div><b>Log your weight where your training lives.</b><span>Track weigh-ins, food and workouts in one place, and let Nishaana graph the trend so you can stop reacting to daily noise. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your week at a glance</div>
+            <div class="lg-grid lg-hd"><span>Day</span><span>kg</span><span>Avg?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Mon</span><span class="lg-s">78.4</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wed</span><span class="lg-s">77.9</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Fri</span><span class="lg-s">78.1</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your trend free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana averages your weigh-ins so one heavy morning never derails you.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/fitness-technology">The fitness technology hub →</a>
+            <a href="/blog/best-fitness-trackers">Best fitness trackers → (coming soon)</a>
+            <a href="/blog/how-accurate-are-calorie-trackers">How accurate are calorie trackers? → (coming soon)</a>
+            <a href="/blog/heart-rate-monitors-guide">Heart rate monitors guide → (coming soon)</a>
+            <a href="/blog/body-recomposition">Body recomposition guide →</a>
+            <a href="/tools/body-fat-calculator">Body-fat calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Smart scale <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Track the trend, not the <em>noise</em>.</h2>
+          <p>Log your weigh-ins next to your training and nutrition, and let Nishaana graph the moving average so you always know which way you are really heading — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

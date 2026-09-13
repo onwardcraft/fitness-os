@@ -1,0 +1,428 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Compound vs isolation exercises: which and when | Nishaana';
+const description =
+  'Compound vs isolation exercises explained: what each is best for, whether you need isolation, what the research says, and how to combine both in one program.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Exercise guides', '/blog/exercise-guides'], ['Compound vs isolation exercises', '/blog/compound-vs-isolation-exercises']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have built the exercise selection for thousands of programs inside Nishaana — deciding, session by session, where a heavy compound earns its place and where a targeted isolation move brings up a lagging muscle.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Compound exercises move multiple joints and train several muscles at once — squats, presses, rows. Isolation exercises move one joint to work a single muscle — curls, lateral raises, leg extensions. Compounds build the most total muscle and strength and form your program\'s backbone; isolation adds targeted volume to muscles the compounds under-stimulate.';
+
+// ---- Verified citations (real, curl-checked → 200; identity confirmed via NCBI) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 2, title: 'Gentil P, Soares S, Bottaro M. Single vs. Multi-Joint Resistance Exercises: Effects on Muscle Strength and Hypertrophy (2015).', source: 'Asian Journal of Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/26446291/' },
+  { id: 3, title: 'de França HS, et al. The effects of adding single-joint exercises to a multi-joint exercise resistance training program on upper body muscle strength and size in trained men (2015).', source: 'Applied Physiology, Nutrition, and Metabolism', url: 'https://pubmed.ncbi.nlm.nih.gov/26244600/' },
+  { id: 4, title: 'Paoli A, et al. Resistance Training with Single vs. Multi-joint Exercises at Equal Total Load Volume: Effects on Body Composition, Cardiorespiratory Fitness, and Muscle Strength (2017).', source: 'Frontiers in Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/29312007/' },
+  { id: 5, title: 'Brandão L, et al. Varying the Order of Combinations of Single- and Multi-Joint Exercises Differentially Affects Resistance Training Adaptations (2020).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/32149887/' },
+  { id: 6, title: 'Nunes JP, et al. What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis (2021).', source: 'European Journal of Sport Science', url: 'https://pubmed.ncbi.nlm.nih.gov/32077380/' },
+  { id: 7, title: 'Currier BS, et al. (American College of Sports Medicine). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (2026).', source: 'Medicine & Science in Sports & Exercise — ACSM Position Stand', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const compareTable = [
+  { a: 'Joints involved', c: 'Two or more', i: 'One' },
+  { a: 'Muscles trained', c: 'Several at once', i: 'One target muscle' },
+  { a: 'Load you can use', c: 'Heavy', i: 'Light to moderate' },
+  { a: 'Systemic fatigue', c: 'High', i: 'Low' },
+  { a: 'Skill / coordination', c: 'Higher', i: 'Lower — easy to learn' },
+  { a: 'Time efficiency', c: 'High — most muscle per set', i: 'Lower — one muscle per set' },
+  { a: 'Main job', c: 'Most muscle and strength; the program backbone', i: 'Bring up lagging muscles; add volume cheaply' },
+];
+
+const exampleTable = [
+  { type: 'Compound', ex: 'Barbell back squat', slug: 'barbell-back-squat', trains: 'Quads, glutes, adductors, core' },
+  { type: 'Compound', ex: 'Barbell bench press', slug: 'barbell-bench-press', trains: 'Chest, front delts, triceps' },
+  { type: 'Compound', ex: 'Conventional deadlift', slug: 'conventional-deadlift', trains: 'Hamstrings, glutes, back, grip' },
+  { type: 'Compound', ex: 'Lat pulldown', slug: 'lat-pulldown', trains: 'Lats, upper back, biceps' },
+  { type: 'Isolation', ex: 'Dumbbell curl', slug: 'dumbbell-curl', trains: 'Biceps' },
+  { type: 'Isolation', ex: 'Lateral raise', slug: 'lateral-raise', trains: 'Side deltoid' },
+  { type: 'Isolation', ex: 'Leg extension', slug: 'leg-extension', trains: 'Quadriceps' },
+  { type: 'Isolation', ex: 'Triceps pushdown', slug: 'tricep-pushdown', trains: 'Triceps' },
+];
+
+const bestTable = [
+  { use: 'Overall size and strength', pick: 'Compounds', why: 'They load the most muscle and let you add weight for years — the strongest dose of productive volume per minute.' },
+  { use: 'Learning to lift / limited time', pick: 'Compounds', why: 'A handful of big lifts covers every major muscle, so a whole session fits into three or four movements.' },
+  { use: 'Bringing up a lagging muscle', pick: 'Isolation', why: 'Side delts, biceps, hamstrings and calves rarely get enough from pressing and pulling — target them directly.' },
+  { use: 'Adding volume when fatigued', pick: 'Isolation', why: 'Single-joint work adds hard sets to one muscle without taxing your whole body the way another heavy compound would.' },
+  { use: 'Training around a cranky joint', pick: 'Isolation', why: 'A machine or cable that fixes the path lets you train a muscle hard without the balance demand of a barbell.' },
+];
+
+const programTable = [
+  { slot: '1', ex: 'Barbell bench press', slug: 'barbell-bench-press', type: 'Compound', sets: '3 × 6–8' },
+  { slot: '2', ex: 'Overhead press', slug: 'overhead-press', type: 'Compound', sets: '3 × 8–10' },
+  { slot: '3', ex: 'Incline dumbbell press', slug: 'incline-dumbbell-press', type: 'Compound', sets: '3 × 8–12' },
+  { slot: '4', ex: 'Lateral raise', slug: 'lateral-raise', type: 'Isolation', sets: '3 × 12–15' },
+  { slot: '5', ex: 'Triceps pushdown', slug: 'tricep-pushdown', type: 'Isolation', sets: '3 × 10–15' },
+];
+
+const myths = [
+  { myth: '"Isolation exercises are useless."', truth: 'They are the most efficient way to add work to a muscle the big lifts skip. Side delts get almost nothing from a bench press; a few sets of lateral raises fix that with little systemic fatigue.' },
+  { myth: '"Compounds hit everything, so you never need isolation."', truth: 'Compounds train the muscles they cross well, but coverage is uneven. A squat hammers quads and glutes and barely touches the hamstrings; rows build the back but leave the side delts and calves wanting.' },
+  { myth: '"You have to isolate a muscle to grow it."', truth: 'Not true. Gentil\'s 2015 study found a multi-joint pulldown grew the elbow flexors as much as a single-joint curl. If a compound trains a muscle directly and hard, that muscle grows.' },
+  { myth: '"Isolation builds no real strength."', truth: 'It builds strength in the muscle and joint it trains — a stronger leg extension means stronger quads. What it will not do is build whole-body, coordinated strength the way a squat or deadlift does.' },
+];
+
+const faqs = [
+  { q: 'What is the difference between compound and isolation exercises?', a: 'A compound exercise moves two or more joints and trains several muscles at once, like a squat, bench press or row. An isolation exercise moves a single joint to work one target muscle, like a biceps curl, lateral raise or leg extension. Compounds are your program\'s backbone; isolation fills the gaps.' },
+  { q: 'Are compound or isolation exercises better for building muscle?', a: 'Compounds are better for overall size because they load the most muscle and let you add weight over time, banking the most productive volume per session. Isolation is better for growing one specific muscle the compounds under-stimulate. Most lifters build the most muscle by leading with compounds and adding isolation on top.' },
+  { q: 'Do I need isolation exercises to build muscle?', a: 'No, isolation is not mandatory. You can build a strong, muscular body on compounds alone. But isolation is very useful for muscles the big lifts skip — side delts, biceps, hamstrings and calves — so most well-rounded programs include a handful of single-joint moves for those weak points.' },
+  { q: 'What percentage of my workout should be compound exercises?', a: 'A practical split is roughly 70–80% of your hard sets on compound lifts and the remaining 20–30% on targeted isolation. Beginners can lean even more heavily on compounds, since a few big lifts already cover every major muscle. Add isolation as specific weak points appear.' },
+  { q: 'Should I do compound or isolation exercises first?', a: 'Do compounds first, while you are fresh. A 2021 meta-analysis found you gain the most strength in whichever exercises you place early in a session, and heavy compounds demand the most coordination and output. Save isolation for the end, when precision matters more than raw load.' },
+  { q: 'Can you build big arms with only compound exercises?', a: 'Partly. Pulls like rows and chin-ups train the biceps and presses train the triceps, so your arms will grow from heavy compounds alone. But most lifters who want maximal arm size add direct curls and triceps work, because a few isolation sets add volume to those muscles cheaply.' },
+  { q: 'Are isolation exercises a waste of time for beginners?', a: 'Mostly, early on. A beginner grows almost everywhere from the big compounds, so time is better spent learning the squat, hinge, press and pull. Once your compounds are solid and a lagging muscle appears — often the side delts or calves — a little targeted isolation earns its place.' },
+  { q: 'Do compound exercises work the whole body?', a: 'A well-chosen set of compounds covers every major muscle, but no single compound works the whole body evenly. Each lift owns a pattern and its main muscles, and leaves others under-trained. That uneven coverage is exactly why targeted isolation exists — to top up the muscles the compounds miss.' },
+  { q: 'Is a lat pulldown a compound or isolation exercise?', a: 'A lat pulldown is a compound exercise. It moves both the shoulder and elbow joints and trains the lats, upper back and biceps together, the same pattern as a pull-up. Machine or cable does not change that — what makes an exercise compound is the number of joints it moves, not the equipment.' },
+  { q: 'How many isolation exercises should I do per workout?', a: 'For most lifters, two to four isolation moves per session is plenty — enough to bring up specific weak points without crowding out the compounds that drive most of your progress. Pick the muscles your program under-trains and add a couple of hard sets each, at the end of the workout.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['definitions', 'The difference'],
+  ['compound-best', 'What compounds do best'],
+  ['isolation-best', 'What isolation does best'],
+  ['need-isolation', 'Do you need isolation?'],
+  ['evidence', 'What the research says'],
+  ['comparison', 'Side-by-side'],
+  ['program', 'How to combine them'],
+  ['myths', 'Common myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Compound', 'Multi-joint'],
+  ['Isolation', 'Single-joint'],
+  ['Compound share', '~70–80%'],
+  ['Isolation share', '~20–30%'],
+  ['Best for size', 'Both'],
+  ['Read time', '~11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Compound vs Isolation Exercises: Which and When',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/compound-vs-isolation-exercises`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Exercise guides · Evidence-based guide</div>
+          <h1>Compound vs isolation <em>exercises</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} The compound-versus-isolation debate gets framed as a fight, but it isn't one — they do different jobs, and a good program uses both. This guide draws the line clearly, shows what each is genuinely best for, weighs the evidence honestly, and gives you a simple rule for combining them. Every claim is cited, and you can build the whole plan free in the <a href="/workout-tracker">Nishaana workout tracker</a>. It is a deep dive under the broader <a href="/blog/exercise-guides">exercise guides pillar</a>.</p>
+
+          <h2 id="definitions">What is the difference between compound and isolation exercises?</h2>
+          <p><strong>A compound exercise moves two or more joints and trains several muscles at once — a squat, bench press or row. An isolation exercise moves a single joint to work one target muscle — a biceps curl, lateral raise or leg extension. The number of joints moving, not the equipment, is what puts an exercise in one camp or the other.</strong></p>
+          <p>Take a <a href="/exercises/barbell-bench-press">barbell bench press</a>. Your shoulders and elbows both move, so the chest, front delts and triceps all work together — that makes it a <a href="/glossary/compound-exercise">compound exercise</a>. Now take a <a href="/exercises/dumbbell-curl">dumbbell curl</a>: only the elbow bends, so the biceps do the work almost alone — that is an <a href="/glossary/isolation-exercise">isolation exercise</a>. The distinction is mechanical, and it holds regardless of whether you use a barbell, dumbbells, cables or a machine. A <a href="/exercises/lat-pulldown">lat pulldown</a> is compound because both the shoulder and elbow move; a <a href="/exercises/leg-extension">leg extension</a> is isolation because only the knee does.</p>
+          <p>That single mechanical fact drives everything else — how much weight you can lift, how many muscles grow from a set, how tired the movement leaves you, and where it belongs in your session. Get the definition right and the rest of this guide follows naturally.</p>
+
+          <h2 id="compound-best">What are compound exercises best for?</h2>
+          <p><strong>Compound exercises are best for building the most total muscle and strength in the least time. Because they load several muscles across a full range of motion and let you handle heavy weight, they bank the most productive training volume per set — which is why they form the backbone of nearly every effective program.</strong></p>
+          <p>Volume is the dose of <a href="/glossary/hypertrophy">muscle growth</a>, and compounds deliver it efficiently. Schoenfeld, Ogborn and Krieger's 2017 meta-analysis of 15 studies found a graded dose-response: each added weekly set was associated with roughly a 0.37% increase in muscle gain, and higher-volume groups grew about 3.9% more than lower-volume ones.{refLink(1)} A single set of squats trains quads, glutes, adductors and core at once, so a few compound lifts stack up a lot of that volume across many muscles in a short session. Try to match that with isolation and you would need a dozen separate movements.</p>
+          <p>Compounds also carry over to real strength and everyday capacity, because they train muscles to work together the way they actually do. And they progress for years — you can keep adding weight to a <a href="/exercises/barbell-back-squat">back squat</a> or <a href="/exercises/conventional-deadlift">deadlift</a> long after a curl has stalled at a small dumbbell. For most lifters, most of the time, the big lifts are where the results come from. If you only had four exercises, they would all be compounds.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Total training volume is the strongest dose-response lever for hypertrophy, and multi-joint exercises accumulate that volume across the most muscle per set." — synthesised from Schoenfeld, Ogborn &amp; Krieger, <em>Journal of Sports Sciences</em> (2017).{refLink(1)}</p>
+          </div>
+
+          <h2 id="isolation-best">What are isolation exercises best for?</h2>
+          <p><strong>Isolation exercises are best for targeting a specific muscle that the big lifts under-stimulate, biasing a particular head or region, and adding volume with less whole-body fatigue. They will not build overall size as efficiently as compounds, but they are the most precise tool for bringing up a weak point.</strong></p>
+          <p>Every compound leaves gaps. A <a href="/exercises/barbell-bench-press">bench press</a> builds the chest and triceps but does almost nothing for the side delts, which is why lifters who only press end up with narrow-looking shoulders. A <a href="/exercises/lateral-raise">lateral raise</a> fixes that in a few sets. The same logic applies to the biceps behind your pulls, the hamstrings a squat mostly skips, and the calves that no upper-body lift touches. Isolation lets you point training exactly where it is needed.</p>
+          <p>Isolation also lets you bias a region a compound trains only broadly — the long head of the triceps, the rear delts, the inner or outer quad — and it does so cheaply in terms of recovery. A few sets of <a href="/exercises/leg-extension">leg extensions</a> add hard quad volume without the systemic drain of another set of heavy squats, so you can push a muscle near failure without wrecking your whole week. That low-fatigue targeting is the real value of single-joint work.</p>
+
+          <h2 id="need-isolation">Do you actually need isolation exercises?</h2>
+          <p><strong>No, isolation is not mandatory — you can build a strong, muscular physique on compounds alone. But it is genuinely useful. For muscles the big lifts under-stimulate, such as the side delts, biceps, hamstrings and calves, a few targeted isolation sets are the most efficient way to bring them up to match the rest.</strong></p>
+          <p>Here is the honest position most good coaches land on: compounds are the foundation, isolation is the finishing work. A beginner needs almost no isolation at all — the squat, hinge, press, row and pull grow nearly everything, and time is better spent getting strong at those. The <a href="/blog/exercise-guides">exercise-selection basics</a> come first for a reason.</p>
+          <p>As you advance, imbalances show up. Your pressing outpaces your side delts; your quads outgrow your calves; your arms lag behind your torso. That is when isolation stops being optional and starts being the fix. It is not either-or — it is compounds for the bulk of your <a href="/glossary/training-volume">training volume</a> and <a href="/blog/how-many-sets-per-muscle-per-week">weekly sets</a>, plus a handful of single-joint moves aimed at whatever is falling behind. Skip isolation entirely and you can still get big and strong; you may just carry a couple of stubborn weak points longer than you need to.</p>
+
+          <h2 id="evidence">What does the research actually say?</h2>
+          <p><strong>The evidence is clear on two points and mixed on a third. Compounds and isolation both build the muscles they directly train. A muscle does not need to be isolated to grow. But whether stacking isolation on top of compounds adds meaningful extra size is muscle-specific and not guaranteed — it depends on how well the compounds already cover that muscle.</strong></p>
+          <p>On the first point, Gentil and colleagues had untrained men train either a single-joint elbow flexion or a multi-joint <a href="/exercises/lat-pulldown">pulldown</a>, and found both increased elbow-flexor thickness by a similar amount.{refLink(2)} The muscle grew whether it was trained in isolation or as part of a bigger movement — what mattered was that it was trained hard, not whether the exercise was single- or multi-joint. Paoli's 2017 trial compared single- versus multi-joint programs at equal total load and found both changed body composition, with the multi-joint approach producing some added cardiorespiratory and strength benefit at matched volume.{refLink(4)}</p>
+          <p>The mixed part is whether adding isolation on top of compounds is additive. de França and colleagues added direct single-joint arm exercises to a multi-joint program in trained men and found no significant extra gain in arm size or strength over eight weeks versus compounds alone.{refLink(3)} That is a real result and worth taking seriously: if your pulls and presses already train the arms hard, bolting on more curls may not move the needle much. Where the compound leaves a muscle under-trained, though, isolation has clear room to help. Exercise order matters too — Brandão found that varying how you sequence single- and multi-joint work changes the adaptations you get,{refLink(5)} and Nunes' 2021 meta-analysis showed the biggest strength gains land in whatever you train first.{refLink(6)} The practical read across all of it: build on compounds, add isolation where a muscle is genuinely lagging, and don't expect isolation to double your results.</p>
+
+          <h2 id="comparison">Compound vs isolation: a side-by-side comparison</h2>
+          <p><strong>Compounds move multiple joints, load several muscles, use heavy weight and cause high systemic fatigue — the program's backbone. Isolation moves one joint, targets a single muscle, uses lighter weight and causes little whole-body fatigue — the finishing tool. Neither is better; they are built for different jobs.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Attribute</th><th>Compound (multi-joint)</th><th>Isolation (single-joint)</th></tr></thead>
+            <tbody>{compareTable.map((r) => (<tr><td><b>{r.a}</b></td><td>{r.c}</td><td>{r.i}</td></tr>))}</tbody></table></div>
+          <p>The clearest way to tell them apart is to look at what each movement actually trains. The table below pairs common lifts with the muscles they load — notice how one compound covers what several isolation moves would take.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise</th><th>Type</th><th>Muscles trained</th></tr></thead>
+            <tbody>{exampleTable.map((r) => (<tr><td><b><a href={`/exercises/${r.slug}`}>{r.ex}</a></b></td><td>{r.type}</td><td>{r.trains}</td></tr>))}</tbody></table></div>
+          <p>And here is how the two map onto real training goals — a quick reference for which tool to reach for when.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Your goal</th><th>Reach for</th><th>Why</th></tr></thead>
+            <tbody>{bestTable.map((r) => (<tr><td><b>{r.use}</b></td><td>{r.pick}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Browse the full <a href="/exercises">exercise library</a> to see which category any movement falls into and what it trains.</p>
+
+          <h2 id="program">How do you combine compound and isolation exercises in a program?</h2>
+          <p><strong>Put compounds first and isolation after. Open each session with your heaviest multi-joint lifts while you are fresh, then finish with single-joint work aimed at lagging muscles. A practical split is about 70–80% of your hard sets on compounds and 20–30% on isolation.</strong></p>
+          <p>The order isn't arbitrary. Nunes' 2021 meta-analysis found the greatest strength gains come in whatever exercises you perform early in a session, before fatigue dulls your output,{refLink(6)} and heavy compounds are exactly the lifts that demand fresh legs and focus. Do your curls first and your bench will suffer; do your bench first and your curls barely notice the fatigue. So lead with the big movement you most want to improve, then work down to the small stuff.</p>
+          <p>Here is a push-day example that shows the pattern in practice — three compounds to drive the session, then two isolation moves to top up the side delts and triceps that the presses under-train.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Exercise</th><th>Type</th><th>Sets × reps</th></tr></thead>
+            <tbody>{programTable.map((r) => (<tr><td>{r.slot}</td><td><b><a href={`/exercises/${r.slug}`}>{r.ex}</a></b></td><td>{r.type}</td><td>{r.sets}</td></tr>))}</tbody></table></div>
+          <p>Keep most of your <a href="/glossary/training-volume">weekly volume</a> in the compounds and use isolation to plug specific gaps — the exact split depends on your weak points and how much you can recover from. If you want the volume side worked out properly, see <a href="/blog/how-many-sets-per-muscle-per-week">how many sets per muscle per week</a>, and for the heavy end of exercise selection, the <a href="/blog/best-compound-lifts">best compound lifts</a> guide goes deep on the movements worth mastering. Slot your picks into a ready-made structure from the <a href="/programs">program library</a>, then log every set in the <a href="/workout-tracker">workout tracker</a> so you can actually see your weekly sets per muscle stacking up.</p>
+
+          <div class="inline-cta-row">
+            <a href="/exercises" class="btn ink round">Browse the exercise library<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/programs" class="btn ink round">Browse all programs<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="myths">Common myths about compound and isolation training</h2>
+          <p><strong>Two myths cause the most confusion: that isolation exercises are useless, and that compounds hit everything so you never need isolation. Both are wrong. Compounds are the foundation and isolation is the finishing work — treating either as worthless leaves muscle on the table.</strong></p>
+          <ul class="ex-list">{myths.map((m) => (<li><strong>{m.myth}</strong> — {m.truth}</li>))}</ul>
+          <p>The thread running through all of these is the same: the two categories aren't rivals. Compounds build the most muscle and strength for your time; isolation points precise volume at the muscles they miss. A lifter who runs only compounds and calls curls a waste will usually have lagging arms and side delts; a lifter who chases isolation and skips the squat will be small and weak where it counts. Use both, in that order, and you get the best of each. For the wider picture on picking exercises, head back to the <a href="/blog/exercise-guides">exercise guides pillar</a>.</p>
+
+          <div class="post-cta">
+            <div><b>Build a program that uses both.</b><span>Pick your compounds, add the isolation your weak points need, and let Nishaana track your weekly sets per muscle. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Compounds vs isolation</div>
+            <div class="lg-grid lg-hd"><span>Muscle</span><span>Sets</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Chest</span><span class="lg-s">12</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Side delts</span><span class="lg-s">4</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Biceps</span><span class="lg-s">8</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your sets free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana counts weekly sets per muscle and flags the ones your compounds are under-training.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/exercise-guides">Exercise guides (pillar) →</a>
+            <a href="/blog/best-compound-lifts">The best compound lifts →</a>
+            <a href="/blog/how-many-sets-per-muscle-per-week">How many sets per muscle per week →</a>
+            <a href="/exercises">Exercise library →</a>
+            <a href="/workout-tracker">Nishaana workout tracker →</a>
+            <a href="/glossary/isolation-exercise">What is an isolation exercise? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Compound vs isolation <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train smarter, not just <em>harder</em>.</h2>
+          <p>Build a program that leads with compounds and finishes with the isolation your weak points need — log every set and let Nishaana track your weekly volume per muscle, free in your browser.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

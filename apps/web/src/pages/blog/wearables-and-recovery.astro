@@ -1,0 +1,416 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Wearables and recovery: how readiness scores work | Nishaana';
+const description =
+  'How recovery and readiness scores work: resting HR, HRV, sleep and respiratory rate, what HRV means for lifters, how reliable the scores are, and how to use trends to guide training.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Wearables', '/blog/wearables'], ['Wearables and recovery', '/blog/wearables-and-recovery']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have spent years reading readiness dashboards next to real barbell numbers — watching where an overnight recovery score actually predicted a bad session, and where it cried wolf. This guide is written from that gap between the ring on your finger and the plate on the bar.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'A recovery or readiness score blends your overnight resting heart rate, heart-rate variability (HRV), sleep and respiratory rate into one number that estimates how well your nervous system has bounced back. Treat it as a trend-based nudge, not a verdict: a multi-day HRV decline plus poor sleep is a real signal, but one low morning rarely means skip the gym.';
+
+// ---- Verified citations (real, high-authority, HTTP 200) ----
+const citations = [
+  { id: 1, title: 'Shaffer F, Ginsberg JP. An Overview of Heart Rate Variability Metrics and Norms (2017).', source: 'Frontiers in Public Health', url: 'https://pubmed.ncbi.nlm.nih.gov/29034226/' },
+  { id: 2, title: 'Kiviniemi AM, Hautala AJ, Kinnunen H, Tulppo MP. Endurance training guided individually by daily heart rate variability measurements (2007).', source: 'European Journal of Applied Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/17849143/' },
+  { id: 3, title: 'Vesterinen V, Nummela A, Heikura I, et al. Individual Endurance Training Prescription with Heart Rate Variability (2016).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/26909534/' },
+  { id: 4, title: 'Duking P, Zinner C, Trabelsi K, et al. Monitoring and adapting endurance training on the basis of heart rate variability monitored by wearable technologies: A systematic review with meta-analysis (2021).', source: 'Journal of Science and Medicine in Sport', url: 'https://pubmed.ncbi.nlm.nih.gov/34489178/' },
+  { id: 5, title: 'de Zambotti M, Cellini N, Goldstone A, Colrain IM, Baker FC. Wearable Sleep Technology in Clinical and Research Settings (2019).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/30789439/' },
+  { id: 6, title: 'Plews DJ, Laursen PB, Le Meur Y, Hausswirth C, Kilding AE, Buchheit M. Monitoring training with heart rate-variability: how much compliance is needed for valid assessment? (2014).', source: 'International Journal of Sports Physiology and Performance', url: 'https://pubmed.ncbi.nlm.nih.gov/24334285/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const inputTable = [
+  { metric: 'Resting heart rate (RHR)', reflects: 'Overnight autonomic recovery; rises with poor sleep, alcohol, heat and illness.', act: 'A sustained rise of 5+ bpm above your baseline over several days means ease off or check for illness.' },
+  { metric: 'Heart-rate variability (HRV)', reflects: 'Beat-to-beat variation driven by vagal (parasympathetic) tone; the headline recovery input.', act: 'Track the 7-day rolling average, not the raw morning number. A sustained drop signals accumulated stress.' },
+  { metric: 'Sleep duration & quality', reflects: 'The actual repair window; devices track duration and wake reliably, sleep stages less so.', act: 'Protect 7-9 hours before you add training volume. Chronic short sleep blunts every other metric.' },
+  { metric: 'Respiratory rate', reflects: 'Breaths per minute overnight; climbs with illness, fever, heat and high stress.', act: 'A jump of 1-2 breaths/min above baseline often precedes feeling sick. Treat it as an early warning.' },
+  { metric: 'Skin / body temperature', reflects: 'Illness, environment, alcohol and, for women, menstrual-cycle phase.', act: 'Use it to catch a bug early, not to gauge how hard to train. Cross-check with how you feel.' },
+];
+
+const hrvTrendTable = [
+  { trend: '7-day average steady near baseline', mean: 'Balanced training and life stress; you are adapting.', adj: 'Train as planned. Progress load or reps when the session allows.' },
+  { trend: '7-day average rising above baseline', mean: 'Parasympathetic reactivation, often improving fitness.', adj: 'Green light. A good window to push a hard session or add a set.' },
+  { trend: 'Single low day, average unchanged', mean: 'Normal noise: a late meal, alcohol, a bad night, a measurement glitch.', adj: 'Train. Maybe autoregulate volume down a touch if you also feel flat.' },
+  { trend: '7-day average drifting below baseline', mean: 'Accumulating fatigue or life stress the log has not caught yet.', adj: 'Hold volume, trim intensity, and prioritise sleep for a few days.' },
+  { trend: 'Sharp multi-day drop + elevated RHR + poor sleep', mean: 'Non-functional overreaching, or an illness brewing.', adj: 'Deload or take rest days. This is a genuine stop sign.' },
+];
+
+const deviceTable = [
+  { device: 'Chest strap (ECG)', measures: 'Gold-standard beat-to-beat R-R for HRV; needs a morning spot check.', best: 'The most accurate HRV; least convenient to wear all day.' },
+  { device: 'Finger ring', measures: 'Overnight HRV, RHR, respiratory rate, temperature, sleep.', best: 'Strong overnight recovery data; nothing during the lift itself.' },
+  { device: 'Fitness band / strap', measures: 'Continuous HRV, RHR, sleep, a proprietary readiness score.', best: 'All-day trend picture; individual nights can be noisy.' },
+  { device: 'Smartwatch', measures: 'Spot and overnight HRV, RHR, sleep, workout heart rate.', best: 'Convenient and multi-purpose; HRV sampling varies by model.' },
+];
+
+const mistakes = [
+  { mistake: 'Reacting to a single morning number.', fix: 'One low HRV reading is mostly noise. Wait for a multi-day trend before you change your program. Plews and colleagues showed even a weekly average needs several readings to be valid.' },
+  { mistake: 'Comparing your HRV to a friend\'s.', fix: 'Absolute HRV varies enormously between people by age, genetics and fitness. Your only meaningful comparison is you-versus-your-own-baseline, never you versus someone else.' },
+  { mistake: 'Trusting the sleep-stage breakdown as fact.', fix: 'Consumer devices track total sleep and wake reasonably well but misclassify light, deep and REM stages. Use duration and consistency; take the hypnogram with a pinch of salt.' },
+  { mistake: 'Letting a red score talk you out of an easy day.', fix: 'A low readiness morning is often a fine day for technique work or lighter volume. Auto-deloading to zero every time a ring goes amber is how progress stalls.' },
+  { mistake: 'Ignoring the score when you feel great.', fix: 'The reverse trap. If HRV, RHR and sleep are all trending badly for a week but you feel fine, the metrics are often the earlier warning. Respect a clear multi-signal decline.' },
+  { mistake: 'Measuring inconsistently.', fix: 'HRV is sensitive to position, time and breathing. Overnight or first-thing-lying-down, every day, is the only way the trend means anything. Random midday spot checks are noise.' },
+];
+
+const faqs = [
+  { q: 'What is a good HRV for a lifter?', a: 'There is no universal good number. HRV ranges from the low 20s to well over 100 ms depending on age, genetics and how it is measured. What matters is your own baseline and its trend, not the raw figure or how it compares to anyone else.' },
+  { q: 'Are recovery scores from wearables accurate?', a: 'The underlying inputs are reasonably accurate: overnight resting heart rate and, for good devices, HRV track real physiology. The single readiness number is a proprietary estimate, useful as a trend nudge but not a precise verdict on whether you should train today.' },
+  { q: 'Does HRV measure muscle recovery?', a: 'No. HRV reflects your autonomic nervous system and overall stress load, not how recovered a specific muscle is. Your hamstrings can be wrecked from Monday deadlifts while your HRV looks perfect, because muscular and nervous-system recovery are different things.' },
+  { q: 'Should I skip training if my readiness score is low?', a: 'Usually not on one low day. A single amber morning is often normal noise from poor sleep or a late meal. Consider skipping or deloading only when a low score persists for several days alongside high resting heart rate and genuinely feeling run-down.' },
+  { q: 'Why is my HRV low even though I feel fine?', a: 'HRV drops with alcohol, a late heavy meal, illness brewing, heat, dehydration, poor sleep or hard recent training. Sometimes it is simply measurement noise. If you feel fine and it is a one-off, train normally and watch the trend.' },
+  { q: 'How many days of data do I need before HRV is useful?', a: 'Plan on 2-4 weeks of consistent overnight readings to establish a personal baseline. Research on HRV monitoring suggests you need at least three readings a week for a valid weekly average, so daily wear gives you the most reliable trend.' },
+  { q: 'Can wearables detect overtraining?', a: 'They can flag warning signs, not diagnose it. A sustained HRV decline with elevated resting heart rate, worsening sleep and stalled lifts is consistent with non-functional overreaching. But wearables see autonomic stress only, so pair the data with your training log and how you feel.' },
+  { q: 'Does the sleep-stage breakdown from my watch mean anything?', a: 'Total sleep time and wake detection are fairly reliable on modern devices. The light, deep and REM split is far less accurate against lab polysomnography. Use the duration and consistency numbers to guide behaviour; treat the stage percentages as rough estimates.' },
+  { q: 'Is resting heart rate or HRV the better recovery signal?', a: 'They work best together. Resting heart rate is simpler and more stable night to night; HRV is more sensitive but noisier. A rising resting heart rate plus a falling HRV trend is a stronger recovery red flag than either metric moving alone.' },
+  { q: 'Should recovery scores decide my deloads?', a: 'They should inform, not dictate. Schedule deloads on a sensible cadence, then let a persistent multi-day drop in readiness pull one earlier if needed. Combine the score with subjective readiness, session performance and how your joints feel before you cut a training week.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['how-it-works', 'How readiness scores work'],
+  ['inputs', 'The inputs'],
+  ['hrv', 'What HRV means for lifters'],
+  ['reliability', 'How reliable are the scores'],
+  ['trends', 'Read trends, not single days'],
+  ['training', 'Guiding training & deloads'],
+  ['limits', 'What they cannot measure'],
+  ['subjective', 'Scores + subjective readiness'],
+  ['mistakes', 'Common mistakes'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Core inputs', 'RHR, HRV, sleep, resp.'],
+  ['Headline metric', 'HRV trend'],
+  ['Baseline needed', '2-4 weeks'],
+  ['Read as', 'Trend, not verdict'],
+  ['Measures muscle fatigue?', 'No'],
+  ['Best window', 'Overnight'],
+  ['Read time', '13 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Wearables and recovery: how readiness scores work',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/wearables-and-recovery`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Fitness tech · Recovery guide</div>
+          <h1>Wearables and <em>recovery</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} If you wear a ring, strap or watch, this guide explains what its recovery score is actually built from, what HRV does and does not tell a lifter, how far to trust the number, and how to turn the trend into real training decisions. It sits under the broader <a href="/blog/wearables">wearables hub</a>, and everything here you can pair with the <a href="/recovery-tracker">Nishaana recovery tracker</a>.</p>
+
+          <h2 id="how-it-works">How do recovery and readiness scores actually work?</h2>
+          <p><strong>A readiness score is a proprietary formula that combines your overnight resting heart rate, heart-rate variability, sleep and respiratory rate into one number, usually scaled to a percentage or a colour. It estimates how well your autonomic nervous system has recovered from yesterday, not how strong your muscles are today.</strong></p>
+          <p>Every major device does the same thing under the hood: it samples your physiology while you sleep, compares last night against your personal <a href="/glossary/recovery">recovery</a> baseline, and outputs a single figure. Whoop calls it recovery, Oura calls it readiness, Garmin calls it Body Battery and Training Readiness, Apple leans on its overnight metrics — different names, same idea. The maths is hidden, but the ingredients are public, and understanding them is what turns a mystery percentage into a signal you can coach off.</p>
+          <p>The important mental model: the score is a <em>weather forecast</em>, not a thermometer. It is a probability that today will feel recovered, built from imperfect overnight proxies. That framing matters because it sets your expectations correctly. You would not cancel a hike because the forecast said 40% chance of rain; you would not automatically skip squats because a ring flashed amber. For device-specific behaviour, see our reads on <a href="/blog/whoop-vs-oura">Whoop vs Oura</a>, the <a href="/blog/apple-watch-for-lifting">Apple Watch for lifting</a>, and <a href="/blog/garmin-for-strength-training">Garmin for strength training</a>.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key idea</div>
+            <p>The score measures the state of your <em>nervous system</em>, inferred from overnight heart data. It is a proxy for global stress and autonomic recovery, not a direct read on muscle damage, joint fatigue or how much weight you can move. Read it as a nudge, act on the trend.</p>
+          </div>
+
+          <h2 id="inputs">What inputs feed a readiness score?</h2>
+          <p><strong>Four signals do most of the work: overnight resting heart rate, heart-rate variability, sleep duration and respiratory rate, with skin temperature as a supporting flag. Each reflects a slightly different facet of recovery, and each tells you something specific about how to train.</strong></p>
+          <p>Here is what each input reflects and, more usefully, what to actually do when it moves. Notice that no single row is a command — they earn weight when several point the same way.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Recovery metric</th><th>What it reflects</th><th>How to act on it</th></tr></thead>
+            <tbody>{inputTable.map((r) => (<tr><td><b>{r.metric}</b></td><td>{r.reflects}</td><td>{r.act}</td></tr>))}</tbody></table></div>
+          <p>Resting heart rate is the quiet workhorse. It is more stable night to night than HRV and climbs reliably with alcohol, illness and under-recovery, which makes it a great sanity check on a noisy HRV reading. Sleep is the input you can most directly control, and it upgrades every other number: protect 7-9 hours and your resting heart rate settles and your HRV lifts. Respiratory rate is the sleeper signal — a small overnight rise is one of the earliest hints that you are getting sick, often a day before symptoms. Log these alongside your lifts in the <a href="/recovery-tracker">recovery tracker</a> so the trend lives next to your training, not in a separate app.</p>
+
+          <h2 id="hrv">What does HRV actually reflect for lifters?</h2>
+          <p><strong>Heart-rate variability is the variation in time between consecutive heartbeats, and it reflects the activity of your parasympathetic (vagal) nervous system. A higher, stable HRV generally signals a well-recovered, low-stress state; a suppressed HRV signals that your body is carrying stress, whether from training, sleep debt, illness or life.</strong></p>
+          <p>Your heart does not beat like a metronome. Between beats, the gap constantly shifts as your autonomic nervous system balances the sympathetic ("fight or flight") and parasympathetic ("rest and digest") branches. When you are recovered, the parasympathetic side dominates at rest and the beat-to-beat gaps vary widely, so HRV is high. When you are stressed, the sympathetic side pushes in, the beats regularise, and HRV falls. That is the whole physiological story behind the number on your ring.{refLink(1)}</p>
+          <p>Shaffer and Ginsberg's overview of HRV metrics is the essential caveat: absolute HRV values vary enormously between individuals by age, genetics and measurement method, so there is no universal "good" number to hit.{refLink(1)} A 25-year-old might sit at 90 ms and a healthy 45-year-old at 45 ms, and both are fine. This is why every serious use of HRV is relative to your own baseline. For a lifter specifically, HRV is a read on your <em>global</em> recovery capacity — the systemic readiness to absorb hard training — not a read on any one muscle. It answers "how stressed is my system?" not "are my quads ready to squat?"</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Absolute HRV values differ widely between individuals, so norms are of limited value; meaningful interpretation is relative to the person's own baseline." — adapted from Shaffer &amp; Ginsberg, <em>Frontiers in Public Health</em> (2017).{refLink(1)}</p>
+          </div>
+
+          <h2 id="reliability">How reliable are readiness scores?</h2>
+          <p><strong>The raw inputs are reasonably reliable; the single readiness number is a rougher estimate. Overnight resting heart rate and, on good devices, HRV track real physiology well. Sleep duration and wake detection are solid, but the light-deep-REM breakdown is much weaker, and the composite score is a proprietary guess layered on top.</strong></p>
+          <p>Start with sleep, because it feeds the score heavily. De Zambotti and colleagues, reviewing wearable sleep technology, found modern devices estimate total sleep time and wake reasonably well but perform poorly at classifying sleep stages against laboratory polysomnography.{refLink(5)} Practically: trust your device's total sleep and consistency numbers, but do not build training decisions on the deep-versus-REM percentages.</p>
+          <p>HRV reliability hinges on how and when it is measured. Plews and colleagues showed that a valid weekly HRV assessment needs at least three readings per week, and that single measurements are too noisy to act on.{refLink(6)} Chest straps recording true beat-to-beat ECG are the most accurate; optical sensors on rings and watches are good but noisier, especially during movement. This is exactly why the composite score should be read as a trend, not a daily oracle. The device is confident because it prints a precise-looking number, but the confidence is manufactured — the honest read is "roughly recovered" or "roughly stressed."</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Device type</th><th>What it measures</th><th>Trade-off</th></tr></thead>
+            <tbody>{deviceTable.map((r) => (<tr><td><b>{r.device}</b></td><td>{r.measures}</td><td>{r.best}</td></tr>))}</tbody></table></div>
+          <p>None of this makes wearables useless — far from it. It means you calibrate your trust to the metric: high for duration and resting heart rate, moderate for HRV trend, low for a single HRV night or a stage breakdown. If you are still choosing hardware, our <a href="/blog/best-wearables-for-gym">best wearables for the gym</a> guide (landing this batch) and the <a href="/blog/whoop-vs-oura">Whoop vs Oura</a> comparison break down which sensors do what.</p>
+
+          <h2 id="trends">Why should you read trends, not single days?</h2>
+          <p><strong>A single morning reading is dominated by noise: a late meal, a glass of wine, a poor night, or the sensor slipping. The signal lives in the multi-day trend of your rolling average against baseline. One low day means little; a week-long decline means a lot.</strong></p>
+          <p>This is the single most important habit with any recovery wearable, and it is where most people go wrong. They see one red morning, panic, and bail on a session that would have been perfectly productive. HRV in particular swings 10-20% night to night for reasons that have nothing to do with training. The rolling 7-day average smooths that out and reveals the actual direction of travel. Use this table to translate what your trend is telling you into a training decision.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>HRV trend</th><th>Likely meaning</th><th>Training adjustment</th></tr></thead>
+            <tbody>{hrvTrendTable.map((r) => (<tr><td><b>{r.trend}</b></td><td>{r.mean}</td><td>{r.adj}</td></tr>))}</tbody></table></div>
+          <p>The strongest red flag is never one metric alone. When a falling HRV average, a rising resting heart rate, worse sleep and a heavier-feeling barbell all arrive together, that convergence is a real signal worth acting on. When only the HRV number dipped and everything else looks normal, it is almost always noise. Watch the average, not the dot, and let several signals agree before you change the plan. If a decline persists, our guides on <a href="/blog/overtraining-signs">overtraining signs</a> and <a href="/blog/how-to-recover-faster">how to recover faster</a> cover the next steps.</p>
+
+          <h2 id="training">How do you use readiness scores to guide training and deloads?</h2>
+          <p><strong>Use readiness to autoregulate the edges of a fixed plan, not to rewrite it daily. Keep your program and your scheduled deloads; then let a green trend give you licence to push, and let a persistent red trend pull a deload earlier or trim volume for a few days.</strong></p>
+          <p>The research that validates this comes from endurance training, where HRV-guided programming has been tested head to head against fixed plans. Kiviniemi and colleagues found that prescribing training day to day based on individual HRV produced fitness gains at least as good as, and in places better than, a predefined program.{refLink(2)} Vesterinen and colleagues replicated the theme: HRV-guided prescription improved endurance performance comparably to traditional programming, while concentrating hard sessions on the days athletes were most recovered.{refLink(3)} A systematic review with meta-analysis by Duking and colleagues concluded that HRV-guided endurance training is at least as effective as predefined training for improving performance.{refLink(4)}</p>
+          <p>The honest caveat for lifters: this evidence is endurance-based, and no one has shown that HRV-guided programming beats a good hypertrophy or strength plan. So the practical translation is conservative. On a genuinely recovered green trend, feel free to attack your top set or add a back-off set. On a clear multi-day red trend, autoregulate down — cut a set or two, drop intensity, or move a heavy day back. And when readiness has been suppressed for a week with the other signals agreeing, that is your cue to run the <a href="/blog/deload-weeks">deload week</a> a little earlier than the calendar said. The score does not replace <a href="/glossary/deload">deload</a> planning; it fine-tunes the timing.</p>
+          <div class="post-cta">
+            <div><b>Put recovery next to your lifts.</b><span>Log HRV, resting heart rate, sleep and soreness alongside every session, and let Nishaana surface the trend that actually matters. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="limits">What can readiness scores not measure?</h2>
+          <p><strong>Readiness scores cannot measure muscular or central-nervous-system fatigue directly. They read autonomic stress from your heart overnight, which misses local muscle damage, connective-tissue fatigue, and the specific readiness of the exact lift you are about to do. A perfect score does not mean your deadlift is recovered.</strong></p>
+          <p>This is the limit lifters most need to internalise. Your HRV can look pristine two days after a brutal leg session while your quads are still visibly wrecked and weak, because <a href="/glossary/recovery">recovery</a> of a muscle and recovery of the autonomic nervous system run on different clocks and different mechanisms. HRV tracks systemic, whole-body stress; delayed-onset soreness and strength loss are local and mechanical. The wearable simply cannot see them.</p>
+          <p>Nor does the score capture what coaches loosely call CNS fatigue after heavy, near-maximal work. There is no consumer sensor that measures central drive, motor-unit recruitment or the fatigue of a specific movement pattern. Readiness is also blind to your actual training log: it does not know you squatted heavy yesterday, only that your heart looks a certain way this morning. That is why the number must always be read next to your program, your soreness and your warm-up feel. The clearest tell is your first few warm-up sets — if the bar speed and joint feel are there, they override an amber ring; if they are not, a green ring does not make the weight lighter. Signs of genuine <a href="/glossary/overreaching">overreaching</a> and <a href="/glossary/overtraining">overtraining</a> show up across the log, the mirror and the metrics together, never in one dashboard alone.</p>
+
+          <h2 id="subjective">How should you combine scores with subjective readiness?</h2>
+          <p><strong>The best system pairs the objective score with a 10-second subjective check: how did you sleep, how is your mood and energy, how sore are you, how motivated do you feel? When the wearable and your own read agree, act with confidence. When they disagree, trust your body for today and watch the trend for the week.</strong></p>
+          <p>Subjective wellness ratings are not a soft add-on; in the sports-science literature they often track training load as well as or better than the fancy hardware. A simple daily self-rating of sleep, soreness, stress and energy is fast, free and captures things a heart sensor never will — a tweaky shoulder, a stressful week at work, the flat feeling that precedes a cold. The wearable adds a physiological layer your perception can miss, especially the early illness signals in resting heart rate and respiratory rate.</p>
+          <p>So run both, and use a simple rule for the four combinations. Score good and you feel good: train, and push if the trend is climbing. Score bad and you feel bad: back off, that agreement is real. Score good but you feel wrecked: trust your body, do the session lighter or swap in technique work. Score bad but you feel great: warm up and let the bar decide — often you will train fine, and the metric was noise. Over weeks, logging both in one place teaches you which signal to weight for your own body. That feedback loop is the entire point of the <a href="/recovery-tracker">recovery tracker</a>, and it is why a wearable earns its place only when its data sits next to your <a href="/workout-tracker">training log</a>.</p>
+
+          <h2 id="mistakes">What are the most common mistakes with recovery wearables?</h2>
+          <p><strong>The recurring mistakes are the same handful: reacting to single days, comparing your numbers to other people, trusting the sleep-stage breakdown, and letting a red score either cancel training it should not or get ignored when it is genuinely warning you.</strong> Fix these and a wearable becomes a genuinely useful coach.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>The thread through all of them is the same: the wearable is an input, not an authority. It is at its best when it confirms or gently challenges what your training log and your body are already telling you, and at its worst when you outsource judgement to a percentage. Keep the numbers in service of the barbell, not the other way round. For the wider picture on kit and how these devices fit a lifter's week, head back to the <a href="/blog/wearables">wearables hub</a>.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">This morning at a glance</div>
+            <div class="lg-grid lg-hd"><span>Metric</span><span>Trend</span><span>Ok?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">HRV (7-day)</span><span class="lg-s">+4</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Resting HR</span><span class="lg-s">52</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Sleep</span><span class="lg-s">6.2</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track recovery free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs HRV, resting HR and sleep next to your lifts and flags the trend, not the noise.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/wearables">The complete wearables guide →</a>
+            <a href="/blog/best-wearables-for-gym">Best wearables for the gym →</a>
+            <a href="/blog/apple-watch-for-lifting">Apple Watch for lifting →</a>
+            <a href="/blog/whoop-vs-oura">Whoop vs Oura →</a>
+            <a href="/blog/how-to-recover-faster">How to recover faster →</a>
+            <a href="/recovery-tracker">Recovery tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Wearables &amp; recovery <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train with the <em>trend</em>, not the noise.</h2>
+          <p>Log HRV, resting heart rate, sleep and soreness beside every set, and let Nishaana surface the recovery signal that actually changes your training — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,423 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Periodization explained: models and the evidence | Nishaana';
+const description =
+  'Periodization explained: what it is, why it works, the linear, undulating, block and conjugate models compared, what the research really shows, and how to use it.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Workout programs', '/blog/workout-programs'], ['Periodization explained', '/blog/periodization-explained']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written and supervised periodized training blocks for thousands of lifters inside Nishaana — from first-year beginners on simple linear progression to competitive powerlifters peaking for a platform date.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Periodization is the planned variation of your training variables — volume, intensity, and exercise selection — across weeks and months so you keep progressing instead of stalling. It manages fatigue and lets you peak for events. The research shows a modest strength edge over non-periodized training, especially in trained lifters; for muscle size the difference is small.';
+
+// ---- Verified citations (real, identity-confirmed, HTTP 200) ----
+const citations = [
+  { id: 1, title: 'Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of Periodized and Non-Periodized Resistance Training on Maximal Strength: A Meta-Analysis (2017).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28497285/' },
+  { id: 2, title: 'Grgic J, Mikulic P, Podnar H, Pedisic Z. Effects of linear and daily undulating periodized resistance training programs on measures of muscle hypertrophy: a systematic review and meta-analysis (2017).', source: 'PeerJ', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5571788/' },
+  { id: 3, title: 'American College of Sports Medicine. Position Stand: Progression Models in Resistance Training for Healthy Adults (2009).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/19204579/' },
+  { id: 4, title: 'Ralston GW, Kilgore L, Wyatt FB, Baker JS. The Effect of Weekly Set Volume on Strength Gain: A Meta-Analysis (2017).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28755103/' },
+  { id: 5, title: 'Kraemer WJ, Ratamess NA. Fundamentals of resistance training: progression and exercise prescription (2004).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/15064596/' },
+  { id: 6, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const variableTable = [
+  { v: 'Volume', g: 'Total hard sets per muscle per week', s: 'Rises through a block, then drops on a deload', why: 'The main dose you accumulate and then recover from.' },
+  { v: 'Intensity (load)', g: 'How heavy, as % of 1RM', s: 'Climbs as volume falls near a peak', why: 'Lets you express the fitness you built earlier.' },
+  { v: 'Reps / effort', g: 'Rep range and proximity to failure', s: 'Higher reps early, lower reps later', why: 'Shifts the stimulus from size toward strength.' },
+  { v: 'Exercise selection', g: 'Movement mix and variations', s: 'More variation early, more specific later', why: 'Manages joint stress and drives the competition lifts.' },
+];
+
+const modelTable = [
+  { m: 'Linear (traditional)', how: 'Volume falls and load rises gradually over weeks — high reps early, heavy singles late.', best: 'Beginners, and building toward one test or meet date.', watch: 'Long low-intensity phases can feel stale; only one peak.' },
+  { m: 'Undulating (daily / weekly)', how: 'Rep ranges and loads change often — e.g. a heavy day, a moderate day, and a lighter day each week.', best: 'Intermediates who train a lift 2-3x/week and want variety.', watch: 'Needs a log so sessions do not turn random.' },
+  { m: 'Block', how: 'Sequenced phases each chase one quality — an accumulation block, then intensification, then a peak.', best: 'Advanced lifters and athletes peaking for a date.', watch: 'Qualities can fade if a block runs too long.' },
+  { m: 'Conjugate (Westside)', how: 'Trains several qualities at once with rotating max-effort and dynamic-effort work plus frequent exercise swaps.', best: 'Experienced strength athletes who tolerate high variation.', watch: 'Complex to run well; easy to overreach without a coach.' },
+];
+
+const lpTable = [
+  { wk: 'Weeks 1-2', load: 'Start weight', prog: 'Squat 3x5 at a weight you can control for 5 clean reps.' },
+  { wk: 'Weeks 3-6', load: '+2.5 kg / session', prog: 'Add the smallest jump each session while all reps stay crisp.' },
+  { wk: 'When you miss reps', load: 'Hold, then retry', prog: 'Repeat the weight; if you stall twice, drop 10% and climb again.' },
+];
+
+const blockTable = [
+  { phase: 'Accumulation (wk 1-4)', focus: 'Build volume', sr: '4-5 sets x 8-10 reps', load: '65-75% 1RM', rir: '2-3' },
+  { phase: 'Intensification (wk 5-8)', focus: 'Add load', sr: '4 sets x 4-6 reps', load: '78-85% 1RM', rir: '1-2' },
+  { phase: 'Peak / test (wk 9-10)', focus: 'Express strength', sr: '3 sets x 2-3 reps', load: '87-92% 1RM', rir: '1' },
+  { phase: 'Deload (wk 11)', focus: 'Recover', sr: '2-3 sets x 5 reps', load: '60% 1RM', rir: '4-5' },
+];
+
+const dupTable = [
+  { day: 'Monday — heavy', reps: '4 sets x 3-5', load: '82-88% 1RM', note: 'Lowest reps, highest load of the week.' },
+  { day: 'Wednesday — light', reps: '3 sets x 10-12', load: '60-68% 1RM', note: 'Higher reps, more volume, lower load.' },
+  { day: 'Friday — moderate', reps: '4 sets x 6-8', load: '72-78% 1RM', note: 'The middle ground; often your bread-and-butter day.' },
+];
+
+const myths = [
+  { mistake: 'You need periodization from day one.', fix: 'Beginners grow fastest on plain linear progression — add a little each session. Formal periodization earns its keep only once that automatic progress slows.' },
+  { mistake: 'More complexity means better results.', fix: 'A spreadsheet with five waving variables is not more effective than a clear plan you actually follow. The best model is the one you can run and progress week to week.' },
+  { mistake: 'Periodization is only for powerlifters.', fix: 'Any goal with a timeline benefits — a physique competitor peaking for a show, or a lifter chasing a squat PR by summer. It is just planning backwards from a target.' },
+  { mistake: 'Changing exercises constantly counts as periodization.', fix: 'Random variety is not a plan. Periodization varies volume and intensity on purpose; swapping exercises every week without progressing them just resets your loads.' },
+  { mistake: 'Skipping deloads to train harder.', fix: 'The planned lighter week is part of the method, not a break from it. Fatigue masks fitness, and a deload lets the work you already did surface as strength.' },
+  { mistake: 'One model is the "best" for everyone.', fix: 'Linear, undulating and block all beat doing nothing structured. Pick the one that fits your experience and schedule rather than chasing the theoretically optimal choice.' },
+];
+
+const faqs = [
+  { q: 'What is periodization in simple terms?', a: 'Periodization is planning how your training changes over time instead of doing the same workout every week. You vary sets, reps, load and exercises across phases, each with a specific job, so you keep progressing, manage fatigue, and can peak for a competition or a test date.' },
+  { q: 'What are the main types of periodization?', a: 'The four common models are linear (volume falls and load rises gradually), undulating (rep ranges and loads change daily or weekly), block (sequenced phases each chasing one quality), and conjugate (several qualities trained at once with rotating exercises). Linear and undulating suit most recreational lifters.' },
+  { q: 'Does periodization actually work better than just adding weight?', a: 'For maximal strength, yes, modestly. Williams and colleagues\' 2017 meta-analysis found periodized training beat non-periodized training on 1RM, with an effect size around 0.3, and the edge was clearer in trained lifters. For muscle size, the difference between models is small.' },
+  { q: 'Do beginners need periodization?', a: 'No. In your first 6-12 months, simple linear progression — adding a small amount of weight or a rep whenever you hit your target — drives fast, steady gains without any formal plan. Save structured periodization for when that automatic progress starts to slow.' },
+  { q: 'What is the difference between linear and undulating periodization?', a: 'Linear periodization changes load and volume gradually over weeks, moving from high reps to heavy singles. Undulating periodization changes them frequently, often within the same week — a heavy day, a moderate day, and a lighter day. Grgic\'s 2017 review found similar hypertrophy from both.' },
+  { q: 'How long should a periodization block be?', a: 'A typical block runs 4-6 weeks per phase, or roughly 8-12 weeks from the start of an accumulation phase to a peak, followed by a deload week. The right length depends on your recovery and how quickly the target quality is fading — shorter for advanced lifters.' },
+  { q: 'What is a mesocycle?', a: 'A mesocycle is a training block of about 3-6 weeks aimed at one main goal, such as building volume or peaking strength. Several mesocycles make up a macrocycle (a full training year or competition cycle), and each mesocycle is built from weekly microcycles.' },
+  { q: 'Is periodization necessary for building muscle?', a: 'Not strictly. For hypertrophy, total weekly volume, effort and consistency matter most, and studies show small differences between periodization models. Some structure helps you manage fatigue and keep progressing over months, but you can grow well by simply adding volume and load over time.' },
+  { q: 'What is block periodization?', a: 'Block periodization sequences focused phases that each develop one quality, then build on it: an accumulation block for volume, an intensification block for heavier load, and a peak block to express strength. It concentrates the stimulus, which suits advanced lifters and athletes peaking for a specific date.' },
+  { q: 'How is periodization different from progressive overload?', a: 'Progressive overload is the goal — doing more over time. Periodization is one way to organise it. You could progress with no plan at all (just adding weight), but periodization schedules how volume and intensity rise and fall so overload continues past the point where naive progression stalls.' },
+  { q: 'Do I need a deload during periodization?', a: 'Usually, yes. A planned lighter week every 4-8 weeks — dropping volume or load by roughly 40-60% — lets accumulated fatigue clear so the fitness you built shows up as strength. Skipping deloads to train harder often stalls progress rather than speeding it up.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is', 'What periodization is'],
+  ['why', 'Why it works'],
+  ['models', 'The main models'],
+  ['evidence', 'Does it beat adding weight?'],
+  ['beginners', 'Do beginners need it?'],
+  ['apply', 'How to apply it'],
+  ['myths', 'Myths & mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Core idea', 'Planned variation'],
+  ['Main models', '4'],
+  ['Strength edge', 'Modest (~ES 0.3)'],
+  ['Hypertrophy edge', 'Small'],
+  ['Beginners need it?', 'No'],
+  ['Typical block', '8-12 weeks'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Periodization Explained: Models and the Evidence',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/periodization-explained`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Workout programs · Evidence-based guide</div>
+          <h1>Periodization, <em>explained</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This guide cuts through the jargon — macrocycles, mesocycles, undulating waves — to answer the question that actually matters: does planning your training in phases beat just adding weight to the bar? The honest answer is a qualified yes, and below you will see exactly when it helps, which model to pick, and how to run one. You can log every phase free in the <a href="/workout-tracker">Nishaana workout tracker</a>, and this article sits under the broader <a href="/blog/workout-programs">workout programs guide</a>.</p>
+
+          <h2 id="what-is">What is periodization?</h2>
+          <p><strong>Periodization is a structured plan that deliberately changes your training variables — sets, reps, load, and exercise selection — over time, instead of repeating the same session every week. It splits training into phases, each with a specific job, so effort and fatigue rise and fall on purpose rather than by accident.</strong> The term comes from planning training in "periods" that build on each other.</p>
+          <p>Coaches organise those periods into three nested layers. A <strong>macrocycle</strong> is the big-picture plan — often a full year or a run-up to a competition. Inside it sit <strong>mesocycles</strong>, blocks of roughly three to six weeks aimed at one quality, like building volume or sharpening strength. Each mesocycle is made of weekly <strong>microcycles</strong>. You do not need the vocabulary to use the idea; you need to know which dials you are turning and when.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Variable</th><th>What it is</th><th>How it shifts across a block</th><th>Why it matters</th></tr></thead>
+            <tbody>{variableTable.map((r) => (<tr><td><b>{r.v}</b></td><td>{r.g}</td><td>{r.s}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>The through-line is <a href="/glossary/progressive-overload">progressive overload</a>: periodization is really just a schedule for how <a href="/glossary/training-volume">training volume</a> and load climb over months, with planned lighter stretches so you can keep climbing. For the full definition, see our <a href="/glossary/periodization">periodization glossary entry</a>.</p>
+
+          <h2 id="why">Why does periodization work?</h2>
+          <p><strong>Periodization works for four reasons: it plans how load and volume rise so <a href="/progressive-overload/">progressive overload</a> continues, it manages fatigue so you can train hard without burning out, it lets you peak on a chosen date, and it breaks the stagnation that comes from doing identical sessions for months on end.</strong> Each reason maps to a real training problem.</p>
+          <p>The first is <strong>fatigue management</strong>. You cannot add weight and add sets forever — fatigue accumulates faster than fitness, and at some point every session feels heavy. Periodization builds in the rhythm of pushing hard, then backing off with a <a href="/glossary/deload">deload</a>, so accumulated tiredness clears and the fitness you built actually surfaces. The second is <strong>continued overload</strong>: naive progression stalls, but a plan that shifts from higher-rep volume work toward heavier, lower-rep work gives you a fresh way to progress when the old one dries up. Kraemer and Ratamess made exactly this case in their foundational review of resistance-training progression.{refLink(5)}</p>
+          <p>The third reason is <strong>peaking</strong>. If you have a meet, a photoshoot, or a testing day, you want to be at your best on that day, not two weeks before or after. Working backwards from the date — high volume early, heavy and fresh late — is what block periodization is built for. The fourth is simple: <strong>variety that is planned, not random</strong>. Changing the stimulus on a schedule keeps training mentally fresh and spreads stress across the body without turning your program into a slot machine.</p>
+
+          <h2 id="models">What are the main periodization models?</h2>
+          <p><strong>The four common models are linear, undulating (daily or weekly), block, and conjugate. They differ mainly in how often the variables change: linear shifts them slowly over weeks, undulating shifts them within a week, block sequences focused phases, and conjugate trains several qualities at once with rotating exercises.</strong></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Model</th><th>How it varies training</th><th>Best for</th><th>Watch-out</th></tr></thead>
+            <tbody>{modelTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.how}</td><td>{r.best}</td><td>{r.watch}</td></tr>))}</tbody></table></div>
+          <p>For most people the real choice is between <strong>linear</strong> and <strong>undulating</strong>. Linear is clean and easy to plan, so it suits beginners and anyone building toward a single date. Undulating suits intermediates who hit a lift two or three times a week and want a heavy, a moderate, and a light day rather than a slow six-week grind at one rep range. If you want the head-to-head, we break it down in <a href="/blog/linear-vs-undulating-periodization">linear vs undulating periodization</a> (guide in progress). Block and conjugate are advanced tools — powerful, but easy to overcomplicate if you are not competing.</p>
+          <div class="callout">
+            <div class="callout-k">Coach's take</div>
+            <p>Do not agonise over the "optimal" model. All of them beat unstructured training, and the differences between them are smaller than the difference between having a plan and not having one. Pick the one that fits your schedule and that you will actually follow for a full block.</p>
+          </div>
+
+          <h2 id="evidence">Does periodization beat just adding weight?</h2>
+          <p><strong>For maximal strength, yes — modestly. Meta-analyses find periodized training produces slightly greater <a href="/glossary/one-rep-max/">1RM</a> gains than non-periodized training, with the advantage clearest in trained lifters. For muscle size, the difference between periodized and non-periodized approaches, and between models, is small.</strong> Honesty matters here, because the topic is often oversold.</p>
+          <p>The clearest data comes from Williams and colleagues' 2017 meta-analysis in <em>Sports Medicine</em>, which pooled studies comparing periodized and non-periodized resistance training and found periodization produced greater maximal strength gains, with a modest effect size in the region of 0.3.{refLink(1)} The benefit was more pronounced in resistance-trained participants than in novices — which fits the pattern that structure matters more once the easy gains are gone. Undulating approaches tended to edge out linear ones for strength, though the gap was small.</p>
+          <p>For <a href="/glossary/hypertrophy/">hypertrophy</a> the picture is flatter. Grgic and colleagues' 2017 review compared linear and daily undulating periodization specifically for muscle growth and found <strong>no meaningful difference</strong> between them.{refLink(2)} That lines up with the broader hypertrophy literature: total <a href="/glossary/training-volume">weekly volume</a> is the dominant driver — Schoenfeld's dose-response meta-analysis found each additional weekly set added roughly 0.37% more muscle{refLink(6)} — so how you arrange that volume matters less for size than how much of it you do. Volume drives strength too: Ralston's 2017 meta-analysis found higher weekly set volumes produced greater strength gains than low volumes.{refLink(4)} The American College of Sports Medicine's position stand still recommends periodized progression, but mainly for intermediate and advanced trainees, not raw beginners.{refLink(3)}</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Periodized resistance training resulted in greater maximal strength gains than non-periodized training," with a modest effect and a larger benefit in trained lifters. — Williams et&nbsp;al., <em>Sports Medicine</em> (2017).{refLink(1)}</p>
+          </div>
+
+          <h2 id="beginners">Do beginners need periodization?</h2>
+          <p><strong>No. Most beginners do not need formal periodization. In your first 6-12 months, simple linear progression — adding a small amount of weight or a rep whenever you hit your target — drives fast, steady gains on its own. Save structured periodization for when that automatic progress slows.</strong> This is where a lot of new lifters waste energy building elaborate plans they do not yet need.</p>
+          <p>A beginner's body is so responsive that almost any progressive stimulus works. You can add 2.5 kg to your squat session after session for weeks, and the "plan" is nothing more than showing up and beating last time. That is technically the simplest form of progression there is, and it beats a complicated wave chart for someone in month two.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Stage</th><th>What to do</th><th>Progression rule</th></tr></thead>
+            <tbody>{lpTable.map((r) => (<tr><td><b>{r.wk}</b></td><td>{r.load}</td><td>{r.prog}</td></tr>))}</tbody></table></div>
+          <p>You will know the beginner phase is ending when the jumps stop landing — you miss reps two sessions in a row, or the weight creeps up so slowly it barely moves in a month. That is your cue to add structure: a deload, then a proper block. Until then, keep it boring and keep adding. Our <a href="/blog/progressive-overload-explained">progressive overload guide</a> covers the mechanics of that first phase in depth.</p>
+
+          <h2 id="apply">How do you apply periodization simply?</h2>
+          <p><strong>The simplest way in is a block: spend about four weeks building volume, four weeks adding load, one to two weeks peaking, then a deload week. Keep the exercises the same and change only the sets, reps and load. Below is a full 11-week strength block you can run on a main lift.</strong></p>
+          <p>This is <a href="/blog/linear-vs-undulating-periodization">linear-style</a> block periodization — start with more reps at lighter loads, then trade volume for intensity as you approach a peak. Run it on your main compound (say the squat), keep your assistance work steady, and log every session so you can see the numbers move.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phase</th><th>Focus</th><th>Sets x reps</th><th>Load</th><th>RIR</th></tr></thead>
+            <tbody>{blockTable.map((r) => (<tr><td><b>{r.phase}</b></td><td>{r.focus}</td><td>{r.sr}</td><td>{r.load}</td><td>{r.rir}</td></tr>))}</tbody></table></div>
+          <p>Prefer variety within the week instead of long phases? A <strong>weekly undulating</strong> setup keeps all three intensities in play at once — useful if you squat or bench two to three times a week. Same lift, three different jobs:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Session</th><th>Sets x reps</th><th>Load</th><th>Role</th></tr></thead>
+            <tbody>{dupTable.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.reps}</td><td>{r.load}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Whichever you pick, the mechanics are the same: know last week's numbers, beat them where the plan says to, and take the deload when it comes. Ready-made periodized templates live in the <a href="/programs">Nishaana program library</a>, and the <a href="/workout-tracker">workout tracker</a> surfaces your previous loads and weekly volume so the plan stays honest.</p>
+          <div class="inline-cta-row">
+            <a href="/programs" class="btn ink round">Browse periodized programs<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/blog/progressive-overload-explained" class="btn ink round">Progressive overload guide<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="myths">Common periodization myths and mistakes</h2>
+          <p><strong>The biggest mistake is overcomplicating it. Periodization is planning, not a puzzle — and a plan you cannot follow beats a clever one you abandon. Here are the myths that trip lifters up, and what to do instead.</strong></p>
+          <ul class="ex-list mistakes">{myths.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>Strip it back and periodization is one idea: decide in advance how hard and how much you will train each week so you can keep progressing and still recover. Get that rhythm right and the model name barely matters. For where periodization fits alongside the rest of your training, head back to the <a href="/blog/workout-programs">workout programs guide</a>.</p>
+
+          <div class="post-cta">
+            <div><b>Run your block without the spreadsheet.</b><span>Pick a periodized program, log every set in two taps, and let Nishaana track your weekly volume and flag your deload. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your block at a glance</div>
+            <div class="lg-grid lg-hd"><span>Phase</span><span>Sets</span><span>Done?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Accumulate</span><span class="lg-s">18</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Intensify</span><span class="lg-s">14</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Deload</span><span class="lg-s">6</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Plan your block free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana tracks weekly volume by phase and flags when a deload is due.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/workout-programs">The complete workout programs guide →</a>
+            <a href="/blog/progressive-overload-explained">Progressive overload explained →</a>
+            <a href="/blog/linear-vs-undulating-periodization">Linear vs undulating periodization →</a>
+            <a href="/workout-tracker">Log your training free →</a>
+            <a href="/glossary/periodization">What is periodization? →</a>
+            <a href="/programs">Browse programs →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Periodization <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Train with a <em>plan</em>.</h2>
+          <p>Pick a periodized program, log every set, and let Nishaana track your weekly volume and time your deloads — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

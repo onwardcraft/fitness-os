@@ -1,0 +1,453 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'How to build your own workout program | Nishaana';
+const description =
+  'Build your own workout program in eight steps: set your goal and days, pick a split, choose exercises by movement pattern, set 10-20 weekly sets, reps, and progression.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Workout programs', '/blog/workout-programs'], ['How to build your own program', '/blog/how-to-build-your-own-program']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written and audited thousands of training programs inside Nishaana — from a beginner’s first three-day full-body plan to advanced six-day physique blocks.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'To build your own workout program, set a goal and pick 3-5 training days, choose a split that fits those days, then select one exercise per movement pattern — squat, hinge, horizontal and vertical push and pull, plus a little isolation. Assign 10-20 hard sets per muscle each week, pick rep ranges near failure, and progress with double progression.';
+
+// ---- Verified citations (real, high-authority URLs; curl + identity confirmed) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 2, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis (2016).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/27102172/' },
+  { id: 3, title: 'Currier BS, et al. (American College of Sports Medicine). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (2026).', source: 'Medicine & Science in Sports & Exercise — ACSM Position Stand', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+  { id: 4, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 5, title: 'American College of Sports Medicine. Position Stand: Progression Models in Resistance Training for Healthy Adults (2009).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/19204579/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const stepTable = [
+  { n: '1', step: 'Set your goal and days', land: 'Pick one main goal and 3–5 training days you can actually keep every week.' },
+  { n: '2', step: 'Pick a split', land: 'Match a split to your days: full-body for 3, upper/lower for 4, push/pull/legs for 6.' },
+  { n: '3', step: 'Choose exercises', land: 'One lift per movement pattern, then a little isolation — about 5–7 exercises per session.' },
+  { n: '4', step: 'Set weekly volume', land: '10–20 hard sets per muscle per week, split across your sessions.' },
+  { n: '5', step: 'Pick reps and intensity', land: 'Mostly 5–30 reps, every working set within 0–3 reps of failure.' },
+  { n: '6', step: 'Order the exercises', land: 'Big compounds first while you are fresh, isolation last.' },
+  { n: '7', step: 'Pick a progression scheme', land: 'Double progression — add reps to the top of the range, then add load.' },
+  { n: '8', step: 'Plan warm-ups and deloads', land: '2–3 ramp-up sets per big lift; a lighter week every 4–8 weeks.' },
+];
+
+const patternTable = [
+  { p: 'Squat (knee-dominant)', trains: 'Quads, glutes', ex: 'Back squat, leg press', slug: 'barbell-back-squat' },
+  { p: 'Hinge (hip-dominant)', trains: 'Hamstrings, glutes, spinal erectors', ex: 'Romanian deadlift, conventional deadlift', slug: 'romanian-deadlift' },
+  { p: 'Horizontal push', trains: 'Chest, front delts, triceps', ex: 'Bench press, push-up', slug: 'barbell-bench-press' },
+  { p: 'Horizontal pull', trains: 'Mid-back, lats, biceps', ex: 'Bent-over row, seated row', slug: 'bent-over-barbell-row' },
+  { p: 'Vertical push', trains: 'Shoulders, triceps', ex: 'Overhead press', slug: 'overhead-press' },
+  { p: 'Vertical pull', trains: 'Lats, biceps', ex: 'Pull-up, lat pulldown', slug: 'lat-pulldown' },
+  { p: 'Isolation (accessory)', trains: 'Arms, side delts, calves', ex: 'Dumbbell curl, lateral raise', slug: 'lateral-raise' },
+];
+
+const repTable = [
+  { role: 'Heavy compound (strength bias)', load: '75–85% 1RM', reps: '5–8', rir: '2–3', note: 'Squat, deadlift, bench, overhead press — the lifts you want to get strong on.' },
+  { role: 'Main hypertrophy work', load: '65–80% 1RM', reps: '8–12', rir: '1–2', note: 'The bread and butter of a size program — rows, presses, leg press.' },
+  { role: 'Isolation / pump', load: '30–60% 1RM', reps: '12–20', rir: '0–1', note: 'Curls, lateral raises, calves — push these close to failure; the risk is low.' },
+];
+
+const progTable = [
+  { wk: 'Week 1', wt: '60 kg', done: '8, 8, 7', next: 'Reps below target — keep the weight, chase reps.' },
+  { wk: 'Week 2', wt: '60 kg', done: '10, 9, 8', next: 'Climbing. Same weight next week.' },
+  { wk: 'Week 3', wt: '60 kg', done: '12, 11, 10', next: 'Almost there. Same weight again.' },
+  { wk: 'Week 4', wt: '60 kg', done: '12, 12, 12', next: 'Top of the range on every set — add load.' },
+  { wk: 'Week 5', wt: '62.5 kg', done: '9, 8, 8', next: 'Reps reset with the heavier bar. Rebuild toward 12s.' },
+];
+
+const upper = [
+  { ex: 'Barbell bench press', slug: 'barbell-bench-press', pat: 'Horizontal push', sets: '3', reps: '6–8', rir: '2–3' },
+  { ex: 'Bent-over barbell row', slug: 'bent-over-barbell-row', pat: 'Horizontal pull', sets: '3', reps: '8–10', rir: '1–2' },
+  { ex: 'Overhead press', slug: 'overhead-press', pat: 'Vertical push', sets: '3', reps: '8–10', rir: '1–2' },
+  { ex: 'Lat pulldown', slug: 'lat-pulldown', pat: 'Vertical pull', sets: '3', reps: '10–12', rir: '1–2' },
+  { ex: 'Dumbbell curl', slug: 'dumbbell-curl', pat: 'Isolation', sets: '2', reps: '10–12', rir: '0–1' },
+  { ex: 'Lateral raise', slug: 'lateral-raise', pat: 'Isolation', sets: '2', reps: '12–15', rir: '0–1' },
+];
+const lower = [
+  { ex: 'Barbell back squat', slug: 'barbell-back-squat', pat: 'Squat', sets: '3', reps: '6–8', rir: '2–3' },
+  { ex: 'Romanian deadlift', slug: 'romanian-deadlift', pat: 'Hinge', sets: '3', reps: '8–10', rir: '2–3' },
+  { ex: 'Leg press', slug: 'leg-press', pat: 'Squat (accessory)', sets: '3', reps: '10–12', rir: '1–2' },
+  { ex: 'Pull-up', slug: 'pull-up', pat: 'Vertical pull', sets: '3', reps: '6–10', rir: '1–2' },
+  { ex: 'Standing calf raise', slug: '', pat: 'Isolation', sets: '3', reps: '12–15', rir: '0–1' },
+];
+
+const mistakes = [
+  { mistake: 'Too many exercises.', fix: 'Ten movements in one session means every muscle gets a couple of rushed, fatigued sets. Cap it at 5–7 lifts and do them well — one per pattern, plus a little isolation.' },
+  { mistake: 'No progression plan.', fix: 'A list of exercises is not a program. If nothing tells you what to add next week, you will lift the same weights for months. Write the progression rule into the plan before you start.' },
+  { mistake: 'Junk volume.', fix: 'Sets that only add fatigue — half-range, far from failure, or piled past what you can recover from — do not grow muscle. Stay in the 10–20 set window and make the reps count.' },
+  { mistake: 'Copying an advanced lifter’s split.', fix: 'A six-day influencer routine with 25 sets per muscle will bury a beginner. Build for your recovery and schedule, not someone else’s highlight reel.' },
+  { mistake: 'Skipping warm-ups and deloads.', fix: 'No ramp-up sets raises injury risk on heavy lifts; never deloading lets fatigue pile up until progress stalls. Both are part of the program, not optional extras.' },
+  { mistake: 'Changing it every week.', fix: 'Swapping exercises constantly resets your progression and hides whether anything is working. Run the plan for 8–12 weeks and let the numbers on each lift climb.' },
+];
+
+const faqs = [
+  { q: 'How do I build my own workout program from scratch?', a: 'Start with your goal and how many days you can train, pick a split that fits those days, then choose one exercise per movement pattern plus some isolation. Assign 10-20 weekly sets per muscle, set rep ranges near failure, order compounds first, and pick a progression scheme. Eight steps, in order.' },
+  { q: 'How many exercises should a workout program have?', a: 'Around 5-7 exercises per session works for most people: one lift per movement pattern you are training that day, plus two or three isolation moves for arms, side delts, or calves. More than about seven usually means rushed, fatigued sets that add junk volume rather than muscle.' },
+  { q: 'What is the best split for a beginner building a program?', a: 'A three-day full-body split is the easiest starting point. It hits every muscle two to three times a week, leaves recovery days between sessions, and forgives a missed workout. As you can handle more volume, upper/lower over four days or push/pull/legs over six adds room to grow.' },
+  { q: 'How many sets per muscle per week should my program have?', a: 'Aim for 10-20 hard sets per muscle group each week. Schoenfeld\'s 2017 meta-analysis found a dose-response up to around this range, with roughly 0.37% more muscle per added weekly set. Beginners can grow near the bottom (about 10); advanced lifters push toward the top and split it across two or three sessions.' },
+  { q: 'What rep range should I program for muscle growth?', a: 'Most working sets should sit in the 8-12 range, but a 2021 review found similar growth anywhere from about 5 to 30 reps as long as each set ends within 0-3 reps of failure. Use lower reps on heavy compounds and higher reps on isolation work where heavy loading is awkward.' },
+  { q: 'What order should exercises go in a workout?', a: 'Put the biggest, most technical compound lifts first, while you are fresh and can move the most weight with good form. Follow with secondary compounds, then finish with isolation work. Fatiguing your biceps before rows, for example, weakens the row and shortchanges your back.' },
+  { q: 'What is double progression?', a: 'Double progression means you progress two variables in sequence. Keep the weight fixed and add reps each week until you hit the top of your rep range on every set, then add the smallest load increase and rebuild the reps. It is the simplest reliable way to apply progressive overload.' },
+  { q: 'How often should I change my workout program?', a: 'Run a program for 8-12 weeks before overhauling it. Progression, not novelty, drives results, and constant swapping resets your numbers so you never know what worked. Change one variable at a time when a lift genuinely stalls for three-plus weeks, and deload before assuming the plan is the problem.' },
+  { q: 'Do I need a rest day between workouts?', a: 'You need recovery for each muscle, not necessarily a full rest day. Muscle protein synthesis stays elevated for 24-48 hours after training, so a muscle wants a day or two before its next hard session. Splits handle this: full-body plans use rest days, while upper/lower and push/pull/legs alternate what you train.' },
+  { q: 'Can I build a program with just dumbbells at home?', a: 'Yes. The method does not care about equipment. Cover the same movement patterns with dumbbell variations — goblet squats, Romanian deadlifts, presses, rows, and curls — and apply the same volume and progression rules. A pair of adjustable dumbbells covers a full program when you train each set near failure.' },
+  { q: 'How do I know if my program is working?', a: 'The numbers in your log should trend up: more reps at a weight, or more weight for the same reps, over a month. If the main lifts climb and your bodyweight moves in the intended direction, the program works. Flat logs for several weeks mean progression, volume, or recovery needs a look.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['method', 'The eight-step method'],
+  ['goal', 'Step 1: goal & days'],
+  ['split', 'Step 2: pick a split'],
+  ['exercises', 'Step 3: movement patterns'],
+  ['volume', 'Steps 4–5: volume, reps'],
+  ['order', 'Steps 6–8: order & progress'],
+  ['example', 'A worked example'],
+  ['progress', 'When to change it'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Training days', '3–5 / week'],
+  ['Sets / muscle / week', '10–20'],
+  ['Movement patterns', '6 + isolation'],
+  ['Rep range', '5–30'],
+  ['Progression', 'Double'],
+  ['Read time', '12 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'How to Build Your Own Workout Program',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/how-to-build-your-own-program`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Workout programs · Build-your-own guide</div>
+          <h1>How to build your own <em>program</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} A program is not a random list of exercises you like — it is a set of decisions made in order, each one narrowing the next. This guide walks the eight decisions in sequence, grounded in the training-volume, frequency, and rep-range research{refLink(1)}{refLink(2)}{refLink(4)}, then builds one real four-day plan with the method so you can see it work. Everything here maps onto the wider <a href="/blog/workout-programs">workout programs hub</a>, and you can assemble the finished plan in the <a href="/tools/workout-builder">workout builder</a> and log it free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="method">How do you build your own workout program?</h2>
+          <p><strong>Build a program by making eight decisions in order: set your goal and training days, pick a split, choose exercises by movement pattern, set weekly volume, pick rep ranges and intensity, order the lifts, choose a progression scheme, and plan warm-ups and deloads. Each step feeds the next, so work top to bottom.</strong></p>
+          <p>Most people skip straight to picking exercises, which is step three. That is why their training drifts — no goal to aim at, no volume target, no rule for what to add next week. Nail the order below and the rest is arithmetic. Here is the whole method at a glance before we take each step apart.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Decision</th><th>Where to land</th></tr></thead>
+            <tbody>{stepTable.map((r) => (<tr><td><b>{r.n}</b></td><td><b>{r.step}</b></td><td>{r.land}</td></tr>))}</tbody></table></div>
+
+          <h2 id="goal">Step 1: set your goal and training days</h2>
+          <p><strong>Start by naming one main goal — usually muscle (<a href="/glossary/hypertrophy/">hypertrophy</a>), strength, or general fitness — and deciding how many days a week you can genuinely train, most often three to five. The goal shapes your rep ranges and exercise choices; the number of days you can keep every week decides which splits are even on the table.</strong></p>
+          <p>Be honest about the days. A four-day plan you follow beats a six-day plan you abandon by Thursday. Look at a normal, busy week — not your best week — and pick the number you can hit month after month. For most people chasing size or a leaner, stronger body, that is three or four sessions. If your goal is pure strength, you will lean toward lower reps and heavier compounds; if it is muscle, toward the 8–12 range and a bit more isolation. One clear goal is enough. Trying to maximise strength, size, and endurance at once usually means progressing at none.</p>
+
+          <h2 id="split">Step 2: pick a training split</h2>
+          <p><strong>Match a split to your days so every muscle gets trained about two to three times a week. Full-body suits three days, an <a href="/programs/upper-lower/">upper/lower split</a> suits four, and <a href="/programs/push-pull-legs-guide/">push/pull/legs</a> suits six. Twice-weekly frequency per muscle is the target because it splits your weekly volume into higher-quality sessions.</strong>{refLink(2)}</p>
+          <p>Schoenfeld’s frequency meta-analysis found that, when weekly volume is matched, training a muscle twice a week produced more growth than once (effect size 0.49 versus 0.30).{refLink(2)} That is the whole case for a split: it is a scheduling tool to spread your sets, not magic in itself. Pick the simplest split that lets you train each muscle twice.</p>
+          <ul class="ex-list">
+            <li><strong>3 days → full body.</strong> Every session trains the whole body. Simple, forgiving, and every muscle gets hit three times a week. The best default for beginners.</li>
+            <li><strong>4 days → upper / lower.</strong> Two upper days, two lower days. More volume per muscle per session, still twice-weekly frequency. The sweet spot for most intermediates.</li>
+            <li><strong>5–6 days → push / pull / legs.</strong> Push (chest, shoulders, triceps), pull (back, biceps), legs, run twice. High volume, only worth it if you recover from it.</li>
+          </ul>
+          <p>If you are unsure, the <a href="/blog/best-workout-split">best workout split guide</a> compares these head to head with sample weeks. When in doubt, go with fewer days and full body — you can always add.</p>
+
+          <h2 id="exercises">Step 3: choose exercises by movement pattern</h2>
+          <p><strong>Build each session around movement patterns, not muscles: squat, hinge, horizontal push, horizontal pull, vertical push, and vertical pull. Cover the patterns your split trains that day with one <a href="/glossary/compound-exercise">compound</a> each, then add a little <a href="/glossary/isolation-exercise">isolation</a> for arms, side delts, and calves. Aim for about five to seven exercises per session.</strong></p>
+          <p>Thinking in patterns is the trick that stops you overloading the muscles you like and neglecting the rest. Bench-press fans forget to row; everyone forgets to hinge. Cover the six patterns across your week and you train the whole body in balance without a spreadsheet. Compounds do the heavy lifting because they train several muscles per set and let you load them, which is the most time-efficient way to hit your volume. Isolation then fills the gaps — biceps, lateral delts, calves — that compounds under-stimulate.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Movement pattern</th><th>What it trains</th><th>Example lifts</th></tr></thead>
+            <tbody>{patternTable.map((r) => (<tr><td><b>{r.p}</b></td><td>{r.trains}</td><td><a href={`/exercises/${r.slug}`}>{r.ex}</a></td></tr>))}</tbody></table></div>
+          <p>For a full-body day, pick one lift from each of squat, hinge, a push, and a pull, then add two isolation moves. For an upper/lower or push/pull/legs day, cover the patterns that belong to that session. Pull exercises from the <a href="/exercises">exercise library</a> — the <a href="/exercises/barbell-back-squat">barbell back squat</a>, <a href="/exercises/romanian-deadlift">Romanian deadlift</a>, <a href="/exercises/barbell-bench-press">bench press</a>, <a href="/exercises/bent-over-barbell-row">bent-over row</a>, <a href="/exercises/overhead-press">overhead press</a>, and <a href="/exercises/pull-up">pull-up</a> cover all six patterns between them.</p>
+
+          <h2 id="volume">Steps 4 and 5: set your volume, reps, and intensity</h2>
+          <p><strong>Set weekly volume at 10–20 hard sets per muscle group, then choose rep ranges and effort: mostly 5–30 reps with every working set taken within 0–3 reps of failure. Volume is the dose that drives growth; reps and proximity to failure decide the quality of each set.</strong>{refLink(1)}{refLink(4)}</p>
+          <p><a href="/glossary/training-volume">Training volume</a> — the count of hard <a href="/glossary/working-set">working sets</a> per muscle per week — is the strongest lever you have. Schoenfeld, Ogborn, and Krieger’s 2017 meta-analysis found a graded dose-response: each extra weekly set was tied to roughly a 0.37% increase in muscle gain, and higher-volume groups grew about 3.9% more than lower-volume ones.{refLink(1)} So budget your sets like money. Ten to twenty per muscle per week is the productive range for most lifters; beginners grow near the bottom, advanced lifters push the top. The deeper breakdown, including how to count a set that hits two muscles, is in <a href="/blog/how-many-sets-per-muscle-per-week">how many sets per muscle per week</a>.</p>
+          <p>Then pick reps and effort. A 2021 re-examination of the "repetition continuum" found similar whole-muscle growth across loads from roughly 30% to 85% of your <a href="/glossary/one-rep-max">1RM</a> — anywhere from about 5 to 30 reps — as long as sets end close to failure.{refLink(4)} So the number is flexible; the effort is not. Measure it with <a href="/glossary/reps-in-reserve">reps in reserve (RIR)</a> and keep most sets at 0–3 RIR.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise role</th><th>Load</th><th>Reps</th><th>RIR</th><th>Notes</th></tr></thead>
+            <tbody>{repTable.map((r) => (<tr><td><b>{r.role}</b></td><td>{r.load}</td><td>{r.reps}</td><td>{r.rir}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>To turn weekly sets into a session plan, divide your target across your training days. Sixteen weekly sets for chest on an upper/lower split becomes roughly eight sets on each of two upper days. Rest 1.5–3 minutes between hard sets so you can repeat quality reps.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Marked increases in muscle growth were noted for higher weekly resistance training volumes, with a graded dose-response relationship." — Schoenfeld, Ogborn &amp; Krieger, <em>Journal of Sports Sciences</em> (2017).{refLink(1)}</p>
+          </div>
+
+          <h2 id="order">Steps 6, 7 and 8: order your lifts, pick a progression scheme, and plan warm-ups and deloads</h2>
+          <p><strong>Order each session compounds-first while you are fresh, isolation last. Pick one progression scheme — double progression is the simplest — and apply it every week. Then plan warm-ups: two to three ramp-up sets before heavy lifts, and a lighter <a href="/glossary/deload/">deload</a> week every four to eight weeks to clear fatigue.</strong>{refLink(5)}</p>
+          <p><strong>Order (step 6).</strong> Do your biggest, most technical lift first, when you can move the most weight with the cleanest form. Squats and deadlifts before leg press; bench and rows before curls and lateral raises. Pre-fatiguing a small muscle sabotages the big compound that follows it.</p>
+          <p><strong>Progression (step 7).</strong> This is the step most home-made programs miss entirely, and it is the one that makes a program a program. <a href="/glossary/progressive-overload">Progressive overload</a> means the demand has to keep rising. Double progression is the cleanest rule: hold the weight, add reps each week until you hit the top of your range on every set, then add the smallest load jump and rebuild the reps. The ACSM’s progression position stand backs exactly this kind of systematic, gradual increase in load and volume over time.{refLink(5)} Here is double progression on one lift, target 3 sets of 8–12:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Week</th><th>Weight</th><th>Reps hit</th><th>What to do next</th></tr></thead>
+            <tbody>{progTable.map((r) => (<tr><td><b>{r.wk}</b></td><td>{r.wt}</td><td>{r.done}</td><td>{r.next}</td></tr>))}</tbody></table></div>
+          <p><strong>Warm-ups and deloads (step 8).</strong> Before your first heavy compound, do 2–3 progressively heavier ramp-up sets to grease the pattern and check your load — these do not count toward your working volume. And every 4–8 weeks, take a deload: drop volume or load by about 40–60% for a week so accumulated fatigue clears and your progress resurfaces. Fatigue masks fitness; a planned easy week is how you cash it in.</p>
+
+          <div class="post-cta">
+            <div><b>Assemble it in two minutes.</b><span>Drop your exercises into the Nishaana workout builder, set your sets and reps, and let the tracker auto-progress your loads each week. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="example">A worked example: a 4-day program built with the method</h2>
+          <p><strong>Here is one program built by running the eight steps: goal muscle, four days, an upper/lower split, one lift per movement pattern plus isolation, roughly 12–16 weekly sets per muscle, mostly 6–15 reps at 0–3 RIR, compounds first, double progression, with ramp-up sets and a deload every sixth week.</strong></p>
+          <p>Run it as Upper / Lower / rest / Upper / Lower / rest / rest, so every muscle is trained twice a week. Each exercise links to its full how-to. Note the pattern column — that is the method showing its work.</p>
+          <h3>Upper day</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise</th><th>Pattern</th><th>Sets</th><th>Reps</th><th>RIR</th></tr></thead>
+            <tbody>{upper.map((r) => (<tr><td><b><a href={`/exercises/${r.slug}`}>{r.ex}</a></b></td><td>{r.pat}</td><td>{r.sets}</td><td>{r.reps}</td><td>{r.rir}</td></tr>))}</tbody></table></div>
+          <h3>Lower day</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise</th><th>Pattern</th><th>Sets</th><th>Reps</th><th>RIR</th></tr></thead>
+            <tbody>{lower.map((r) => (<tr><td><b>{r.slug ? (<a href={`/exercises/${r.slug}`}>{r.ex}</a>) : r.ex}</b></td><td>{r.pat}</td><td>{r.sets}</td><td>{r.reps}</td><td>{r.rir}</td></tr>))}</tbody></table></div>
+          <p>Across two upper and two lower days, chest lands around 12 sets, back around 14, quads and hamstrings around 12 each — all inside the 10–20 window. Nothing here is sacred: swap the bench for an incline press, the pull-up for a lat pulldown, or the calf raise for whatever your gym has. The structure is the point, not the specific lifts. Build your own version in the <a href="/tools/workout-builder">workout builder</a> or start from a ready-made plan in <a href="/programs">programs</a>.</p>
+
+          <h2 id="progress">How to progress the program, and when to change it</h2>
+          <p><strong>Progress the program every week with double progression on each lift, and leave the structure alone for 8–12 weeks. Change a variable only when a lift genuinely stalls for three or more weeks — and run a deload first, because hidden fatigue mimics a plateau far more often than the program being wrong.</strong></p>
+          <p>Week to week, the plan barely changes: you keep beating last session’s numbers. That is why a log matters — you cannot apply overload if you do not know what you did last time. The <a href="/workout-tracker">Nishaana workout tracker</a> surfaces your previous sets and suggests the next target, so progression becomes a number on the screen instead of a guess.</p>
+          <p>When a lift truly stalls — same weight and reps in the log for three-plus weeks despite good sleep and food — work through it in order: deload a week, then if it is still stuck, change one thing. Add a couple of sets to that muscle if you are under 10 weekly sets, swap to a variation, or adjust the rep range. Change one variable and give it three to four weeks before judging. Overhauling the whole plan every time motivation dips is itself a top cause of going nowhere.</p>
+
+          <h2 id="mistakes">Common program-building mistakes</h2>
+          <p><strong>The usual program-building mistakes are the same handful: cramming in too many exercises, having no progression plan, piling on junk volume, copying an advanced lifter’s split, skipping warm-ups and deloads, and changing the plan every week. Each one quietly cancels the work you do put in.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>Every one of these traces back to a step done out of order or skipped. Too many exercises means step three ran wild; no progression means step seven never happened; junk volume means step four was ignored. Follow the eight steps in sequence and most of these never appear. Program building is simple, but it does reward doing the boring parts — the volume math and the progression rule — that the flashier routines leave out.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your week at a glance</div>
+            <div class="lg-grid lg-hd"><span>Muscle</span><span>Sets</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Chest</span><span class="lg-s">12</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Back</span><span class="lg-s">14</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Quads</span><span class="lg-s">12</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Build your program<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana counts weekly sets per muscle and flags when a program dips under the 10-set landmark.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/workout-programs">All workout programs →</a>
+            <a href="/blog/best-workout-split">Which split should you run? →</a>
+            <a href="/blog/how-many-sets-per-muscle-per-week">How many sets per muscle per week? →</a>
+            <a href="/tools/workout-builder">Workout builder →</a>
+            <a href="/programs">Ready-made programs →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Program-building <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Build your program <em>today</em>.</h2>
+          <p>Run the eight steps, drop your lifts into the workout builder, and let Nishaana track your weekly volume and auto-progress your loads — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

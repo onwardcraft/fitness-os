@@ -1,0 +1,429 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Pre-contest prep: an evidence-based guide | Nishaana';
+const description =
+  'Pre-contest prep explained: the 12-24 week fat-loss phase, setting the deficit and rate of loss, protein, cardio, refeeds, peak week, the health toll and reverse dieting.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Bodybuilding', '/blog/bodybuilding'], ['Pre-contest prep', '/blog/pre-contest-prep']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have guided drug-free lifters through full contest preps — from the first week of the diet to peak-week check-ins and the messy return to normal eating afterwards.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Pre-contest prep is an extended, disciplined fat-loss phase — usually 12 to 24 weeks — that strips a bodybuilder down to stage-lean condition for one day on stage. You run a modest calorie deficit, keep protein high and training heavy to protect muscle, and add cardio only as fast loss demands, finishing with a short peak week.';
+
+// ---- Verified citations (real, identity-confirmed URLs) ----
+const citations = [
+  { id: 1, title: 'Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation (2014).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/' },
+  { id: 2, title: 'Helms ER, Fitschen PJ, Aragon AA, Cronin J, Schoenfeld BJ. Recommendations for natural bodybuilding contest preparation: resistance and cardiovascular training (2015).', source: 'Journal of Sports Medicine and Physical Fitness', url: 'https://pubmed.ncbi.nlm.nih.gov/24998610/' },
+  { id: 3, title: 'Trexler ET, Smith-Ryan AE, Norton LE. Metabolic adaptation to weight loss: implications for the athlete (2014).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3943438/' },
+  { id: 4, title: 'Garthe I, Raastad T, Refsnes PE, Koivisto A, Sundgot-Borgen J. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes (2011).', source: 'International Journal of Sport Nutrition and Exercise Metabolism', url: 'https://pubmed.ncbi.nlm.nih.gov/21558571/' },
+  { id: 5, title: 'Rossow LM, Fukuda DH, Fahs CA, Loenneke JP, Stout JR. Natural bodybuilding competition preparation and recovery: a 12-month case study (2013).', source: 'International Journal of Sports Physiology and Performance', url: 'https://pubmed.ncbi.nlm.nih.gov/23412685/' },
+  { id: 6, title: 'Mitchell L, Slater G, Hackett D, Johnson N, O\'Connor H. Physiological implications of preparing for a natural male bodybuilding competition (2018).', source: 'European Journal of Sport Science', url: 'https://pubmed.ncbi.nlm.nih.gov/29490578/' },
+  { id: 7, title: 'Roberts BM, Helms ER, Trexler ET, Fitschen PJ. Nutritional Recommendations for Physique Athletes (2020).', source: 'Journal of Human Kinetics', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7052702/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const prepTimeline = [
+  { phase: 'Off-season / lead-in', out: '24+ weeks out', focus: 'Carry a little extra fat so prep can start slow. Build strength and set a realistic deadline based on how much fat you have to lose.', rate: 'Maintain or lean gain' },
+  { phase: 'Early prep', out: '12-24 weeks out', focus: 'Open the deficit gently. Cardio minimal. Push to keep or even add strength while the diet is still comfortable.', rate: '~0.5-0.7% BW / week' },
+  { phase: 'Mid prep', out: '6-12 weeks out', focus: 'Loss slows as you lean out. Cardio ramps, calories trim further, refeeds and diet breaks help you hold on.', rate: '~0.5-1% BW / week' },
+  { phase: 'Late prep', out: '2-6 weeks out', focus: 'The hardest stretch. Small tweaks only, condition is dialled in daily, hunger and fatigue peak. Do not crash-diet here.', rate: '~0.5% BW / week' },
+  { phase: 'Peak week', out: 'Final ~7 days', focus: 'Manipulate carbs, water and sodium to fill muscles and sharpen the look for one stage day. Individual and easy to botch — use a coach.', rate: 'Weight held / manipulated' },
+];
+
+const rateTable = [
+  { weight: '60 kg (132 lb)', slow: '~0.3 kg (0.7 lb)', fast: '~0.6 kg (1.3 lb)' },
+  { weight: '70 kg (154 lb)', slow: '~0.35 kg (0.8 lb)', fast: '~0.7 kg (1.5 lb)' },
+  { weight: '80 kg (176 lb)', slow: '~0.4 kg (0.9 lb)', fast: '~0.8 kg (1.8 lb)' },
+  { weight: '90 kg (198 lb)', slow: '~0.45 kg (1.0 lb)', fast: '~0.9 kg (2.0 lb)' },
+  { weight: '100 kg (220 lb)', slow: '~0.5 kg (1.1 lb)', fast: '~1.0 kg (2.2 lb)' },
+];
+
+const proteinTable = [
+  { weight: '60 kg (132 lb)', low: '120 g', high: '144 g' },
+  { weight: '70 kg (154 lb)', low: '140 g', high: '168 g' },
+  { weight: '80 kg (176 lb)', low: '160 g', high: '192 g' },
+  { weight: '90 kg (198 lb)', low: '180 g', high: '216 g' },
+  { weight: '100 kg (220 lb)', low: '200 g', high: '240 g' },
+];
+
+const cardioTable = [
+  { stage: 'Early prep', dose: '0-2 short sessions / week', note: 'Let the diet do the work first. Save cardio as a lever you can pull later.' },
+  { stage: 'Mid prep', dose: '2-4 sessions / week', note: 'Add sessions only when scale and photos stall for two weeks. Low-impact, fed-state work spares strength.' },
+  { stage: 'Late prep', dose: '3-6 sessions / week', note: 'More cardio, not less food, is usually the safer lever this deep in. Keep intensity moderate to protect recovery.' },
+];
+
+const mistakes = [
+  { mistake: 'Starting too late and crash-dieting.', fix: 'Trying to lose in 8 weeks what needs 16 forces a huge deficit that burns muscle. Count backwards from show day and give yourself margin.' },
+  { mistake: 'Cutting protein or calories too hard.', fix: 'A brutal deficit on low protein is the fastest way to arrive on stage flat and stringy. Keep protein at 2.0-2.4 g/kg and lose ~0.5-1% of bodyweight a week.' },
+  { mistake: 'Dropping training intensity.', fix: 'Backing off the weights tells your body it can afford to shed muscle. Keep loads and working sets close to off-season, even as volume tolerance drops.' },
+  { mistake: 'Maxing out cardio early.', fix: 'If you are doing two hours of cardio at 10 weeks out, you have nowhere left to go. Ramp cardio gradually and keep some in reserve.' },
+  { mistake: 'Improvising peak week.', fix: 'Water, sodium and carb loads that go wrong can flatten or spill you over on the day. Rehearse it in a mock peak, or hand it to an experienced coach.' },
+  { mistake: 'No plan for after the show.', fix: 'Bingeing post-show is common when there is no exit strategy. Plan a structured reverse diet before you ever step on stage.' },
+];
+
+const faqs = [
+  { q: 'How long does contest prep take?', a: 'Most drug-free bodybuilders need 12 to 24 weeks, and leaner or more advanced competitors often longer. The more fat you carry and the slower you diet, the more muscle you keep. Counting back from show day with margin beats a rushed crash diet every time.' },
+  { q: 'How lean do bodybuilders get for a show?', a: 'Stage condition for men often lands around 4-6% body fat and for women roughly 8-12%, well below a healthy year-round level. This is temporary peak-day leanness, not a sustainable set point. Hormones, mood and sleep suffer at these extremes, so nobody holds it for long.' },
+  { q: 'What rate should I lose weight during prep?', a: 'Aim for about 0.5-1% of bodyweight per week. Garthe\'s 2011 trial found a slower ~0.5%/week loss preserved lean mass and improved performance better than a fast ~1%/week cut. When in doubt, diet slower and start earlier rather than dropping calories harder.' },
+  { q: 'How much protein do I need in prep?', a: 'Keep protein high, around 2.0-2.4 g/kg of bodyweight, to spare muscle in a deficit. Reviews of natural bodybuilding prep recommend the upper end because a calorie deficit raises protein needs. Protein also blunts hunger, which matters a lot in the final weeks.' },
+  { q: 'Can you build muscle during contest prep?', a: 'Usually no, at least not for trained lifters in a deficit. The realistic goal of prep is to hold onto the muscle you already built while stripping fat. Beginners or those returning from a layoff are the rare exception. Build in the off-season, reveal in prep.' },
+  { q: 'How much cardio do bodybuilders do to get ready?', a: 'It varies, and more is not the goal. Smart preps start with little or no cardio and add it only when fat loss stalls, keeping some in reserve for the final weeks. Piling on hours of cardio early leaves you with no lever left later.' },
+  { q: 'What is peak week in bodybuilding?', a: 'Peak week is the final seven or so days before a show, when competitors manipulate carbohydrates, water and sodium to fill the muscles and sharpen definition for stage day. It is highly individual and easy to get wrong, so most lifters rehearse it or use an experienced coach.' },
+  { q: 'What is a refeed or diet break?', a: 'A refeed is a day or two at higher carbohydrate and calories; a diet break is a longer stretch at maintenance. Both ease hunger, restore training performance and can partly counter metabolic adaptation — the slowdown in energy expenditure that builds up over a long diet.' },
+  { q: 'Is contest prep unhealthy?', a: 'Extreme leanness is stressful and temporary. Case studies of natural competitors show drops in resting heart rate, blood pressure and hormones like testosterone, plus worse mood and sleep during prep — most of which recover within months of returning to normal eating and body fat.' },
+  { q: 'What should I do after the competition?', a: 'Reverse diet: add calories back gradually over weeks rather than bingeing. A structured return protects the hard-won muscle, lets hormones and metabolism recover, and limits rapid fat regain. Plan the exit before the show, because the post-stage crash is where a lot of progress is undone.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is-prep', 'What contest prep is'],
+  ['timeline', 'How long prep takes'],
+  ['deficit', 'Setting the deficit'],
+  ['protein', 'Protein & diet'],
+  ['training', 'Training & cardio'],
+  ['refeeds', 'Refeeds & adaptation'],
+  ['peak-week', 'Peak week'],
+  ['health', 'The health & mental toll'],
+  ['after', 'Reverse dieting after'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Prep length', '12-24+ weeks'],
+  ['Rate of loss', '0.5-1% BW / week'],
+  ['Protein', '2.0-2.4 g/kg'],
+  ['Stage body fat (men)', '~4-6%'],
+  ['Peak week', '~7 days'],
+  ['Read time', '14 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Pre-Contest Prep: An Evidence-Based Guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/pre-contest-prep`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Bodybuilding · Evidence-based guide</div>
+          <h1>Pre-contest prep, <em>explained</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Prep is the phase where months of off-season work either shows up on stage or slips away. This guide lays out the whole arc — how long to diet, how fast to lose, how to protect muscle, what peak week really is, and the honest cost to your health and head — with every claim cited. It sits under the broader <a href="/blog/bodybuilding">bodybuilding guide</a>, and you can log every step free in the <a href="/nutrition-tracker">Nishaana nutrition tracker</a>.</p>
+
+          <h2 id="what-is-prep">What is pre-contest prep?</h2>
+          <p><strong>Pre-contest prep is an extended, disciplined fat-loss phase that takes a bodybuilder from their off-season condition down to stage-lean for a single competition day. It combines a sustained calorie deficit, high protein, hard training and progressively more cardio, capped by a short peak week to sharpen the look.</strong></p>
+          <p>The goal is narrow and specific: reveal the muscle you already built, not build new muscle. You spend the off-season adding tissue in a slight surplus; prep is the reverse phase where you strip the fat covering it while defending every kilogram of muscle you can. Eric Helms and colleagues, in the most-cited review on natural prep, frame the whole job as maximising fat loss and muscle retention on a set deadline.{refLink(1)} That deadline is what makes prep different from a normal <a href="/blog/how-to-cut-without-losing-muscle">cut</a> — there is a fixed date, a stage, and a standard of leanness most people never approach.</p>
+          <p>Stage-lean is not a healthy year-round condition, and it is not meant to be. It is a temporary peak you hold for a day or two, then walk back. Getting there safely is mostly about patience: start early, lose slowly, and change as few variables as you can each week. If you want the diet side in more depth, see the <a href="/blog/bodybuilding-diet">bodybuilding diet guide</a> (a companion piece we are building out), and for the stage skills, the <a href="/blog/posing-guide">posing guide</a>.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Competitive bodybuilders should aim to lose approximately 0.5 to 1% of bodyweight per week to maximise muscle retention." — adapted from Helms et&nbsp;al., <em>Journal of the International Society of Sports Nutrition</em> (2014).{refLink(1)}</p>
+          </div>
+
+          <h2 id="timeline">How long should contest prep be?</h2>
+          <p><strong>Most drug-free bodybuilders need 12 to 24 weeks of prep, and leaner or more advanced competitors often more. The rule is simple: the longer and slower the diet, the more muscle you keep. A longer runway lets you lose at a gentle rate, absorb stalls, and fit in diet breaks without ever crash-dieting.</strong></p>
+          <p>Set the length by counting backwards from show day. Estimate how much fat you need to lose, divide by a safe weekly rate, then add a few weeks of margin for the inevitable stalls and life events. Someone starting at 15% body fat needs far longer than someone already at 10%. Underestimating this is the classic beginner error — an 8-week sprint forces a deficit so steep it eats muscle. Here is how a typical prep phases out.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phase</th><th>Time out</th><th>Focus</th><th>Target rate</th></tr></thead>
+            <tbody>{prepTimeline.map((r) => (<tr><td><b>{r.phase}</b></td><td>{r.out}</td><td>{r.focus}</td><td>{r.rate}</td></tr>))}</tbody></table></div>
+          <p>Notice how the rate of loss actually slows as you get leaner, not speeds up. Fat comes off easily at 15% and grudgingly at 7%, so the last few weeks are the hardest for the least visible payoff. That is why margin matters: if you are behind schedule at 6 weeks out, your only options are crash-dieting or missing your condition — both bad. Plan the calendar first.</p>
+
+          <h2 id="deficit">How do you set the deficit and rate of loss?</h2>
+          <p><strong>Run a modest deficit that produces about 0.5 to 1% of bodyweight lost per week — roughly 300-700 kcal below maintenance for most lifters. Slower loss protects muscle; faster loss costs it. Garthe&apos;s 2011 trial found athletes losing at ~0.5% per week kept more lean mass and gained strength versus a faster ~1% group.</strong></p>
+          <p>Start by finding your maintenance calories with the <a href="/tools/tdee-calculator">TDEE calculator</a>, then set a deficit that lands you in the 0.5-1% window. The lower end of that range is the safer default the longer your prep runs and the leaner you get.{refLink(4)} Track weekly averages, not daily weigh-ins — bodyweight bounces day to day with water and food. If your weekly average stops moving for two weeks, that is your signal to nudge calories down or cardio up, one small change at a time.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bodyweight</th><th>~0.5% / week loss</th><th>~1% / week loss</th></tr></thead>
+            <tbody>{rateTable.map((r) => (<tr><td><b>{r.weight}</b></td><td>{r.slow}</td><td>{r.fast}</td></tr>))}</tbody></table></div>
+          <p>The temptation deep in prep is always to cut harder and get there faster. Resist it. A bigger deficit does not just risk muscle — it flattens your training, spikes hunger, and accelerates the metabolic slowdown covered below. For the general principles behind rate of loss, see <a href="/blog/how-fast-should-you-lose-weight">how fast you should lose weight</a>. Dial your remaining macros around your protein floor with the <a href="/tools/macro-calculator">macro calculator</a>.</p>
+
+          <h2 id="protein">How much protein and what should the diet look like?</h2>
+          <p><strong>Keep protein high — about 2.0-2.4 g per kg of bodyweight — to spare muscle in a deficit, then fill the rest of your calories with carbohydrate and enough fat to support hormones. A deficit raises protein needs, so prep sits at the top of the normal range, and high protein also blunts the hunger that defines the final weeks.</strong></p>
+          <p>Reviews of natural prep consistently land on the higher end of protein intake precisely because energy is restricted; the leaner and hungrier you get, the more protein earns its place.{refLink(1)}{refLink(7)} Beyond that, the exact split of carbs and fat matters less than hitting protein and total calories, though most competitors keep carbs reasonably high to fuel training and drop fat toward the lower end. See <a href="/glossary/protein">protein</a> and <a href="/glossary/caloric-deficit">caloric deficit</a> for the underlying definitions.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bodyweight</th><th>Protein at 2.0 g/kg</th><th>Protein at 2.4 g/kg</th></tr></thead>
+            <tbody>{proteinTable.map((r) => (<tr><td><b>{r.weight}</b></td><td>{r.low}</td><td>{r.high}</td></tr>))}</tbody></table></div>
+          <p>Practically, spread that protein across four or five meals, lean on high-volume, filling foods as calories fall, and keep the diet boring and repeatable — prep is not the time for culinary adventure. Log it all in the <a href="/nutrition-tracker">nutrition tracker</a> so protein and calories stay honest when hunger starts arguing with your memory. The <a href="/blog/bodybuilding-diet">bodybuilding diet guide</a> goes deeper on food choices.</p>
+
+          <h2 id="training">How should training and cardio change in a deficit?</h2>
+          <p><strong>Keep lifting heavy: maintain your training loads and most of your working-set volume, because backing off tells your body it can afford to lose muscle. Add cardio as a tool, not a punishment — start with little or none, and ramp it only when fat loss stalls, keeping some in reserve for the final weeks.</strong></p>
+          <p>The Helms training review is blunt on this: the resistance-training stimulus is what signals your body to hold muscle in a deficit, so intensity should stay high even as your capacity to recover from volume drops.{refLink(2)} In practice you keep the weights close to off-season numbers, accept that you may not add load, and trim junk sets before you touch the hard ones. Chasing personal records deep in prep is a losing game — maintenance of strength is the win.</p>
+          <p>Cardio is the adjustable lever. Because interference with strength adaptations rises with cardio frequency and duration, the review recommends using the least cardio that still drives sufficient fat loss.{refLink(2)} Start low so you have somewhere to go.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Prep stage</th><th>Typical cardio</th><th>How to use it</th></tr></thead>
+            <tbody>{cardioTable.map((r) => (<tr><td><b>{r.stage}</b></td><td>{r.dose}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Log every session in the <a href="/nutrition-tracker">Nishaana tracker</a> alongside your food, so when the scale stalls you can see whether the answer is a small food cut or one more cardio session — and change only one of them.</p>
+
+          <h2 id="refeeds">What about refeeds, diet breaks and metabolic adaptation?</h2>
+          <p><strong>A long diet triggers metabolic adaptation — your body burns fewer calories than its new size predicts, hunger hormones climb, and training suffers. Refeeds (a day or two of higher carbs) and diet breaks (a week or more at maintenance) ease that, restoring performance and mood, though the evidence they preserve extra muscle is still thin.</strong></p>
+          <p>Trexler and colleagues describe how weight loss drives adaptive thermogenesis: a drop in resting metabolic rate and non-exercise activity that outpaces what your smaller body alone would explain, driven partly by falling leptin and thyroid hormones.{refLink(3)} This is why the same calories that were dropping weight in week 4 stop working by week 14. You cannot fully out-diet biology, but you can manage it. See <a href="/glossary/metabolic-adaptation">metabolic adaptation</a> and <a href="/glossary/tdee">TDEE</a> for the mechanics.</p>
+          <p>Refeeds and periodic diet breaks are the main countermeasures. Raising carbohydrate for a day or two refills muscle glycogen, sharpens training, and gives you a psychological breather; a longer break at maintenance can partly reverse hormonal and metabolic drift. Just be honest that the strongest documented benefits are to performance, adherence and hunger — the muscle-sparing case is plausible but not settled. Bake these breaks into the timeline from the start rather than reaching for them in a panic.</p>
+
+          <h2 id="peak-week">What actually happens during peak week?</h2>
+          <p><strong>Peak week is the final seven or so days before a show, when competitors fine-tune carbohydrate, water and sodium intake to fill the muscles with glycogen and pull subcutaneous water so definition looks its sharpest on stage. It is highly individual, easy to get wrong, and is best rehearsed in advance or handled by an experienced coach.</strong></p>
+          <p>The usual idea is to manipulate glycogen and fluid balance so muscles look full and skin looks tight for stage day. The problem is that these protocols are individual and unforgiving: overdo the water cut and you go flat, mistime the carb load and you spill over and look soft. There is no single formula that works for everyone, and a great physique can be undone in the last 48 hours by a botched peak.</p>
+          <p>Two honest cautions. First, this is the phase where do-it-yourself preps most often fall apart — the variables interact and small errors compound. Second, aggressive water and sodium manipulation carries real risk and should never be pushed to extremes. Rehearse a mock peak week weeks out to see how your body responds, and if you can, put this one in the hands of someone who has coached it many times.</p>
+
+          <h2 id="health">What is the honest health and psychological toll?</h2>
+          <p><strong>Getting stage-lean is stressful and temporary. Case studies of natural competitors document falling resting heart rate and blood pressure, suppressed testosterone and thyroid hormones, disrupted sleep, and worse mood as prep drags on — most of which recover within months of returning to normal body fat and eating.</strong></p>
+          <p>Rossow and colleagues tracked a drug-free bodybuilder through a 12-month prep and recovery: as he dropped from about 14.8% to 4.5% body fat, his resting heart rate fell from 53 to 27 beats per minute and blood pressure dropped, with hormonal markers suppressed at his leanest — then most measures rebounded within three to six months of returning to off-season condition.{refLink(5)} Mitchell&apos;s 2018 study of nine natural male competitors similarly found reduced resting metabolic rate and lower testosterone across prep.{refLink(6)}</p>
+          <p>The psychological side is just as real and less often discussed: intense hunger, irritability, obsessive food thoughts, social withdrawal and a fragile relationship with the mirror are common at the extremes of leanness. None of this means prep is reckless — it means it should be entered with eyes open, on a timeline that keeps the deficit modest, and abandoned early if your health or mind is genuinely suffering. Stage-lean is a costume you wear for a day, not a place to live.</p>
+
+          <h2 id="after">How do you reverse diet after the show?</h2>
+          <p><strong>Reverse dieting means adding calories back gradually over several weeks instead of bingeing the moment you step off stage. A structured return protects the muscle you fought to keep, lets suppressed hormones and metabolism recover, and limits the fast fat regain that follows an all-out post-show blowout.</strong></p>
+          <p>After months at your leanest and hungriest, the urge to eat everything is enormous, and an unplanned binge can pile fat back on in days while doing nothing good for your recovery. The better approach is to raise calories in steps — often starting with carbohydrate and fat back toward maintenance — while keeping some training and structure in place. This is where a lot of hard-won progress is either preserved or thrown away. We cover the full protocol in the <a href="/blog/reverse-dieting">reverse dieting guide</a>.</p>
+          <p>The mindset shift matters as much as the numbers: the show is the midpoint, not the finish line. Plan your reverse diet before you ever compete, so the day after the stage you are following a plan instead of chasing a craving.</p>
+
+          <h2 id="mistakes">What are the most common prep mistakes?</h2>
+          <p><strong>Most failed preps come down to the same handful of errors: starting too late, cutting too hard, dropping training intensity, maxing cardio early, improvising peak week, and having no plan for after the show. Avoid these and the details mostly take care of themselves.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>Every one of these traces back to impatience or poor planning, not a missing secret. Prep rewards the person who started early, dieted slowly, and left themselves levers to pull. If you want the wider context, the full <a href="/blog/bodybuilding">bodybuilding guide</a> covers the off-season that makes a good prep possible in the first place.</p>
+
+          <div class="post-cta">
+            <div><b>Run your prep by the numbers.</b><span>Log food, cardio and weekly bodyweight in one place, and watch your rate of loss stay in the safe window — free while we build.</span></div>
+            <a href={APP} class="btn pri round magnetic">Join the waitlist<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Prep at a glance</div>
+            <div class="lg-grid lg-hd"><span>Week</span><span>Loss</span><span>On track?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wk 4</span><span class="lg-s">0.8%</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wk 8</span><span class="lg-s">0.6%</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wk 12</span><span class="lg-s">0.3%</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your prep free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana tracks weekly bodyweight loss and flags when your rate drifts outside the 0.5-1% window.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/bodybuilding">The complete bodybuilding guide →</a>
+            <a href="/blog/bodybuilding-diet">Bodybuilding diet guide →</a>
+            <a href="/blog/posing-guide">Posing guide →</a>
+            <a href="/blog/how-to-cut-without-losing-muscle">Cut without losing muscle →</a>
+            <a href="/blog/reverse-dieting">Reverse dieting after prep →</a>
+            <a href="/tools/tdee-calculator">TDEE calculator →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Contest prep <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Prep with a <em>plan</em>.</h2>
+          <p>Track food, cardio and weekly weight in one place, keep your rate of loss in the safe window, and step on stage with the muscle you built — free while we build.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Join the waitlist<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

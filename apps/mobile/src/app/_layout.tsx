@@ -21,8 +21,11 @@ import {
 } from "@expo-google-fonts/inter";
 import { queryClient } from "@/lib/query-client";
 import { color } from "@/lib/theme";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { configureNotificationHandler } from "@/lib/notifications";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+configureNotificationHandler();
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -48,13 +51,15 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <StatusBar style="light" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: color.bg },
-              animation: "fade",
-            }}
-          />
+          <ErrorBoundary>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: color.bg },
+                animation: "fade",
+              }}
+            />
+          </ErrorBoundary>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

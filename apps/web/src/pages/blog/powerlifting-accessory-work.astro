@@ -1,0 +1,419 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Powerlifting accessory work: how to program it | Nishaana';
+const description =
+  'How powerlifters pick and program accessory work: choose by weak point, run 6-15 reps after the main lift, build the muscle that raises your squat, bench and deadlift.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Powerlifting', '/blog/powerlifting'], ['Powerlifting accessory work', '/blog/powerlifting-accessory-work']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written and supervised meet-prep and off-season blocks for competitive and recreational powerlifters inside Nishaana, from first novice cycles to lifters chasing Elite totals.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Accessory work is the assistance lifts powerlifters add after the squat, bench and deadlift to build muscle and fix the weak points that cap their main lifts. Pick each accessory to target where a lift stalls, run it for moderate reps (6-15), and progress it like any other lift.';
+
+// ---- Verified citations (real, high-authority URLs, identity-confirmed) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 2, title: 'Gentil P, Soares S, Bottaro M. Single vs. Multi-Joint Resistance Exercises: Effects on Muscle Strength and Hypertrophy (2015).', source: 'Asian Journal of Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/26446291/' },
+  { id: 3, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 4, title: 'Schoenfeld BJ, Contreras B, Krieger J, et al. Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men (2019).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/30153194/' },
+  { id: 5, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis (2016).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/27102172/' },
+  { id: 6, title: 'American College of Sports Medicine. Position Stand: Progression Models in Resistance Training for Healthy Adults (2009).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/19204579/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const accByLift = [
+  { lift: 'Squat', slug: 'barbell-back-squat', acc: 'Pause squat, front squat, leg press, hack squat, good morning', builds: 'Quads, upper back, and strength out of the hole where most squats stall.' },
+  { lift: 'Bench press', slug: 'barbell-bench-press', acc: 'Close-grip bench, dips, overhead press, triceps extensions, upper-back rows', builds: 'Triceps and shoulders for lockout, plus the pressing volume the competition bench alone cannot give.' },
+  { lift: 'Deadlift', slug: 'conventional-deadlift', acc: 'Romanian deadlift, rack pulls, deficit pulls, rows, back extensions', builds: 'Hamstrings, glutes and the whole posterior chain for speed off the floor and a locked-out finish.' },
+];
+
+const weakPoint = [
+  { lift: 'Squat', problem: 'Stalls at the bottom, out of the hole', fix: 'Pause squats, front squats, leg press' },
+  { lift: 'Squat', problem: 'Chest caves, you fold forward', fix: 'Front squats, upper-back and core work, good mornings' },
+  { lift: 'Bench', problem: 'Bar dies on your chest', fix: 'Pause bench, wide-grip bench, more pressing volume' },
+  { lift: 'Bench', problem: 'Stalls near lockout', fix: 'Close-grip bench, dips, triceps extensions' },
+  { lift: 'Deadlift', problem: 'Slow to break the floor', fix: 'Deficit deadlifts, pause deadlifts, leg press' },
+  { lift: 'Deadlift', problem: 'Stalls at the knees or lockout', fix: 'Rack pulls, RDLs, back extensions, heavy rows' },
+];
+
+const volTable = [
+  { type: 'Heavy accessory (near-main)', ex: 'Pause squat, front squat, close-grip bench, deficit deadlift', sets: '3-5', reps: '4-8', note: 'Loaded enough to carry over; still lighter than your competition lift.' },
+  { type: 'Secondary compound', ex: 'Leg press, hack squat, dips, overhead press, RDL', sets: '3-4', reps: '8-12', note: 'Where most of your muscle-building volume should live.' },
+  { type: 'Isolation', ex: 'Triceps pushdowns, curls, lateral raises, back extensions', sets: '2-4', reps: '10-15', note: 'Cheap, low-fatigue volume for lagging muscles and joint health.' },
+];
+
+const weekTable = [
+  { day: 'Squat day', main: 'Competition squat, heavy', acc: 'Pause squat (heavy accessory), leg press, hamstring or ab work' },
+  { day: 'Bench day', main: 'Competition bench, heavy', acc: 'Close-grip bench, dips or overhead press, triceps, upper back' },
+  { day: 'Deadlift day', main: 'Competition deadlift, heavy', acc: 'Deficit or RDL, rows, back extensions' },
+  { day: 'Second bench / upper day', main: 'Bench variation, moderate', acc: 'Overhead press, dumbbell press, lateral raises, curls' },
+];
+
+const progressTable = [
+  { m: 'Add reps (double progression)', how: 'Keep the weight, add reps each week until you hit the top of the range, then bump the load and reset.', best: 'The default for almost every accessory.' },
+  { m: 'Add a set', how: 'Add one weekly set to a lagging muscle, staying inside a sane total-volume budget.', best: 'Intermediates who need more volume on a weak point.' },
+  { m: 'Add load', how: 'Small jumps once you own the top of the rep range with clean form.', best: 'Heavier near-main accessories like pause squats or close-grip bench.' },
+  { m: 'Improve quality', how: 'Fuller range, cleaner tempo, fewer reps in reserve at the same numbers.', best: 'Advanced lifters near their accessory ceiling.' },
+];
+
+const mistakes = [
+  { mistake: 'Doing too many accessories.', fix: 'Six exercises after a heavy deadlift is a recipe for junk fatigue, not a bigger total. Pick two to four that hit your actual weak points and do them well.' },
+  { mistake: 'Loading accessories like max singles.', fix: 'Grinding triples on every assistance lift buries you under fatigue that steals from the main lifts. Accessories earn their keep at moderate loads and higher reps.' },
+  { mistake: 'Chasing a pump over your weak point.', fix: 'Ego-picking the accessories you are already good at feels great and fixes nothing. Program the movement that targets where your squat, bench or deadlift actually stalls.' },
+  { mistake: 'Random exercise roulette.', fix: 'Swapping accessories every week resets progression, so you never overload anything. Keep the same handful for a full training block and drive the numbers up.' },
+  { mistake: 'Keeping full accessory volume into a peak.', fix: 'In the last two to three weeks before a meet, accessory volume should shrink so you arrive fresh. Off-season is when you build; a peak is when you sharpen.' },
+];
+
+const faqs = [
+  { q: 'What are the best accessory exercises for powerlifting?', a: 'The most useful are close variations of the main lifts and the muscles that drive them: pause and front squats, close-grip bench and dips, Romanian deadlifts and rows, plus triceps, hamstring and upper-back work. The best ones are simply the ones that target your specific weak point.' },
+  { q: 'How many accessory exercises should I do per session?', a: 'For most lifters, two to four accessories after the main lift is plenty. One heavier near-main variation, one or two moderate-rep compounds, and an isolation movement covers a session without piling on fatigue that steals from your competition lifts next week.' },
+  { q: 'Should accessories be done before or after the main lifts?', a: 'After. The competition squat, bench and deadlift are the priority, so you do them first while fresh and fully recovered. Accessories come afterward, when a little fatigue is acceptable because the goal is building muscle and addressing weak points, not a max effort.' },
+  { q: 'What rep range should accessory work use?', a: 'Moderate reps, roughly 6 to 15. Heavier near-main variations like pause squats sit at the low end (4-8), secondary compounds around 8-12, and isolation work at 10-15. Research shows muscle grows across this whole range when sets are taken close to failure.' },
+  { q: 'Do powerlifters actually need to train for hypertrophy?', a: 'Yes, over the long run. A bigger muscle has a higher strength ceiling, and accessories are where most powerlifters add that muscle. Volume drives hypertrophy strongly, though strength itself still needs heavy, specific practice on the competition lifts, not just size.' },
+  { q: 'How do I pick accessories for my weak points?', a: 'Watch where each lift stalls. If your squat dies out of the hole, add pause and front squats. If your bench stops near lockout, add close-grip work and triceps. Match the accessory to the exact sticking point rather than guessing.' },
+  { q: 'Should I drop accessories when peaking for a meet?', a: 'You reduce them, not necessarily drop them entirely. In the final two to three weeks, accessory volume shrinks so fatigue clears and you peak on the competition lifts. Some light isolation work can stay for joint health, but the heavy assistance volume comes down.' },
+  { q: 'How heavy should accessory work be?', a: 'Lighter than your competition lifts. Near-main variations can get fairly heavy but should still leave a rep or two in reserve most of the time. The point of accessories is accumulating quality volume, so grinding maximal accessory singles usually costs more than it pays.' },
+  { q: 'Are isolation exercises useful for powerlifting?', a: 'Yes. Single-joint work like triceps extensions, curls and back extensions adds cheap, low-fatigue volume to muscles that limit the main lifts, and studies show it builds real muscle. It is a supplement to your compound work, not a replacement for it.' },
+  { q: 'How often should I change my accessory exercises?', a: 'Keep the same accessories for a full training block, usually 4 to 8 weeks, so you can actually progress them. Changing every session resets your progression and leaves nothing overloaded. Rotate exercises between blocks, not within one.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is', 'What accessory work is'],
+  ['choose', 'Choosing accessories'],
+  ['volume', 'How much & where'],
+  ['hypertrophy', 'Hypertrophy for strength'],
+  ['program', 'Programming the week'],
+  ['progress', 'Progressing accessories'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Lifts served', 'Squat · bench · deadlift'],
+  ['Accessory reps', '6-15'],
+  ['Sets / accessory', '3-5'],
+  ['Placement', 'After the main lift'],
+  ['Pick by', 'Weak point'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Powerlifting Accessory Work: How to Choose and Program It',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/powerlifting-accessory-work`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Powerlifting · Evidence-based guide</div>
+          <h1>Powerlifting accessory <em>work</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Accessory work is where most of that programming happens: the squat, bench and deadlift set the total, but the assistance lifts around them build the muscle and fix the weak points that decide how high the total goes. This guide sits under the main <a href="/blog/powerlifting">powerlifting guide</a> and shows you how to pick accessories, how much to do, and how to progress them — every claim cited, and every session loggable free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="what-is">What is accessory work in powerlifting?</h2>
+          <p><strong>Accessory work is any exercise a powerlifter trains beyond the competition squat, bench press and deadlift. Its job is to build the muscle that raises your strength ceiling and to strengthen the specific weak points that limit the main lifts, adding useful training volume with less systemic fatigue than piling on more heavy singles.</strong></p>
+          <p>Think of the three competition lifts as the thing you get scored on and accessories as the work that makes those lifts bigger. You could try to add every kilo by grinding more heavy squats, but heavy near-maximal work is expensive: it hammers your central nervous system, your joints and your recovery. Accessories let you keep training the muscles and positions that matter at a lighter, more repeatable cost. That extra <a href="/glossary/training-volume">training volume</a> is the raw material for growth, and volume is the strongest single predictor of muscle gain in the research.{refLink(1)}</p>
+          <p>Two jobs, then. First, hypertrophy: a bigger quad, triceps or set of hamstrings has more room to get strong. Second, weak-point work: if your bench always dies at lockout, no amount of full-range benching fixes it as directly as loading the triceps and the top half of the press. Good accessory selection does both at once. For the wider picture of how assistance movements fit the sport, the <a href="/blog/powerlifting-for-beginners">powerlifting for beginners</a> guide is a good companion, and the <a href="/blog/compound-vs-isolation-exercises">compound vs isolation</a> breakdown covers how the two exercise types trade off.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Higher weekly set volumes produced greater hypertrophy, with roughly a graded dose-response between the number of hard sets per muscle and muscle growth." — Schoenfeld, Ogborn & Krieger, <em>Journal of Sports Sciences</em> (2017).{refLink(1)} Accessories are where powerlifters bank most of that volume.</p>
+          </div>
+
+          <h2 id="choose">How do you choose your accessories?</h2>
+          <p><strong>Start from your weak point in each lift, not from a generic list. Watch where the squat, bench or deadlift stalls, then pick accessories that load that exact position and the muscles behind it. A lifter who folds forward in the squat needs different work than one who dies at deadlift lockout.</strong></p>
+          <p>The map below is the standard menu coaches build from, organised by the lift each group serves. These are close variations plus the prime movers behind each lift — anchor your accessory selection here, then narrow to the two or three that hit your problem.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Main lift</th><th>Top accessories</th><th>What they build</th></tr></thead>
+            <tbody>{accByLift.map((r) => (<tr><td><b><a href={`/exercises/${r.slug}`}>{r.lift}</a></b></td><td>{r.acc}</td><td>{r.builds}</td></tr>))}</tbody></table></div>
+          <p>Most of those are <a href="/glossary/compound-exercise">compound exercises</a> that load several joints at once, which is why they carry over so well. The <a href="/exercises/pause-squat">pause squat</a> and <a href="/exercises/front-squat">front squat</a> attack the bottom of the squat; <a href="/exercises/close-grip-bench-press">close-grip bench press</a> and dips overload the triceps and lockout; <a href="/exercises/romanian-deadlift">Romanian deadlifts</a>, <a href="/exercises/rack-pull">rack pulls</a> and <a href="/exercises/deficit-deadlift">deficit deadlifts</a> target different sections of the pull. Fill in the gaps with <a href="/glossary/isolation-exercise">isolation exercises</a> and rows from the full <a href="/exercises">exercise library</a>.</p>
+          <h3>Match the accessory to the sticking point</h3>
+          <p>The quickest way to choose is to name the failure. Here is the diagnostic most coaches run in their heads — read your own sticking point on the left, program the fix on the right.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Lift</th><th>Where it stalls</th><th>Accessories that fix it</th></tr></thead>
+            <tbody>{weakPoint.map((r) => (<tr><td><b>{r.lift}</b></td><td>{r.problem}</td><td>{r.fix}</td></tr>))}</tbody></table></div>
+          <p>If your squat is the lift holding your total back, the dedicated <a href="/blog/how-to-increase-your-squat">how to increase your squat</a> guide goes deeper on diagnosing and fixing each squat sticking point.</p>
+
+          <h2 id="volume">How much accessory volume, and where does it go?</h2>
+          <p><strong>Do accessories after the main lift, never before it, and keep them at moderate loads for 6-15 reps. A workable dose is two to four accessories per session: one heavier near-main variation for 4-8 reps, one or two compounds for 8-12, and isolation work for 10-15. Total weekly sets per muscle should land in a productive, recoverable range.</strong></p>
+          <p>Placement first. The competition lifts are the priority, so they come first while you are fresh; accessories run afterward, when a little accumulated fatigue is fine because you are not chasing a max. Loading follows the same logic. The 2021 re-examination of the repetition continuum found muscle grows across a wide band of loads, from roughly 30% of your <a href="/glossary/hypertrophy">1RM</a> upward, as long as sets are taken close to failure.{refLink(3)} That is why accessories live in the moderate-rep zone: you get the growth without the joint and nervous-system tax of another heavy single.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Accessory type</th><th>Examples</th><th>Sets</th><th>Reps</th><th>Notes</th></tr></thead>
+            <tbody>{volTable.map((r) => (<tr><td><b>{r.type}</b></td><td>{r.ex}</td><td>{r.sets}</td><td>{r.reps}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Think in weekly sets per muscle, not per session, because volume is the dose that drives the response.{refLink(1)} For a powerlifter, a big chunk of that weekly total for the quads, triceps, back and hamstrings will come from accessories rather than the competition lifts. Log it and the tracker counts the sets for you, so you can see whether a muscle is actually getting enough work or just feeling busy.</p>
+
+          <h2 id="hypertrophy">Why does hypertrophy matter for long-term strength?</h2>
+          <p><strong>A bigger muscle has a higher strength ceiling, so building muscle is a long-term strength investment. Accessories are where powerlifters add most of that size. But muscle is only the potential — turning it into a bigger squat, bench or deadlift still requires heavy, specific practice on the competition lifts themselves.</strong></p>
+          <p>The honest version matters here, because it changes how you program. A 2019 study by Schoenfeld and colleagues found that higher training volume produced clearly more <a href="/glossary/hypertrophy">hypertrophy</a> in trained men, yet did not produce proportionally more one-rep-max strength.{refLink(4)} The lesson is not that hypertrophy is useless — a muscle you never built can never get strong — it is that size and maximal strength are related but not the same. You grow the engine with accessory volume, then you learn to express that engine with heavy, technical work on the main lifts.</p>
+          <p>This is also why isolation and single-joint accessories earn a place. Gentil and colleagues compared single-joint and multi-joint exercises and found single-joint movements produced comparable muscle growth in the trained muscles.{refLink(2)} So a set of triceps pushdowns or leg curls is not wasted "bodybuilder" work — it is a cheap, low-fatigue way to grow a muscle that limits your main lift. Compounds do the heavy lifting; isolation fills the gaps. The <a href="/blog/compound-vs-isolation-exercises">compound vs isolation guide</a> covers exactly where to draw that line.</p>
+
+          <h2 id="program">How do you program accessories across a week?</h2>
+          <p><strong>Anchor each training day to one competition lift, then hang two to four accessories off it that serve that lift and its weak points. Spread each muscle across two or three sessions a week so the volume is recoverable, because training a muscle more than once weekly tends to grow it better than cramming it into one session.</strong>{refLink(5)}</p>
+          <p>Frequency is the quiet lever. Schoenfeld\'s frequency meta-analysis found that, when weekly volume is held equal, training a muscle two or more times per week produced greater hypertrophy than once weekly.{refLink(5)} For a powerlifter that maps naturally onto the sport: you already squat, bench and pull across the week, so let your accessories reinforce those muscles on more than one day rather than a single marathon session. Here is a simple four-day layout that does exactly that.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Main lift</th><th>Accessories</th></tr></thead>
+            <tbody>{weekTable.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.main}</td><td>{r.acc}</td></tr>))}</tbody></table></div>
+          <p>Notice the triceps and upper back get hit on both bench days, and the posterior chain gets work on squat and deadlift days — that is frequency doing its job. You do not need to reinvent this every week. Pick a structure, keep it for a block, and change accessories between blocks, not within them. Ready-made structures live in the <a href="/programs">Nishaana program library</a>, and the <a href="/programs/push-pull-legs-guide">push/pull/legs guide</a> shows a higher-volume split if you want more accessory room.</p>
+
+          <h2 id="progress">How do you progress your accessories?</h2>
+          <p><strong>Progress accessories the same way you progress the main lifts: apply <a href="/glossary/progressive-overload">progressive overload</a> so the demand keeps rising. For most assistance work, double progression is the cleanest method — add reps until you reach the top of the range, then add load and reset. The ACSM recommends this kind of gradual, systematic progression for continued gains.</strong>{refLink(6)}</p>
+          <p>The mistake is treating accessories as filler you do to a fixed number every week. If your Romanian deadlift sits at the same weight and reps for a month, it has stopped growing anything. You still need to beat last week — just usually through reps rather than load, because you cannot add plates to isolation work forever. Here is the practical menu, roughly in the order you lean on each as you advance.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>How to apply it</th><th>Best for</th></tr></thead>
+            <tbody>{progressTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.how}</td><td>{r.best}</td></tr>))}</tbody></table></div>
+          <p>Whatever method you use, you have to know last week\'s numbers to beat them. That is the whole case for logging: the <a href="/workout-tracker">Nishaana workout tracker</a> surfaces your previous sets on each accessory and nudges the next target, so overload on your <a href="/exercises/overhead-press">overhead press</a> or <a href="/exercises/back-extension">back extensions</a> becomes a number on the screen instead of a vague intention.</p>
+
+          <h2 id="mistakes">What are the most common accessory-work mistakes?</h2>
+          <p><strong>The accessory mistakes that stall powerlifters are almost always the same handful: too many exercises, loading them too heavy, picking movements you enjoy instead of the ones your weak points need, changing them constantly, and hauling full accessory volume into a competition peak.</strong> Fix these before adding anything fancy.</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>Accessory work is simple but easy to overcomplicate. It serves the main lifts — it is not a separate bodybuilding session bolted onto your powerlifting. Keep the list short, pick by weak point, load it moderately, progress it honestly, and pull the volume back when you peak. For the full competition picture, work back up to the main <a href="/blog/powerlifting">powerlifting guide</a> and pair this with the <a href="/blog/how-to-increase-your-squat">squat-specific</a> and <a href="/blog/powerlifting-for-beginners">beginner</a> guides.</p>
+
+          <div class="post-cta">
+            <div><b>Build the muscle behind your total.</b><span>Log every accessory in two taps, and let Nishaana count your weekly sets per muscle and auto-surface your last numbers to beat. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Accessory day at a glance</div>
+            <div class="lg-grid lg-hd"><span>Muscle</span><span>Sets</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Triceps</span><span class="lg-s">9</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Hamstrings</span><span class="lg-s">10</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Upper back</span><span class="lg-s">7</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track volume free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana counts weekly accessory sets per muscle so weak points actually get enough work.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/powerlifting">The complete powerlifting guide →</a>
+            <a href="/blog/powerlifting-for-beginners">Powerlifting for beginners →</a>
+            <a href="/blog/how-to-increase-your-squat">How to increase your squat →</a>
+            <a href="/blog/compound-vs-isolation-exercises">Compound vs isolation exercises →</a>
+            <a href="/workout-tracker">Log your accessories free →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Accessory work <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Program your accessories <em>right</em>.</h2>
+          <p>Pick your weak-point accessories, log every set, and let Nishaana track your weekly volume per muscle and auto-progress your loads — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
+</Layout>

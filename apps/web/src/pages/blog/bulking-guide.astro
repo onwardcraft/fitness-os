@@ -1,0 +1,422 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'How to bulk: a lean bulking guide | Nishaana';
+const description =
+  'How to bulk the right way: a 200–500 kcal surplus, the right rate of gain by experience, 1.6–2.2 g/kg protein, and when to stop bulking and cut. Tables and studies.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Muscle building', '/blog/muscle-building'], ['Bulking guide', '/blog/bulking-guide']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have run bulking and cutting phases for thousands of lifters inside Nishaana — setting the surplus, holding the rate of gain in check, and calling the switch to a cut before fat gain gets out of hand.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'To bulk the right way, eat a small calorie surplus of about 200–500 kcal above maintenance, aim to gain roughly 0.25–0.5% of your bodyweight per week, and get 1.6–2.2 g of protein per kg. Train hard with progressive overload so the extra energy builds muscle rather than fat. A bigger surplus adds fat, not more muscle.';
+
+// ---- Verified citations (real, high-authority, curl-confirmed) ----
+const citations = [
+  { id: 1, title: 'Iraki J, Fitschen P, Espinar S, Helms E. Nutrition Recommendations for Bodybuilders in the Off-Season: A Narrative Review (2019).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710/' },
+  { id: 2, title: 'Slater GJ, Dieter BP, Marsh DJ, Helms ER, Shaw G, Iraki J. Is an Energy Surplus Required to Maximize Skeletal Muscle Hypertrophy Associated With Resistance Training? (2019).', source: 'Frontiers in Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6710320/' },
+  { id: 3, title: 'Garthe I, Raastad T, Refsnes PE, Sundgot-Borgen J. Effect of nutritional intervention on body composition and performance in elite athletes (2013).', source: 'European Journal of Sport Science', url: 'https://pubmed.ncbi.nlm.nih.gov/23679146/' },
+  { id: 4, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 5, title: 'Jäger R, et al. International Society of Sports Nutrition Position Stand: Protein and Exercise (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/' },
+  { id: 6, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 7, title: 'Currier BS, et al. (American College of Sports Medicine). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (2026).', source: 'Medicine & Science in Sports & Exercise — ACSM Position Stand', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const rateTable = [
+  { level: 'Beginner (0–1 yr)', surplus: '10–20% over maintenance (~300–500 kcal)', rate: '~0.5–1% bodyweight / week', month: '~0.5–1 kg (men), ~0.25–0.5 kg (women)' },
+  { level: 'Intermediate (1–3 yr)', surplus: '~5–10% (~150–300 kcal)', rate: '~0.25–0.5% / week', month: '~0.25–0.5 kg / month' },
+  { level: 'Advanced (3+ yr)', surplus: '~5% (~100–200 kcal)', rate: '~0.1–0.25% / week', month: 'Fractions of a kg / month' },
+];
+
+const macroTable = [
+  { macro: 'Protein', target: '1.6–2.2 g / kg bodyweight', example: '128–176 g (~560–700 kcal)', why: 'The build material. Beyond ~1.6 g/kg adds little, so this is a target, not a floor to blow past.' },
+  { macro: 'Fat', target: '0.5–1.0 g / kg (roughly 20–30% of calories)', example: '~60–80 g (~540–720 kcal)', why: 'Supports hormones and satiety. Do not drop it too low chasing carbs.' },
+  { macro: 'Carbohydrate', target: 'Fill the rest of your calorie budget', example: '~350–380 g (~1,400+ kcal)', why: 'Fuels hard training and recovery — the main lever you raise to hit the surplus.' },
+];
+
+const cleanDirtyTable = [
+  { row: 'Size of surplus', clean: 'Small — 200–500 kcal/day', dirty: 'Large — 750–1,000+ kcal/day' },
+  { row: 'Rate of gain', clean: '~0.25–0.5% bodyweight / week', dirty: '1%+ / week, much of it fat' },
+  { row: 'Muscle-to-fat ratio', clean: 'Favourable — most gain is lean early on', dirty: 'Poor — extra energy overflows into fat' },
+  { row: 'The following cut', clean: 'Short and easy', dirty: 'Long and gruelling to reverse' },
+  { row: 'Best for', clean: 'Almost everyone', dirty: 'Rarely worth it — true hardgainers on a deadline' },
+];
+
+const exampleTable = [
+  { line: 'Maintenance (TDEE)', val: '2,600 kcal', note: 'Your break-even. Find it with the TDEE calculator.' },
+  { line: 'Lean-bulk surplus', val: '+300 kcal', note: 'Small and steady — enough to build, slow enough to stay lean.' },
+  { line: 'Daily bulk target', val: '2,900 kcal', note: 'Eat close to this every day, training or rest.' },
+  { line: 'Expected gain', val: '~0.3 kg / week', note: 'On the low end — recheck after 2–3 weeks and adjust.' },
+];
+
+const mistakes = [
+  { mistake: 'Chasing a huge surplus.', fix: 'Eating 1,000 kcal over maintenance does not build muscle twice as fast — muscle grows at a fixed ceiling. The extra energy lands as fat you will have to diet off later.' },
+  { mistake: 'Gaining weight too fast.', fix: 'If the scale jumps more than ~0.5% of your bodyweight most weeks, trim 150–200 kcal. Fast weight gain past the beginner stage is mostly fat.' },
+  { mistake: 'Under-eating protein while over-eating everything else.', fix: 'A surplus of pizza with 90 g of protein wastes the phase. Hit 1.6–2.2 g/kg first, then fill calories with carbs and fats.' },
+  { mistake: 'Not actually training hard.', fix: 'A surplus with no progressive overload just makes you fatter. The extra food is fuel for hard sets, not a substitute for them.' },
+  { mistake: 'Bulking indefinitely.', fix: 'Riding a surplus for a year buries your abs and blunts insulin sensitivity. Bulk in 3–6 month blocks, then cut back to a lean starting point.' },
+  { mistake: 'Weighing yourself once and panicking.', fix: 'Daily weight swings 1–2 kg on water and food. Judge the trend from a weekly average, not a single morning reading.' },
+];
+
+const faqs = [
+  { q: 'How many calories should I eat to bulk?', a: 'Eat about 200–500 kcal above your maintenance calories (TDEE) per day. Find maintenance first with a TDEE calculator, then add the surplus. Beginners can use the higher end; intermediate and advanced lifters should stay near 200–300 kcal, since a bigger surplus adds fat, not more muscle.' },
+  { q: 'How much weight should I gain per week while bulking?', a: 'Aim to gain roughly 0.25–0.5% of your bodyweight per week — about 0.2–0.45 kg for an 80 kg lifter. Beginners can gain a little faster, up to 0.5–1% weekly. If the scale climbs much quicker than that most weeks, you are adding mostly fat and should trim calories.' },
+  { q: 'What is a lean bulk?', a: 'A lean bulk is bulking with a small calorie surplus of around 200–500 kcal a day so you gain muscle while keeping fat gain low. It trades a slightly slower rate of muscle gain for a much better muscle-to-fat ratio and a shorter, easier cut afterwards — the approach that suits almost every lifter.' },
+  { q: 'Clean bulk vs dirty bulk — which is better?', a: 'A clean (lean) bulk is better for almost everyone. Muscle grows at a fixed ceiling, so the extra calories in a dirty bulk overflow into fat rather than building muscle faster. Dirty bulking only makes sense for rare hardgainers who genuinely struggle to eat enough, and even then a modest surplus works.' },
+  { q: 'How much protein do I need while bulking?', a: 'Eat 1.6–2.2 g of protein per kg of bodyweight per day. Morton and colleagues\' 2018 meta-analysis of 49 trials found no extra muscle gain above roughly 1.6 g/kg, so this range is the evidence-based target while building. Spread it across 3–5 meals for the best use of each dose.' },
+  { q: 'How long should a bulk last?', a: 'Run a bulk for about 3–6 months, then transition to maintenance or a short cut. That window is long enough to accumulate real muscle while keeping fat gain manageable. Bulking indefinitely buries the muscle you built under fat and makes the eventual cut far longer and harder.' },
+  { q: 'Can you build muscle without bulking?', a: 'Yes — beginners, people returning after a layoff, and those carrying higher body fat can build muscle at maintenance or even in a slight deficit (body recomposition). But for trained lifters, a small surplus builds muscle faster, which is why a lean bulk is the standard once newbie gains slow down.' },
+  { q: 'When should I stop bulking and start cutting?', a: 'Stop bulking when your body fat reaches roughly 15–18% for men or 23–28% for women, when fat is clearly outpacing muscle, or after 3–6 months in a surplus. Cut back to a lean starting point, then bulk again — this keeps you looking good year-round and makes each bulk more productive.' },
+  { q: 'Do I need to eat in a surplus every single day?', a: 'What matters is your average surplus across the week, not perfection each day. A hard training day and a rest day can differ in intake and still average out to your target. Judge progress from a weekly weight trend, not a single day\'s eating or a single morning on the scale.' },
+  { q: 'Will I get fat if I bulk?', a: 'Some fat gain is normal and expected when you eat in a surplus — you cannot build muscle at your fastest rate without a little coming along. But keeping the surplus small (200–500 kcal) and the rate slow (about 0.25–0.5%/week) keeps that fat gain minimal and easy to strip off in a short cut.' },
+  { q: 'Can skinny guys bulk faster?', a: 'Underweight beginners (true hardgainers) can gain a bit faster and tolerate the higher end of the surplus, since early gains are muscle-heavy and they have room to add mass. But even then, muscle has a ceiling — eating 1,000+ kcal over maintenance still just adds fat. Aim for the top of the beginner rate, not beyond it.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-is-bulking', 'What bulking is'],
+  ['surplus-size', 'How big a surplus'],
+  ['how-fast', 'How fast to gain'],
+  ['macros', 'Protein & macros'],
+  ['training', 'Training to grow'],
+  ['clean-vs-dirty', 'Clean vs dirty bulk'],
+  ['how-long', 'How long to bulk'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Daily surplus', '200–500 kcal'],
+  ['Protein', '1.6–2.2 g/kg'],
+  ['Weekly gain', '~0.25–0.5%'],
+  ['Bulk length', '3–6 months'],
+  ['Training days', '3–5 / week'],
+  ['Read time', '12 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'How to Bulk: A Lean Bulking Guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/bulking-guide`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Muscle building · Evidence-based guide</div>
+          <h1>How to bulk the right <em>way</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Most bulking advice is one of two extremes: eat everything in sight, or barely eat at all and wonder why nothing grows. The truth sits in a narrow, boring middle. This guide gives you the exact surplus, the rate to hold the scale to, the protein number, and the honest limits — every claim cited, from the 2019 off-season nutrition review{refLink(1)} to Morton's protein meta-analysis{refLink(4)}. Set it up once, then log it in two taps with the <a href="/nutrition-tracker">Nishaana nutrition tracker</a>.</p>
+
+          <h2 id="what-is-bulking">What is bulking, and when should you do it?</h2>
+          <p><strong>Bulking is a deliberate phase of eating in a calorie surplus — more energy than you burn — paired with hard resistance training, so your body has the fuel and the stimulus to build muscle. You bulk when your main goal is to add size and strength, and when you are lean enough that some fat gain is acceptable.</strong></p>
+          <p>The logic is simple: building new tissue costs energy. While you can add muscle at <a href="/glossary/maintenance-calories">maintenance</a> as a beginner, a trained lifter builds faster with energy to spare — the surplus supports the higher training volumes and recovery that drive growth.{refLink(2)} That is why serious lifters cycle between two phases: a bulk to gain muscle, then a cut to reveal it.</p>
+          <p>Bulk when you are relatively lean — roughly under 15% body fat for men or 23% for women is a common starting cue. Starting a bulk already carrying a lot of fat means you spend the phase adding more fat and cutting sooner, which wastes it. If that is you, run a short cut first, then bulk from a leaner base. And a bulk only works if the training is there: the <a href="/glossary/caloric-surplus">surplus</a> is fuel for <a href="/progressive-overload/">progressive overload</a>, not a licence to coast. For the full picture of how size is built, start with the <a href="/blog/muscle-building">muscle-building guide</a> and the deep dive on <a href="/blog/how-to-build-muscle">how to build muscle</a>.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>A modest energy surplus supports greater gains in lean mass during resistance training, but "consuming energy beyond requirements does not further augment" muscle growth — the excess is stored as fat. — adapted from Slater et&nbsp;al., <em>Frontiers in Nutrition</em> (2019).{refLink(2)}</p>
+          </div>
+
+          <h2 id="surplus-size">How big should your calorie surplus be?</h2>
+          <p><strong>Eat about 200–500 kcal above maintenance per day. That is enough to fuel muscle growth without piling on fat. Muscle is built at a fixed biological ceiling, so a bigger surplus does not build muscle faster — past a small excess, every extra calorie is simply stored as fat.</strong></p>
+          <p>The 2019 off-season nutrition review by Iraki and colleagues recommends a surplus of roughly 10–20% over maintenance for novices and around 5% for advanced lifters, precisely because the ceiling on muscle gain is lower for experienced trainees.{refLink(1)} In practice that lands most people in the 200–500 kcal band. Get your maintenance number first with the <a href="/tools/tdee-calculator">TDEE calculator</a>, then add the surplus on top — guessing usually means eating far more than you think.</p>
+          <p>Here is the honest part most bulking guides skip: Garthe and colleagues took elite athletes through a supervised surplus and found the higher-intake group gained more total mass, but a meaningful chunk of it was fat, not lean tissue.{refLink(3)} The lesson holds for everyone — the surplus sets the direction, but it cannot force muscle beyond its natural pace. Small and steady wins.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Line item</th><th>Value</th><th>Notes</th></tr></thead>
+            <tbody>{exampleTable.map((r) => (<tr><td><b>{r.line}</b></td><td>{r.val}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Treat that worked example — an 80 kg lifter at a 2,600 kcal maintenance — as a starting point, not gospel. Metabolisms vary, and activity outside the gym (your <a href="/glossary/tdee">total daily energy expenditure</a>) shifts the number. The scale over two to three weeks tells you whether your estimate was right, and you adjust from there.</p>
+
+          <h2 id="how-fast">How fast should you gain weight while bulking?</h2>
+          <p><strong>Aim to gain roughly 0.25–0.5% of your bodyweight per week — about 0.2–0.45 kg for an 80 kg lifter. Beginners can gain a little faster because early gains are muscle-heavy; intermediate and advanced lifters must go slower, since their muscle-building ceiling is lower and faster gains would be mostly fat.</strong></p>
+          <p>Rate of gain is the single number that tells you whether your surplus is dialled in. Too slow and you are barely building; too fast and you are just getting fatter. The right pace tracks your training age — the longer you have trained, the slower your realistic muscle gain, so the smaller your surplus and the slower your target rate.{refLink(1)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Experience</th><th>Recommended surplus</th><th>Target rate of gain</th><th>Roughly per month</th></tr></thead>
+            <tbody>{rateTable.map((r) => (<tr><td><b>{r.level}</b></td><td>{r.surplus}</td><td>{r.rate}</td><td>{r.month}</td></tr>))}</tbody></table></div>
+          <p>Women gain at roughly half the absolute monthly rate of men, mostly because of lower total muscle mass and testosterone — but the relative response to training is similar, and the same rate targets (as a percentage of bodyweight) apply. Whatever your stage, judge the rate from a <strong>weekly average</strong> of daily weigh-ins, not a single reading. Bodyweight swings 1–2 kg day to day on food and water; the weekly trend is the honest signal.</p>
+
+          <h2 id="macros">Protein and macros: what to eat while bulking</h2>
+          <p><strong>Set protein at 1.6–2.2 g per kg of bodyweight, fat at 0.5–1.0 g/kg (about 20–30% of calories), and fill the rest of your calorie target with carbohydrates. Protein supplies the building blocks; carbs fuel the hard training that turns the surplus into muscle rather than fat.</strong></p>
+          <p>Protein is the macro to get right first. Morton and colleagues' 2018 meta-analysis of 49 randomised trials and 1,863 people found that intakes beyond about 1.62 g/kg/day produced no further gains in fat-free mass during resistance training.{refLink(4)} The ISSN position stand lands in the same 1.6–2.2 g/kg range for lifters building muscle.{refLink(5)} So this is a target, not a floor to blow past — extra protein is not extra muscle. Run your own number with the <a href="/tools/protein-calculator">protein calculator</a>.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Macro</th><th>Target</th><th>For an 80 kg lifter (~2,900 kcal)</th><th>Why</th></tr></thead>
+            <tbody>{macroTable.map((r) => (<tr><td><b>{r.macro}</b></td><td>{r.target}</td><td>{r.example}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>Once protein and a sensible fat floor are set, carbohydrates take up the slack and become your main dial for hitting the surplus. They also fuel and refill your muscles for hard sessions, so a bulk is the wrong time to fear carbs. Spread protein across <strong>3–5 meals of roughly 0.3–0.4 g/kg each</strong> to keep <a href="/glossary/protein">protein</a> synthesis topped up through the day, as the ISSN suggests.{refLink(5)} Dial in the full split with the <a href="/tools/macro-calculator">macro calculator</a>, then keep it honest in the <a href="/nutrition-tracker">nutrition tracker</a>.</p>
+
+          <h2 id="training">How to train so the surplus builds muscle</h2>
+          <p><strong>A surplus only builds muscle if you give your body a reason to. Train each muscle with 10–20 hard sets per week across 3–5 sessions, take most sets within 0–3 reps of failure, and apply progressive overload — add weight or reps over time. Without that stimulus, the extra calories become fat.</strong></p>
+          <p>This is the step people skip. They nail the eating and treat training as an afterthought, then blame their genetics when the scale rises but the mirror does not. Food is fuel; the hard set is the signal. Schoenfeld, Ogborn and Krieger's 2017 meta-analysis found a dose-response relationship between weekly set volume and muscle growth, with higher-volume groups gaining meaningfully more.{refLink(6)} The <a href="/blog/how-many-sets-per-muscle-per-week">weekly set volume guide</a> breaks the numbers down muscle by muscle.</p>
+          <p>The good news about bulking is that the surplus makes hard training easier: you recover faster, lift heavier, and can handle more volume than you could while cutting. Use that. The ACSM's 2026 resistance-training review confirms that training each muscle at least twice a week drives better <a href="/glossary/hypertrophy/">hypertrophy</a> than once.{refLink(7)} A simple 3–5 day plan built on <a href="/glossary/progressive-overload">progressive overload</a> — squat, hinge, press, pull — is all most people need. Log it in the <a href="/workout-tracker">workout tracker</a> so every week beats the last, and browse ready-made splits in <a href="/programs">programs</a>.</p>
+
+          <h2 id="clean-vs-dirty">Clean bulk vs dirty bulk</h2>
+          <p><strong>A clean (lean) bulk uses a small 200–500 kcal surplus to build muscle while keeping fat gain low. A dirty bulk uses a large surplus and lets fat pile on. For almost everyone the clean approach wins, because muscle grows at a fixed rate — the extra calories in a dirty bulk overflow into fat, not faster gains.</strong></p>
+          <p>The appeal of dirty bulking is the fast-rising scale and the freedom to eat whatever you want. The problem is what that weight is made of. Once you exceed a modest surplus, muscle gain does not speed up — you have hit its ceiling — so the surplus above that lands as fat.{refLink(2)} Then you pay for it twice: a longer, harder cut, and often worse energy and blood markers along the way.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>Clean / lean bulk</th><th>Dirty bulk</th></tr></thead>
+            <tbody>{cleanDirtyTable.map((r) => (<tr><td><b>{r.row}</b></td><td>{r.clean}</td><td>{r.dirty}</td></tr>))}</tbody></table></div>
+          <p>Dirty bulking is only defensible for a narrow case: a genuine hardgainer — often an underweight teenager or a very active person — who struggles to eat enough to gain at all. Even then, a modest surplus does the job; there is no muscle-building reason to overshoot. For everyone else, the lean bulk's slower scale is a feature, not a bug: you stay leaner, healthier, and closer to a physique you would actually want to show.</p>
+
+          <h2 id="how-long">How long should you bulk, and when do you cut?</h2>
+          <p><strong>Bulk for about 3–6 months, then switch to maintenance or a short cut. Stop bulking when your body fat reaches roughly 15–18% for men or 23–28% for women, when fat is clearly outpacing muscle, or when the phase has simply run its course. Bulking indefinitely buries the muscle you built under fat.</strong></p>
+          <p>A bulk is a phase, not a lifestyle. The longer you stay in a surplus, the more fat accumulates relative to muscle, because your muscle-building rate slows over the months while the fat-gaining rate does not. At some point you are just getting fatter with little to show for it — and dieting off that fat later takes longer than the bulk that put it on.</p>
+          <p>Watch three signals for the switch to a cut:</p>
+          <ul class="ex-list">
+            <li><strong>Body-fat ceiling.</strong> When you hit roughly 15–18% (men) or 23–28% (women), your <a href="/glossary/caloric-surplus">surplus</a> is increasingly feeding fat. Time to cut back to a leaner base.</li>
+            <li><strong>Fat outpacing muscle.</strong> If your lifts have stalled but your waist keeps growing, the surplus is no longer buying muscle. Stop and reassess.</li>
+            <li><strong>Time in phase.</strong> After 3–6 months, a short cut or a maintenance break resets insulin sensitivity and appetite, and sets up a more productive next bulk.</li>
+          </ul>
+          <p>When you do cut, do it deliberately — a moderate deficit, protein held high, <a href="/glossary/training-volume/">training volume</a> kept up to defend the muscle you built. Then bulk again from that leaner starting point. This bulk-and-cut cycle is how lifters look good year-round instead of spending eight months hidden under fat for two months of payoff.</p>
+
+          <div class="post-cta">
+            <div><b>Set your surplus once, then just log it.</b><span>Nishaana finds your maintenance, sets a lean-bulk target, and tracks your weekly weight trend and protein so you gain muscle, not fat. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">The biggest bulking mistakes</h2>
+          <p><strong>Most failed bulks come down to the same handful of errors: too big a surplus, gaining too fast, skimping on protein, half-hearted training, bulking forever, and reading the scale wrong. Fix these and the phase largely takes care of itself.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are exotic problems. Bulking is not complicated — it is a small surplus, enough protein, hard training, and the patience to let it run for a few months without panicking at the scale. The lifters who bulk well are the ones who keep it boring and consistent. For the training half of the equation, the <a href="/blog/how-to-build-muscle">how-to-build-muscle guide</a> and the <a href="/blog/how-many-sets-per-muscle-per-week">weekly volume guide</a> go deeper.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your bulk at a glance</div>
+            <div class="lg-grid lg-hd"><span>Metric</span><span>Target</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Surplus</span><span class="lg-s">+300</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Protein</span><span class="lg-s">160</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">+ / week</span><span class="lg-s">0.3</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your bulk free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana tracks your calorie surplus, protein and weekly weight trend so gains stay lean.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/muscle-building">The complete muscle-building guide →</a>
+            <a href="/blog/how-to-build-muscle">How to build muscle →</a>
+            <a href="/blog/how-many-sets-per-muscle-per-week">Sets per muscle per week →</a>
+            <a href="/tools/tdee-calculator">TDEE calculator →</a>
+            <a href="/tools/macro-calculator">Macro calculator →</a>
+            <a href="/nutrition-tracker">Nutrition tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Bulking <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Bulk lean, not <em>bloated</em>.</h2>
+          <p>Set your surplus, hit your protein, and let Nishaana track your weekly weight trend so every kilo you gain is muscle — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
+</Layout>

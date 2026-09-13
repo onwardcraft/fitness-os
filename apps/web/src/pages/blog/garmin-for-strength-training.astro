@@ -1,0 +1,435 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Garmin for strength training: does it work? | Nishaana';
+const description =
+  'How Garmin handles lifting: the Strength activity, auto rep-counting accuracy, Body Battery, HRV, Training Load, heart-rate error and how to use it with a real log.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Wearables', '/blog/wearables'], ['Garmin for strength training', '/blog/garmin-for-strength-training']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have spent years watching lifters try to make Garmin, Apple Watch and chest straps behave in a busy weight room - reconciling what the watch reports against what actually happened on the bar.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Garmin handles lifting through its Gym or Strength activity, which logs sets, reps, rest and heart rate. Auto rep-counting works but miscounts often, so you verify every set. Garmin shines at the recovery side - Body Battery, HRV status and sleep - while wrist heart rate and calories during lifting stay rough. Pair it with a dedicated log.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Gillinov S, et al. Variable Accuracy of Wearable Heart Rate Monitors during Aerobic Exercise (2017).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/28709155/' },
+  { id: 2, title: 'Reddy RK, et al. Accuracy of Wrist-Worn Activity Monitors During Common Daily Physical Activities and Types of Structured Exercise: Evaluation Study (2018).', source: 'JMIR mHealth and uHealth', url: 'https://pubmed.ncbi.nlm.nih.gov/30530451/' },
+  { id: 3, title: 'Shcherbina A, et al. Accuracy in Wrist-Worn, Sensor-Based Measurements of Heart Rate and Energy Expenditure in a Diverse Cohort (2017).', source: 'Journal of Personalized Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28538708/' },
+  { id: 4, title: 'Fuller D, et al. Reliability and Validity of Commercially Available Wearable Devices for Measuring Steps, Energy Expenditure, and Heart Rate: Systematic Review (2020).', source: 'JMIR mHealth and uHealth', url: 'https://pubmed.ncbi.nlm.nih.gov/32897239/' },
+  { id: 5, title: 'Shaffer F, Ginsberg JP. An Overview of Heart Rate Variability Metrics and Norms (2017).', source: 'Frontiers in Public Health', url: 'https://pubmed.ncbi.nlm.nih.gov/29034226/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const featureTable = [
+  { f: 'Gym / Strength activity', d: 'A dedicated activity profile that records sets, reps, rest and heart rate as a structured session.', a: 'The most reliable part - a solid container. The rep and set data inside it still needs checking.' },
+  { f: 'Auto rep counting', d: 'Infers reps from the motion of your wrist during a set.', a: 'Good on clean barbell and dumbbell moves; miscounts on cables, machines and grip-heavy lifts. Verify.' },
+  { f: 'Set detection', d: 'Marks a set when it senses a burst of reps followed by a rest.', a: 'Can merge two sets or split one. Pressing the lap/set button yourself is more dependable.' },
+  { f: 'Wrist heart rate', d: 'Optical (green-light) heart rate read at the wrist while you lift.', a: 'Its weakest use case - grip, wrist flexion and motion cause lag and dropouts. A chest strap fixes it.' },
+  { f: 'Body Battery', d: 'A 0-100 energy gauge built from HRV, stress, sleep and activity.', a: 'Directional, not diagnostic. Great for trend spotting, not for a precise readiness number.' },
+  { f: 'HRV status', d: 'Your overnight heart-rate-variability trend compared with your own baseline.', a: 'Useful after weeks of nightly wear; meaningless on day one and personal to you.' },
+  { f: 'Training Load / Load Focus', d: 'Sorts recent training into anaerobic and aerobic buckets from heart-rate-derived effort.', a: 'Under-credits pure strength work - low heart rate hides real mechanical stress.' },
+  { f: 'Active calories', d: 'Estimated energy burn from heart rate and your user profile.', a: 'Tends to overestimate for lifting; treat as a loose guide, not a ledger.' },
+];
+
+const setupTable = [
+  { s: '1', a: 'Add the Strength (or Gym) activity', d: 'On the watch, open the activity list and add Strength to your favourites so it is one press away.' },
+  { s: '2', a: 'Set rep and rest preferences', d: 'In the activity settings, enable auto rep detection and the rest timer, and pick auto or manual set changes.' },
+  { s: '3', a: 'Fit the watch and start the activity', d: 'Wear it snug, one finger-width above the wrist bone, and start the timer before your first working set.' },
+  { s: '4', a: 'Lift, then let it log the set', d: 'It counts reps during the set and starts a rest timer when you stop. Rack the weight and breathe.' },
+  { s: '5', a: 'Correct reps and add weight', d: 'Fix any miscount and enter the load per set, either on the watch between sets or in Garmin Connect after.' },
+  { s: '6', a: 'Save and review', d: 'Check heart rate, set count, load and calories in Connect - and cross-check reps against what you actually did.' },
+];
+
+const hrTable = [
+  { mode: 'Steady cardio (run, bike, row)', rating: 'Good', note: 'Optical wrist HR is at its most accurate here - stable pace, little wrist movement.' },
+  { mode: 'Intervals / HIIT', rating: 'Fair', note: 'Lags on sharp changes; it can report a lower peak than a chest strap during hard bursts.' },
+  { mode: 'Resistance training', rating: 'Poor to fair', note: 'Grip, wrist flexion and vibration cause dropouts and false readings mid-set.' },
+  { mode: 'Paired chest strap', rating: 'Excellent', note: 'An electrical (ECG-style) strap stays accurate even during heavy lifting. The reliable fix.' },
+];
+
+const mistakes = [
+  { mistake: 'Trusting the auto rep count blindly.', fix: 'Garmin guesses reps from wrist motion, so a paused rep, a cable pull or a grip switch can throw it off. Glance at the count after each set and correct it before you forget.' },
+  { mistake: 'Judging a lifting session by calories.', fix: 'The calorie figure for strength work is a rough estimate and usually runs high. Judge the session by the sets, loads and reps you actually completed, not by the burn on the watch.' },
+  { mistake: 'Using wrist HR as your only heart-rate source.', fix: 'Optical HR is least accurate during lifting. If heart rate matters to you - zone work, effort tracking - pair an electrical chest strap and let the watch record from that.' },
+  { mistake: 'Reading Body Battery as a hard limit.', fix: 'A low score is a nudge to manage the day, not a rule that you cannot train. Use it alongside how you feel and how the warm-up sets move, not instead of them.' },
+  { mistake: 'Expecting Training Load to reward a heavy day.', fix: 'A brutal top-single barely moves your heart rate, so Garmin under-credits it. Do not chase load numbers by adding cardio - log the strength work and accept the load metric is blind to it.' },
+  { mistake: 'Keeping your whole program in the watch.', fix: 'The watch is a decent recorder but a poor planner. Keep your actual program, progression and history in a dedicated log so you always know last week\'s numbers to beat.' },
+];
+
+const faqs = [
+  { q: 'Can a Garmin watch count reps automatically?', a: 'Yes. In the Strength or Gym activity, Garmin uses wrist-motion sensors to count reps and detect sets. It is reasonably good on clean barbell and dumbbell lifts, but it miscounts on cables, machines and grip-heavy movements. Treat the count as a draft and correct it each set.' },
+  { q: 'Is Garmin accurate for strength training?', a: 'It is accurate as a session recorder and excellent for recovery trends, but imperfect at the details of lifting. Rep counting needs verification, wrist heart rate struggles under load, and calorie estimates run high. Use Garmin for structure and recovery, and a dedicated log for exact sets and loads.' },
+  { q: 'Why is my Garmin heart rate wrong when lifting?', a: 'Optical wrist sensors read blood flow through the skin, which grip, wrist flexion and vibration disrupt during lifting. Research shows wrist heart rate is least accurate during resistance and interval work. A paired electrical chest strap stays accurate and is the standard fix for lifters who want real heart-rate data.' },
+  { q: 'Does strength training count toward Training Load on Garmin?', a: 'Partly. Garmin builds Training Load from heart-rate-derived effort, and heavy lifting keeps heart rate relatively low, so it under-credits pure strength work. Your session logs and adds some anaerobic load, but the number understates the mechanical stress. Do not judge a hard lifting week by its load score.' },
+  { q: 'What is Body Battery and is it useful for lifters?', a: 'Body Battery is a 0-100 gauge of your energy reserves built from HRV, stress, sleep and activity. It is directional rather than diagnostic. For lifters it is a useful trend - a steadily draining battery across a hard block signals under-recovery - but it is a nudge, not a training rule.' },
+  { q: 'How accurate are Garmin calorie estimates for weight training?', a: 'Loosely accurate at best. Garmin estimates calories from heart rate and your profile, and both inputs are unreliable during lifting, so the figure usually overestimates. Systematic reviews of consumer wearables find energy-expenditure error far larger than heart-rate error. Use it as a rough guide, never a precise ledger.' },
+  { q: 'Do I need a chest strap with my Garmin for lifting?', a: 'Only if heart rate matters to you. For zone work, effort tracking or accurate calories, an electrical chest strap paired to the watch is far more reliable than the wrist sensor during resistance training. If you mainly care about sets, reps and recovery trends, the watch alone is fine.' },
+  { q: 'Does Garmin track HRV, and how long until it works?', a: 'Yes. Newer Garmin watches record overnight HRV and build an HRV status against your personal baseline. It needs consistent nightly wear - typically two to three weeks - before the status is meaningful, because it is comparing you against you, not against a population average.' },
+  { q: 'Can I edit reps and add weight on a Garmin strength workout?', a: 'Yes. You can correct the rep count on the watch between sets, and you can edit reps and enter the weight per set afterward in Garmin Connect. Adding load is worth the effort, since without it the volume and calorie estimates have no idea how heavy you actually lifted.' },
+  { q: 'Should I use Garmin or a workout app to log lifting?', a: 'Use both. Garmin is strong at recovery, sleep and HR trends but weak at planning and exact set logging. A dedicated tracker like the Nishaana workout tracker owns your program, progression and history. Let the watch handle recovery and let the log handle the numbers you train against.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['gym-activity', 'The Strength activity'],
+  ['reps-sets', 'Auto rep & set counting'],
+  ['hr-accuracy', 'Heart-rate accuracy'],
+  ['body-battery', 'Body Battery'],
+  ['hrv-recovery', 'HRV & recovery'],
+  ['training-load', 'Training Load'],
+  ['calories', 'Calorie estimates'],
+  ['setup', 'Setting it up'],
+  ['workflow', 'Using it with a log'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Best at', 'Recovery data'],
+  ['Rep counting', 'Verify it'],
+  ['Wrist HR lifting', 'Weak'],
+  ['Fix for HR', 'Chest strap'],
+  ['Body Battery', '0-100'],
+  ['Training Load', 'Under-credits'],
+  ['Read time', '14 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Garmin for strength training: does it work?',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/garmin-for-strength-training`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Wearables · Coach-tested guide</div>
+          <h1>Garmin for strength <em>training</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Garmin built its name on endurance and recovery, and it shows: the watch is superb at tracking sleep, heart-rate variability and daily energy, but the weight room is where its assumptions strain. This guide walks through exactly what Garmin does for lifting, where the numbers are trustworthy and where they are not, and how to slot it next to a real log like the <a href="/workout-tracker">Nishaana workout tracker</a>. For the wider picture, start with the <a href="/blog/wearables">wearables guide</a>.</p>
+
+          <h2 id="gym-activity">How does Garmin handle strength training?</h2>
+          <p><strong>Garmin handles lifting through a dedicated Strength or Gym activity that records your sets, reps, rest periods and heart rate as one structured session. It is a capable recorder - it captures the shape of a workout well - but it was designed around endurance data, so the lifting-specific details need more oversight than a run does.</strong></p>
+          <p>When you start the Strength activity, the watch begins looking for the rhythm of a set: a burst of repeated movement followed by a pause. It logs each set, times your rest, and rolls the whole thing into your Garmin Connect history alongside heart rate and estimated calories. That container is genuinely useful. The trouble is everything inside it - the rep counts, the load, the effort - depends on sensors reading your wrist, and a wrist tells a noisy story under a barbell.</p>
+          <p>So the honest framing is this: Garmin is excellent at the <em>recovery</em> half of the strength equation and merely okay at the <em>logging</em> half. Understanding which metrics fall on which side of that line is the whole game, and it is what the rest of this guide unpacks. If you want a broader comparison of what different watches do in the gym, the <a href="/blog/best-wearables-for-gym">best wearables for the gym</a> roundup (landing soon) covers the field, and <a href="/blog/apple-watch-for-lifting">Apple Watch for lifting</a> makes a useful contrast.</p>
+
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Garmin lifting feature</th><th>What it does</th><th>Accuracy / limit</th></tr></thead>
+            <tbody>{featureTable.map((r) => (<tr><td><b>{r.f}</b></td><td>{r.d}</td><td>{r.a}</td></tr>))}</tbody></table></div>
+
+          <h2 id="reps-sets">Does Garmin count reps and sets automatically?</h2>
+          <p><strong>Yes - Garmin counts reps and detects sets automatically from the motion of your wrist during the Strength activity. It is reasonably accurate on clean barbell and dumbbell lifts, but it regularly miscounts on cables, machines, grip-heavy work and any movement where the wrist stays still. Verify every set and correct it.</strong></p>
+          <p>Auto rep counting is the feature people are most curious about and most disappointed by. It works by pattern-matching the repeated arc of your arm, which means it does best when your wrist travels a clear, consistent path - think back squats, presses and curls. It does worst when the load moves but your wrist does not, like a leg press or a hamstring curl, or when your grip shifts mid-set. Paused reps, cluster sets and slow eccentrics also confuse it.</p>
+          <p>Set detection has the same roots. Garmin marks a set when it sees a run of reps followed by a rest, so it can quietly merge two quick sets into one or split a long set with a mid-set pause into two. Pressing the lap or set button yourself is the more dependable path. None of this makes the feature useless - it saves you tapping through a session - but you have to treat the output as a draft.</p>
+
+          <div class="callout">
+            <div class="callout-k">Coach take</div>
+            <p>Auto rep counting is a convenience, not a source of truth. If the number on your wrist has to be right - for a progression target, a volume total, a PR - it belongs in a real log where you typed it, not in a count the watch guessed from your arm swing.</p>
+          </div>
+
+          <h2 id="hr-accuracy">How accurate is Garmin heart rate during lifting?</h2>
+          <p><strong>Garmin wrist heart rate is at its least accurate during lifting. Optical sensors read blood flow through the skin, which grip, wrist flexion and vibration disrupt, so the watch lags on quick changes and drops readings mid-set. Validation studies consistently rank resistance and interval work as the hardest conditions for wrist heart rate.</strong></p>
+          <p>This is not a Garmin flaw so much as a physics one, and it is well documented. Gillinov and colleagues tested wearable monitors across exercise types and found wrist-based optical devices varied widely in accuracy and struggled most when movement and effort changed quickly.{refLink(1)} Reddy and colleagues, evaluating wrist monitors across daily activities and structured exercise, likewise reported that accuracy dropped during resistance and higher-intensity work compared with steady activity.{refLink(2)} The pattern is the same across the literature: steady cardio is easy for the wrist, lifting is hard.</p>
+          <p>The practical fix is an electrical chest strap. A strap reads the heart's electrical signal directly, stays accurate under heavy load, and pairs to the watch so all your data still lands in Garmin Connect. If heart rate genuinely matters to your training - zone targets, conditioning, honest calorie math - a strap is the single biggest upgrade you can make. If you only care about sets, reps and recovery trends, you can skip it. Our <a href="/blog/heart-rate-monitors-guide">heart-rate monitors guide</a> compares strap and optical options in depth.</p>
+
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Activity type</th><th>Wrist HR accuracy</th><th>Notes</th></tr></thead>
+            <tbody>{hrTable.map((r) => (<tr><td><b>{r.mode}</b></td><td>{r.rating}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+
+          <h2 id="body-battery">What is Body Battery, and is it useful for lifters?</h2>
+          <p><strong>Body Battery is Garmin is 0-100 gauge of your energy reserves, built from heart-rate variability, stress, sleep and activity. It charges when you rest and drains as you exert and stress yourself. For lifters it is a useful directional signal - a battery that keeps draining across a hard block flags under-recovery - but it is a nudge, not a diagnosis.</strong></p>
+          <p>The strength of Body Battery is that it fuses several inputs most people never look at into one number they will actually check. Wake up at 90 after good sleep and a light day, and you have room to push. Sit at 30 after a poor night and a stressful week, and the watch is telling you the tank is low before your warm-up sets do. Over a training block, the trend matters more than any single reading - a battery that never fully recharges is a recovery problem worth addressing.</p>
+          <p>The limit is that it is directional, not precise. Body Battery does not know you have a heavy squat session planned, and a low score does not mean you cannot train - plenty of good sessions start at a mediocre number. Use it the way you would use <a href="/glossary/recovery">recovery</a> readiness generally: as one input among how you feel, how you slept, and how the bar moves in warm-ups. The <a href="/blog/wearables-and-recovery">wearables and recovery</a> guide (landing soon) goes deeper on reading these scores well, and you can track the same signals in the Nishaana <a href="/recovery-tracker">recovery tracker</a>.</p>
+
+          <h2 id="hrv-recovery">How does Garmin measure recovery and HRV?</h2>
+          <p><strong>Garmin measures recovery mainly through overnight heart-rate variability, sleep tracking and resting heart rate. Newer watches record HRV through the night and build an HRV status by comparing it against your own baseline. It becomes meaningful only after two to three weeks of consistent nightly wear, because it is measuring you against you.</strong></p>
+          <p><a href="/glossary/heart-rate-variability">Heart-rate variability</a> is the tiny beat-to-beat variation in your heart rhythm, and it reflects the balance of your nervous system. Higher variability generally signals a well-recovered, parasympathetically-dominant state; a suppressed variability can flag accumulated fatigue, illness or stress. As Shaffer and Ginsberg lay out in their overview of HRV metrics and norms, the values are highly individual and shaped by age, fitness and measurement conditions - which is exactly why Garmin compares you against your own rolling baseline rather than a universal target.{refLink(5)}</p>
+          <p>That personal-baseline design is the key thing to understand. On day one, your HRV status means nothing; the watch has no baseline to judge against. Wear it to sleep consistently for a few weeks and the status - balanced, unbalanced, low - starts to carry real signal. For lifters, a sustained drop in overnight HRV alongside a draining Body Battery is a strong hint to program a lighter week. A single low night is noise. Read the trend, then decide whether to <a href="/glossary/deload">deload</a>.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Healthy HRV values vary substantially between individuals and are influenced by age, sex, and fitness." - adapted from Shaffer &amp; Ginsberg, <em>Frontiers in Public Health</em> (2017).{refLink(5)} The takeaway: compare your HRV to your own history, never to someone else's number.</p>
+          </div>
+
+          <h2 id="training-load">Does strength training count toward Training Load?</h2>
+          <p><strong>Only partly. Garmin builds Training Load and Load Focus from heart-rate-derived effort, and heavy lifting keeps heart rate relatively low, so it systematically under-credits pure strength work. Your session logs some anaerobic load, but the number understates the real mechanical stress a hard lifting day places on your body.</strong></p>
+          <p>Training Load is an endurance metric wearing a general-purpose coat. It estimates the physiological cost of a session largely from how much your heart rate is elevated and for how long - essentially an EPOC-style calculation. That works beautifully for a tempo run and poorly for a top-set of five. A brutal set of heavy deadlifts might spike your heart rate for fifteen seconds and barely register, even though it taxed your muscles and nervous system far more than an easy jog that scores higher.</p>
+          <p>The consequence to avoid: do not chase Load numbers by padding your week with cardio you do not need, and do not read a low Load score as permission to add volume you cannot recover from. <a href="/glossary/resistance-training">Resistance training</a> stress is real whether or not Garmin captures it. Log the strength work, judge it by sets and loads, and let Training Load do what it is good at - managing your aerobic dose. If you also run or ride, the metric earns its keep there.</p>
+
+          <h2 id="calories">How accurate are Garmin calorie estimates for lifting?</h2>
+          <p><strong>Loosely accurate at best, and usually on the high side. Garmin estimates active calories from heart rate and your user profile, and both inputs are unreliable during lifting, so the figure carries wide error. Systematic reviews of consumer wearables consistently find energy-expenditure error far larger than heart-rate error.</strong></p>
+          <p>The problem compounds. Garmin infers energy burn partly from heart rate, and we already saw that wrist heart rate is shaky during resistance work - so the calorie estimate inherits that shakiness and adds its own modelling error on top. The research is blunt about this. Shcherbina and colleagues, testing wrist wearables across a diverse cohort, found heart rate was measured reasonably well but energy expenditure was not, with large errors across every device tested.{refLink(3)} Fuller and colleagues, reviewing commercially available wearables, reached the same split verdict: acceptable for heart rate and steps, unreliable for energy expenditure.{refLink(4)}</p>
+          <p>So use the calorie figure as a rough guide and nothing more. If you are managing <a href="/glossary/energy-balance">energy balance</a> for a cut or a lean bulk, anchor your intake to bodyweight trend and food logging, not to the watch's burn estimate - which will happily tell you a strength session torched more than it did. The number is directional context, not a ledger you can spend against.</p>
+
+          <div class="callout">
+            <div class="callout-k">Coach take</div>
+            <p>Wearables are good at heart rate and steps, and weak at calories. That split runs through every validation study. Trust the watch for trends and effort; trust the scale and your food log for energy balance. Do not let a generous calorie readout undo a careful deficit.</p>
+          </div>
+
+          <h2 id="setup">How do you set up the Garmin strength activity well?</h2>
+          <p><strong>Set up Garmin for lifting by adding the Strength activity to your favourites, enabling auto rep detection and the rest timer, fitting the watch snugly, and committing to correct reps and enter load each session. A few minutes of setup and a habit of editing turn a rough recorder into a genuinely useful session log.</strong></p>
+          <p>The steps below get you from a stock watch to a repeatable lifting workflow. The two habits that matter most are the last ones: fixing miscounts and entering weight per set. Without load data, Garmin has no idea how heavy you trained, so its volume and calorie estimates are guessing. Thirty seconds of editing per session is what separates a log you can learn from and a pile of unlabelled sets.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Do this</th><th>Why / how</th></tr></thead>
+            <tbody>{setupTable.map((r) => (<tr><td><b>{r.s}</b></td><td><b>{r.a}</b></td><td>{r.d}</td></tr>))}</tbody></table></div>
+          <p>One fit note worth repeating: wear the watch a finger-width above the wrist bone and snug enough that it does not slide, which gives the optical sensor its best shot. And if you have an electrical chest strap, pair it before you start - the watch will prefer it and your heart-rate data will jump from unreliable to trustworthy in one move.</p>
+
+          <h2 id="workflow">How do you use Garmin alongside a dedicated log?</h2>
+          <p><strong>Use Garmin for what it does best - recovery, sleep, HRV and heart-rate trends - and a dedicated tracker for what it does not: your program, progression and exact set-by-set history. The watch answers "am I recovered?"; the log answers "what do I lift today, and did I beat last week?" Run them side by side.</strong></p>
+          <p>This division of labour plays to each tool's strengths. Garmin passively gathers the recovery signals that are genuinely hard to collect any other way - overnight HRV, sleep stages, resting heart rate, daily strain. A purpose-built log like the <a href="/workout-tracker">Nishaana workout tracker</a> owns the numbers you actually train against: it remembers last week's sets, surfaces your next <a href="/glossary/progressive-overload">progression</a> target, counts <a href="/glossary/training-volume/">weekly volume</a> per muscle, and keeps a clean PR history the watch will never match. Trying to force one tool to do both jobs is where people get frustrated.</p>
+          <p>A simple routine that works: glance at Body Battery and HRV status in the morning to gauge how hard to push, open your log at the rack to hit your planned sets and record them accurately, and let the watch quietly record the session and calories in the background for effort context. You get honest programming from the log and honest recovery data from the watch - each doing the part it is actually good at.</p>
+
+          <div class="post-cta">
+            <div><b>Let the watch track recovery. Let Nishaana track the lifting.</b><span>Log every set, auto-progress your loads, and see weekly volume per muscle - the numbers Garmin cannot give you. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What are the common mistakes using Garmin for lifting?</h2>
+          <p><strong>The common mistakes with Garmin and lifting all come from trusting a metric past its accuracy: blindly believing the rep count, judging sessions by calories, relying on wrist heart rate under load, treating Body Battery as a hard limit, and keeping your whole program in the watch instead of a real log.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> - {m.fix}</li>))}</ul>
+          <p>None of these mean Garmin is a bad choice for lifters - it is one of the best recovery ecosystems on the wrist. They just mark the line between what to trust and what to verify. Stay on the right side of that line and the watch earns its place. For the bigger buying picture, see our <a href="/blog/best-fitness-trackers">best fitness trackers</a> comparison.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">What Garmin gets right</div>
+            <div class="lg-grid lg-hd"><span>Metric</span><span>For</span><span>Trust?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">HRV / sleep</span><span class="lg-s">Recovery</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Rep count</span><span class="lg-s">Logging</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Calories</span><span class="lg-s">Deficit</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track lifting free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs exact sets, loads and weekly volume - the numbers the watch only guesses.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/wearables">The complete wearables guide →</a>
+            <a href="/blog/apple-watch-for-lifting">Apple Watch for lifting →</a>
+            <a href="/blog/best-wearables-for-gym">Best wearables for the gym →</a>
+            <a href="/blog/wearables-and-recovery">Wearables and recovery →</a>
+            <a href="/blog/heart-rate-monitors-guide">Heart-rate monitors guide →</a>
+            <a href="/blog/best-fitness-trackers">Best fitness trackers →</a>
+            <a href="/workout-tracker">Nishaana workout tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Garmin for lifting <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Track the lifting Garmin <em>misses</em>.</h2>
+          <p>Let your watch handle recovery. Let Nishaana handle every set, load and PR - with auto-progression and weekly volume per muscle. Free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

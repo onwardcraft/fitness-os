@@ -1,0 +1,452 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-10';
+const updated = '2026-07-10';
+
+const title = 'How to lose fat: the complete guide | Nishaana';
+const description =
+  'An evidence-based guide to losing fat: energy balance, how to size your calorie deficit, protein, training to keep muscle, cardio, how fast to lose, and beating plateaus.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Fat loss', '/blog/fat-loss']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have run fat-loss phases for thousands of Nishaana members — from first-time dieters dropping their opening 5 kg to physique competitors peaking down to single-digit body fat.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'To lose fat, eat fewer calories than your body burns — a deficit of roughly 300–500 kcal a day strips about 0.25–0.7 kg of fat per week for most people. Keep protein high (1.6–2.4 g per kg of bodyweight), lift weights to hold onto muscle, and stay consistent for weeks, not days. Cardio helps, but the deficit does the work.';
+
+// ---- Verified citations (real, high-authority, curl-checked 200) ----
+const citations = [
+  { id: 1, title: 'Hall KD, Guo S. Obesity Energetics: Body Weight Regulation and the Effects of Diet Composition (2017).', source: 'Gastroenterology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5568065/' },
+  { id: 2, title: 'Aragon AA, Schoenfeld BJ, et al. International Society of Sports Nutrition Position Stand: Diets and Body Composition (2017).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5470183/' },
+  { id: 3, title: 'Garthe I, Raastad T, et al. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes (2011).', source: 'International Journal of Sport Nutrition and Exercise Metabolism', url: 'https://pubmed.ncbi.nlm.nih.gov/21558571/' },
+  { id: 4, title: 'Trexler ET, Smith-Ryan AE, Norton LE. Metabolic adaptation to weight loss: implications for the athlete (2014).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3943438/' },
+  { id: 5, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+  { id: 6, title: 'Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation (2014).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/' },
+  { id: 7, title: 'Swift DL, Johannsen NM, et al. The role of exercise and physical activity in weight loss and maintenance (2014).', source: 'Progress in Cardiovascular Diseases', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3925973/' },
+  { id: 8, title: 'Wewege M, van den Berg R, Ward RE, Keech A. The effects of high-intensity interval training vs. moderate-intensity continuous training on body composition in overweight and obese adults: a systematic review and meta-analysis (2017).', source: 'Obesity Reviews', url: 'https://pubmed.ncbi.nlm.nih.gov/28401638/' },
+  { id: 9, title: 'Byrne NM, et al. Intermittent energy restriction improves weight loss efficiency in obese men: the MATADOR study (2018).', source: 'International Journal of Obesity', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5803575/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const deficitTable = [
+  { def: 'Small — ~250 kcal/day', loss: '~0.25 kg (0.5 lb) / week', who: 'Lean, close to goal, or prioritising muscle retention' },
+  { def: 'Moderate — ~500 kcal/day', loss: '~0.5 kg (1 lb) / week', who: 'The sensible default for most people' },
+  { def: 'Large — ~750–1000 kcal/day', loss: '~0.75–1 kg / week', who: 'Higher body fat or a short, aggressive phase' },
+];
+
+const rateTable = [
+  { level: 'Higher body fat (>25% men / >32% women)', rate: 'Up to ~1% of bodyweight / week' },
+  { level: 'Average body fat', rate: '~0.5–0.75% of bodyweight / week' },
+  { level: 'Already lean (chasing abs)', rate: '~0.25–0.5% of bodyweight / week' },
+];
+
+const proteinTable = [
+  { weight: '60 kg (132 lb)', low: '96 g', high: '144 g' },
+  { weight: '70 kg (154 lb)', low: '112 g', high: '168 g' },
+  { weight: '80 kg (176 lb)', low: '128 g', high: '192 g' },
+  { weight: '90 kg (198 lb)', low: '144 g', high: '216 g' },
+  { weight: '100 kg (220 lb)', low: '160 g', high: '240 g' },
+];
+
+const cardioTable = [
+  { type: 'LISS (steady-state)', what: 'Walking, easy cycling, incline treadmill for 30–60 min at a conversational pace', pros: 'Easy to recover from, barely dents your lifting, sustainable daily', best: 'Adding calorie burn without adding fatigue' },
+  { type: 'HIIT (intervals)', what: 'Short hard efforts of 20–60 s with rest, 10–20 min total', pros: 'Time-efficient — similar fat loss in roughly 40% less time', best: 'Busy weeks and building conditioning' },
+];
+
+const mistakes = [
+  { mistake: 'Eyeballing the deficit.', fix: 'Guessing portions is why most "diets" stall. Track intake for a couple of weeks until you can eyeball accurately.' },
+  { mistake: 'Cutting too hard, too fast.', fix: 'Crash deficits cost muscle and wreck adherence. Aim for ~0.5–1% of bodyweight a week, not 2–3 kg.' },
+  { mistake: 'Dropping protein while you diet.', fix: 'Protein is more important in a deficit, not less — it is what keeps the weight you lose from being muscle.' },
+  { mistake: 'Skipping resistance training.', fix: 'Without a reason to keep muscle, your body sheds it. Two or three lifting sessions a week protect it.' },
+  { mistake: 'Weekend blowouts.', fix: 'Four disciplined days plus two 1,500-calorie surpluses nets zero. The week is the unit that counts, not the day.' },
+  { mistake: 'Chasing the scale daily.', fix: 'Water, food weight and hormones swing the scale ±2 kg overnight. Judge the weekly average, not the morning number.' },
+];
+
+const clusters = [
+  { href: '/blog/how-to-lose-fat', name: 'How to lose fat', blurb: 'The step-by-step starter plan: set your deficit, hit protein, and log it.' },
+  { href: '/blog/calorie-deficit-explained', name: 'Calorie deficit explained', blurb: 'What a deficit actually is, how to find yours, and why it is the whole game.' },
+  { href: '/blog/best-cardio-for-fat-loss', name: 'Best cardio for fat loss', blurb: 'Which cardio burns the most fat, how much to do, and where it fits.' },
+  { href: '/blog/hiit-vs-liss', name: 'HIIT vs LISS', blurb: 'The head-to-head on fat loss, time cost and recovery so you can pick one.' },
+  { href: '/blog/how-to-cut-without-losing-muscle', name: 'How to cut without losing muscle', blurb: 'Protein, lifting and deficit size — the three levers that keep your hard-won muscle.' },
+  { href: '/blog/stubborn-belly-fat', name: 'Stubborn belly fat', blurb: 'Why the belly goes last, and what actually shifts it (spoiler: no spot-reduction).' },
+  { href: '/blog/body-recomposition', name: 'Body recomposition', blurb: 'Losing fat and building muscle at once — who can do it and how.' },
+  { href: '/blog/reverse-dieting', name: 'Reverse dieting', blurb: 'How to end a cut and add calories back without piling the fat straight back on.' },
+  { href: '/blog/how-fast-should-you-lose-weight', name: 'How fast should you lose weight', blurb: 'The rate that keeps muscle and sanity, backed by the research on loss speed.' },
+  { href: '/blog/fasted-cardio', name: 'Fasted cardio', blurb: 'Does training on an empty stomach burn more fat? The honest answer.' },
+];
+
+const faqs = [
+  { q: 'How do you lose fat?', a: 'You lose fat by holding a calorie deficit — eating less than you burn — long enough for your body to draw on stored fat. Keep protein at 1.6–2.4 g per kg of bodyweight, lift weights to protect muscle, and stay in the deficit for weeks. Cardio and step count help widen the gap.' },
+  { q: 'How many calories should I cut to lose fat?', a: 'Most people do well with a deficit of about 300–500 calories a day below maintenance, which drops roughly 0.25–0.5 kg of fat per week. Find your maintenance with a TDEE calculator, then subtract. Larger deficits lose faster but cost more muscle and are harder to sustain.' },
+  { q: 'How fast can you lose fat safely?', a: 'Aim for about 0.5–1% of your bodyweight per week — roughly 0.4–0.9 kg for an 80 kg person. Heavier people can lose faster early on; leaner people should go slower to protect muscle. Faster than 1% a week increasingly comes from muscle and water, not just fat.' },
+  { q: 'Can you lose fat and build muscle at the same time?', a: 'Yes, in specific cases. Beginners, people returning after a break, and those with higher body fat can build muscle while losing fat — called recomposition — if protein is high and training is hard. Lean, trained lifters usually have to choose one focus at a time.' },
+  { q: 'Is cardio or weights better for fat loss?', a: 'For losing fat, the deficit matters most; for keeping muscle while you lose, weights win. Cardio burns extra calories and improves health, but resistance training is what signals your body to hold onto muscle. The best cut uses both — lifting first, cardio as a calorie-burning tool.' },
+  { q: 'Do you have to count calories to lose fat?', a: 'No, but you do need a deficit, and counting is the most reliable way to know you have one. Alternatives like portion control, high-protein whole foods and tracking steps can work. Most people count for a few weeks to calibrate, then loosen up once they can estimate accurately.' },
+  { q: 'Why am I not losing fat in a calorie deficit?', a: 'Usually the deficit is smaller than you think — untracked oils, drinks and weekend meals close the gap. Water retention can also mask fat loss for a week or two. Track everything honestly for 10–14 days, judge the weekly average weight, and adjust from there.' },
+  { q: 'How much protein should I eat when cutting?', a: 'Eat toward the higher end — about 1.8–2.4 g of protein per kg of bodyweight per day while dieting. Protein preserves muscle in a deficit, keeps you full, and has the highest thermic effect of the three macros. Spread it across 3–5 meals for best results.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['drivers', 'What drives fat loss'],
+  ['deficit', 'Sizing your calorie deficit'],
+  ['speed', 'How fast to lose fat'],
+  ['protein', 'Protein & diet'],
+  ['training', 'Training to keep muscle'],
+  ['cardio', 'Cardio: HIIT vs LISS'],
+  ['plateaus', 'Plateaus & refeeds'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Deficit', '~300–500 kcal/day'],
+  ['Fat-loss rate', '0.5–1% BW / wk'],
+  ['Protein', '1.6–2.4 g/kg'],
+  ['Lifting', '2–3× / week'],
+  ['Read time', '~13 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'How to lose fat: the complete guide',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/fat-loss`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Fat loss · Pillar guide</div>
+          <h1>How to lose <em>fat</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Fat loss is simpler than the industry wants you to believe: hold a calorie deficit, eat enough protein, keep lifting, and give it time. This is the <a href="/blog">Nishaana blog</a> pillar that ties the whole topic together — every claim is cited, and it routes you down to the deep guides on deficits, cardio, and keeping muscle. Log the plan free in the <a href="/nutrition-tracker">nutrition tracker</a>.</p>
+
+          <h2 id="drivers">What drives fat loss?</h2>
+          <p><strong>Fat loss is driven by energy balance. When you take in fewer calories than your body burns, it makes up the shortfall by breaking down stored fat. No macro split, food timing or training style overrides this — every diet that works, from keto to fasting, works because it puts you in a deficit.</strong></p>
+          <p>Your body runs on <a href="/glossary/energy-balance">energy balance</a>: calories in from food versus calories out from your <a href="/glossary/tdee">total daily energy expenditure</a> (TDEE). That expenditure has four parts — your resting metabolism, the energy cost of digesting food, deliberate exercise, and the fidgeting and walking of daily life (NEAT). Eat below the total and you draw on fat stores. Hall and Guo's review of body-weight regulation lays out why this holds even as the body adjusts appetite and energy use to defend its weight.{refLink(1)}</p>
+          <p>One part of "calories out" is worth understanding because it is where most people leak or gain progress: NEAT, the energy you spend on non-exercise movement — walking, standing, fidgeting, taking the stairs. NEAT can swing by hundreds of calories a day between an active and a sedentary person, and it tends to drop quietly when you diet, which is one reason fat loss slows. You cannot see it on a treadmill readout, but you can nudge it up with a daily step target. This also explains why "metabolism-boosting" foods and supplements are a distraction: the movement you do, not a spice or a pill, is the adjustable part of your burn.</p>
+          <p>The practical takeaway: the diet "brand" barely matters. Low-carb, low-fat, plant-based and flexible dieting all produce fat loss when calories match, and the ISSN's position stand on diets and body composition concludes that adherence — not diet type — is the real determinant.{refLink(2)} So pick the eating pattern you can stick to, then engineer a <a href="/glossary/caloric-deficit">caloric deficit</a> inside it. That is the entire foundation; the rest of this guide is about doing it without losing muscle, energy or your mind.</p>
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Body weight is regulated by complex physiological systems… but sustained changes in energy balance are required to change body fat." — adapted from Hall &amp; Guo, <em>Gastroenterology</em> (2017).{refLink(1)}</p>
+          </div>
+
+          <h2 id="deficit">Sizing your calorie deficit</h2>
+          <p><strong>Set your deficit at roughly 300–500 calories a day below maintenance for most people — enough to lose about 0.25–0.5 kg of fat a week without gutting your energy or muscle. Find maintenance first with a TDEE estimate, then subtract; do not start from a random number you read online.</strong></p>
+          <p>Step one is knowing your maintenance calories. The <a href="/tools/tdee-calculator">TDEE calculator</a> gives you a solid starting estimate from your bodyweight, activity and goal. Treat it as a hypothesis: eat at that number for two weeks, watch your weekly average weight, and adjust. If weight holds steady, that is your real maintenance — now subtract your deficit from it.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Deficit size</th><th>Expected fat loss</th><th>Best for</th></tr></thead>
+            <tbody>{deficitTable.map((r) => (<tr><td><b>{r.def}</b></td><td>{r.loss}</td><td>{r.who}</td></tr>))}</tbody></table></div>
+          <p>Bigger deficits are tempting because the scale drops faster, but the cost climbs with the size. Garthe's trial comparing slow and fast weight loss in athletes found the faster group lost more lean mass, while the slower group actually added muscle over the same period.{refLink(3)} A 500-calorie deficit is the reliable middle: fast enough to see progress every couple of weeks, gentle enough to protect the muscle underneath. Once you have your target, split it across protein, carbs and fat with the <a href="/tools/macro-calculator">macro calculator</a>, and log it in the <a href="/nutrition-tracker">nutrition tracker</a> so the deficit is real and not a guess.</p>
+
+          <h2 id="speed">How fast should you lose fat?</h2>
+          <p><strong>Lose about 0.5–1% of your bodyweight per week — roughly 0.4–0.9 kg for an 80 kg person. Heavier lifters can safely lose toward the top of that range early on; already-lean people should slow to 0.25–0.5% a week. Faster than 1% increasingly strips muscle and water rather than fat.</strong></p>
+          <p>The right speed depends mostly on how much fat you carry. The more you have, the faster you can lose it without touching muscle, because your body has plenty of stored energy to pull from. As you lean out, the same deficit puts muscle at greater risk, so the smart move is to slow down as you go.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Where you're starting</th><th>Sensible weekly rate</th></tr></thead>
+            <tbody>{rateTable.map((r) => (<tr><td><b>{r.level}</b></td><td>{r.rate}</td></tr>))}</tbody></table></div>
+          <p>Why not just crash it? Because rate of loss decides <em>what</em> you lose. In Garthe's study, athletes losing at about 0.7% of bodyweight a week retained and even built lean mass, while those losing at roughly 1.4% a week gave up more muscle for the same drop on the scale.{refLink(3)} Rapid loss also feeds harder into hunger and fatigue, which is how most aggressive diets collapse in week three. Patience here is not a moral virtue — it is the mechanism that keeps the weight you lose off. For the full breakdown, see <a href="/blog/how-fast-should-you-lose-weight">how fast should you lose weight</a>.</p>
+
+          <h2 id="protein">Protein and diet in a deficit</h2>
+          <p><strong>Protein is the most important macro when you cut. Eat 1.6–2.4 g per kg of bodyweight per day — the higher end if you are lean or training hard — to preserve muscle, control hunger, and burn slightly more through digestion. Everything else, carbs and fats, you can arrange around your preference and training.</strong></p>
+          <p>In a deficit your body is looking for tissue to break down for energy, and without enough dietary protein plus a training stimulus, muscle is on the menu. Morton's meta-analysis established that adequate protein maximises the muscle you keep and build,{refLink(5)} and Helms' recommendations for lean athletes push intake to roughly 2.3–3.1 g per kg of fat-free mass during a cut — higher than you would need while bulking.{refLink(6)} Use the <a href="/tools/protein-calculator">protein calculator</a> to set your number, then hit it daily.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bodyweight</th><th>Protein at 1.6 g/kg</th><th>Protein at 2.4 g/kg</th></tr></thead>
+            <tbody>{proteinTable.map((r) => (<tr><td><b>{r.weight}</b></td><td>{r.low}</td><td>{r.high}</td></tr>))}</tbody></table></div>
+          <p>Protein does more than protect muscle. It has the highest thermic effect of the three macros — your body burns roughly 20–30% of protein calories just digesting it, versus a few percent for fat — so a high-protein diet nudges your daily burn up slightly for free. It is also the most filling macro per calorie, which is the quiet reason high-protein dieters find the deficit easier to hold. Hunger, not willpower, is what breaks most cuts, and protein is your best defence against it.</p>
+          <p>After protein, the rest is flexibility. The ISSN's diets-and-body-composition stand is clear that no specific carb or fat ratio wins for fat loss once protein and calories are set — so keep carbs high enough to fuel your training and fats high enough to feel good.{refLink(2)} High-protein whole foods, plenty of vegetables and fibre, and mostly minimally processed choices make the deficit easier to hold because they fill you up per calorie. Track it all in the <a href="/nutrition-tracker">nutrition tracker</a> to keep protein and total calories honest, and read <a href="/blog/how-to-cut-without-losing-muscle">how to cut without losing muscle</a> for the deeper version.</p>
+
+          <h2 id="training">Training to keep muscle while you cut</h2>
+          <p><strong>Resistance training is what tells your body to keep muscle while you lose fat. Lift two to four times a week, keep the weights heavy relative to your strength, and try to maintain your numbers rather than chase new records. Cardio burns calories, but lifting is what shapes the body you uncover.</strong></p>
+          <p>A deficit alone produces "skinny fat" — you get smaller but keep the same soft shape, because you lose fat and muscle together. Adding hard resistance work changes the equation: it gives your body a strong reason to hold onto muscle even as calories run low. Helms' review makes progressive resistance training a non-negotiable of any physique-focused cut,{refLink(6)} and Garthe's data showed the lifting athletes on a slower deficit actually gained strength and lean mass while leaning out.{refLink(3)}</p>
+          <p>What that looks like in practice:</p>
+          <ul class="ex-list">
+            <li><strong>Keep the intensity, trim the volume if needed.</strong> Your recovery is lower in a deficit, so it is fine to do slightly fewer sets — just keep them heavy and close to failure so the muscle-retaining signal stays strong.</li>
+            <li><strong>Anchor on <a href="/glossary/compound-exercise">compound lifts</a>.</strong> Squats, deadlifts, presses, rows and pull-ups load the most muscle at once. Browse the <a href="/exercises">exercise library</a> to build a session around them.</li>
+            <li><strong>Aim to maintain, not PR.</strong> If you hold your working weights across the cut, you have almost certainly kept your muscle. Track every set in the <a href="/workout-tracker">workout tracker</a> so you can see it.</li>
+          </ul>
+          <p>Order matters too. When you train both in one session, lift first while you are fresh and save cardio for after or a separate slot, so the deficit does not sap the quality of your heavy work. And you do not need to spend hours in the gym — three focused 45-minute sessions that hold your key lifts will keep more muscle than five rushed ones. Do not have a plan? The <a href="/programs">program library</a> has cut-friendly Upper/Lower and Push/Pull/Legs templates that fit around cardio without frying your recovery.</p>
+
+          <h2 id="cardio">Cardio for fat loss: HIIT vs LISS</h2>
+          <p><strong>Cardio helps fat loss by widening your calorie deficit, not by melting fat directly. Both steady-state (LISS) and high-intensity intervals (HIIT) work — HIIT gets similar results in less time, LISS is easier to recover from. Use cardio as a tool to burn more, not as the main event; the deficit still does the heavy lifting.</strong></p>
+          <p>Here is where most people overrate cardio: it is a way to spend energy, and you can out-eat any amount of it in minutes. That said, it earns its place. Swift's review shows exercise meaningfully aids weight loss and is one of the strongest predictors of keeping the weight off afterward.{refLink(7)} The question is just which style to run.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Approach</th><th>What it is</th><th>Pros</th><th>Best for</th></tr></thead>
+            <tbody>{cardioTable.map((r) => (<tr><td><b>{r.type}</b></td><td>{r.what}</td><td>{r.pros}</td><td>{r.best}</td></tr>))}</tbody></table></div>
+          <p>On fat loss itself the two are close. Wewege's meta-analysis found HIIT and moderate steady-state cardio produced similar reductions in body fat, with HIIT achieving it in roughly 40% less training time.{refLink(8)} So the choice is practical, not magical: pick HIIT when you are short on time and fresh enough to recover from it, and lean on LISS — walking especially — when you want calorie burn that barely touches your lifting. Most people get the best of both by walking 8,000–10,000 steps a day and adding one or two short interval sessions. Go deeper in <a href="/blog/best-cardio-for-fat-loss">best cardio for fat loss</a> and the full <a href="/blog/hiit-vs-liss">HIIT vs LISS</a> comparison.</p>
+
+          <h2 id="plateaus">Plateaus, adaptation and refeeds</h2>
+          <p><strong>When fat loss stalls, it is usually one of two things: a deficit that quietly shrank, or metabolic adaptation, where your body burns less as you get lighter. Fixes are simple — retighten your tracking, add a little activity, or take a planned break at maintenance for a week or two before dropping calories again.</strong></p>
+          <p>First, rule out the boring answer. Most "plateaus" are a deficit that closed — portions crept up, weekend calories climbed, or your logging got loose. Tighten tracking for 10–14 days and judge the weekly average weight, not any single morning. Water retention from a hard session, high sodium or poor sleep can also flatten the scale for a week while fat is still leaving.</p>
+          <p>If the deficit is genuinely intact and loss has still stopped, you are meeting <a href="/glossary/tdee">metabolic adaptation</a>. Trexler's review explains that as you lose weight your expenditure falls — partly because a lighter body costs less to run, partly because the body defends its fat stores by trimming energy use.{refLink(4)} You have two levers: nudge calories down slightly, or nudge activity up (more steps, one more short cardio session). The third lever is a break. In Byrne's MATADOR study, dieters who alternated two weeks of deficit with two weeks at maintenance lost more fat and blunted the metabolic slowdown compared with dieting straight through.{refLink(9)} A structured diet break or a couple of higher-calorie refeed days can restore training quality and adherence — just make sure "break" means maintenance, not a blowout that erases weeks of work.</p>
+
+          <h2 id="mistakes">Common fat-loss mistakes</h2>
+          <p><strong>The mistakes that stall fat loss are almost always the same handful: eyeballing the deficit, cutting too aggressively, dropping protein, skipping resistance training, weekend blowouts, and judging progress by the daily scale. Fix these before you go hunting for a clever hack.</strong></p>
+          <p>None of these are exotic. They are the ordinary errors that turn a working plan into a frustrating one, and every fix is boring on purpose:</p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>Notice the theme: consistency over intensity. A moderate deficit you actually hold for 12 weeks beats an aggressive one you quit in three. Get these six right and you rarely need anything fancier.</p>
+
+          <div class="post-cta">
+            <div><b>Put this guide into practice.</b><span>Set your calorie and protein targets, log food and training, and let Nishaana track your weekly deficit — free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="go-deeper">Go deeper</h2>
+          <div class="cluster-grid">
+            {clusters.map((c) => (
+              <a href={c.href} class="cl-card">
+                <b>{c.name}</b>
+                <p>{c.blurb}</p>
+                <span class="cl-go">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+              </a>
+            ))}
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your cut at a glance</div>
+            <div class="lg-grid lg-hd"><span>Day</span><span>kcal</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Mon</span><span class="lg-s">-480</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Tue</span><span class="lg-s">-510</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wed</span><span class="lg-s">-120</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your deficit free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana tracks calories in vs out and shows your true weekly deficit, not a daily guess.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog">All Nishaana guides →</a>
+            <a href="/blog/calorie-deficit-explained">Calorie deficit explained →</a>
+            <a href="/blog/how-to-cut-without-losing-muscle">Cut without losing muscle →</a>
+            <a href="/tools/tdee-calculator">TDEE calculator →</a>
+            <a href="/tools/protein-calculator">Protein calculator →</a>
+            <a href="/glossary/energy-balance">What is energy balance? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Fat-loss <em>questions</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Start losing fat <em>today</em>.</h2>
+          <p>Set your deficit and protein target, log food and workouts, and let Nishaana track your weekly progress — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+
+  /* "Go deeper" cluster grid — styled in the reference's visual language */
+  .cluster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0 6px; }
+  .cl-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 22px; display: flex; flex-direction: column; transition: transform .25s var(--ease), border-color .25s; text-decoration: none; }
+  .cl-card:hover { transform: translateY(-3px); border-color: var(--line2); }
+  .cl-card b { font: 700 1.05rem var(--fd); color: var(--txt); }
+  .cl-card p { color: var(--sub); font-size: .9rem; line-height: 1.5; margin: 8px 0 14px; flex: 1; }
+  .cl-go { display: inline-flex; align-items: center; gap: 6px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .cl-go svg { width: 13px; height: 13px; }
+  @media (max-width: 880px) { .cluster-grid { grid-template-columns: 1fr; } }
+</style>

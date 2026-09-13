@@ -1,0 +1,441 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = '3-day split guide: the best 3-day workout plan | Nishaana';
+const description =
+  'The best 3-day split is full-body A/B/C, not a 3-day PPL — it trains each muscle 2-3x a week. A complete sample program, weekly schedule, and how to progress it.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Workout programs', '/blog/workout-programs'], ['3-day split guide', '/blog/3-day-split-guide']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written three-day training weeks for hundreds of Nishaana lifters — shift workers, parents, and returning beginners who can only get to the gym on Monday, Wednesday and Friday.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'A 3-day split works best as three full-body sessions (A, B and C), not a 3-day push/pull/legs. Spreading squat, hinge, press, pull and row across all three days trains every major muscle two to three times a week — the frequency the research links to faster growth — while a 3-day PPL hits each muscle only once.';
+
+// ---- Verified citations (real, identity-confirmed URLs) ----
+const citations = [
+  { id: 1, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis (2016).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/27102172/' },
+  { id: 2, title: 'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis (2017).', source: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/' },
+  { id: 3, title: 'Currier BS, et al. (American College of Sports Medicine). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews (2026).', source: 'Medicine & Science in Sports & Exercise — ACSM Position Stand', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+  { id: 4, title: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum (2021).', source: 'Sports (Basel)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/' },
+  { id: 5, title: 'NSCA. Determination of Resistance Training Frequency (Essentials of Personal Training).', source: 'National Strength and Conditioning Association', url: 'https://www.nsca.com/education/articles/kinetic-select/determination-of-resistance-training-frequency/' },
+  { id: 6, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const compareTable = [
+  { way: 'Full-body A / B / C', freq: 'Every muscle 2-3x', who: 'Beginners, busy people, general fitness — nearly everyone on 3 days.', trade: 'Sessions run 60-75 min and you need a few exercise variations to avoid repeating the same lift three times a week.' },
+  { way: '3-day push / pull / legs', freq: 'Every muscle 1x', who: 'Lifters who want one focused, high-volume session per muscle and hate full-body days.', trade: 'Each muscle is trained only once a week, which under-uses the frequency that drives growth. Better as a 6-day plan.' },
+  { way: 'Upper / lower / full', freq: 'Upper 2x, lower 2-3x', who: 'Intermediates who want a bit more per-session focus than pure full-body.', trade: 'The lone "full" day gets long and fatiguing, and scheduling volume evenly takes more thought than A/B/C.' },
+];
+
+const dayA = [
+  { ex: 'Barbell back squat', slug: 'barbell-back-squat', sets: '3', reps: '5-8', rir: '2-3' },
+  { ex: 'Barbell bench press', slug: 'barbell-bench-press', sets: '3', reps: '6-8', rir: '2-3' },
+  { ex: 'Bent-over barbell row', slug: 'bent-over-barbell-row', sets: '3', reps: '8-10', rir: '1-2' },
+  { ex: 'Overhead press', slug: 'overhead-press', sets: '2', reps: '8-10', rir: '1-2' },
+  { ex: 'Dumbbell curl', slug: 'dumbbell-curl', sets: '2', reps: '10-12', rir: '1-2' },
+];
+const dayB = [
+  { ex: 'Romanian deadlift', slug: 'romanian-deadlift', sets: '3', reps: '6-8', rir: '2-3' },
+  { ex: 'Incline dumbbell press', slug: 'incline-dumbbell-press', sets: '3', reps: '8-10', rir: '2-3' },
+  { ex: 'Lat pulldown', slug: 'lat-pulldown', sets: '3', reps: '8-12', rir: '1-2' },
+  { ex: 'Leg press', slug: 'leg-press', sets: '3', reps: '10-12', rir: '1-2' },
+  { ex: 'Lateral raise', slug: 'lateral-raise', sets: '3', reps: '12-15', rir: '0-1' },
+  { ex: 'Tricep pushdown', slug: 'tricep-pushdown', sets: '2', reps: '10-15', rir: '1-2' },
+];
+const dayC = [
+  { ex: 'Conventional deadlift', slug: 'conventional-deadlift', sets: '2', reps: '4-6', rir: '2-3' },
+  { ex: 'Dumbbell shoulder press', slug: 'dumbbell-shoulder-press', sets: '3', reps: '8-10', rir: '2-3' },
+  { ex: 'Pull-up', slug: 'pull-up', sets: '3', reps: '6-10', rir: '1-2' },
+  { ex: 'Goblet squat', slug: 'goblet-squat', sets: '3', reps: '10-12', rir: '1-2' },
+  { ex: 'Face pull', slug: 'face-pull', sets: '3', reps: '15-20', rir: '0-1' },
+  { ex: 'Hanging leg raise', slug: 'hanging-leg-raise', sets: '2', reps: '10-15', rir: '—' },
+];
+
+const scheduleTable = [
+  { day: 'Monday', plan: 'Day A — full body', note: 'Squat-led. Freshest day, so it carries your heaviest lower-body work.' },
+  { day: 'Tuesday', plan: 'Rest / easy walk', note: 'Let the legs and nervous system recover.' },
+  { day: 'Wednesday', plan: 'Day B — full body', note: 'Hinge-led, more upper-body volume and isolation.' },
+  { day: 'Thursday', plan: 'Rest', note: 'Optional light cardio or mobility.' },
+  { day: 'Friday', plan: 'Day C — full body', note: 'Deadlift-led, plenty of pulling and shoulders.' },
+  { day: 'Sat / Sun', plan: 'Rest / optional cardio', note: 'Two full days off before you repeat A on Monday.' },
+];
+
+const progressTable = [
+  { step: 'Pick a rep range', how: 'Each lift has a range, e.g. 6-8. Start at a weight you can hit for the bottom number with 2-3 reps left.', best: 'The setup for every exercise.' },
+  { step: 'Add reps first', how: 'Keep the weight and add a rep each session until you hit the top of the range on every set (double progression).', best: 'Week-to-week driver, especially isolation work.' },
+  { step: 'Then add load', how: 'Once you finish the top of the range on all sets, add the smallest jump (1-2.5 kg) and drop back to the bottom rep.', best: 'Compounds like squat, bench, row.' },
+  { step: 'Add a set if you stall', how: 'If a muscle stops responding, add one weekly set to it, staying inside the 10-16 set window a 3-day plan allows.', best: 'Lagging muscles after a few months.' },
+];
+
+const mistakes = [
+  { mistake: 'Running a 3-day PPL.', fix: 'The most common mistake. On three days, push/pull/legs trains each muscle only once a week — full-body A/B/C hits it two to three times, which the frequency research favours on volume-matched terms.' },
+  { mistake: 'Three identical sessions.', fix: 'Doing the exact same workout on Mon/Wed/Fri fries the same lifts and bores you fast. Rotate the main movement (squat, then RDL, then deadlift) and swap accessories across A/B/C.' },
+  { mistake: 'Chasing failure on every set.', fix: 'Because each muscle is trained often, you do not need to grind to failure each time. Leave 1-3 reps in reserve on most sets so you recover for the next session two days later.' },
+  { mistake: 'Skipping the third day "when busy".', fix: 'Three days is already the minimum for steady growth. Miss one regularly and you are running a two-day plan, which is closer to maintenance than progress for most lifters.' },
+  { mistake: 'No log, no progression.', fix: 'A 3-day split lives and dies on beating last week. If you are not recording weight and reps, you cannot apply progressive overload — you are just working out, not training.' },
+];
+
+const faqs = [
+  { q: 'Is a 3-day split enough to build muscle?', a: 'Yes. Three full-body sessions a week let you train each muscle two to three times, which the ACSM and NSCA consider sufficient for hypertrophy. You can fit 10-16 hard sets per muscle into three days, comfortably inside the effective weekly volume range for most lifters.' },
+  { q: 'What is the best 3-day split?', a: 'Full-body A/B/C is the best 3-day split for most people. It trains every major muscle two to three times a week, whereas a 3-day push/pull/legs hits each muscle only once. Rotate the main lift and accessories across the three days to keep volume balanced.' },
+  { q: 'Is a 3-day full body better than a 3-day PPL?', a: 'For three training days, yes. Full body trains each muscle 2-3 times a week; a 3-day PPL trains each muscle once. Schoenfeld\'s frequency meta-analysis found twice-weekly training beats once-weekly on a volume-matched basis, so full body uses your three days better.' },
+  { q: 'Can beginners use a 3-day split?', a: 'A 3-day full-body split is close to ideal for beginners. It builds skill on the main lifts through frequent practice, keeps weekly volume manageable while you recover, and leaves four rest days. Most beginner programs — including StrongLifts and Starting Strength — are three-day full-body plans.' },
+  { q: 'How many exercises per day on a 3-day split?', a: 'Five to six exercises per session works well: one or two compounds plus three or four accessories, for roughly 15-20 total hard sets. That keeps each workout around 60-75 minutes and lands each muscle at 10-16 sets across the week.' },
+  { q: 'Which days should I train on a 3-day split?', a: 'Monday, Wednesday and Friday is the classic layout — a rest day between each session and two days off at the weekend. Any spacing works as long as you avoid stacking all three on back-to-back days, so the muscles get 48 hours to recover.' },
+  { q: 'Can you get big on 3 days a week?', a: 'Yes. Total weekly volume and progressive overload drive growth far more than the number of days. Three well-structured full-body sessions deliver enough volume and frequency to build muscle for years, especially for beginners and intermediates. More days help mainly once you can no longer add volume in three.' },
+  { q: 'How long should I run a 3-day split?', a: 'Run the same 3-day plan for 8-12 weeks, then take a deload week and reassess. As long as the weights and reps keep climbing, keep going — there is no need to switch. Change the program when progress stalls for two to three weeks despite good recovery.' },
+  { q: 'Should I add cardio to a 3-day split?', a: 'You can. The rest days between lifting sessions are a good home for 20-40 minutes of easy cardio or a couple of higher-intensity intervals. Keep it off your leg-heavy days if it hurts squat and deadlift recovery, and prioritise the lifting if time is tight.' },
+  { q: 'What if I can only train 2 or 4 days?', a: 'On two days, run two full-body sessions but expect slower progress. On four days, an upper/lower split or a 4-day full-body plan lets you add volume per muscle. See our best workout split guide to match the number of days you actually have to the right structure.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['who', 'Who it is best for'],
+  ['structure', 'Best 3-day structure'],
+  ['compare', 'Full body vs PPL vs U/L/F'],
+  ['program', 'Sample program'],
+  ['schedule', 'Weekly schedule'],
+  ['progress', 'How to progress it'],
+  ['how-long', 'How long to run it'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Training days', '3 / week'],
+  ['Best structure', 'Full-body A/B/C'],
+  ['Frequency / muscle', '2-3x / week'],
+  ['Sets / muscle / week', '10-16'],
+  ['Session length', '~60-75 min'],
+  ['Read time', '12 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'The 3-Day Split Guide: The Best 3-Day Workout Plan',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/3-day-split-guide`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Workout programs · Evidence-based guide</div>
+          <h1>The 3-day split <em>guide</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This guide lays out the best way to use three training days, a full sample program you can start Monday, and the frequency evidence — from Schoenfeld's meta-analysis{refLink(1)} to the ACSM's 2026 position stand{refLink(3)} — behind why full-body beats a 3-day <a href="/programs/push-pull-legs-guide/">push/pull/legs</a>. It sits under the broader <a href="/blog/workout-programs">workout programs hub</a>, and you can run the plan free in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="who">Who is a 3-day split best for?</h2>
+          <p><strong>A 3-day split is best for beginners, busy people, and anyone training for general fitness. Three sessions a week is the minimum frequency that reliably builds muscle and strength, it leaves four recovery days, and it fits a normal life — which is exactly why most beginner programs are built on it.</strong></p>
+          <p>If you are new to lifting, three full-body days give you frequent practice on the main movements, and skill on the squat, bench and deadlift comes from repetition. If you are time-poor — a parent, a shift worker, someone who travels — three fixed days are easier to protect than five. And if you just want to be fit, strong and healthy rather than chase a stage, three days covers the <a href="/glossary/training-frequency">training frequency</a> the ACSM recommends without taking over your week.{refLink(3)}</p>
+          <p>Who should look elsewhere? Advanced lifters who have stalled and genuinely cannot add any more productive volume in three sessions — they may need a four- or five-day plan to fit the work in. But that is a smaller group than the internet suggests. Most people leave gains on the table by adding days before they have earned them, not by training too little. If you are weighing days against structure, the <a href="/blog/best-workout-split">best workout split guide</a> maps every option.</p>
+
+          <h2 id="structure">What is the best way to structure 3 training days?</h2>
+          <p><strong>The best 3-day structure is full-body A/B/C: three different full-body workouts run on non-consecutive days. It trains every major muscle two to three times a week, which the frequency research links to more growth than training a muscle once. A 3-day push/pull/legs, by contrast, hits each muscle only once.</strong></p>
+          <p>Here is the logic. Growth tracks weekly <a href="/glossary/training-volume">volume</a> and frequency. Schoenfeld, Ogborn and Krieger's 2016 frequency meta-analysis found that, when weekly volume is equal, training a muscle twice a week produced more <a href="/glossary/hypertrophy/">hypertrophy</a> than once (effect size 0.49 vs 0.30).{refLink(1)} On three days, only a full-body layout lets every muscle catch that second or third session. A 3-day PPL spends each day on a third of your body, so chest, back and legs each get one exposure per week — fine for maintenance, weak for building.</p>
+          <p>You do not train identically three times, though. Each day leads with a different big lift — a squat on Day A, a Romanian deadlift on Day B, a conventional <a href="/exercises/conventional-deadlift">deadlift</a> on Day C — and rotates accessories so the stimulus stays fresh and the joints stay happy. Pair a lower-body anchor, an upper-body push, an upper-body pull and one or two isolations each day. Anchor sessions with <a href="/glossary/compound-exercise">compound lifts</a> and fill gaps with isolation. That is the whole template, and it is why a <a href="/glossary/full-body-workout">full-body workout</a> is the default recommendation on three days.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Major muscle groups should be trained two to three days per week... training frequencies of two days per week produced greater hypertrophy than once per week when volume was equated." — adapted from Schoenfeld et&nbsp;al., <em>Sports Medicine</em> (2016).{refLink(1)}</p>
+          </div>
+
+          <h2 id="compare">Full body vs 3-day PPL vs upper/lower/full</h2>
+          <p><strong>On three days, full-body A/B/C wins for most lifters because it hits each muscle 2-3x a week. A 3-day PPL trains each muscle just once, so it works better as a 6-day plan. Upper/lower/full is a reasonable middle path but harder to balance and its single "full" day gets long.</strong></p>
+          <p>The table below is the honest trade-off. Full body is not perfect — sessions run longer and you need a handful of exercise variations — but on three days its frequency edge is hard to beat. Push/pull/legs is a genuinely great split; it just needs six days to shine, because that is when each muscle finally gets trained twice.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Structure</th><th>Frequency / muscle</th><th>Best for</th><th>Main trade-off</th></tr></thead>
+            <tbody>{compareTable.map((r) => (<tr><td><b>{r.way}</b></td><td>{r.freq}</td><td>{r.who}</td><td>{r.trade}</td></tr>))}</tbody></table></div>
+          <p>If you are set on push/pull/legs, read the <a href="/glossary/push-pull-legs">push/pull/legs</a> entry — but plan to run it across six days, not three. If you want the upper/lower feel with a bit more per-session focus, the <a href="/glossary/upper-lower-split">upper/lower split</a> is the closer cousin, and it comes into its own on four days.</p>
+
+          <h2 id="program">A complete 3-day full-body program</h2>
+          <p><strong>This is a ready-to-run 3-day full-body program built on A/B/C. Each day trains legs, an upper push, an upper pull and isolation work, so every muscle is hit two to three times across the week. Sets, reps and reps-in-reserve (RIR) are listed — start light enough to keep the listed RIR.</strong></p>
+          <p>Do 2-3 easy ramp-up sets on the first compound of each day before your hard <a href="/glossary/working-set">working sets</a>. Rest 1.5-3 minutes on compounds and about 60-90 seconds on isolation. Loads sit anywhere from roughly 60-85% of your <a href="/glossary/one-rep-max">one-rep max</a>, and every rep range in that band builds muscle when effort is high, keeping <a href="/glossary/reps-in-reserve">reps in reserve</a> where listed.{refLink(4)} Every exercise links to its full how-to in the <a href="/exercises">exercise library</a>.</p>
+          <h3>Day A — squat focus</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>RIR</th></tr></thead>
+            <tbody>{dayA.map((r) => (<tr><td><b><a href={`/exercises/${r.slug}`}>{r.ex}</a></b></td><td>{r.sets}</td><td>{r.reps}</td><td>{r.rir}</td></tr>))}</tbody></table></div>
+          <h3>Day B — hinge focus</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>RIR</th></tr></thead>
+            <tbody>{dayB.map((r) => (<tr><td><b><a href={`/exercises/${r.slug}`}>{r.ex}</a></b></td><td>{r.sets}</td><td>{r.reps}</td><td>{r.rir}</td></tr>))}</tbody></table></div>
+          <h3>Day C — deadlift focus</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>RIR</th></tr></thead>
+            <tbody>{dayC.map((r) => (<tr><td><b><a href={`/exercises/${r.slug}`}>{r.ex}</a></b></td><td>{r.sets}</td><td>{r.reps}</td><td>{r.rir}</td></tr>))}</tbody></table></div>
+          <p>Add it up and each muscle lands at roughly 10-16 hard sets a week — quads get squats, leg press and goblet squats; back gets rows, pulldowns, pull-ups and face pulls; chest gets bench and incline. That sits right inside the effective weekly volume range, and the <a href="/glossary/deadlift">deadlift</a> is kept to low reps on Day C so it does not wreck your recovery. Fuel it with enough protein — Morton's meta-analysis puts the target around 1.6 g per kg of bodyweight.{refLink(6)} Prefer to skip the setup? Load a ready-made version from <a href="/programs">Nishaana programs</a>.</p>
+          <div class="inline-cta-row">
+            <a href="/programs" class="btn ink round">Browse all programs<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/workout-tracker" class="btn ink round">Track this plan free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="schedule">How to schedule it across the week</h2>
+          <p><strong>Run the three days on non-consecutive days — Monday, Wednesday and Friday is the classic layout. That spacing gives each muscle about 48 hours to recover before the next session and leaves the weekend free. Any spacing works as long as you avoid three lifting days in a row.</strong></p>
+          <p>You repeat the same A/B/C order every week, so it never gets confusing: Monday is always A, Wednesday always B, Friday always C. Muscle protein synthesis stays elevated for 24-48 hours after a hard session, which is why the NSCA recommends non-consecutive days per muscle.{refLink(5)} If Monday/Wednesday/Friday does not fit your week, Tuesday/Thursday/Saturday works identically.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Plan</th><th>Notes</th></tr></thead>
+            <tbody>{scheduleTable.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.plan}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>The rest days are also the natural home for cardio if you want it — 20-40 minutes of easy work on Tuesday or Thursday will not touch your lifting, and keeping it off the leg-heavy days protects squat and deadlift recovery.</p>
+
+          <h2 id="progress">How do you progress a 3-day split?</h2>
+          <p><strong>Progress a 3-day split with double progression: add reps within your rep range each session, and once you hit the top of the range on every set, add a small amount of weight and drop back to the bottom rep. This is the simplest reliable form of <a href="/progressive-overload/">progressive overload</a>, and a 3-day plan makes it easy to track.</strong></p>
+          <p>Because you see each lift once a week, the week-to-week job is clear — beat last week's log by a rep or a little weight. That is <a href="/glossary/progressive-overload">progressive overload</a> in practice, and it is the actual engine of the program. The four steps below are the order you apply it.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>How to apply it</th><th>Best for</th></tr></thead>
+            <tbody>{progressTable.map((r) => (<tr><td><b>{r.step}</b></td><td>{r.how}</td><td>{r.best}</td></tr>))}</tbody></table></div>
+          <p>You cannot beat a number you did not write down. The <a href="/workout-tracker">Nishaana workout tracker</a> shows last week's sets next to today's and nudges the next target, so progression becomes a decision the app makes with you rather than a thing you try to remember mid-set.</p>
+
+          <h2 id="how-long">How long should you run a 3-day split?</h2>
+          <p><strong>Run the same 3-day split for 8-12 weeks, then take a lighter deload week and reassess. As long as the weights and reps keep climbing, there is no reason to change it — a program is not "used up" while it is still driving progress. Switch only when you stall for two to three weeks despite good sleep and food.</strong></p>
+          <p>Program-hopping is one of the biggest reasons people fail to grow. Every time you switch plans you reset your progression and lose the momentum of beating last week. Pick this A/B/C plan, run it hard for a couple of months, and let the numbers climb. When they stall, a <a href="/glossary/deload">deload</a> — a week at 40-60% of your normal volume — usually clears the fatigue that was masking your fitness, and the lifts rebound above the old ceiling.</p>
+          <p>Eventually you may genuinely outgrow three days, when you cannot add any more productive volume without sessions ballooning past 75 minutes. That is the point to consider a fourth day — the <a href="/blog/4-day-split-guide">4-day split guide</a> covers the next step up (that guide is coming soon). Until then, three days done well beats four days done sloppily.</p>
+
+          <h2 id="mistakes">What are the common 3-day split mistakes?</h2>
+          <p><strong>The common 3-day mistakes are predictable: running a 3-day PPL that only trains each muscle once, doing three identical sessions, grinding to failure every set, skipping the third day, and not logging your lifts. Fix these five and a 3-day plan will build muscle for years.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are exotic. A 3-day split is simple by design — its whole appeal is fitting real training into a real life. The lifters who win with it are the ones who show up three times, rotate their lifts, leave a rep or two in the tank, and write everything down. If you want the wider view of how splits compare, the <a href="/blog/best-workout-split">best workout split guide</a> and the <a href="/blog/workout-programs">workout programs hub</a> go further.</p>
+
+          <div class="post-cta">
+            <div><b>Run this 3-day plan on autopilot.</b><span>Load the A/B/C program, log every set in two taps, and let Nishaana auto-progress your loads and count weekly volume. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your 3-day week</div>
+            <div class="lg-grid lg-hd"><span>Session</span><span>Sets</span><span>Done?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Day A</span><span class="lg-s">13</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Day B</span><span class="lg-s">16</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Day C</span><span class="lg-s">15</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track the plan free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana counts weekly sets per muscle across your three days and flags anything under the 10-set landmark.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/workout-programs">The workout programs hub →</a>
+            <a href="/blog/best-workout-split">Best workout split for you →</a>
+            <a href="/blog/4-day-split-guide">4-day split guide (coming soon) →</a>
+            <a href="/programs">Browse ready-made programs →</a>
+            <a href="/glossary/training-frequency">What is training frequency? →</a>
+            <a href="/exercises">Exercise library →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">3-day split <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Start your 3-day plan <em>today</em>.</h2>
+          <p>Load the full-body A/B/C program, log every set, and let Nishaana auto-progress your loads and track your weekly volume — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

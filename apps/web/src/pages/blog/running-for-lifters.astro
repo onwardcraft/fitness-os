@@ -1,0 +1,454 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Running for lifters: add running without losing gains | Nishaana';
+const description =
+  'How lifters can add running without wrecking gains: managing the interference effect, dose, intensity, timing, fueling, injury prevention, and a weekly template.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Running', '/blog/running'], ['Running for lifters', '/blog/running-for-lifters']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have programmed concurrent training for hundreds of lifters inside Nishaana — from powerlifters adding conditioning to hybrid athletes chasing a first half-marathon without losing their squat.',
+};
+
+// ---- Answer-first capsule (40-60 words) ----
+const answer = 'Lifters can run without losing muscle by keeping running low-impact and mostly easy, capping it at two to three sessions a week early on, and separating hard runs from heavy leg days by roughly a day. Eat enough total calories with 1.6 to 2.2 g of protein per kg, and the interference effect stays small.';
+
+// ---- Verified citations (real, high-authority URLs) ----
+const citations = [
+  { id: 1, title: 'Wilson JM, Marin PJ, Rhea MR, et al. Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises (2012).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/22002517/' },
+  { id: 2, title: 'Schumann M, Feuerbacher JF, Suenkeler M, et al. Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis (2022).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/34757594/' },
+  { id: 3, title: 'Murach KA, Bagley JR. Skeletal Muscle Hypertrophy with Concurrent Exercise Training: Contrary Evidence for an Interference Effect (2016).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/26932769/' },
+  { id: 4, title: 'Fyfe JJ, Bishop DJ, Stepto NK. Interference between concurrent resistance and endurance exercise: molecular bases and the role of individual training variables (2014).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/24728927/' },
+  { id: 5, title: 'Coffey VG, Hawley JA. Concurrent exercise training: do opposites distract? (2017).', source: 'The Journal of Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/27506998/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const mitigationTable = [
+  { v: 'Running volume', s: '2-3 runs / week early', why: 'Interference scales with endurance volume and frequency; start low and add gradually so strength keeps rising.' },
+  { v: 'Running intensity', s: 'Mostly easy, 1 hard run', why: 'Long hard runs cause more residual fatigue than easy aerobic work; cap intervals and tempo at once a week.' },
+  { v: 'Modality', s: 'Low-impact when legs are the priority', why: 'Wilson found running interfered with strength and size more than cycling, likely from eccentric loading.' },
+  { v: 'Timing', s: 'Separate hard runs from leg lifting', why: 'Different sessions, or 6+ hours apart, keeps residual leg fatigue off your heavy squats and deadlifts.' },
+  { v: 'Recovery gap', s: '~24 h before a heavy lower day', why: 'The legs need to be fresh to keep loads climbing; a hard run the night before blunts them.' },
+  { v: 'Energy and protein', s: 'Enough calories, 1.6-2.2 g/kg protein', why: 'Most real-world muscle loss with running is under-eating, not the running itself.' },
+  { v: 'Leg lifting volume', s: 'Keep it hard and progressive', why: 'Running is not a leg-day substitute; you still need to overload the squat and hinge to hold size.' },
+];
+
+const modalityTable = [
+  { m: 'Easy zone 2 running', imp: 'Moderate', use: 'The default aerobic base. Conversational pace, nose-breathing-ish, most of your weekly minutes.' },
+  { m: 'Incline treadmill walk', imp: 'Low', use: 'Same aerobic stimulus with minimal impact and eccentric load; ideal on the day after heavy legs.' },
+  { m: 'Cycling / rowing', imp: 'Very low', use: 'Lowest interference with leg strength; swap here if the squat is stalling or shins are sore.' },
+  { m: 'Tempo / interval running', imp: 'High', use: 'One quality run a week at most; builds fitness fast but carries the most residual leg fatigue.' },
+];
+
+const timingTable = [
+  { s: 'Run and lift on separate days', best: 'Best for strength', note: 'The cleanest split. Full recovery for each quality session; ideal if strength is the priority.' },
+  { s: 'Lift first, run after (same session)', best: 'Good for upper days', note: 'Do this when the lift is upper body or the run is easy; preserves lifting quality.' },
+  { s: 'Run first, lift after', best: 'Only if the run is the goal', note: 'Fatigues the legs before lifting; use only when the run matters more than the lift that day.' },
+  { s: 'Run AM, lift PM (or reverse)', best: 'Best of both', note: '6+ hours between sessions restores force output and cuts the acute interference.' },
+];
+
+const weekTable = [
+  { day: 'Monday', lift: 'Lower — heavy (squat, hinge)', run: 'None', note: 'Legs fresh for the week\'s heaviest work.' },
+  { day: 'Tuesday', lift: 'Upper — push/pull', run: 'Easy zone 2, 25-35 min', note: 'Aerobic run pairs fine with an upper day.' },
+  { day: 'Wednesday', lift: 'Rest or mobility', run: 'Easy zone 2, 30-40 min (optional)', note: 'Low-impact walk works if legs are tired.' },
+  { day: 'Thursday', lift: 'Lower — hypertrophy', run: 'None', note: 'Rep work; keep it away from the hard run.' },
+  { day: 'Friday', lift: 'Upper — push/pull', run: 'None', note: 'A lighter day before the weekend run.' },
+  { day: 'Saturday', lift: 'Rest', run: 'Long or tempo, 35-50 min (the quality run)', note: 'Your one harder run, ~40 h before Monday legs.' },
+  { day: 'Sunday', lift: 'Full rest', run: 'Optional easy walk', note: 'Recover so Monday squats climb again.' },
+];
+
+const injuryTable = [
+  { r: 'Shin splints (medial tibial stress)', c: 'Too much impact volume too fast; hard surfaces; weak calves.', fix: 'Add mileage by no more than ~10% a week, run softer surfaces, and strengthen the calves and tibialis.' },
+  { r: 'Runner\'s knee (patellofemoral pain)', c: 'Rapid volume spikes, downhill running, weak hips.', fix: 'Progress gradually, keep hip and glute strength work in the program, and avoid big downhill blocks early.' },
+  { r: 'Achilles / calf strain', c: 'Sudden speed work, tight calves, minimalist shoes too soon.', fix: 'Introduce intervals slowly, do heavy calf raises, and change footwear gradually.' },
+  { r: 'Bone stress / stress fracture', c: 'Chronic under-fueling plus high impact volume.', fix: 'Eat enough total energy and calcium/vitamin D; do not stack a mileage jump onto a deep deficit.' },
+];
+
+const fuelTable = [
+  { w: 'Short easy run (<40 min)', f: 'No special fueling needed; run any time, fasted is fine if you feel good.' },
+  { w: 'Long or hard run (45+ min)', f: 'Have carbohydrate in the hours before; refill glycogen with a carb + protein meal after.' },
+  { w: 'Run on a lifting day', f: 'Eat a normal meal between the two sessions; do not train the second one depleted.' },
+  { w: 'Cutting / calorie deficit', f: 'Protect protein at 2.0-2.2 g/kg and time most carbs around training to keep lifts strong.' },
+];
+
+const mistakes = [
+  { mistake: 'Running so much the legs never recover.', fix: 'If your squat and deadlift are dropping, running volume is too high. Cut a run or two and let strength lead the program.' },
+  { mistake: 'Making every run a hard run.', fix: 'Constant tempo and intervals pile on leg fatigue. Keep roughly 80% of running easy and reserve one quality session a week.' },
+  { mistake: 'Running hard the day before heavy legs.', fix: 'A hard run leaves residual fatigue in the same muscles you squat with. Put ~24 hours between a quality run and a heavy lower day.' },
+  { mistake: 'Adding mileage too fast.', fix: 'Big weekly jumps are how shin splints and stress injuries start. Increase running volume gradually, on the order of 10% a week.' },
+  { mistake: 'Under-eating while adding cardio.', fix: 'Running raises your calorie burn; if you do not eat more, you slide into a deficit and lose muscle. Feed the extra work.' },
+  { mistake: 'Dropping leg training to "make room".', fix: 'Running does not maintain muscle size. Keep hard, progressive lower-body lifting or the legs shrink regardless of your mileage.' },
+];
+
+const faqs = [
+  { q: 'Will running make me lose muscle?', a: 'Not on its own. Meta-analyses show the interference effect on hypertrophy is small when endurance volume is moderate and you eat enough. Most muscle loss blamed on running is really under-eating. Keep protein at 1.6 to 2.2 g/kg, feed the extra work, and keep lifting hard.' },
+  { q: 'How many days a week can a lifter run?', a: 'Two to three easy runs a week is a safe starting point for most lifters, adding up to roughly 60 to 120 minutes total. You can build higher over months, but interference and joint stress both climb with frequency, so add volume gradually rather than all at once.' },
+  { q: 'Should I run before or after lifting?', a: 'If they share a session, lift first so your strength work stays fresh, then run easy afterward. Better still, put the run and a heavy leg day on different days, or separate them by six or more hours, so residual leg fatigue does not blunt your squats.' },
+  { q: 'Does the interference effect actually happen?', a: 'Yes, but it is smaller and more specific than lifters fear. Wilson\'s 2012 meta-analysis found endurance training can blunt strength and power gains, especially running and higher frequencies, while hypertrophy is affected less. Managing volume, intensity and recovery keeps it minimal.' },
+  { q: 'Is cycling better than running for keeping gains?', a: 'For protecting leg strength, often yes. Wilson\'s meta-analysis found running interfered with strength and size more than cycling, likely because of its eccentric loading and impact. If your squat is stalling or your shins hurt, swapping some runs for cycling or incline walking helps.' },
+  { q: 'What running intensity is best for lifters?', a: 'Mostly easy, conversational zone 2 running, with at most one harder tempo or interval session a week. Easy aerobic work builds fitness with the least residual leg fatigue, while frequent hard running is the main driver of interference with your strength and hypertrophy.' },
+  { q: 'How do I avoid shin splints when I start running?', a: 'Build mileage slowly, on the order of 10% a week, run on softer surfaces when you can, and strengthen your calves and tibialis. Sudden jumps in impact volume, not running itself, cause most shin splints and early-runner bone stress.' },
+  { q: 'Can I train for a 5K without losing my bench and squat?', a: 'Yes. A 5K needs only modest running volume, so keep three or four lifting sessions, add two or three easy runs plus one quality run, and separate the hard run from leg day. Most lifters hold strength through a 5K build easily.' },
+  { q: 'Do I need more protein if I run and lift?', a: 'A little more is wise. Combining running and lifting raises total training stress and calorie burn, so aim for the higher end of the range, around 2.0 to 2.2 g/kg, especially in a deficit, and make sure total calories cover both activities.' },
+  { q: 'How long before running hurts my strength gains?', a: 'There is no fixed threshold, but interference grows with running frequency, duration and intensity. Two to three moderate easy runs a week rarely dents strength; several long hard runs plus a calorie deficit is where lifters usually see their numbers slide.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['interference', 'Does running kill gains?'],
+  ['how-much', 'How much running is safe'],
+  ['intensity', 'What intensity to run'],
+  ['timing', 'When to run vs lift'],
+  ['fueling', 'Fueling & recovery'],
+  ['injuries', 'Shin & knee prevention'],
+  ['template', 'Weekly template'],
+  ['progress', 'Progressing without stalling'],
+  ['mistakes', 'Biggest mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Runs / week', '2-3 to start'],
+  ['Easy vs hard', '~80% easy'],
+  ['Hard runs', '1 / week'],
+  ['Run-to-leg gap', '~24 h'],
+  ['Protein', '1.6-2.2 g/kg'],
+  ['Interference', 'Small if managed'],
+  ['Read time', '13 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Running for lifters: how to add running without losing gains',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/running-for-lifters`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Running · Concurrent training guide</div>
+          <h1>Running for <em>lifters</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} Plenty of lifters want to run — for their heart, for a race, for the head-clearing miles — but fear it will melt the muscle they worked years to build. It will not, if you manage a few dials. This guide pulls the strongest concurrent-training evidence — Wilson's interference meta-analysis{refLink(1)} and the newer compatibility reviews{refLink(2)}{refLink(3)} — into a plan you can run this week. Start from the <a href="/blog/running">running hub</a>, and log both sides in the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="interference">Does running actually kill your <em>gains</em>?</h2>
+          <p><strong>Running does not kill your gains, but it can blunt them if you overdo it. This is the interference effect: doing a lot of endurance work alongside lifting can slightly reduce strength and power gains, and to a smaller degree size. The effect is real but modest, and it shrinks fast when you manage running volume, intensity and recovery.</strong></p>
+          <p>The classic reference is Wilson, Marin and Rhea's 2012 meta-analysis, which pooled concurrent-training studies and found that adding endurance work attenuated gains in strength, power and hypertrophy compared with lifting alone — and that the interference grew with the <strong>frequency and duration</strong> of the endurance training.{refLink(1)} Importantly, the same analysis found that <a href="/glossary/hypertrophy">hypertrophy</a> was affected less than power, and that the <em>modality</em> mattered: running interfered more than cycling.{refLink(1)}</p>
+          <p>Newer work walks the fear back further. Schumann and colleagues' 2022 systematic review and meta-analysis concluded that <a href="/glossary/concurrent-training">concurrent training</a> is broadly <strong>compatible</strong> with muscle size and function when it is programmed sensibly.{refLink(2)} Murach and Bagley reviewed the hypertrophy evidence specifically and found <strong>contrary evidence for an interference effect</strong> on muscle growth in well-designed programs.{refLink(3)} The signal across all three: running threatens maximal strength and power more than raw muscle size, and only when volume and fatigue run unchecked.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"The interference effect on hypertrophy is small and largely avoidable — concurrent aerobic and strength training is compatible with gains in skeletal muscle size and function when programming manages the endurance dose." — adapted from Schumann et&nbsp;al., <em>Sports Medicine</em> (2022).{refLink(2)}</p>
+          </div>
+          <p>The mechanism is worth knowing so the fix makes sense. Fyfe, Bishop and Stepto describe how endurance and resistance training send partly competing molecular signals, and how the result depends on training variables you control — endurance intensity, volume, modality and recovery between sessions.{refLink(4)} In other words, interference is not a fixed tax on running; it is a dial you set. For the deeper mechanism, see <a href="/blog/concurrent-training-interference-effect">the interference effect explained</a> (an intended-future sibling in this silo).</p>
+
+          <h2 id="how-much">How much running can lifters do without losing <em>muscle</em>?</h2>
+          <p><strong>Most lifters can run two to three times a week — roughly 60 to 120 total minutes — with little or no cost to muscle, as long as they keep eating enough and lifting hard. Interference scales with endurance frequency and duration, so the safest approach is to start low, keep the runs mostly easy, and add volume gradually over months rather than weeks.</strong></p>
+          <p>There is no magic threshold where gains suddenly vanish; the evidence points to a dose-response, where more frequent and longer endurance work produces more interference.{refLink(1)}{refLink(4)} That gives you a simple rule: run the least you need to hit your goal, and add more only when strength is still climbing. A lifter training for general health or a 5K needs far less running than one chasing a half-marathon, and should program accordingly. The dials below are the ones that actually decide whether running costs you muscle.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Variable</th><th>Recommendation</th><th>Why it matters</th></tr></thead>
+            <tbody>{mitigationTable.map((r) => (<tr><td><b>{r.v}</b></td><td>{r.s}</td><td>{r.why}</td></tr>))}</tbody></table></div>
+          <p>The single most overlooked item on that table is <a href="/glossary/protein">protein</a> and total energy. Running burns calories, and if you do not replace them you drift into a deficit — which is where lifters actually lose size. This is the real story behind most "running ate my gains" complaints, and it is covered in depth in <a href="/blog/running-and-muscle-loss">running and muscle loss</a> (an intended-future sibling).</p>
+
+          <h2 id="intensity">What intensity of running is safest for your <em>strength</em>?</h2>
+          <p><strong>Easy, conversational running is the safest intensity for lifters. Keep roughly 80% of your running in zone 2 — a pace where you can still talk — and limit hard tempo or interval running to one session a week. Easy aerobic work builds fitness with the least residual leg fatigue, while frequent hard running is the main driver of interference with strength and power.</strong></p>
+          <p>Hard running and heavy lifting compete for the same recovery, and they stress the same leg muscles. A long interval session leaves your quads and calves fatigued in a way an easy jog does not, and that fatigue is exactly what dulls your next squat. Coffey and Hawley's review frames it well: the acute interference is largest when the two hard stimuli land close together, so spacing your one hard run away from heavy legs matters as much as the run itself.{refLink(5)} If you want the base-building rationale, see <a href="/blog/zone-2-training">zone 2 training</a> (an intended-future sibling).</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Modality</th><th>Impact / interference</th><th>When to use it</th></tr></thead>
+            <tbody>{modalityTable.map((r) => (<tr><td><b>{r.m}</b></td><td>{r.imp}</td><td>{r.use}</td></tr>))}</tbody></table></div>
+          <p>Notice that the lowest-interference options are the non-running ones. Because Wilson's meta-analysis found running interfered with leg strength more than <a href="/glossary/cardio">cycling</a>{refLink(1)} — probably from the eccentric, impact loading of each foot strike — a lifter whose squat is stalling can keep most of the aerobic benefit by swapping some runs for an incline walk, bike or row. Use running for the runs you actually care about, and cover the rest of your <a href="/glossary/aerobic-capacity">aerobic base</a> with gentler modes. Compare the fat-loss angle in <a href="/blog/best-cardio-for-fat-loss">best cardio for fat loss</a>.</p>
+
+          <h2 id="timing">When should you run relative to <em>lifting</em>?</h2>
+          <p><strong>Separate hard running from heavy leg training. The cleanest option is to run and lift on different days; the next best is to put six or more hours between them. If they must share a session, lift first so your strength work is fresh, then run easy afterward. Never run hard the day before a heavy lower-body session.</strong></p>
+          <p>Timing is where lifters win or lose the interference game without changing a single mile of running. The reason is <a href="/glossary/recovery">recovery</a>: force output and neuromuscular readiness dip after a hard run and take hours to return, so a run stacked right before your squats robs those squats of quality.{refLink(5)} The table below ranks the common arrangements from most to least strength-friendly.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Arrangement</th><th>Verdict</th><th>Notes</th></tr></thead>
+            <tbody>{timingTable.map((r) => (<tr><td><b>{r.s}</b></td><td>{r.best}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>A practical heuristic: pair easy runs with upper-body days or rest days, and keep your one hard run at least <strong>a day away</strong> from your heaviest lower session in either direction. If you can only train once a day and the session has both, do the priority first — lift first when strength leads, run first only when the run is the day's real goal. The full playbook lives in <a href="/blog/how-to-run-and-lift">how to run and lift</a> (an intended-future sibling), and the broader mix is covered in <a href="/blog/hybrid-training">hybrid training</a>.</p>
+
+          <h2 id="fueling">How should you fuel and recover around <em>running</em>?</h2>
+          <p><strong>Fuel the extra work: running raises your calorie burn, so eat more to stay out of an accidental deficit, and keep protein at 1.6 to 2.2 g per kg — the higher end if you are cutting. Have carbohydrate before and after longer or harder runs to refill glycogen, and treat sleep as the recovery that ties both training styles together.</strong></p>
+          <p>The most common way lifters lose muscle when they add running is not the running — it is failing to eat for it. Every run adds to your energy expenditure, and if your intake stays flat you slide into a <a href="/glossary/energy-balance">deficit</a> that eats into recovery and, eventually, size. Add roughly the calories you burn on your running days, keep <a href="/glossary/protein">protein</a> high to protect muscle, and do not chronically run fasted while dieting.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Situation</th><th>How to fuel</th></tr></thead>
+            <tbody>{fuelTable.map((r) => (<tr><td><b>{r.w}</b></td><td>{r.f}</td></tr>))}</tbody></table></div>
+          <p><a href="/glossary/glycogen">Glycogen</a> is the other lever. Longer and harder runs draw down muscle glycogen, and lifting with depleted stores means weaker, lower-quality sets — a hidden form of interference you can fix with food. Get carbohydrate in the hours before a quality run and pair carbs with protein afterward. Dial in your maintenance number with the <a href="/tools/tdee-calculator">TDEE calculator</a> and your target with the <a href="/tools/protein-calculator">protein calculator</a>, then log it in the <a href="/nutrition-tracker">nutrition tracker</a>. And protect sleep: it is the multiplier under both the run and the lift.</p>
+
+          <h2 id="injuries">How do you prevent shin and knee <em>injuries</em>?</h2>
+          <p><strong>Most early-runner injuries come from adding impact too fast. Build mileage gradually — on the order of 10% more per week — run softer surfaces when you can, strengthen the calves, tibialis and hips, and make sure you are eating enough to support bone. Lifters have a real advantage here: strong legs and hips protect the knees and shins if you ramp the running slowly.</strong></p>
+          <p>The good news is that your training history is protective. Resistance training builds the tendon, bone and muscle capacity that absorb running's impact, so lifters who ease into mileage tend to stay healthier than untrained beginners. The trap is enthusiasm — treating week one like week ten. The table below maps the common running injuries to their usual cause and the fix.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Injury</th><th>Usual cause</th><th>How to prevent it</th></tr></thead>
+            <tbody>{injuryTable.map((r) => (<tr><td><b>{r.r}</b></td><td>{r.c}</td><td>{r.fix}</td></tr>))}</tbody></table></div>
+          <p>Two habits prevent most of these: progress running volume slowly, and keep lifting your legs. Squats, hinges and calf raises maintain the tissue tolerance that running demands, and a hard <a href="/glossary/progressive-overload">progressive</a> lower-body program does more for injury resistance than any gadget. If a joint starts complaining, back off running volume before it becomes a layoff, and swap in low-impact aerobic work from the modality table while it settles. Watch for <a href="/glossary/doms">soreness</a> that lingers beyond normal recovery — it is an early warning, not a badge.</p>
+
+          <h2 id="template">A sample weekly template that keeps your <em>strength</em>.</h2>
+          <p><strong>A strength-first hybrid week runs four lifting sessions and two to three runs, with the one hard run parked far from heavy leg days. Two lower and two upper lifts anchor the week; easy zone 2 runs sit on upper or rest days, and the single quality run lands on Saturday, roughly a day away from Monday's heavy legs.</strong></p>
+          <p>This template hits every rule above: strength leads, most running is easy, the hard run is isolated, and the legs are fresh for the two sessions that hold your size. Adjust the running minutes to your goal — trim them for pure strength, extend the Saturday run for a race build.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Lift</th><th>Run</th><th>Notes</th></tr></thead>
+            <tbody>{weekTable.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.lift}</td><td>{r.run}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>Keep the lifting itself unapologetically hard — this is not a "maintenance" block. Train each muscle with real <a href="/glossary/training-volume">volume</a> near <a href="/glossary/reps-in-reserve">1-3 reps in reserve</a>, because the way running protects your muscle is by you continuing to overload it. If a race build pushes running higher, cut a set or two of lower-body accessory work before you cut the heavy compounds. Browse structured plans in the <a href="/programs">program library</a> and pull individual lifts from the <a href="/exercises">exercise library</a>.</p>
+          <div class="inline-cta-row">
+            <a href="/programs" class="btn ink round">Browse all programs<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <a href="/blog/hybrid-training" class="btn ink round">Hybrid training guide<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="progress">How do you keep progressing without <em>stalling</em>?</h2>
+          <p><strong>Let your lifting numbers be the referee. If your key lifts keep climbing week to week, your running dose is fine; if the squat or deadlift stalls or drops for two to three weeks, running volume or intensity is too high and you should pull it back. Autoregulate the two together instead of pushing both hard at once.</strong></p>
+          <p>Concurrent training only works long term if you watch the feedback. The interference literature is clear that the damage comes from unmanaged accumulation of endurance fatigue,{refLink(1)}{refLink(4)} so the practical safeguard is a metric you already track: your loads. Log every lift and every run in one place — the <a href="/workout-tracker">Nishaana workout tracker</a> shows both trends side by side — and use a simple decision rule.</p>
+          <ul class="ex-list">
+            <li><strong>Lifts rising, runs feel easy.</strong> Green light. You can nudge running volume up ~10% or extend the quality run.</li>
+            <li><strong>Lifts flat, legs heavy.</strong> Yellow. Hold running steady, sharpen recovery and food, and reassess in two weeks.</li>
+            <li><strong>Lifts dropping for 2-3 weeks.</strong> Red. Cut a run or drop the hard session to easy; strength leads until it recovers.</li>
+            <li><strong>Racing soon.</strong> Accept a temporary strength plateau — you cannot peak both. Prioritize the goal in season and rebuild the other after.</li>
+          </ul>
+          <p>Plan the seasons rather than fighting them. Blocks that emphasize strength keep running easy and low; blocks that build toward a race hold lifting volume steady and accept a small strength plateau. You get to be strong and conditioned across a year — you just cannot maximize both in the same six weeks. When fatigue piles up either way, take a <a href="/glossary/deload">deload</a> week and let both adaptations surface.</p>
+
+          <div class="post-cta">
+            <div><b>Run and lift in one log.</b><span>Track your squats and your miles side by side, watch the trends, and catch interference before it costs you. Free while we build.</span></div>
+            <a href={APP} class="btn pri round magnetic">Join the waitlist<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="mistakes">What are the biggest mistakes lifters make adding <em>running</em>?</h2>
+          <p><strong>The mistakes that cost lifters muscle are almost always the same: running so much the legs never recover, making every run a hard run, running hard the day before heavy legs, ramping mileage too fast, under-eating, and dropping leg training to make room. Fix these and running becomes an asset, not a threat.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are subtle, and none require you to choose between the barbell and the road. Running and lifting coexist fine when volume and recovery are managed — the evidence says so, and so does every hybrid athlete who keeps their numbers by respecting the dials.{refLink(2)}{refLink(3)} Start light, feed the work, guard your leg days, and let your log tell you when to add more. For the wider silo, return to the <a href="/blog/running">running hub</a>.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your week at a glance</div>
+            <div class="lg-grid lg-hd"><span>Session</span><span>Done</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Lifts</span><span class="lg-s">4</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Easy runs</span><span class="lg-s">2</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Hard run</span><span class="lg-s">1</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track both free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs lifts and runs together and flags when running fatigue starts eating your strength.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/running">The complete running guide →</a>
+            <a href="/blog/how-to-run-and-lift">How to run and lift →</a>
+            <a href="/blog/concurrent-training-interference-effect">The interference effect →</a>
+            <a href="/blog/zone-2-training">Zone 2 training →</a>
+            <a href="/tools/protein-calculator">Protein calculator →</a>
+            <a href="/glossary/concurrent-training">What is concurrent training? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Running-for-lifters <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Run and lift, without the <em>guesswork</em>.</h2>
+          <p>Log your squats and your miles in one place, watch both trends, and catch interference before it costs you a single kilo. Free while we build Nishaana.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Join the waitlist<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

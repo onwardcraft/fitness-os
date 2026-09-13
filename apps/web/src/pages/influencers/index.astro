@@ -3,33 +3,83 @@ import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 
-const APP = '/waitlist';
+const APP = 'https://app.nishaana.com';
 const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
-const title = 'Top fitness influencers directory (2026) | Nishaana';
+const title = 'Fitness influencer directory | Nishaana';
 const description =
-  'A curated directory of the top fitness influencers by country and niche — creators, platforms and reach. Browse by region or suggest a creator to feature.';
+  'A growing directory of curated fitness creator lists by country and niche. Browse every list Nishaana has published, or suggest a creator to get featured.';
 
 const breadcrumb = [['Home', '/'], ['Influencers', '/influencers']];
 
-const regions = [
-  { href: '/influencers/fitness/usa', name: 'United States', blurb: 'The biggest US fitness creators across YouTube and Instagram.', count: '8 featured' },
-  { href: '/influencers/fitness/india', name: 'India', blurb: "India's leading fitness YouTubers and Instagram creators.", count: '8 featured' },
-];
+// Enumerate EVERY real child page under /influencers/ (siblings + the fitness/ subfolder).
+// Nothing here is fabricated — the list is derived from the actual .astro files on disk.
+const modules = import.meta.glob('./**/*.astro');
+const children = Object.keys(modules)
+  .filter((p) => p !== './index.astro')
+  .map((p) => {
+    const rel = p.replace(/^\.\//, '').replace(/\.astro$/, ''); // e.g. 'fitness/india'
+    const slug = rel.split('/').pop() as string; // e.g. 'india'
+    return { rel, slug, url: `/influencers/${rel}` };
+  })
+  .sort((a, b) => a.rel.localeCompare(b.rel));
 
-const niches = ['Bodybuilding', 'Powerlifting', 'Women’s fitness', 'Calisthenics', 'Science-based', 'Nutrition', 'Home workouts', 'Running'];
+// Display metadata per real page. Anything without an entry still renders with a
+// sensible fallback, so no real page is ever dropped or hidden.
+const meta: Record<string, { name: string; blurb: string; count: number; flag: string }> = {
+  usa: { name: 'United States', flag: '🇺🇸', count: 8, blurb: 'The biggest US fitness creators on YouTube and Instagram, from training science to bodybuilding and powerlifting.' },
+  india: { name: 'India', flag: '🇮🇳', count: 8, blurb: "India's leading fitness YouTubers and Instagram creators, spanning nutrition, powerlifting and natural bodybuilding." },
+};
+
+const lists = children.map((c) => {
+  const m = meta[c.slug];
+  const name = m ? m.name : c.slug.charAt(0).toUpperCase() + c.slug.slice(1);
+  return {
+    ...c,
+    name,
+    flag: m ? m.flag : '📍',
+    count: m ? m.count : 0,
+    blurb: m ? m.blurb : `Curated fitness creators — ${name}.`,
+  };
+});
+
+const totalLists = lists.length;
+const totalCreators = lists.reduce((n, l) => n + l.count, 0);
+
+// Niche categories are informational only — no fabricated profile links.
+const niches = ['Bodybuilding', 'Powerlifting', "Women's fitness", 'Calisthenics', 'Science-based', 'Nutrition', 'Home workouts', 'Running'];
 
 const faqs = [
-  { q: 'Who are the top fitness influencers in 2026?', a: 'Globally, names like Athlean-X (Jeff Cavaliere), Chris Bumstead, Sam Sulek and Whitney Simmons lead in the US, while Gaurav Taneja, Ranveer Allahbadia and Guru Mann lead in India. Browse the country pages for curated, regularly updated lists.' },
-  { q: 'How is this directory ranked?', a: 'We curate by reach, consistency, content quality and influence within a niche — not follower count alone. Lists are editorial and updated periodically; follower figures are approximate.' },
-  { q: 'Can I get my profile featured?', a: 'Yes. Creators and brands can suggest a profile to feature using the form below. We review submissions and add credible creators to the relevant country and niche pages.' },
+  { q: 'What is in this directory?', a: 'Curated, editorial lists of fitness creators worth following, organised by country. Every list on this page links to a real, published page — we only feature lists we have actually built. The directory grows over time as we add more countries and niches.' },
+  { q: 'How are the lists ranked?', a: 'Editorially — weighing reach, consistency, content quality and influence within a niche, not follower count alone. Figures on each list are approximate as of 2026 and refreshed periodically.' },
+  { q: 'Can I get a creator featured?', a: 'Yes. Creators and brands can suggest a profile using the link below. We review submissions and add credible creators to the relevant country and niche lists.' },
 ];
 
 const ld = [
-  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Fitness influencer directories', itemListElement: regions.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: `Top fitness influencers — ${r.name}`, url: `${SITE}${r.href}` })) },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Fitness influencer directory',
+    description,
+    url: `${SITE}/influencers`,
+    mainEntity: {
+      '@type': 'ItemList',
+      name: 'Fitness creator lists',
+      numberOfItems: totalLists,
+      itemListElement: lists.map((l, i) => ({ '@type': 'ListItem', position: i + 1, name: `Top fitness influencers — ${l.name}`, url: `${SITE}${l.url}` })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
 ];
 ---
 
@@ -41,36 +91,58 @@ const ld = [
     </nav>
 
     <header class="pad-top">
-      <div class="wrap dir-head">
+      <div class="wrap hub-head">
         <div class="sec-kick">Directory · Influencers</div>
-        <h1>Top fitness <em>influencers</em>.</h1>
-        <p class="answer">A curated, regularly updated directory of the fitness creators worth following — organised by country and niche. Browse a region below, or suggest a creator to feature.</p>
+        <h1>Fitness <em>creators</em> worth following.</h1>
+        <p class="answer">A growing, editorial directory of the fitness creators worth following — organised by country, with niches rolling out next. Every list below is a page we have actually published, with real creators and approximate reach.</p>
+        <div class="hero-stat"><b class="fnum">{totalLists}</b><span>curated lists · <b class="fnum">{totalCreators}</b> creators inside them</span></div>
       </div>
     </header>
 
     <section class="pad-sm">
       <div class="wrap">
-        <div class="sec-head"><div class="sec-kick">By region</div><h2 class="sec">Browse by <em>country</em>.</h2></div>
-        <div class="bento">
-          {regions.map((r) => (
-            <a href={r.href} class="tile col3 reveal">
-              <span class="dir-count">{r.count}</span>
-              <h3>{r.name}</h3>
-              <p>{r.blurb}</p>
-              <span class="tile-go">View list <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
-            </a>
-          ))}
+        <div class="filters" role="search">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3-3"></path></svg>
+            <input type="search" id="dirSearch" placeholder="Search lists by country…" autocomplete="off" aria-label="Search creator lists" />
+          </label>
+          <p class="showing" id="dirCount" aria-live="polite">Showing {totalLists} of {totalLists} lists</p>
         </div>
       </div>
     </section>
 
-    <section class="pad">
+    <section class="pad-sm dir-group">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">By country</div><h2 class="sec">Browse every <em>list</em>.</h2></div>
+        <div class="dir-grid" id="dirList">
+          {lists.map((l) => (
+            <a
+              href={l.url}
+              class="dir-card"
+              data-name={`${l.name} ${l.slug}`.toLowerCase()}
+              data-group="country"
+            >
+              <div class="dc-top">
+                <span class="flag" aria-hidden="true">{l.flag}</span>
+                <span class="dc-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span>
+              </div>
+              <h3>Top fitness influencers — {l.name}</h3>
+              <p class="dc-sum">{l.blurb}</p>
+              {l.count > 0 && <span class="dc-count"><b class="fnum">{l.count}</b> creators listed</span>}
+            </a>
+          ))}
+        </div>
+        <p class="no-results" id="dirEmpty" hidden>No lists match that search. <button type="button" id="dirReset" class="linkbtn">Clear search</button></p>
+      </div>
+    </section>
+
+    <section class="pad-sm">
       <div class="wrap">
         <div class="sec-head"><div class="sec-kick">By niche</div><h2 class="sec">Find your <em>lane</em>.</h2></div>
         <div class="niche-grid">
           {niches.map((n) => <span class="niche">{n}</span>)}
         </div>
-        <p class="note">Niche pages roll out alongside each country. Want a specific niche prioritised? Tell us below.</p>
+        <p class="note">Niche lists roll out alongside each new country. Want a specific niche prioritised? Suggest it below.</p>
       </div>
     </section>
 
@@ -85,36 +157,88 @@ const ld = [
 
     <section class="pad">
       <div class="wrap">
-        <div class="cap-box">
-          <b>Suggest a creator — or partner with us.</b>
-          <p>Are you a creator, or a brand looking to collaborate? Drop your email and we'll be in touch.</p>
-          <form class="cap-form" action={APP} method="get">
-            <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" />
-            <button type="submit" class="btn pri">Get in touch</button>
-          </form>
-          <span class="cap-or">Nishaana partners with creators to bring training to their audiences.</span>
+        <div class="cta-box">
+          <h2>Get on the <em>list</em>.</h2>
+          <p>Are you a creator, or a brand looking to collaborate? Suggest a profile and we will review it for the relevant country and niche.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Suggest a creator<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
         </div>
       </div>
     </section>
   </main>
   <Footer />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    const search = document.getElementById('dirSearch') as HTMLInputElement | null;
+    const countEl = document.getElementById('dirCount');
+    const emptyEl = document.getElementById('dirEmpty');
+    const resetBtn = document.getElementById('dirReset');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.dir-card'));
+    const total = cards.length;
+
+    const apply = () => {
+      const q = (search?.value || '').trim().toLowerCase();
+      let shown = 0;
+      cards.forEach((card) => {
+        const name = card.dataset.name || '';
+        const visible = !q || name.includes(q);
+        card.hidden = !visible;
+        if (visible) shown++;
+      });
+      if (countEl) countEl.textContent = `Showing ${shown} of ${total} lists`;
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+    };
+
+    search?.addEventListener('input', apply);
+    resetBtn?.addEventListener('click', () => {
+      if (search) search.value = '';
+      apply();
+    });
+  </script>
 </Layout>
 
 <style>
   .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
   .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
   .crumbs span[aria-current] { color: var(--txt); }
-  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 30px 0; }
-  .dir-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
-  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 64ch; }
-  .tile { display: flex; flex-direction: column; position: relative; } .tile p { flex: 1; }
-  .dir-count { position: absolute; top: 22px; right: 22px; font: 700 .72rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--line2); padding: 5px 10px; border-radius: 99px; }
-  .tile-go { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font: 700 .85rem var(--fd); color: var(--accent); }
-  .tile-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); } .tile:hover .tile-go svg { transform: translateX(3px); }
+  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 22px 0; } .pad { padding: 56px 0; }
+  .fnum { font-family: var(--fnum); }
+
+  .hub-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 66ch; }
+  .hero-stat { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+  .hero-stat b { font: 700 2.2rem var(--fd); color: var(--accent); letter-spacing: -.02em; }
+  .hero-stat span { color: var(--faint); font: 500 .95rem var(--fb); }
+
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 22px; }
+  .search { display: flex; flex: 1; min-width: 220px; align-items: center; gap: 10px; background: var(--card2); border: 1px solid var(--line2); border-radius: 99px; padding: 11px 18px; }
+  .search svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
+  .search input { flex: 1; background: transparent; border: 0; outline: none; color: var(--txt); font: 500 1rem var(--fb); min-width: 0; }
+  .search input::placeholder { color: var(--faint); }
+  .showing { font: 600 .85rem var(--fb); color: var(--faint); margin: 0; }
+
+  .sec-head { margin-bottom: 20px; }
+  .sec-head .sec { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; }
+
+  .dir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .dir-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 22px 24px; transition: border-color .2s, transform .2s var(--ease); }
+  .dir-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .dc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .flag { font-size: 1.7rem; line-height: 1; }
+  .dc-go { flex: none; color: var(--accent); } .dc-go svg { width: 16px; height: 16px; transition: transform .25s var(--spring); }
+  .dir-card:hover .dc-go svg { transform: translateX(3px); }
+  .dir-card h3 { font: 700 1.18rem var(--fd); letter-spacing: -.015em; color: var(--txt); }
+  .dc-sum { color: var(--sub); font-size: .94rem; line-height: 1.6; margin: 10px 0 0; flex: 1; }
+  .dc-count { margin-top: 16px; font: 600 .74rem var(--fb); color: var(--faint); }
+  .dc-count b { color: var(--accent); }
+
   .niche-grid { display: flex; flex-wrap: wrap; gap: 10px; }
   .niche { font: 600 .92rem var(--fd); color: var(--txt); background: var(--card2); border: 1px solid var(--line2); border-radius: 99px; padding: 11px 18px; }
   .note { color: var(--faint); font-size: .92rem; margin-top: 20px; }
+
+  .no-results { color: var(--sub); font: 500 1rem var(--fb); margin-top: 18px; }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: 600 1rem var(--fb); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
   .faq { max-width: 760px; }
   .qa { border-bottom: 1px solid var(--line); }
   .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 23px 0; }
@@ -124,11 +248,15 @@ const ld = [
   .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
   .qa[open] .pm::after { transform: scaleY(0); }
   .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 23px; max-width: 70ch; }
-  .cap-box { background: linear-gradient(165deg, var(--wash), var(--card) 60%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r); padding: 44px; text-align: center; }
-  .cap-box b { font: 700 1.5rem var(--fd); } .cap-box p { color: var(--sub); margin: 12px auto 22px; max-width: 50ch; }
-  .cap-form { display: flex; gap: 10px; justify-content: center; max-width: 460px; margin: 0 auto; }
-  .cap-form input { flex: 1; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 13px 16px; color: var(--txt); font: 500 .98rem var(--fb); }
-  .cap-form input:focus { outline: none; border-color: var(--accent); }
-  .cap-or { display: block; margin-top: 14px; font-size: .88rem; color: var(--faint); }
-  @media (max-width: 560px) { .cap-form { flex-direction: column; } }
+
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  @media (max-width: 560px) {
+    .dir-grid { grid-template-columns: 1fr; }
+    .cta-box { padding: 48px 28px; }
+  }
 </style>

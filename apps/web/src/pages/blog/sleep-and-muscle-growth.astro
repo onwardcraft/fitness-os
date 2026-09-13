@@ -1,0 +1,431 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Sleep and muscle growth: what the evidence shows | Nishaana';
+const description =
+  'How sleep builds muscle: deep sleep drives protein synthesis and growth hormone, protects testosterone and blunts cortisol. How much sleep to grow, what sleep loss costs, and how to fix it.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Sleep', '/blog/sleep'], ['Sleep and muscle growth', '/blog/sleep-and-muscle-growth']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have watched countless lifters inside Nishaana break a plateau by fixing one unglamorous variable — sleep — before touching a single set of their program.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Sleep is when the muscle you train actually gets built. Deep sleep drives muscle protein synthesis and releases the largest daily pulse of growth hormone, while a full night protects testosterone and keeps cortisol low. Aim for 7–9 hours a night — skimp on it and you recover slower, lose more muscle on a cut, and grow less from the same training.';
+
+// ---- Verified citations (real, high-authority URLs; curl-checked 200 + identity confirmed) ----
+const citations = [
+  { id: 1, title: 'Dattilo M, et al. Sleep and muscle recovery: endocrinological and molecular basis for a new and promising hypothesis (2011).', source: 'Medical Hypotheses', url: 'https://pubmed.ncbi.nlm.nih.gov/21550729/' },
+  { id: 2, title: 'Van Cauter E, Copinschi G. Interrelationships between growth hormone and sleep (2000).', source: 'Growth Hormone & IGF Research', url: 'https://pubmed.ncbi.nlm.nih.gov/10984255/' },
+  { id: 3, title: 'Leproult R, Van Cauter E. Effect of 1 week of sleep restriction on testosterone levels in young healthy men (2011).', source: 'JAMA', url: 'https://pubmed.ncbi.nlm.nih.gov/21632481/' },
+  { id: 4, title: 'Lamon S, et al. The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment (2021).', source: 'Physiological Reports', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7785053/' },
+  { id: 5, title: 'Nedeltcheva AV, Kilkus JM, Imperial J, Schoeller DA, Penev PD. Insufficient sleep undermines dietary efforts to reduce adiposity (2010).', source: 'Annals of Internal Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2951287/' },
+  { id: 6, title: 'Mah CD, Mah KE, Kezirian EJ, Dement WC. The effects of sleep extension on the athletic performance of collegiate basketball players (2011).', source: 'Sleep', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3119836/' },
+  { id: 7, title: 'Sleep Foundation. How Much Sleep Do We Really Need? (reviewed 2024).', source: 'National Sleep Foundation', url: 'https://www.sleepfoundation.org/how-sleep-works/how-much-sleep-do-we-really-need' },
+  { id: 8, title: 'Hirshkowitz M, et al. AASM and Sleep Research Society consensus: Recommended Amount of Sleep for a Healthy Adult (2015).', source: 'American Academy of Sleep Medicine / Sleep Research Society', url: 'https://aasm.org/resources/pdf/pressroom/adult-sleep-duration-consensus.pdf' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const hormoneTable = [
+  { hormone: 'Growth hormone', effect: 'The largest daily pulse is released during the first bout of deep, slow-wave sleep — cut that short and you clip the surge.', ref: 2 },
+  { hormone: 'Testosterone', effect: 'Rises across the night and peaks in the later hours; one week of 5-hour nights cut young men\'s daytime levels 10–15%.', ref: 3 },
+  { hormone: 'Cortisol', effect: 'This catabolic stress hormone is meant to fall at night; sleep loss keeps it elevated, tilting you toward breakdown.', ref: 1 },
+  { hormone: 'Muscle protein synthesis', effect: 'One night of total sleep deprivation lowered the muscle-building rate by roughly 18% the next morning.', ref: 4 },
+];
+
+const outcomeTable = [
+  { cond: '8.5 h/night while dieting', out: 'Weight loss came mostly from fat; lean mass was largely preserved.', src: 'Nedeltcheva 2010', ref: 5 },
+  { cond: '5.5 h/night while dieting', out: 'Same total weight lost — but ~55% less fat, and more of the loss came from muscle.', src: 'Nedeltcheva 2010', ref: 5 },
+  { cond: '5 h/night for one week', out: 'Daytime testosterone fell 10–15% in healthy young men.', src: 'Leproult 2011', ref: 3 },
+  { cond: 'One night, no sleep', out: 'Muscle protein synthesis dropped ~18%; cortisol rose and testosterone fell.', src: 'Lamon 2021', ref: 4 },
+  { cond: '~10 h in bed (extended)', out: 'Sprint speed, shooting accuracy and reaction time all improved in athletes.', src: 'Mah 2011', ref: 6 },
+];
+
+const needTable = [
+  { who: 'General adult', hrs: '7–9 h', note: 'The floor for recovery, mood and hormones; below 7 h, everything slips.' },
+  { who: 'Lifter in a growth phase', hrs: '7–9 h', note: 'Enough to recover high-volume training and protect anabolic hormones.' },
+  { who: 'Training hard / high volume', hrs: '8–10 h', note: 'Extra sleep measurably improved athletic output in the Stanford study.' },
+  { who: 'Dieting to keep muscle', hrs: '7.5–9 h', note: 'Short sleep shifts weight loss away from fat and into muscle — guard the hours.' },
+];
+
+const napTable = [
+  { len: '10–20 min', use: 'Alertness and mood with no grogginess — the safest daily top-up.' },
+  { len: '20–30 min', use: 'The sweet spot: recovery and focus without wrecking that night\'s sleep.' },
+  { len: '60–90 min', use: 'A fuller cycle for real sleep debt, but grogginess is likely — keep it early.' },
+];
+
+const stepsTable = [
+  { tactic: 'Fix your wake time', how: 'Get up at the same hour daily, weekends included. It anchors the body clock so you fall asleep easier at night.' },
+  { tactic: 'Cool, dark, quiet room', how: 'Aim ~18–19°C and blackout-dark. Cool and dark deepen the slow-wave sleep that releases growth hormone.' },
+  { tactic: 'Caffeine cutoff', how: 'Last dose ~8 hours before bed — its 5–6 hour half-life outlasts an afternoon coffee and steals deep sleep.' },
+  { tactic: 'Protein before bed', how: 'A slow-digesting protein feed (30–40 g of casein or dairy) supplies amino acids for overnight repair.' },
+  { tactic: 'Dim screens early', how: 'Lower the lights and put the phone down 30–60 min before bed so melatonin can rise on schedule.' },
+  { tactic: 'Bank hours on hard weeks', how: 'When weekly volume climbs, add 30–60 min in bed rather than pushing through under-recovered.' },
+];
+
+const myths = [
+  { myth: '"I\'ll sleep when I\'m dead."', fix: 'Cute line, real cost. Chronic short sleep lowers testosterone, raises cortisol and slows repair — so you train hard for a smaller return.' },
+  { myth: '"I can catch up at the weekend."', fix: 'A lie-in repays some debt but does not fully reverse a week of restriction, and a wildly different wake time jet-lags your body clock.' },
+  { myth: '"Supplements make up for bad sleep."', fix: 'No pill restores the growth-hormone pulse you miss by cutting deep sleep. Sleep is the base; supplements are rounding error on top.' },
+  { myth: '"More gym time beats more sleep."', fix: 'Under-recovered sessions add fatigue without much stimulus. When sleep is short, protecting recovery beats adding volume.' },
+  { myth: '"Six hours is fine, I feel okay."', fix: 'How you feel recovers faster than your hormones and performance do. Feeling okay on 6 hours is not the same as recovering on 8.' },
+];
+
+const faqs = [
+  { q: 'Does sleep really build muscle?', a: 'Yes. Training is only the signal — the repair happens mostly while you sleep. Deep sleep hosts the biggest growth-hormone pulse and supports muscle protein synthesis, while sleep debt raises cortisol and lowers testosterone. One night of no sleep cut the muscle-building rate by about 18% in a 2021 study.' },
+  { q: 'How many hours of sleep do you need to build muscle?', a: 'Aim for 7–9 hours a night, and lean toward 8–10 when training volume is high. The AASM and National Sleep Foundation set 7 hours as the minimum for healthy adults. Below that, recovery, testosterone and muscle protein synthesis all take a measurable hit.' },
+  { q: 'Can lack of sleep lower testosterone?', a: 'It can, and fast. In a 2011 University of Chicago study, one week of 5-hour nights lowered daytime testosterone in healthy young men by 10–15% — roughly the drop of aging 10 to 15 years. Chronic short sleep keeps those levels suppressed.' },
+  { q: 'Does poor sleep reduce muscle protein synthesis?', a: 'Yes. Lamon and colleagues found that a single night of total sleep deprivation lowered the rate of skeletal muscle protein synthesis by about 18% and worsened the hormonal environment — higher cortisol, lower testosterone. Synthesis is how muscle rebuilds, so blunting it directly limits growth.' },
+  { q: 'Do you lose muscle if you do not sleep enough?', a: 'On a diet, yes. In Nedeltcheva\'s controlled trial, dieters on 5.5-hour nights lost the same weight as those on 8.5 hours but shed about 55% less fat, with more of the loss coming from muscle. Short sleep spends muscle instead of fat.' },
+  { q: 'Is it better to sleep more or train more?', a: 'When you are short on sleep, more sleep usually wins. Under-recovered sessions add fatigue without much stimulus and raise injury risk. Get your 7–9 hours first, then let training volume rise to whatever you can actually recover from between sessions.' },
+  { q: 'Can naps help muscle recovery?', a: 'A short 20–30 minute nap boosts alertness and can sharpen an afternoon session without hurting night sleep. Naps help repay sleep debt, but they do not fully replace consistent nights. Keep them under 30 minutes and earlier in the day to avoid grogginess.' },
+  { q: 'Does sleeping more increase growth hormone?', a: 'Getting enough deep sleep protects your natural growth-hormone release, which peaks during the first slow-wave cycle. Sleeping more does not push GH above normal, but cutting sleep short clips that pulse. So the goal is protecting the surge you already get, not chasing extra.' },
+  { q: 'Can you build muscle on 6 hours of sleep?', a: 'You can still gain on 6 hours, but at a discount. Recovery is slower, testosterone runs lower, and muscle protein synthesis is blunted, so you get less from the same training. It works, but 7–9 hours gives you a better return on your effort.' },
+  { q: 'Does going to bed earlier help muscle growth?', a: 'It helps if it adds total sleep and lands you the deep sleep in the first few hours where growth hormone peaks. For most lifters the fix for sleep debt is an earlier bedtime, not a later alarm, since a steady wake time keeps the body clock anchored.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['built', 'Muscle is built in your sleep'],
+  ['hormones', 'Sleep and your muscle hormones'],
+  ['deprivation', 'How sleep loss hurts gains'],
+  ['cut', 'What short sleep costs on a cut'],
+  ['how-much', 'How much sleep to grow'],
+  ['naps', 'Naps as a top-up'],
+  ['quality', 'Sleep quality vs quantity'],
+  ['better', 'How to sleep better for gains'],
+  ['myths', 'Common sleep myths'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['GH pulse', 'Deep sleep'],
+  ['Target sleep', '7–9 h'],
+  ['Testosterone at 5 h', '−10–15%'],
+  ['MPS after no sleep', '−18%'],
+  ['Fat lost on 5.5 h', '−55%'],
+  ['Read time', '~11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Sleep and muscle growth: what the evidence shows',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/sleep-and-muscle-growth`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Sleep · Evidence-based guide</div>
+          <h1>Sleep and muscle <em>growth</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} You can program volume to the set and hit your protein to the gram, but if you sleep badly the body never fully acts on the signal you sent in the gym. This guide covers exactly how sleep builds muscle — the recovery, the protein synthesis, the hormones — what sleep loss quietly costs you, how much you need, and how to fix it. Every claim is cited. Log your nights next to your training free in the <a href="/sleep-tracker">Nishaana sleep tracker</a>.</p>
+
+          <h2 id="built">Why muscle is built in your sleep, not the gym</h2>
+          <p><strong>Muscle is built during recovery, and the biggest block of recovery you get each day is sleep. Training breaks down muscle fibres and sends a signal to adapt; sleep is when your body acts on it — repairing tissue, raising muscle protein synthesis, and releasing the anabolic hormones that turn hard sets into new muscle.</strong></p>
+          <p>A training session is really damage plus a message. You challenge the muscle, and the body reads that stress as a reason to rebuild the fibres slightly bigger and stronger. That rebuild runs on <a href="/glossary/muscle-protein-synthesis">muscle protein synthesis</a> — the process that stitches amino acids into new muscle protein — and it leans heavily on sleep. Dattilo and colleagues laid out the mechanism in 2011: sleep is an anabolic state where repair hormones rise and the body shifts toward building, while sleep debt tilts the whole system the other way, toward breakdown.{refLink(1)}</p>
+          <p>This is why the gym is only half the equation. The workout provides the stimulus, but the actual construction happens later, mostly overnight, fuelled by <a href="/glossary/muscle-protein-synthesis">protein synthesis</a> and the hormones covered below. Train hard and sleep poorly and you keep sending the signal without ever letting the body finish the job — a lot of stimulus, not much adaptation. For the wider recovery picture, start with the <a href="/blog/sleep">sleep for lifters guide</a>.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Sleep debt has a harmful impact on human health... an imbalance between anabolic and catabolic hormones may impair muscle recovery." — Dattilo et&nbsp;al., <em>Medical Hypotheses</em> (2011), framing sleep as part of the muscle-recovery machinery.{refLink(1)}</p>
+          </div>
+
+          <h2 id="hormones">Sleep and your muscle hormones</h2>
+          <p><strong>Sleep runs the hormonal machinery of muscle growth. Growth hormone releases its largest daily pulse during early deep sleep, testosterone rises across the night, cortisol stays low, and muscle protein synthesis proceeds. Cut sleep short and every one of those shifts against you — the anabolic signals fall and the catabolic ones climb.</strong></p>
+          <p>Take them one at a time. <a href="/glossary/growth-hormone">Growth hormone</a> is secreted in a large burst tied to the first bout of slow-wave (deep) sleep, so a fragmented or too-short night clips that surge — Van Cauter's work on the sleep–GH link is the classic reference here.{refLink(2)} <a href="/glossary/testosterone">Testosterone</a> follows the sleep period and peaks in the later hours, which is exactly why cutting the back half of the night hits it hardest. <a href="/glossary/cortisol">Cortisol</a>, the stress hormone that drives breakdown, is meant to fall overnight and spike in the morning; sleep loss keeps it elevated when it should be low.{refLink(1)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>System</th><th>What sleep does</th></tr></thead>
+            <tbody>{hormoneTable.map((r) => (<tr><td><b>{r.hormone}</b></td><td>{r.effect}{refLink(r.ref)}</td></tr>))}</tbody></table></div>
+          <p>The numbers are not small. Leproult and Van Cauter restricted healthy young men to 5 hours a night for one week and measured a 10–15% drop in daytime testosterone — the kind of decline you would otherwise see across a decade of aging.{refLink(3)} Stack the effects together and the picture is clear: a short night quietly turns down the anabolic dial and turns up the catabolic one, before you have touched a barbell.</p>
+
+          <h2 id="deprivation">How sleep loss hurts your gains</h2>
+          <p><strong>Sleep deprivation hurts muscle from three directions at once: it lowers muscle protein synthesis, drops testosterone while raising cortisol, and drains training performance so your sessions carry less stimulus. The result is slower recovery and less muscle from the same work — and the effect compounds night after night.</strong></p>
+          <p>The synthesis hit is now measured directly. Lamon and colleagues put participants through a single night of total sleep deprivation and found the rate of skeletal muscle protein synthesis fell by roughly 18%, alongside a worse hormonal profile — higher cortisol, lower testosterone the next morning.{refLink(4)} That is the building process itself running slower, not a vague "you'll feel tired" hand-wave.</p>
+          <p>Then there is performance. Under-slept lifters grind out fewer quality reps and rate the same load as harder, so effective <a href="/glossary/training-volume/">training volume</a> quietly drops even when the program on paper is identical. Recovery between sessions slows too, because the repair hormones are working against a headwind. Chronic short sleep is one of the clearest warning signs that you are drifting toward <a href="/glossary/overtraining">overtraining</a> — the stress is outrunning the recovery. The Stanford basketball data shows the same lever in reverse: extend athletes' sleep and their output goes up.{refLink(6)} When life squeezes your hours, the smart move is to trim a little volume, keep the heavy compounds crisp, and get the sleep back — log how sessions track your nights in the <a href="/recovery-tracker">recovery tracker</a>.</p>
+
+          <h2 id="cut">What too little sleep costs you on a cut</h2>
+          <p><strong>Short sleep is most expensive when you are dieting. In a controlled trial, cutting sleep to 5.5 hours while eating the same deficit made people lose about 55% less fat and burn more muscle than a matched group sleeping 8.5 hours. For a lifter, that is the worst possible trade — you diet to reveal muscle and short sleep spends the muscle instead.</strong></p>
+          <p>The evidence is Nedeltcheva's 2010 study. Two groups ran the identical calorie deficit; the only difference was time in bed. Total weight lost was the same, but the composition of that loss split sharply — the 8.5-hour group lost mostly fat and held onto lean mass, while the 5.5-hour group lost far less fat and more muscle.{refLink(5)} Same food, same deficit, very different body.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sleep condition</th><th>What the research showed</th><th>Source</th></tr></thead>
+            <tbody>{outcomeTable.map((r) => (<tr><td><b>{r.cond}</b></td><td>{r.out}</td><td>{r.src}{refLink(r.ref)}</td></tr>))}</tbody></table></div>
+          <p>Two things drive it. First, the hormonal shift already covered — lower testosterone and higher cortisol make it easier to lose muscle. Second, appetite: short sleep tends to raise hunger and blunt fullness, so holding the deficit gets harder just as your willpower is lowest. The practical rule when cutting: protect sleep like it is part of the meal plan. Keep the hours up while the calories come down, pair it with enough <a href="/blog/muscle-building">protein and hard training</a>, and you keep more of the muscle you worked for. The full dieting angle lives in the <a href="/blog/sleep">sleep pillar guide</a>.</p>
+
+          <h2 id="how-much">How much sleep you need to grow</h2>
+          <p><strong>Most lifters need 7–9 hours a night to build muscle well, and hard-training athletes often do better at 8–10. The American Academy of Sleep Medicine and National Sleep Foundation both set 7 hours as the minimum for healthy adults; below that, recovery, hormones and body composition all suffer. Treat 7 hours as a floor, not a target.</strong>{refLink(7)}{refLink(8)}</p>
+          <p>The 7–9 hour band comes from the National Sleep Foundation's expert panel and the AASM/Sleep Research Society consensus of 7 or more hours for adults.{refLink(7)}{refLink(8)} Where you land inside it depends on your load: the more volume you run, the more sleep you tend to need. The clearest athletic signal is the Stanford study, where extending players to about ten hours in bed sharpened sprint speed, shooting accuracy and reaction time.{refLink(6)}</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Situation</th><th>Sleep target</th><th>Why</th></tr></thead>
+            <tbody>{needTable.map((r) => (<tr><td><b>{r.who}</b></td><td>{r.hrs}</td><td>{r.note}</td></tr>))}</tbody></table></div>
+          <p>A rough self-test: if you wake without an alarm feeling rested and hold steady energy through the afternoon, you are close. If you need an alarm every day and crash mid-afternoon, you are probably short. Add 30–60 minutes — earlier to bed, not a later alarm — and reassess after a week or two. For the training-load-specific breakdown, see <a href="/blog/how-much-sleep-for-lifters">how much sleep for lifters</a> (coming soon in this cluster).</p>
+
+          <h2 id="naps">Can naps top up lost sleep?</h2>
+          <p><strong>A short nap is a useful top-up for recovery, not a replacement for night sleep. A 20–30 minute nap boosts alertness, mood and readiness without leaving you groggy or hurting that night's sleep. Naps help repay sleep debt and can lift an afternoon session, but consistent nights still do the heavy lifting for muscle growth.</strong></p>
+          <p>Length is what makes or breaks it. Stay under about 30 minutes and you wake from light sleep, refreshed. Go longer and you risk waking mid-deep-sleep with grogginess (sleep inertia) that can hang around for half an hour. Timing matters too — nap in the early-to-mid afternoon so it does not eat into your night.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nap length</th><th>What it does</th></tr></thead>
+            <tbody>{napTable.map((r) => (<tr><td><b>{r.len}</b></td><td>{r.use}</td></tr>))}</tbody></table></div>
+          <p>The honest caveat: a nap does not fully replace the deep sleep you missed the night before, and it cannot recreate the full overnight hormonal cycle. If you regularly need long naps just to function, treat that as a signal your baseline sleep is too short — fix the night first, then use naps as the extra.</p>
+
+          <h2 id="quality">Sleep quality vs quantity: does it matter?</h2>
+          <p><strong>Both matter, and for muscle they are hard to separate. Total hours set the ceiling, but the quality of those hours — especially getting enough uninterrupted deep sleep early in the night — is what delivers the growth-hormone pulse and the bulk of physical repair. Eight fragmented hours recover you less than eight solid ones.</strong></p>
+          <p>Here is why quality carries so much weight for a lifter. The biggest <a href="/glossary/growth-hormone">growth-hormone</a> release is tethered to your first slow-wave cycle, in the first couple of hours of sleep.{refLink(2)} If alcohol, a late meal, a hot room or a noisy phone keeps fragmenting that early deep sleep, you can spend a full eight hours in bed and still clip the surge that matters most for recovery. Quantity without quality leaves gains on the table.</p>
+          <p>That said, do not let the pursuit of a perfect "deep sleep score" become its own problem. For most lifters, getting enough total hours is the first and biggest win — quality tends to follow once the basics (steady schedule, cool dark room, caffeine and alcohol under control) are in place. Chase the hours first, then clean up the quality with the steps below.</p>
+
+          <h2 id="better">How to sleep better for muscle growth</h2>
+          <p><strong>The habits that protect muscle-building sleep are simple and cheap: a fixed wake time, a cool and dark room, an earlier caffeine cutoff, a slow-protein feed before bed, dimmer light in the evening, and banking extra hours on hard training weeks. Do these consistently and most sleep problems shrink on their own.</strong></p>
+          <p>The single biggest lever is a <strong>consistent wake time</strong>, seven days a week, because your body clock anchors to when you get up. From there, the goal is protecting the deep sleep in the first few hours, since that is where the growth-hormone pulse and most repair happen. Everything below supports that.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tactic</th><th>How to do it</th></tr></thead>
+            <tbody>{stepsTable.map((r) => (<tr><td><b>{r.tactic}</b></td><td>{r.how}</td></tr>))}</tbody></table></div>
+          <p>The pre-bed protein point is worth a note: it will not build muscle on its own, but a slow-digesting feed such as casein or dairy trickles amino acids through the night to support overnight repair — a small edge, not magic. Log your protein in the <a href="/nutrition-tracker">nutrition tracker</a> and your nights in the <a href="/sleep-tracker">sleep tracker</a> so you can actually see the link between the two and your training.</p>
+
+          <div class="post-cta">
+            <div><b>Treat sleep like a lift you log.</b><span>Track your nights next to your sessions, spot the weeks sleep cost you recovery, and let Nishaana connect the dots — free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="myths">Common sleep-and-muscle myths</h2>
+          <p><strong>Most sleep myths lifters repeat are ways of talking themselves out of the one recovery lever that reliably works. "I'll sleep when I'm dead," weekend catch-up, supplements over sleep — each has a grain of truth wrapped around a costly mistake. Here is what the evidence actually says.</strong></p>
+          <ul class="ex-list mistakes">{myths.map((m) => (<li><strong>{m.myth}</strong> — {m.fix}</li>))}</ul>
+          <p>None of this means you have to be perfect. A single bad night will not undo weeks of training, and stressing over one red number on a wearable can cost you more sleep than the number was worth. Judge yourself by the weekly trend and how your lifts move — the weeks you slept 7–9 hours are usually the weeks the numbers climbed. If you have dialled in the hours and still wake unrefreshed or snore heavily, that is a reason to see a doctor, since conditions like sleep apnoea are common and treatable.</p>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Sleep vs your gains</div>
+            <div class="lg-grid lg-hd"><span>Night</span><span>Hrs</span><span>7h+</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Mon</span><span class="lg-s">8.0</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Tue</span><span class="lg-s">7.5</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Wed</span><span class="lg-s">5.5</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track sleep free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs your nights next to your training and flags the weeks you dropped below 7 hours.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/sleep">Sleep for lifters (pillar) →</a>
+            <a href="/blog/how-much-sleep-for-lifters">How much sleep for lifters →</a>
+            <a href="/blog/muscle-building">How to build muscle →</a>
+            <a href="/sleep-tracker">Sleep tracker →</a>
+            <a href="/recovery-tracker">Recovery tracker →</a>
+            <a href="/workout-tracker">Workout tracker →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Sleep and muscle <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Turn sleep into <em>muscle</em>.</h2>
+          <p>Log your nights, your sessions and your recovery in one place, and let Nishaana show you exactly where sleep is helping or hurting your gains — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

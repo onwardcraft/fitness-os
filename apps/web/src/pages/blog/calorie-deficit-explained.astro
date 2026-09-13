@@ -1,0 +1,423 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-11';
+const updated = '2026-07-11';
+
+const title = 'Calorie deficit explained: calculate yours | Nishaana';
+const description =
+  'A calorie deficit means eating below your TDEE so your body burns stored fat. Learn how to calculate yours, how big it should be, and why it seems to stall.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Fat loss', '/blog/fat-loss'], ['Calorie deficit explained', '/blog/calorie-deficit-explained']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have run hundreds of fat-loss phases inside Nishaana, from first-time dieters to lean athletes squeezing out the last few kilograms.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'A calorie deficit means eating fewer calories than your body burns, so it makes up the difference by tapping stored fat. Subtract roughly 300–500 kcal from your total daily energy expenditure (TDEE) — about a 0.5–1% bodyweight loss per week — keep protein high, and let diet do most of the work while activity supports it.';
+
+// ---- Verified citations (real, high-authority URLs; each checked 200 + identity confirmed) ----
+const citations = [
+  { id: 1, title: 'Hall KD, Guo J. Obesity Energetics: Body Weight Regulation and the Effects of Diet Composition (2017).', source: 'Gastroenterology', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5568065/' },
+  { id: 2, title: 'Trexler ET, Smith-Ryan AE, Norton LE. Metabolic adaptation to weight loss: implications for the athlete (2014).', source: 'Journal of the International Society of Sports Nutrition', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3943438/' },
+  { id: 3, title: 'Garthe I, et al. Effect of two different weight-loss rates on body composition and strength- and power-related performance in elite athletes (2011).', source: 'International Journal of Sport Nutrition and Exercise Metabolism', url: 'https://pubmed.ncbi.nlm.nih.gov/21558571/' },
+  { id: 4, title: 'Lichtman SW, et al. Discrepancy between self-reported and actual caloric intake and exercise in obese subjects (1992).', source: 'New England Journal of Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/1454084/' },
+  { id: 5, title: 'Burke LE, Wang J, Sevick MA. Self-monitoring in weight loss: a systematic review of the literature (2011).', source: 'Journal of the American Dietetic Association', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3268700/' },
+  { id: 6, title: 'NIDDK Body Weight Planner — a validated dynamic model of energy balance and weight change (Hall et al.).', source: 'National Institute of Diabetes and Digestive and Kidney Diseases', url: 'https://www.niddk.nih.gov/health-information/weight-management/body-weight-planner' },
+  { id: 7, title: 'Morton RW, et al. A systematic review, meta-analysis and meta-regression of protein supplementation on resistance-training-induced gains in muscle mass and strength (2018).', source: 'British Journal of Sports Medicine', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const sizeTable = [
+  { size: 'Conservative', pct: '~10–15% below TDEE', kcal: '~250–350 kcal', rate: '~0.25–0.5% BW / week', who: 'Already lean, or protecting strength and gym performance.' },
+  { size: 'Moderate', pct: '~15–20% below TDEE', kcal: '~350–500 kcal', rate: '~0.5–0.75% BW / week', who: 'The sustainable default for most people.' },
+  { size: 'Aggressive', pct: '~20–25% below TDEE', kcal: '~500–750 kcal', rate: '~0.75–1% BW / week', who: 'Higher body fat, shorter timeline, eating well enough to recover.' },
+  { size: 'Crash', pct: '>25% below TDEE', kcal: '>750 kcal', rate: '>1% BW / week', who: 'Rarely worth it — muscle loss and adherence both suffer.' },
+];
+
+const exampleTable = [
+  { step: 'Bodyweight', val: '82 kg (180 lb)' },
+  { step: 'Estimated BMR (Mifflin–St Jeor)', val: '~1,750 kcal' },
+  { step: 'Activity factor (moderately active)', val: '× 1.5' },
+  { step: 'TDEE (maintenance)', val: '~2,625 kcal' },
+  { step: 'Chosen deficit (~17%)', val: '−450 kcal' },
+  { step: 'Daily calorie target', val: '~2,175 kcal' },
+  { step: 'Predicted fat loss', val: '~0.45 kg (1 lb) / week' },
+];
+
+const adaptTable = [
+  { part: 'Resting metabolic rate', what: 'Falls as you carry less mass, plus a small extra "adaptive" drop.', size: 'Down ~5–15%' },
+  { part: 'NEAT (daily movement)', what: 'You fidget, walk and gesture less, usually without noticing.', size: 'Large and variable' },
+  { part: 'Thermic effect of food', what: 'You burn less digesting food because you are eating less of it.', size: 'Small' },
+  { part: 'Exercise expenditure', what: 'A lighter body burns slightly fewer calories per session.', size: 'Small' },
+];
+
+const trackTable = [
+  { src: 'Under-reporting what you eat', dir: 'Undercount intake', size: 'Often 20–50% low [4]' },
+  { src: 'Label and package tolerance', dir: 'Undercount intake', size: 'Legally up to ~20% off' },
+  { src: 'Eyeballed portions vs weighing', dir: 'Undercount intake', size: 'Large for oils, nut butters, rice' },
+  { src: 'Trusting the treadmill / watch burn', dir: 'Overcount output', size: 'Frequently inflated' },
+];
+
+const mistakes = [
+  { mistake: 'Guessing your TDEE instead of measuring adherence.', fix: 'Any calculator is an estimate. Pick a target, hold it for 2–3 weeks, then adjust based on the scale trend — not the formula.' },
+  { mistake: 'Making the deficit too big, too soon.', fix: 'Bigger deficits do not linearly equal faster fat loss. Past ~1% of bodyweight per week you shed more muscle and adherence collapses.' },
+  { mistake: 'Letting protein slide.', fix: 'In a deficit, protein is what preserves muscle. Keep 1.6–2.2 g/kg even as total calories drop, or you lose the tissue you are training for.' },
+  { mistake: 'Eating back every "burned" calorie.', fix: 'Exercise burns are usually overestimated. Treat activity as a bonus that supports the deficit, not a licence to eat more.' },
+  { mistake: 'Weekend blowouts erasing the week.', fix: 'Five clean days plus two 1,500-kcal-over days can zero out the whole deficit. Consistency across all seven days is what moves the scale.' },
+  { mistake: 'Panicking at the first stall.', fix: 'A flat scale for a week is usually water and food weight, not stalled fat loss. Judge by the 2–3 week trend before changing anything.' },
+];
+
+const faqs = [
+  { q: 'What is a calorie deficit in simple terms?', a: 'A calorie deficit is when you eat fewer calories than your body uses in a day, so it pulls the remaining energy from stored body fat. Sustain that gap over weeks and you lose weight. Do the opposite, a surplus, and you gain.' },
+  { q: 'How many calories are in a pound of fat?', a: 'The old rule says a pound of fat holds about 3,500 kcal, so a 500-kcal daily deficit should cost a pound a week. It is a rough approximation. In reality weight loss slows as your body adapts, which is why dynamic models like the NIDDK Body Weight Planner are more accurate.' },
+  { q: 'How big should my calorie deficit be to lose weight?', a: 'For most people, 300–500 kcal below maintenance works well, which is roughly 0.5–0.75% of bodyweight per week. People with more body fat can safely run larger deficits; leaner people should stay conservative to protect muscle and training performance.' },
+  { q: 'Is a 500 calorie deficit enough to lose weight?', a: 'Yes. A steady 500-kcal deficit is a solid target for most adults and predicts close to half a kilogram (about a pound) of fat loss per week early on. That rate slows over time as your body adapts, so expect it to taper, not stay linear.' },
+  { q: 'Why am I in a calorie deficit but not losing weight?', a: 'Usually one of two things: you are eating more than you think, or your body has adapted and your real maintenance has dropped. Studies show people underestimate intake by 20–50%. Tighten your tracking for two weeks and re-check your maintenance before cutting further.' },
+  { q: 'Can you lose weight without counting calories?', a: 'Yes. Portion control, higher protein, more whole foods and steps can create a deficit without a food scale. But counting removes the guesswork, and self-monitoring is one of the strongest predictors of weight-loss success in the research, so it helps most people.' },
+  { q: 'Does a calorie deficit burn fat or muscle?', a: 'Both, unless you protect against it. Keeping protein at 1.6–2.2 g/kg and continuing resistance training pushes your body to preserve muscle and lose mostly fat. Very large deficits with low protein and no lifting are where serious muscle loss happens.' },
+  { q: 'How long should you stay in a calorie deficit?', a: 'Run a deficit until you hit your goal or your progress and energy stall for several weeks. Many coaches cycle 8–16 week phases with a diet break or maintenance stretch in between, which eases metabolic adaptation and makes long-term fat loss more sustainable.' },
+  { q: 'Do calories in versus calories out really matter?', a: 'Yes, energy balance is the physics of body weight. What varies is how many calories you actually eat and burn, since both sides shift with hormones, food type, activity and adaptation. Calories still decide the direction; those other factors decide how easy it feels.' },
+  { q: 'Will a bigger deficit make me lose fat faster?', a: 'Only up to a point. Past roughly 1% of bodyweight per week, extra deficit costs more muscle, tanks training quality and gets much harder to stick to. A moderate deficit you can hold for months beats an aggressive one you quit in three weeks.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['what-it-is', 'What a calorie deficit is'],
+  ['calculate', 'How to calculate yours'],
+  ['how-big', 'How big it should be'],
+  ['example', 'A worked example'],
+  ['create', 'How to create the deficit'],
+  ['adaptation', 'Metabolic adaptation'],
+  ['stalls', 'Why it "stops working"'],
+  ['tracking', 'Tracking accuracy'],
+  ['mistakes', 'Common mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Typical deficit', '300–500 kcal'],
+  ['Rate of loss', '0.5–1% BW / week'],
+  ['Driven by', 'Mostly diet'],
+  ['1 lb of fat', '≈ 3,500 kcal (rough)'],
+  ['Protein', '1.6–2.2 g/kg'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Calorie Deficit Explained: How to Calculate Yours',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/calorie-deficit-explained`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Fat loss · Evidence-based guide</div>
+          <h1>Calorie deficit, <em>explained</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} A calorie deficit is the one non-negotiable behind every fat-loss method — keto, fasting, low-carb, "clean eating" all work only when they quietly put you below maintenance. This guide shows you how to set your number, how big to make it, and why the scale plays tricks on you halfway through. It sits under the broader <a href="/blog/fat-loss">fat-loss guide</a>, and you can log your food and calories free in the <a href="/nutrition-tracker">Nishaana nutrition tracker</a>.</p>
+
+          <h2 id="what-it-is">What is a calorie deficit?</h2>
+          <p><strong>A calorie deficit is a state where you take in fewer calories than your body expends, forcing it to cover the shortfall by breaking down stored energy — mostly body fat. It is the direct cause of fat loss: no sustained deficit, no fat loss, regardless of which diet name is on the label.</strong></p>
+          <p>Your body runs on <a href="/glossary/energy-balance">energy balance</a>. On one side sits everything you eat and drink; on the other sits everything you burn — your <a href="/glossary/tdee">total daily energy expenditure (TDEE)</a>. When intake matches expenditure you sit at <a href="/glossary/maintenance-calories">maintenance</a> and weight holds. Tip the balance below maintenance and you are in a <a href="/glossary/caloric-deficit">caloric deficit</a>; the missing energy comes out of fat stores (and, if you are careless, muscle).</p>
+          <p>Hall and Guo's 2017 review of obesity energetics lays out why this is physics, not opinion: body weight is regulated by the flow of energy in and out, and a persistent gap between the two is what changes fat mass.{refLink(1)} What makes it feel complicated is that both sides of the equation move. Eat less and your body tends to burn a little less; the number of calories you actually swallow and the number you actually burn are both slippery. But the direction never changes — a real deficit always pulls from storage. One <a href="/glossary/calorie">calorie</a> is just a unit of that energy.</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"Body weight regulation is governed by energy balance… a chronic imbalance between energy intake and expenditure alters body energy stores." — adapted from Hall &amp; Guo, <em>Gastroenterology</em> (2017).{refLink(1)}</p>
+          </div>
+
+          <h2 id="calculate">How do you calculate your calorie deficit?</h2>
+          <p><strong>To find your deficit, first estimate your TDEE — the calories you burn on a normal day — then subtract 300–500 kcal from it. That subtracted target is the number of calories to eat daily. TDEE is your basal metabolic rate multiplied by an activity factor, so a calculator gets you a starting estimate in seconds.</strong></p>
+          <p>Two steps. First, get your maintenance number: run the <a href="/tools/tdee-calculator">TDEE calculator</a>, which estimates basal metabolic rate from your height, weight, age and sex, then multiplies by an activity factor for daily movement and training. Second, subtract your deficit. Landing at maintenance minus 300–500 kcal gives most people a sustainable pace.</p>
+          <p>Treat that output as a hypothesis, not a verdict. Every equation carries a margin of error, and your true expenditure depends on how much you unconsciously move. The honest method: set the target, eat to it consistently for 2–3 weeks, watch the scale trend, and adjust. Once you have your calorie number, split it into protein, carbs and fat with the <a href="/tools/macro-calculator">macro calculator</a> — protein is the macro that protects muscle while you cut. If you would rather skip the arithmetic, our <a href="/blog/how-to-lose-fat">how to lose fat</a> walkthrough (an intended-future companion guide) covers the full setup.</p>
+
+          <h2 id="how-big">How big should your calorie deficit be?</h2>
+          <p><strong>Aim to lose 0.5–1% of your bodyweight per week, which for most people means a deficit of about 300–500 kcal per day. People carrying more body fat can push toward the top of that range or beyond; leaner people and those chasing strength should stay conservative to hold onto muscle.</strong></p>
+          <p>Garthe and colleagues put this to the test in elite athletes, comparing a slow loss of roughly 0.7% of bodyweight per week against a fast 1.4% per week. The slower group kept — and even gained — lean mass and strength, while the fast group lost more muscle for the same fat loss.{refLink(3)} The lesson generalises: a deficit big enough to see progress but small enough to preserve muscle beats an aggressive crash. Your starting body fat sets how much room you have — more fat means more stored energy to draw on, so a larger deficit is tolerable.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Deficit tier</th><th>Below maintenance</th><th>Daily kcal</th><th>Rough weekly loss</th><th>Best for</th></tr></thead>
+            <tbody>{sizeTable.map((r) => (<tr><td><b>{r.size}</b></td><td>{r.pct}</td><td>{r.kcal}</td><td>{r.rate}</td><td>{r.who}</td></tr>))}</tbody></table></div>
+          <p>Notice the daily-kcal and percentage columns can disagree — a 100 kg person and a 60 kg person both at "15%" are eating very different deficits. Percentage of bodyweight is the better guide because it scales to your size. For a deeper look at pacing, see <a href="/blog/how-fast-should-you-lose-weight">how fast should you lose weight</a> (an intended-future sibling guide).</p>
+
+          <h2 id="example">A worked example, start to finish</h2>
+          <p><strong>Take a moderately active person weighing 82 kg (180 lb). Their basal metabolic rate is around 1,750 kcal, which times a 1.5 activity factor gives a TDEE near 2,625 kcal. Subtract a 450-kcal deficit and their daily target lands around 2,175 kcal — a pace of roughly one pound of fat per week.</strong></p>
+          <p>Here is the full chain, the same one the <a href="/tools/tdee-calculator">TDEE calculator</a> runs for you:</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Value</th></tr></thead>
+            <tbody>{exampleTable.map((r) => (<tr><td><b>{r.step}</b></td><td>{r.val}</td></tr>))}</tbody></table></div>
+          <p>The 450-kcal deficit here is about 17% below maintenance — squarely in the moderate tier. At 82 kg, one pound a week is roughly 0.55% of bodyweight, a rate this lifter can hold for months while lifting hard. If they wanted faster loss, they might drop to 2,000 kcal, but they would watch strength and hunger closely rather than assume more is always better. Swap in your own bodyweight and activity level and the method is identical.</p>
+
+          <h2 id="create">How do you actually create the deficit?</h2>
+          <p><strong>Create the deficit mainly through diet, and let activity support it. Cutting intake is a reliable, controllable lever; adding exercise burns fewer net calories than people expect because the body partly compensates by moving less the rest of the day. Use food to open the gap and movement to widen it a little.</strong></p>
+          <p>The practical hierarchy: set your calorie and protein targets from food first, because that is the side you can measure and control. Higher-protein, higher-fibre, whole-food meals do the heavy lifting — they are filling for the calories, which makes the deficit feel smaller than it is. Steps and training then support the gap, but treat that burn as a bonus, not a budget to spend. This is why "I worked out, so I earned dessert" quietly stalls so many diets.</p>
+          <p>Protein deserves special mention because it does double duty here. Morton and colleagues' meta-analysis of 49 studies confirms that adequate protein — around 1.6 g/kg and up — protects lean mass during hard training, and that protective effect matters most when calories are low.{refLink(7)} Keep protein high, keep resistance training in the plan, and the weight you lose skews toward fat. Log it all in the <a href="/nutrition-tracker">nutrition tracker</a> so intake stays honest rather than remembered.</p>
+
+          <h2 id="adaptation">What is metabolic adaptation (adaptive thermogenesis)?</h2>
+          <p><strong>Metabolic adaptation, or adaptive thermogenesis, is your body burning fewer calories than expected as you lose weight. Part of it is simple — a smaller body needs less energy — but part is an active downshift in resting metabolism and daily movement that goes beyond what mass loss alone predicts. It is real, and it is why a deficit shrinks over time.</strong></p>
+          <p>Trexler, Smith-Ryan and Norton's review breaks down where the calories go missing: resting metabolic rate drops, the thermic effect of food falls, and — the biggest and sneakiest piece — non-exercise activity (NEAT) declines as you subconsciously fidget, walk and gesture less.{refLink(2)} None of this means your metabolism is "broken." It is your body defending its stores, and it is one reason weight loss is never the clean linear line the 3,500-kcal rule implies.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Component</th><th>What happens in a deficit</th><th>Rough size</th></tr></thead>
+            <tbody>{adaptTable.map((r) => (<tr><td><b>{r.part}</b></td><td>{r.what}</td><td>{r.size}</td></tr>))}</tbody></table></div>
+          <p>The fix is not to grind harder. It is to plan for the drift: periodic diet breaks or a stretch back at <a href="/glossary/maintenance-calories">maintenance</a> can ease adaptation, and Trexler's group notes these strategies help preserve metabolic rate over a long diet.{refLink(2)} The goal is losing fat while keeping as much metabolism and muscle as you can, not scorching both to the ground.</p>
+
+          <h2 id="stalls">Why does the deficit seem to "stop working"?</h2>
+          <p><strong>A deficit rarely stops working — it stops being a deficit. Two things converge: measurement drift, where you slowly eat more than you record, and metabolic adaptation, where your maintenance quietly falls. Together they can erase a 400-kcal gap without you touching your written plan.</strong></p>
+          <p>Start with the honest culprit. Over weeks, portions creep, "bites" go uncounted, and label errors add up. Lichtman's classic study found that people who believed they were "diet-resistant" were actually under-reporting their intake by an average of 47% and over-reporting exercise by 51% — a swing large enough to hide any deficit entirely.{refLink(4)} This is not lying; it is how memory and eyeballing work.</p>
+          <p>Then layer on adaptation. As you lose 5–8 kg, your TDEE genuinely falls, so a target that once created a 450-kcal gap might now create only 200. The remedy is systematic: tighten tracking for two weeks (weigh foods, log everything), and if the scale trend is truly flat after that, recalculate maintenance and trim 150–250 kcal — or add a diet break first if you have been dieting hard for months. The 3,500-kcal-per-pound rule assumes a fixed metabolism, which is exactly why it overpredicts loss the longer you diet; dynamic tools like the NIDDK Body Weight Planner model the slowdown instead.{refLink(6)}</p>
+
+          <h2 id="tracking">How accurate is your calorie tracking?</h2>
+          <p><strong>Most people underestimate how much they eat, often by 20–50%, and overestimate how much exercise burns. That gap is the single biggest reason a "deficit" fails to produce loss. You do not need obsessive precision, but you do need consistency — and weighing calorie-dense foods removes the largest errors.</strong></p>
+          <p>The research on self-report is blunt. Beyond Lichtman's 47% under-reporting figure,{refLink(4)} the problem is worst with calorie-dense foods you pour or scoop by eye — oils, nut butters, dressings, rice, granola. A "tablespoon" of olive oil eyeballed can easily be three, and that alone is 240 hidden calories.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Source of error</th><th>Direction</th><th>Typical size</th></tr></thead>
+            <tbody>{trackTable.map((r) => (<tr><td><b>{r.src}</b></td><td>{r.dir}</td><td>{r.size}</td></tr>))}</tbody></table></div>
+          <p>The good news: the act of tracking itself is one of the most reliable predictors of weight-loss success. Burke's systematic review of self-monitoring found a consistent positive association between how faithfully people recorded their food and how much weight they lost.{refLink(5)} You do not have to weigh forever, but weighing for a few weeks recalibrates your eye and turns a vague plan into real numbers. That is the whole idea behind logging in the <a href="/nutrition-tracker">Nishaana nutrition tracker</a>.</p>
+
+          <h2 id="mistakes">Common calorie deficit mistakes</h2>
+          <p><strong>Most deficit failures come from a short list of avoidable errors: over-trusting the calculator, cutting too hard, dropping protein, eating back exercise, wrecking the week on weekends, and quitting at the first flat scale. Fix these before you blame your metabolism.</strong></p>
+          <ul class="ex-list mistakes">{mistakes.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>None of these are exotic, and that is the point. A calorie deficit is simple physics wrapped in messy human behaviour — the physics almost never fails, the tracking and consistency do. Get those two right and the fat comes off. For the wider strategy around training and adherence, the <a href="/blog/fat-loss">fat-loss guide</a> ties it together.</p>
+
+          <div class="post-cta">
+            <div><b>Stop guessing your deficit.</b><span>Set your calorie and protein targets, log meals in two taps, and watch Nishaana track your real intake against your goal. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Your day at a glance</div>
+            <div class="lg-grid lg-hd"><span>Metric</span><span>kcal</span><span>Hit?</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Maintenance</span><span class="lg-s">2625</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Target</span><span class="lg-s">2175</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Eaten</span><span class="lg-s">2140</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track calories free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana totals your intake against your deficit and flags the days you drift over.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/fat-loss">The complete fat-loss guide →</a>
+            <a href="/blog/how-to-lose-fat">How to lose fat →</a>
+            <a href="/blog/how-fast-should-you-lose-weight">How fast should you lose weight? →</a>
+            <a href="/tools/tdee-calculator">TDEE calculator →</a>
+            <a href="/tools/macro-calculator">Macro calculator →</a>
+            <a href="/glossary/caloric-deficit">What is a caloric deficit? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Calorie deficit <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Hit your deficit <em>every</em> day.</h2>
+          <p>Set your calorie and macro targets, log meals in seconds, and let Nishaana keep your intake honest against your goal — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>

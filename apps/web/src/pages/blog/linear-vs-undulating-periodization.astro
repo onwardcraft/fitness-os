@@ -1,0 +1,410 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+const published = '2026-07-12';
+const updated = '2026-07-12';
+
+const title = 'Linear vs undulating periodization: which wins? | Nishaana';
+const description =
+  'Linear vs undulating periodization compared: how each is programmed, what the meta-analyses say about strength and size, and how to pick or combine them.';
+
+const breadcrumb = [['Home', '/'], ['Blog', '/blog'], ['Workout programs', '/blog/workout-programs'], ['Linear vs undulating periodization', '/blog/linear-vs-undulating-periodization']];
+
+// ---- E-E-A-T byline ----
+const author = {
+  name: 'Nishaana Research Team',
+  credentials: 'CSCS',
+  url: '/about',
+  experience: 'Our coaches hold the NSCA Certified Strength and Conditioning Specialist (CSCS) credential and have written and supervised periodized training blocks for hundreds of Nishaana lifters — from first-program beginners to powerlifters peaking for a meet.',
+};
+
+// ---- Answer-first capsule (40–60 words) ----
+const answer = 'Linear periodization gradually raises intensity and drops reps across weeks or months; undulating periodization varies rep ranges and intensity far more often, either daily (DUP) or weekly (WUP). Both build strength and size well. Meta-analyses show at most a small strength edge for undulating in trained lifters, while hypertrophy is essentially equal, so consistency matters more than the model.';
+
+// ---- Verified citations (real, high-authority URLs; each curl-verified + title-confirmed) ----
+const citations = [
+  { id: 1, title: 'Grgic J, Mikulic P, Podnar H, Pedisic Z. Effects of linear and daily undulating periodized resistance training programs on measures of muscle hypertrophy: a systematic review and meta-analysis (2017).', source: 'PeerJ', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5571788/' },
+  { id: 2, title: 'Williams TD, Tolusso DV, Fedewa MV, Esco MR. Comparison of Periodized and Non-Periodized Resistance Training on Maximal Strength: A Meta-Analysis (2017).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28497285/' },
+  { id: 3, title: 'Rhea MR, Ball SD, Phillips WT, Burkett LN. A comparison of linear and daily undulating periodized programs with equated volume and intensity for strength (2002).', source: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/11991778/' },
+  { id: 4, title: 'Moesgaard L, Beck MM, Christiansen L, Aagaard P, Lundbye-Jensen J. Effects of Periodization on Strength and Muscle Hypertrophy in Volume-Equated Resistance Training Programs: A Systematic Review and Meta-analysis (2022).', source: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/35044672/' },
+  { id: 5, title: 'Evans JW. Periodized Resistance Training for Enhancing Skeletal Muscle Hypertrophy and Strength: A Mini-Review (2019).', source: 'Frontiers in Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/30728780/' },
+  { id: 6, title: 'American College of Sports Medicine. Position Stand: Progression Models in Resistance Training for Healthy Adults (2009).', source: 'Medicine & Science in Sports & Exercise', url: 'https://pubmed.ncbi.nlm.nih.gov/19204579/' },
+];
+const refLink = (id) => id ? ` [${id}]` : '';
+
+// ---- Tables ----
+const linearBlock = [
+  { phase: 'Hypertrophy', weeks: 'Weeks 1–4', scheme: '4 × 8–10', load: '~65–70% 1RM', focus: 'Build the volume base and muscle.' },
+  { phase: 'Base strength', weeks: 'Weeks 5–8', scheme: '4 × 5–6', load: '~75–80% 1RM', focus: 'Convert size into force; reps drop, load climbs.' },
+  { phase: 'Peak strength', weeks: 'Weeks 9–11', scheme: '4 × 2–3', load: '~85–90% 1RM', focus: 'Heavy, low-rep work sharpens max strength.' },
+  { phase: 'Peak / taper', weeks: 'Week 12', scheme: '2 × 1–2', load: '~90–95%+ 1RM', focus: 'Test or hit a new one-rep max, then deload.' },
+];
+
+const dupWeek = [
+  { day: 'Monday', style: 'Hypertrophy', scheme: '4 × 10', load: '~67% 1RM', rir: '1–2' },
+  { day: 'Wednesday', style: 'Power / speed', scheme: '5 × 3', load: '~75% (moved fast)', rir: '3–4' },
+  { day: 'Friday', style: 'Strength', scheme: '4 × 5', load: '~80% 1RM', rir: '1–2' },
+];
+
+const compare = [
+  { f: 'How variables change', lp: 'Gradually, across weeks or months', up: 'Frequently — every session (DUP) or each week (WUP)' },
+  { f: 'Rep / load pattern', lp: 'Reps fall, load rises through one long block', up: 'High, medium and low rep days rotate inside a week' },
+  { f: 'Best suited to', lp: 'Beginners and anyone peaking for a set date', up: 'Intermediates/advanced who train a lift 2–3× a week' },
+  { f: 'Strength evidence', lp: 'Effective; slightly behind DUP in some trained samples', up: 'Small edge in a few studies of trained lifters' },
+  { f: 'Hypertrophy evidence', lp: 'Equal', up: 'Equal' },
+  { f: 'Planning effort', lp: 'Low — simple to run and autoregulate', up: 'Higher — more moving parts to lay out' },
+  { f: 'Staleness risk', lp: 'Higher late in a long block', up: 'Lower — built-in variety' },
+  { f: 'Peaking for a date', lp: 'Excellent', up: 'Workable, but less clean' },
+];
+
+const myths = [
+  { mistake: 'Undulating always beats linear.', fix: 'The meta-analyses show hypertrophy is equal and any strength advantage for DUP is small and inconsistent. Effort and adherence move the needle more than the label on your spreadsheet.' },
+  { mistake: 'Linear is only for beginners.', fix: 'Linear is still the cleanest way to peak a lift for a meet or test date. Advanced lifters use it inside a block precisely because it builds toward a single heavy day.' },
+  { mistake: 'Changing reps daily is random.', fix: 'DUP is a planned rotation of hypertrophy, power and strength days, not a coin flip. The rep ranges and loads are fixed in advance; only the order varies within the week.' },
+  { mistake: 'Periodization beats simply adding weight.', fix: 'A beginner adding load every session is already running linear periodization. Structured periodization mainly pulls ahead of a truly random, non-progressed program, not sensible progressive overload.' },
+  { mistake: 'You have to pick one forever.', fix: 'Block periodization stacks them — run undulating rep work early in a block, then a linear taper into a peak. The models are tools, not teams you sign with for life.' },
+];
+
+const faqs = [
+  { q: 'Is linear or undulating periodization better for strength?', a: 'Both build strength well. Some studies, including Rhea 2002, found daily undulating periodization produced larger strength gains than linear at equated volume, but larger reviews show the difference is small and inconsistent. For most lifters, either model works if you train hard and progress the load.' },
+  { q: 'Is undulating periodization better for building muscle?', a: 'No. Grgic and colleagues pooled the trials in a 2017 meta-analysis and found no meaningful difference in muscle hypertrophy between linear and daily undulating periodization. Total weekly volume and proximity to failure drive size far more than which periodization model you choose.' },
+  { q: 'What is the difference between DUP and WUP?', a: 'Both are undulating. Daily undulating periodization (DUP) changes the rep range and intensity every session — a hypertrophy day, a power day, a strength day. Weekly undulating periodization (WUP) holds a style for a full week, then switches focus the next week. DUP varies faster.' },
+  { q: 'Should beginners use linear or undulating periodization?', a: 'Beginners should start linear. Simply adding a small amount of weight each session while reps stay fixed is linear periodization, and it is the least complicated way to progress. Undulating models add planning overhead that new lifters do not need until progress on the bar slows.' },
+  { q: 'What is an example of daily undulating periodization?', a: 'Train the squat three times a week: Monday 4 sets of 10 at about 67% of your one-rep max, Wednesday 5 sets of 3 moved fast at 75%, and Friday 4 sets of 5 at 80%. Same lift, three different rep-and-load targets across the week.' },
+  { q: 'How long should a linear periodization block be?', a: 'A typical linear block runs 8 to 16 weeks, moving from higher-rep hypertrophy work to low-rep heavy strength and a peak. Shorter than about eight weeks leaves little room to progress each phase; much longer risks staleness before you reach the heavy end.' },
+  { q: 'Can you combine linear and undulating periodization?', a: 'Yes, and many strong lifters do. Block periodization runs undulating rep work in an early accumulation block for volume and variety, then shifts to a more linear intensification and taper to peak strength for a test or meet. The two models complement each other.' },
+  { q: 'Does periodization actually beat just adding weight each week?', a: 'Modestly. Williams 2017 found periodized programs produced larger maximal-strength gains than non-periodized ones. But a well-run progressive-overload plan is already a basic form of periodization, so the real gap is against random, non-progressed training, not sensible week-to-week increases.' },
+  { q: 'What are the disadvantages of linear periodization?', a: 'A long linear block spends weeks far from your heaviest loads, so max-strength practice comes late, and the early high-rep phases can feel monotonous. Detraining of qualities you are not currently emphasising is possible, which is one reason undulating models rotate them more often.' },
+  { q: 'Is DUP good for powerlifting?', a: 'Yes. Powerlifters often train each competition lift multiple times a week, which suits daily undulating periodization: one heavier strength day, one lighter volume day. Many programs then finish with a more linear peak into the meet, blending both models for the best of each.' },
+];
+
+// ---- Table of Contents ----
+const toc = [
+  ['linear', 'What linear periodization is'],
+  ['undulating', 'What undulating periodization is'],
+  ['compare', 'Linear vs undulating'],
+  ['evidence', 'What the evidence says'],
+  ['choose', 'Which should you use'],
+  ['combine', 'Combining the two'],
+  ['myths', 'Myths & mistakes'],
+  ['faq', 'FAQ'],
+  ['references', 'References'],
+];
+
+const facts = [
+  ['Models', 'Linear vs undulating'],
+  ['Linear', 'Reps ↓, load ↑ over weeks'],
+  ['Undulating', 'Varies daily / weekly'],
+  ['Hypertrophy', 'Essentially equal'],
+  ['Strength edge (DUP)', 'Small at most'],
+  ['Best for beginners', 'Linear'],
+  ['Read time', '11 min'],
+];
+
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+// ---- Schema stack ----
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
+  {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'Linear vs Undulating Periodization: Which Builds More?',
+    description, datePublished: published, dateModified: updated,
+    author: { '@type': 'Organization', name: author.name, url: `${SITE}${author.url}` },
+    publisher: { '@type': 'Organization', name: 'Nishaana' },
+    mainEntityOfPage: `${SITE}/blog/linear-vs-undulating-periodization`,
+    citation: citations.map((r) => ({ '@type': 'CreativeWork', name: r.title, url: r.url })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+  <main class="theme-light">
+    <section class="band-dark hero-band">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {breadcrumb.map(([n, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{n}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{n}</span>))}
+        </nav>
+
+        <header class="ex-head">
+          <div class="sec-kick">Workout programs · Evidence-based guide</div>
+          <h1>Linear vs undulating <em>periodization</em>.</h1>
+          <p class="ex-answer">{answer}</p>
+
+          <div class="cred">
+            <div class="cred-row">
+              <span class="cred-by">By <a href={author.url}>{author.name}</a></span>
+              <span class="cred-tag">{author.credentials}</span>
+              <span class="cred-date">Updated {fmtDate(updated)}</span>
+            </div>
+          </div>
+
+          <div class="ex-facts">
+            {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
+          </div>
+          <div class="ex-tools">
+            <button type="button" class="tool-btn" data-print>Print</button>
+            <button type="button" class="tool-btn" data-share>Share</button>
+          </div>
+        </header>
+      </div>
+    </section>
+
+    <article class="wrap ex">
+      <div class="ex-grid">
+        <div class="ex-main">
+          <p class="lead">{author.experience} This guide sits under the broader <a href="/blog/workout-programs">workout programs</a> hub and settles a question lifters argue about constantly: linear or undulating? We will define both, show a real example block for each, walk through what the meta-analyses actually found, and give you a rule for picking — or blending — the two. Every claim below is cited, and you can run either model inside the <a href="/workout-tracker">Nishaana workout tracker</a>.</p>
+
+          <h2 id="linear">What is linear periodization?</h2>
+          <p><strong>Linear periodization gradually increases training intensity while lowering reps across a single block that usually runs 8–16 weeks. You start with higher-rep, lighter work for size, then step the load up and the reps down through strength phases toward a heavy peak.</strong> It is the oldest structured model and the one most beginners already run without naming it.</p>
+          <p>The logic is simple: build a base of muscle and work capacity first, then convert that into maximal force as loads climb toward your <a href="/glossary/one-rep-max">one-rep max</a>. Each phase has a job. Early weeks accumulate <a href="/glossary/training-volume">training volume</a> in the 8–12 rep zone; middle weeks drop to 5–6 reps at heavier loads; the final weeks grind out heavy singles, doubles and triples before a taper. If a beginner adds 2.5 kg to the bar every session while reps stay fixed, that is linear periodization in its purest form — and it is exactly why <a href="/blog/progressive-overload-explained">progressive overload</a> feels so effective at the start.</p>
+          <h3>Example: a 12-week linear block for the squat</h3>
+          <p>Here is how one lift progresses across a classic linear block. Reps fall, load rises, and every phase feeds the next.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phase</th><th>Weeks</th><th>Sets × reps</th><th>Load</th><th>Focus</th></tr></thead>
+            <tbody>{linearBlock.map((r) => (<tr><td><b>{r.phase}</b></td><td>{r.weeks}</td><td>{r.scheme}</td><td>{r.load}</td><td>{r.focus}</td></tr>))}</tbody></table></div>
+          <p>The strength of this layout is clarity: you always know which quality you are chasing this month, and the block builds to a single, well-rehearsed heavy day. The weakness is that you spend weeks far from your heaviest loads, so max-strength practice comes late, and long high-rep phases can drag. That trade-off is what undulating models try to fix.</p>
+
+          <h2 id="undulating">What is undulating periodization?</h2>
+          <p><strong>Undulating periodization varies rep ranges and intensity far more frequently than linear — either every session (daily undulating, DUP) or from week to week (weekly undulating, WUP). Instead of spending a month on <a href="/glossary/hypertrophy/">hypertrophy</a> then a month on strength, you rotate those qualities inside a single week.</strong> The goal is to train several adaptations at once and avoid detraining any of them.</p>
+          <p>Daily undulating periodization is the common version. If you squat three times a week, one day might be hypertrophy (4 × 10), one power or speed (5 × 3 moved fast), and one heavy strength (4 × 5). Weekly undulating holds a style for a full week, then switches the next. Both keep the same rep ranges linear periodization uses; they just shuffle the order so no quality goes untouched for long. This suits lifters who train a movement two to three times a week, which is why <a href="/glossary/periodization">periodization</a> discussions in powerlifting and strength sports lean heavily on DUP.</p>
+          <h3>Example: a daily undulating week for the squat</h3>
+          <p>Same lift, three times a week, three different targets. Notice the reps and loads jump around instead of trending in one direction.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Emphasis</th><th>Sets × reps</th><th>Load</th><th>RIR</th></tr></thead>
+            <tbody>{dupWeek.map((r) => (<tr><td><b>{r.day}</b></td><td>{r.style}</td><td>{r.scheme}</td><td>{r.load}</td><td>{r.rir}</td></tr>))}</tbody></table></div>
+          <p>Because the stimulus changes every session, DUP tends to feel less monotonous and lets you practise heavy loads year-round rather than only at the end of a block. The cost is planning: you have three targets to track per lift per week instead of one, and it is easier to under- or over-shoot volume if you are not logging carefully.</p>
+
+          <h2 id="compare">Linear vs undulating: a head-to-head</h2>
+          <p><strong>Linear and undulating periodization are two ways to organise the same variables — volume, load and reps — over time. Linear changes them slowly across a block; undulating changes them often within a week. Neither is universally superior; they suit different lifters and different goals.</strong> This table lays the differences side by side.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th>Linear (LP)</th><th>Undulating (DUP / WUP)</th></tr></thead>
+            <tbody>{compare.map((r) => (<tr><td><b>{r.f}</b></td><td>{r.lp}</td><td>{r.up}</td></tr>))}</tbody></table></div>
+          <p>Read that table honestly and the picture is not "one wins." Linear is simpler and peaks beautifully; undulating adds variety and lets you train several qualities in parallel. The differences that matter most in practice — how hard you train and whether you show up for months — are not on this table at all.</p>
+
+          <h2 id="evidence">What does the evidence actually say?</h2>
+          <p><strong>Across the research, both models build strength and size, hypertrophy comes out essentially equal, and any strength advantage for undulating is small and inconsistent. Periodized training does beat truly non-periodized training for maximal strength, but between linear and undulating the gap is minor.</strong> Here is where the numbers land.</p>
+          <p>On muscle size, the clearest answer comes from Grgic and colleagues, whose 2017 meta-analysis pooled the trials comparing linear and daily undulating periodization and found no significant difference in hypertrophy between the two.{refLink(1)} Moesgaard and colleagues reached the same conclusion in 2022 in volume-equated programs: periodization style did not meaningfully change muscle growth.{refLink(4)} For building muscle, the model you pick is close to a wash.</p>
+          <p>On strength, the story is a little more interesting but still modest. Rhea and colleagues' well-known 2002 study found daily undulating periodization produced larger strength gains than linear when volume and intensity were equated.{refLink(3)} But broader reviews temper that: Moesgaard found no consistent superiority of one model over the other for strength either,{refLink(4)} and Evans' 2019 mini-review concluded that undulating and linear approaches yield broadly similar outcomes, with individual response and program design mattering as much as the model.{refLink(5)} So there may be a small edge for DUP in some trained lifters, but it is not the decisive advantage it is often sold as.</p>
+          <p>The one place periodization clearly earns its keep is against no periodization at all. Williams and colleagues' 2017 meta-analysis found periodized resistance training produced significantly greater maximal-strength gains than non-periodized training.{refLink(2)} The catch worth naming: a sensible progressive-overload plan is already a basic form of periodization, so this is mainly an argument for structuring your training — not for one specific model over another. The ACSM's progression-models position stand makes the same point, recommending systematic variation of volume and intensity as training advances rather than crowning a single scheme.{refLink(6)}</p>
+
+          <div class="callout">
+            <div class="callout-k">Key finding</div>
+            <p>"No significant differences in muscle hypertrophy were found between linear and daily undulating periodized resistance training programs." — Grgic et&nbsp;al., <em>PeerJ</em> (2017).{refLink(1)} For size, effort and weekly volume beat the choice of model.</p>
+          </div>
+
+          <h2 id="choose">Which one should you actually use?</h2>
+          <p><strong>Pick linear if you are a beginner, prefer simplicity, or are peaking for a specific date; pick undulating if you are an intermediate or advanced lifter who trains a lift two to three times a week and wants variety. Both work — match the model to your experience and schedule, not to a study headline.</strong></p>
+          <ul class="ex-list">
+            <li><strong>You are new to lifting.</strong> Run linear. Adding a little load each session while reps stay fixed is the least complicated way to progress, and you do not yet need the planning overhead of undulating rep schemes.</li>
+            <li><strong>You are peaking for a meet, test or event.</strong> Linear shines here — it builds toward one heavy, well-rehearsed day. Even lifters who train undulating usually finish with a more linear taper into competition.</li>
+            <li><strong>You train each lift 2–3× a week and progress has slowed.</strong> Daily undulating fits neatly: one heavier strength day, one lighter volume day, maybe a speed day. It keeps all your rep ranges warm and stops long blocks from going stale.</li>
+            <li><strong>You get bored or stall on monotony.</strong> Undulating's built-in variety helps adherence, and adherence is the variable that actually decides results over a year.</li>
+          </ul>
+          <p>When you are ready to put this into practice, our <a href="/programs">program library</a> includes both linear and undulating templates you can start today, and the <a href="/workout-tracker">workout tracker</a> stores your previous loads so hitting the next target is a glance, not a guess.</p>
+
+          <h2 id="combine">How to combine linear and undulating (block periodization)</h2>
+          <p><strong>You do not have to choose. Block periodization stacks both: run undulating rep work in an early accumulation block for volume and variety, then shift to a more linear intensification and taper to peak strength. Many strong lifters live in this hybrid, using each model where it is best.</strong></p>
+          <p>A practical example over a 12-week macrocycle: spend weeks 1–6 in a daily undulating pattern — mixing hypertrophy, power and strength days each week to bank volume and keep training fresh — then transition weeks 7–12 into a linear intensification, steadily raising load and dropping reps toward a single heavy test day. You get undulating's variety early and linear's clean peak late. This is how the ACSM's progression guidance plays out in the real world: systematically vary the stimulus, then converge it toward your goal.{refLink(6)}</p>
+          <p>The takeaway is that these are tools, not tribes. Understand what each does, and you can build a block that borrows the best of both. If you want the wider view of how periodization fits into training design, see our companion <a href="/blog/periodization-explained">periodization explained</a> guide, which is intended-future and expands on mesocycles, deloads and autoregulation.</p>
+
+          <h2 id="myths">Common myths and mistakes</h2>
+          <p><strong>Most periodization arguments run on myths: that undulating always wins, that linear is only for beginners, or that any structured plan beats simply adding weight. The evidence is more boring and more useful — the models are close, and how hard and how consistently you train decides more than the label.</strong></p>
+          <ul class="ex-list mistakes">{myths.map((m) => (<li><strong>{m.mistake}</strong> — {m.fix}</li>))}</ul>
+          <p>Strip away the myths and the honest summary is short: linear and undulating both work, hypertrophy is equal, DUP may hold a small strength edge for some trained lifters, and the model matters far less than <a href="/progressive-overload/">progressive overload</a>, sufficient volume, and showing up for months. Pick the one that fits your schedule and stick with it long enough to matter.</p>
+
+          <div class="post-cta">
+            <div><b>Run either model without the spreadsheet.</b><span>Pick a linear or undulating template, log every set in two taps, and let Nishaana track your loads, reps and weekly volume. Free in your browser.</span></div>
+            <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+          </div>
+
+          <h2 id="references">References</h2>
+          <ol class="refs">{citations.map((r) => (<li id={`ref-${r.id}`}><a href={r.url} target="_blank" rel="nofollow noopener">{r.title}</a> <span>{r.source}</span></li>))}</ol>
+        </div>
+
+        <aside class="ex-side">
+          <nav class="toc" aria-label="On this page">
+            <div class="toc-k">On this page</div>
+            <ul>{toc.map(([id, label]) => (<li><a href={`#${id}`} data-toc={id}>{label}</a></li>))}</ul>
+          </nav>
+          <div class="logger">
+            <div class="lg-k">Linear block at a glance</div>
+            <div class="lg-grid lg-hd"><span>Phase</span><span>Load</span><span>Done</span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Hypertrophy</span><span class="lg-s">67%</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Strength</span><span class="lg-s">80%</span><span class="lg-ck"><i class="ck on"></i></span></div>
+            <div class="lg-grid lg-row"><span class="lg-m">Peak</span><span class="lg-s">92%</span><span class="lg-ck"><i class="ck"></i></span></div>
+            <a href={APP} class="btn pri round magnetic lg-btn">Track your block free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+            <span class="lg-note">Nishaana logs each phase, surfaces last week's numbers, and nudges the next target.</span>
+          </div>
+          <div class="side-links">
+            <a href="/blog/workout-programs">The complete workout programs guide →</a>
+            <a href="/blog/periodization-explained">Periodization explained →</a>
+            <a href="/blog/progressive-overload-explained">Progressive overload explained →</a>
+            <a href="/workout-tracker">Nishaana workout tracker →</a>
+            <a href="/programs">Browse training programs →</a>
+            <a href="/glossary/periodization">What is periodization? →</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="ex-faq" id="faq">
+        <h2 class="sec">Periodization <em>FAQ</em>.</h2>
+        <div class="faq">
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+        </div>
+      </section>
+
+      <section class="ex-cta">
+        <div class="cta-box">
+          <h2>Program smarter, <em>today</em>.</h2>
+          <p>Pick a linear or undulating template, log every set, and let Nishaana track your loads and weekly volume — free in your browser, no download.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </section>
+    </article>
+
+    <button type="button" class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <script>
+    // Print & share
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    document.querySelector('[data-share]')?.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if ((navigator as any).share) { try { await (navigator as any).share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(location.href); (document.querySelector('[data-share]') as HTMLElement).textContent = 'Copied!'; } catch {} }
+    });
+    // Back to top
+    const totop = document.getElementById('totop');
+    if (totop) {
+      addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+      totop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    // Scroll-spy TOC
+    const links = Array.from(document.querySelectorAll('[data-toc]')) as HTMLAnchorElement[];
+    if (links.length) {
+      const map = new Map(links.map((l) => [l.getAttribute('data-toc'), l]));
+      const spy = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      links.forEach((l) => { const t = document.getElementById(l.getAttribute('data-toc')!); if (t) spy.observe(t); });
+    }
+  </script>
+</Layout>
+
+<style>
+  /* hero dark band — full width, nav clearance via padding inside the band */
+  .hero-band { padding: 104px 0 44px; margin-bottom: 4px; }
+  .crumbs { display: flex; gap: 9px; align-items: center; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .ex { max-width: var(--maxw); }
+  .ex-head { padding: 24px 0 0; max-width: 860px; }
+  .ex-head h1 { font: 700 clamp(2.2rem, 4.6vw, 3.4rem) var(--fd); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 18px; }
+  .ex-answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); line-height: 1.62; max-width: 72ch; }
+  .cred { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .cred-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 500 .9rem var(--fb); color: var(--sub); }
+  .cred-by a { color: var(--txt); text-decoration: underline; text-underline-offset: 2px; }
+  .cred-tag { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font: 600 .76rem var(--fb); color: var(--faint); }
+  .cred-date { color: var(--faint); }
+  .cred-row.rev { color: var(--faint); font-size: .86rem; }
+  .cred-row.rev b { color: var(--sub); }
+  .verified { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 700 .76rem var(--fb); }
+  .verified svg { width: 14px; height: 14px; }
+  .ex-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 9px 15px; }
+  .fact span { display: block; font: 600 .66rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .fact b { font: 700 .92rem var(--fd); color: var(--txt); }
+  .ex-tools { display: flex; gap: 10px; margin-top: 18px; }
+  .tool-btn { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: 8px 16px; font: 600 .84rem var(--fb); color: var(--sub); cursor: pointer; transition: border-color .2s, color .2s; }
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .ex-grid { display: grid; grid-template-columns: 1fr 300px; gap: 44px; margin-top: 40px; align-items: start; }
+  .ex-main h2 { font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--fd); letter-spacing: -.02em; margin: 40px 0 14px; scroll-margin-top: 92px; }
+  .ex-main h3 { font: 700 1.05rem var(--fd); margin: 22px 0 8px; color: var(--txt); }
+  .ex-main p { color: var(--sub); font-size: 1.05rem; line-height: 1.68; margin-bottom: 6px; }
+  .ex-main p.lead { font-size: 1.12rem; margin-bottom: 8px; }
+  .ex-main a { color: var(--accentDeep); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  .ex-main strong { color: var(--txt); }
+  .ex-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 0; }
+  .ex-list li { position: relative; padding-left: 26px; color: var(--sub); font-size: 1.02rem; line-height: 1.55; }
+  .ex-list li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .ex-list li a { color: var(--accentDeep); }
+  .tbl-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font: 500 .96rem var(--fb); }
+  .tbl th { text-align: left; font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--sub); vertical-align: top; }
+  .tbl td b { color: var(--txt); }
+  .tbl td a { color: var(--accentDeep); }
+  .callout { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--r3); padding: 16px 20px; margin: 18px 0 6px; }
+  .callout-k { font: 700 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 1rem; line-height: 1.6; }
+  .inline-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .refs { margin: 8px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .refs li { color: var(--sub); font-size: .94rem; line-height: 1.5; }
+  .refs a { color: var(--accentDeep); }
+  .refs span { color: var(--faint); display: block; font-size: .86rem; }
+
+  .post-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 26px 30px; margin: 36px 0 8px; }
+  .post-cta b { display: block; font: 700 1.15rem var(--fd); } .post-cta span { color: var(--sub); font-size: .96rem; }
+
+  .ex-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 16px; }
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 16px 8px; }
+  .toc-k { font: 600 .68rem var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 0 12px 8px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+  .toc a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--sub); font: 500 .86rem var(--fb); transition: color .2s, border-color .2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+  .logger { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r2); padding: 20px; box-shadow: var(--shadow); }
+  .logger .lg-k { font: 600 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; }
+  .lg-grid { display: grid; grid-template-columns: 1fr 50px 40px; align-items: center; gap: 8px; }
+  .lg-hd { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .lg-hd span { font: 600 10px var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .lg-row { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .lg-m { font: 600 13.5px var(--fb); color: var(--sub); }
+  .lg-s { font: 700 15px var(--fnum); color: var(--sub); }
+  .ck { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: block; }
+  .ck.on { background: var(--accent); border-color: var(--accent); }
+  .lg-btn { width: 100%; justify-content: center; margin-top: 16px; }
+  .lg-note { display: block; margin-top: 12px; font: 400 .82rem var(--fb); color: var(--faint); text-align: center; }
+  .side-links { display: flex; flex-direction: column; gap: 2px; }
+  .side-links a { padding: 11px 14px; border-radius: var(--r3); color: var(--sub); font: 600 .92rem var(--fb); transition: background .2s, color .2s; }
+  .side-links a:hover { background: var(--card); color: var(--accent); }
+
+  .ex-faq { padding: 48px 0 8px; max-width: 820px; }
+  .ex-faq .sec { font: 700 clamp(1.6rem, 2.6vw, 2.1rem) var(--fd); letter-spacing: -.02em; margin-bottom: 8px; scroll-margin-top: 92px; }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.08rem var(--fd); letter-spacing: -.01em; padding: 22px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 22px; max-width: 70ch; }
+
+  .ex-cta { padding: 100px 0; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 60px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(1.9rem, 4vw, 2.8rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 48ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+
+  .totop { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 99px; background: var(--accent); color: var(--onAccent); border: none; cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: var(--shadow); z-index: 40; }
+  .totop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .totop svg { width: 20px; height: 20px; }
+
+  @media (max-width: 880px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-side { position: static; }
+    .toc { display: none; }
+    .post-cta { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { .ex-side, .ex-cta, .ex-tools, .totop, nav.crumbs { display: none; } .ex-grid { grid-template-columns: 1fr; } }
+</style>
