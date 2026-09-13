@@ -22,7 +22,12 @@ const ogImageUrl = new URL(ogImage, Astro.site);
 const path = Astro.url.pathname;
 const isHome = path === '/' || path === '';
 const isCommunity = path === '/community' || path.startsWith('/community/');
-const robotsContent = robots ?? (isCommunity ? 'noindex, follow' : undefined);
+// DRAFT: competitor comparison pages are held back from the index until every
+// claim about a rival product has been verified against that product as shipped.
+// `follow` is deliberate — these pages still pass authority to the feature pages
+// they link to. Remove `isCompareDraft` once the verification pass is done.
+const isCompareDraft = path.startsWith('/compare/') && path !== '/compare/';
+const robotsContent = robots ?? (isCommunity || isCompareDraft ? 'noindex, follow' : undefined);
 const cfBeacon = import.meta.env.PUBLIC_CF_BEACON as string | undefined;
 
 const orgLd = {

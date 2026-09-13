@@ -15,6 +15,8 @@ const sitemapFilter = (page) => {
   const u = page.replace(/\/$/, '');
   if (u.endsWith('/waitlist')) return false;
   if (u.includes('/community')) return false;
+  // DRAFT: comparison pages are excluded while their competitor claims are unverified.
+  if (u.includes('/compare/')) return false;
   const m = u.match(/\/exercises\/([^/]+)$/);
   if (m && thinExercises.has(m[1])) return false;
   return true;
@@ -37,8 +39,8 @@ export default defineConfig({
     '/compare/jefit-alternative': { destination: '/compare/nishaana-vs-jefit/', status: 301 },
     '/compare/boostcamp-alternative': { destination: '/compare/nishaana-vs-boostcamp/', status: 301 },
     '/glossary/amrap-2': { destination: '/glossary/amrap/', status: 301 },
-    '/glossary/conditioning-2': { destination: '/glossary/conditioning/', status: 301 },
-    '/glossary/muscle-up-2': { destination: '/glossary/muscle-up/', status: 301 },
+    '/glossary/conditioning-2': { destination: '/glossary/conditioning-bodybuilding/', status: 301 },
+    '/glossary/muscle-up-2': { destination: '/glossary/bar-muscle-up/', status: 301 },
     '/glossary/pistol-squat-2': { destination: '/glossary/pistol-squat/', status: 301 },
   },
   build: { inlineStylesheets: 'auto' },

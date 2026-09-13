@@ -42,6 +42,11 @@ const description = (c?.metaDescription ||
 
 const breadcrumb = [['Home', '/'], ['Exercises', '/exercises'], [muscleGroup, `/exercises/muscle/${groupSlug(muscleGroup)}`], [name, `/exercises/${entry.slug}`]];
 
+// Split prose stored with blank-line breaks into separate <p> blocks.
+// Content data is paragraphed by seo-audit/split-paragraphs.py.
+const paras = (t?: string): string[] =>
+  (t || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+
 const answer = c?.answer || `The ${name} is a ${difficulty.toLowerCase()}-level ${kind} ${eq} lift that trains the ${primaryMuscle}. Use it when you want more ${mg.toLowerCase()} work with ${equipment.toLowerCase() === 'bodyweight' ? 'no extra kit' : equipment.toLowerCase()}. Keep the range honest, add load only when every rep looks the same.`;
 
 const steps = c?.steps?.length ? c.steps : fallbackSteps(entry);
@@ -91,7 +96,6 @@ if (c?.author) {
     headline: `${name}: Muscles Worked, How To & Form`,
     description, datePublished: c.datePublished, dateModified: c.dateModified,
     author: { '@type': c.author.name.includes('Team') ? 'Organization' : 'Person', name: c.author.name, ...(c.author.sameAs ? { sameAs: c.author.sameAs } : {}), ...(c.author.url ? { url: `${SITE}${c.author.url}` } : {}) },
-    ...(c.reviewer ? { reviewedBy: { '@type': 'Person', name: c.reviewer.name, jobTitle: c.reviewer.credentials, ...(c.reviewer.sameAs ? { sameAs: c.reviewer.sameAs } : {}) } } : {}),
     publisher: { '@type': 'Organization', name: 'Nishaana' },
     ...(c.citations?.length ? { citation: c.citations.map((r) => r.title) } : {}),
   });
@@ -136,12 +140,6 @@ const refLink = (id) => id ? ` [${id}]` : '';
               {c.author.credentials && <span class="cred-tag">{c.author.credentials}</span>}
               {c.dateModified && <span class="cred-date">Updated {fmtDate(c.dateModified)}</span>}
             </div>
-            {c.reviewer && (
-              <div class="cred-row rev">
-                {c.reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Expert verified</span>}
-                <span>Reviewed by <b>{c.reviewer.name}</b>, {c.reviewer.credentials}</span>
-              </div>
-            )}
           </div>
         )}
         <div class="ex-facts">
@@ -155,7 +153,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
 
       <div class="ex-grid">
         <div class="ex-main">
-          {c?.intro && <p class="lead">{c.intro}</p>}
+          {c?.intro && paras(c.intro).map((p, i) => (<p class={i === 0 ? "lead" : undefined}>{p}</p>))}
 
           <h2 id="muscles">What muscles does the {nm.toLowerCase()} work?</h2>
           <p>{c?.musclesNote || <>The {name} primarily trains the <strong>{primaryMuscle}</strong>{isCompound ? `, recruiting the surrounding ${mg} musculature and supporting muscles as a compound lift` : `, with the ${mg} as the target group`}. Train it as part of a balanced </>}{!c && <a href={`/exercises/muscle/${groupSlug(muscleGroup)}`}>{mg} routine</a>}{!c && '.'}</p>
@@ -198,7 +196,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
             {c.breathingTempo && <p><strong>Breathing &amp; tempo:</strong> {c.breathingTempo}</p>}
           </>)}
 
-          {c?.warmup && (<><h2 id="warmup">How should you warm up for the {nm.toLowerCase()}?</h2><p>{c.warmup}</p></>)}
+          {c?.warmup && (<><h2 id="warmup">How should you warm up for the {nm.toLowerCase()}?</h2>{paras(c.warmup).map((p) => (<p>{p}</p>))}</>)}
 
           <h2 id="mistakes">What are the most common {nm.toLowerCase()} mistakes?</h2>
           <ul class="ex-list mistakes">{mistakes.map((m) => (<li>{typeof m === 'string' ? m : (<><strong>{m.mistake}</strong>{m.fix ? <> — {m.fix}</> : null}</>)}</li>))}</ul>
@@ -216,7 +214,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
             <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Goal</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Intensity</th></tr></thead>
               <tbody>{c.setsReps.map((r) => (<tr><td><b>{r.goal}</b></td><td>{r.sets}</td><td>{r.reps}</td><td>{r.rest}</td><td>{r.intensity}</td></tr>))}</tbody></table></div>
             {c.rpe && <p><strong>RPE / RIR:</strong> {c.rpe}</p>}
-            {c.programmingNote && <p>{c.programmingNote}</p>}
+            {c.programmingNote && paras(c.programmingNote).map((p) => (<p>{p}</p>))}
           </>)}
 
           {c?.programming && (<>
@@ -239,7 +237,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
             </div>
           </>)}
 
-          {c?.rom && (<><h2 id="rom">What's the right range of motion?</h2><p>{c.rom}</p></>)}
+          {c?.rom && (<><h2 id="rom">What's the right range of motion?</h2>{paras(c.rom).map((p) => (<p>{p}</p>))}</>)}
 
           {c?.benefits?.length > 0 && (<><h2 id="benefits">What are the benefits of the {nm.toLowerCase()}?</h2><ul class="ex-list">{c.benefits.map((b) => <li>{b}</li>)}</ul>{c.whoShouldDoIt && <p><strong>Who should do it:</strong> {c.whoShouldDoIt}</p>}</>)}
 
@@ -307,7 +305,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
             {c.strengthStandards.ageNote && <p><strong>By age:</strong> {c.strengthStandards.ageNote}</p>}
           </>)}
 
-          {c?.movementStandard && (<><h2 id="standard">What counts as a good rep?</h2><p>{c.movementStandard}</p></>)}
+          {c?.movementStandard && (<><h2 id="standard">What counts as a good rep?</h2>{paras(c.movementStandard).map((p) => (<p>{p}</p>))}</>)}
 
           {c?.citations?.length > 0 && (<>
             <h2 id="references">References</h2>

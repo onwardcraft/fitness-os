@@ -15,7 +15,7 @@ const HANDBUILT = new Set(['progressive-overload', 'hypertrophy', 'strength-trai
 export function getStaticPaths() {
   const all = glossary;
   const handbuilt = new Set(['progressive-overload', 'hypertrophy', 'strength-training', 'resistance-training', 'repetition']);
-  const aliases = new Set(['amrap-2', 'conditioning-2', 'muscle-up-2', 'pistol-squat-2']);
+  const aliases = new Set<string>();
   return all.filter((t) => !handbuilt.has(t.slug) && !aliases.has(t.slug)).map((entry) => {
     const related = all
       .filter((x) => x.domain === entry.domain && x.slug !== entry.slug && !handbuilt.has(x.slug))
@@ -49,6 +49,12 @@ const title = rich ? richTitle : thinTitle;
 const description = rich?.metaDescription ? rich.metaDescription.slice(0, 155) : thinDescription;
 const breadcrumb = [['Home', '/'], ['Glossary', '/glossary'], [term, `/glossary/${entry.slug}`]];
 
+// Split prose stored with blank-line breaks into separate <p> blocks.
+// Content data is paragraphed by seo-audit/split-paragraphs.py; this renders it.
+const paras = (t?: string): string[] =>
+  (t || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+
+
 const thinFaqs = [
   { q: `What does ${term.toLowerCase()} mean?`, a: shortDef },
   { q: `What category does ${term.toLowerCase()} belong to?`, a: `${term} is a term from ${domain.toLowerCase()} in strength and fitness training. Browse more ${domain.toLowerCase()} terms in the Nishaana glossary.` },
@@ -69,8 +75,7 @@ if (rich) {
     graph.push({
       '@type': 'Article', '@id': `${url}#article`,
       headline: title, description, datePublished: rich.datePublished, dateModified: rich.dateModified,
-      author: { '@type': 'Organization', name: rich.author?.name || 'Nishaana Coaching Team', url: `${SITE}${rich.author?.url || '/about'}` },
-      ...(rich.reviewer ? { reviewedBy: { '@type': 'Person', name: rich.reviewer.name, jobTitle: rich.reviewer.credentials } } : {}),
+      author: { '@type': 'Organization', name: rich.author?.name || 'Nishaana Research Team', url: `${SITE}${rich.author?.url || '/about'}` },
       publisher: { '@type': 'Organization', name: 'Nishaana' },
       mainEntityOfPage: url,
       about: { '@id': `${url}#term` },
@@ -130,19 +135,13 @@ if (rich) {
             <h1>What is <em>{rich.term || term}</em>?</h1>
             <p class="gl-def">{rich.definition}</p>
 
-            {(rich.author || rich.reviewer || rich.dateModified) && (
+            {(rich.author || rich.dateModified) && (
               <div class="cred">
                 <div class="cred-row">
                   {rich.author && <span class="cred-by">By <a href={rich.author.url || '/about'}>{rich.author.name}</a></span>}
                   {rich.author?.credentials && <span class="cred-tag">{rich.author.credentials}</span>}
                   {rich.dateModified && <span class="cred-date">Updated {fmtDate(rich.dateModified)}</span>}
                 </div>
-                {rich.reviewer && (
-                  <div class="cred-row rev">
-                    {rich.reviewer.expertVerified && <span class="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>Expert verified</span>}
-                    <span>Reviewed by <b>{rich.reviewer.name}</b>{rich.reviewer.credentials ? `, ${rich.reviewer.credentials}` : ''}</span>
-                  </div>
-                )}
               </div>
             )}
 
@@ -162,9 +161,9 @@ if (rich) {
         <div class="gl-layout">
           <div class="gl-body">
             <h2 id="what">What is {rich.term || term}?</h2>
-            <p>{rich.whatIs || rich.definition}</p>
+            {paras(rich.whatIs || rich.definition).map((p) => (<p>{p}</p>))}
 
-            {rich.howItWorks && (<><h2 id="how">How it works</h2><p>{rich.howItWorks}</p></>)}
+            {rich.howItWorks && (<><h2 id="how">How it works</h2>{paras(rich.howItWorks).map((p) => (<p>{p}</p>))}</>)}
 
             {rich.formula && (
               <>

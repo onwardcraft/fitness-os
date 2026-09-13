@@ -9,7 +9,7 @@ const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
 export function getStaticPaths() {
-  const handbuilt = new Set(['push-pull-legs']);
+  const handbuilt = new Set(['push-pull-legs-guide']);
   return programs.filter((entry) => !handbuilt.has(entry.slug)).map((entry) => {
     const related = programs
       .filter((p) => p.slug !== entry.slug && p.cats.some((c) => entry.cats.includes(c)))
@@ -23,6 +23,38 @@ const { name, type, level, days, goal, cats, summary, bestFor, progression, sche
 
 const title = `${name} workout program (full guide) | Nishaana`.slice(0, 60);
 const description = `${summary}`.slice(0, 155);
+// Tools and product features that genuinely apply to THIS program.
+// Slug-specific generators first, then family tools, then the product path.
+const TOOL_BY_SLUG: Record<string, [string, string, string][]> = {
+  '531-workout': [['/tools/531-calculator/', '5/3/1 calculator', 'Work out every set from your training max.']],
+  'nsuns-531': [['/tools/nsuns-generator/', 'nSuns generator', 'Build the full nSuns spreadsheet from your maxes.']],
+  'gzclp': [['/tools/gzclp-generator/', 'GZCLP generator', 'Generate your T1/T2/T3 progressions.']],
+  'push-pull-legs-guide': [['/tools/ppl-generator/', 'PPL generator', 'Build a push/pull/legs week around your lifts.']],
+  'upper-lower': [['/tools/upper-lower-generator/', 'Upper/lower generator', 'Build a balanced four-day split.']],
+};
+const TOOL_BY_TYPE: Record<string, [string, string, string][]> = {
+  strength: [['/tools/1rm-calculator/', '1RM calculator', 'Set working percentages from a recent top set.'],
+             ['/tools/plate-calculator/', 'Plate calculator', 'Stop doing barbell maths between sets.']],
+  powerlifting: [['/tools/1rm-calculator/', '1RM calculator', 'Set working percentages from a recent top set.'],
+                 ['/tools/strength-standards/', 'Strength standards', 'See where your total sits for your bodyweight.']],
+  bodybuilding: [['/tools/volume-landmark-calculator/', 'Volume landmarks', 'Find the weekly set range your muscles respond to.'],
+                 ['/tools/protein-calculator/', 'Protein calculator', 'Hit the intake the training assumes.']],
+  split: [['/tools/volume-landmark-calculator/', 'Volume landmarks', 'Check your weekly hard sets per muscle.'],
+          ['/tools/1rm-calculator/', '1RM calculator', 'Set working weights from a recent top set.']],
+  hybrid: [['/tools/1rm-calculator/', '1RM calculator', 'Set working weights from a recent top set.'],
+           ['/tools/vo2-max-calculator/', 'VO2 max calculator', 'Track the endurance half of the programme.']],
+  calisthenics: [['/tools/pullup-progression/', 'Pull-up progression', 'Work backwards from your first strict rep.'],
+                 ['/tools/pushup-test-calculator/', 'Push-up test', 'Benchmark where your pressing sits today.']],
+  equipment: [['/tools/workout-split-generator/', 'Split generator', 'Build a week around the kit you actually own.'],
+              ['/tools/1rm-calculator/', '1RM calculator', 'Set working weights from a recent top set.']],
+};
+const programTools: [string, string, string][] = [
+  ...(TOOL_BY_SLUG[entry.slug] || []),
+  ...(TOOL_BY_TYPE[type] || []),
+  ['/workout-tracker/', 'Track this program', 'Log every set and see last session\'s numbers as you lift.'],
+  ['/progressive-overload/', 'Progress it automatically', 'Nishaana sets the next weight so the program keeps moving.'],
+].slice(0, 4);
+
 const breadcrumb = [['Home', '/'], ['Programs', '/programs'], [name, `/programs/${entry.slug}`]];
 
 const answer = `The ${name} is a ${level.toLowerCase()} ${goal.toLowerCase()} program run ${days} days a week. ${summary}`.slice(0, 320);
@@ -121,6 +153,13 @@ const ld = [
             <span>Nishaana loads the {name}, pre-fills every set, and tells you the exact weight to beat each session — free in your browser.</span>
           </div>
           <a href={APP} class="btn pri round magnetic">Start the program<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+
+        <h2>Tools for this program</h2>
+        <div class="rel-grid">
+          {programTools.map(([href, title, note]) => (
+            <a href={href} class="rel"><b>{title}</b><span>{note}</span></a>
+          ))}
         </div>
 
         {related.length > 0 && (
