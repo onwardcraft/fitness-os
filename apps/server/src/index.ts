@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { createDb } from "./lib/db";
 import { createAuth } from "./lib/auth";
 import { authRateLimitMiddleware } from "./lib/rate-limit";
+import contact from "./routes/contact";
 import onboarding from "./routes/onboarding";
 import me from "./routes/me";
 import exercises from "./routes/exercises";
@@ -22,6 +23,9 @@ export interface Bindings {
   PHOTOS: R2Bucket;
   BETTER_AUTH_SECRET: string;
   APP_ORIGIN_WEB: string;
+  // Marketing-site origins allowed to call public endpoints (e.g. /api/contact),
+  // comma-separated. Defaults to the nishaana.com apex + www.
+  SITE_ORIGINS?: string;
   APP_SCHEME: string;
   // Optional — enables the Better Auth hosted dashboard (dash plugin) when set.
   BETTER_AUTH_API_KEY?: string;
@@ -44,8 +48,12 @@ const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 app.use("*", async (c, next) => {
   const origin = c.env.APP_ORIGIN_WEB ?? "http://localhost:8081";
+  const siteOrigins = (c.env.SITE_ORIGINS ?? "https://nishaana.com,https://www.nishaana.com")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
   return cors({
-    origin: [origin, `${c.env.APP_SCHEME ?? "fitnessos"}://`, "exp://"],
+    origin: [origin, ...siteOrigins, `${c.env.APP_SCHEME ?? "fitnessos"}://`, "exp://"],
     allowHeaders: ["Content-Type", "Authorization"],
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
@@ -62,6 +70,7 @@ app.on(["POST", "GET"], "/api/auth/*", authRateLimitMiddleware, (c) => c.get("au
 
 app.get("/api/health", (c) => c.json({ ok: true }));
 
+app.route("/api/contact", contact);
 app.route("/api/onboarding", onboarding);
 app.route("/api/me", me);
 app.route("/api/exercises", exercises);

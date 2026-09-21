@@ -46,7 +46,15 @@ function escapeHtml(s: string): string {
 /** Low-level Resend send. Never throws — returns true on success. */
 async function sendEmail(
   env: NotifyEnv,
-  opts: { to: string; from?: string; subject: string; text: string; html: string; context: string },
+  opts: {
+    to: string;
+    from?: string;
+    replyTo?: string;
+    subject: string;
+    text: string;
+    html: string;
+    context: string;
+  },
 ): Promise<boolean> {
   if (!env.RESEND_API_KEY) {
     console.log(`[notify] ${opts.context} to ${opts.to} — skipped (RESEND_API_KEY not set)`);
@@ -62,7 +70,14 @@ async function sendEmail(
         Authorization: `Bearer ${env.RESEND_API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from, to: opts.to, subject: opts.subject, text: opts.text, html: opts.html }),
+      body: JSON.stringify({
+        from,
+        to: opts.to,
+        subject: opts.subject,
+        text: opts.text,
+        html: opts.html,
+        ...(opts.replyTo ? { reply_to: opts.replyTo } : {}),
+      }),
       signal: controller.signal,
     });
     if (!res.ok) {
@@ -191,4 +206,60 @@ export async function sendSignupNotification(env: NotifyEnv, user: SignupUser): 
   } finally {
     clearTimeout(timer);
   }
+}
+
+export interface ContactMessage {
+  name: string;
+  email: string;
+  message: string;
+  /** Which form it came from, e.g. "contact" or "teams". */
+  source?: string;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  at?: Date | string | null;
+}
+
+/** Emails the admin a website contact-form submission. Never throws —
+ * returns true only when Resend accepted the message, so the route can tell
+ * the visitor honestly whether it got through. */
+export async function sendContactNotification(env: NotifyEnv, msg: ContactMessage): Promise<boolean> {
+  if (!env.NOTIFY_EMAIL_TO) {
+    console.log(`[notify] contact form from ${msg.email} — skipped (NOTIFY_EMAIL_TO not set)`);
+    return false;
+  }
+  const name = msg.name.trim() || "(no name)";
+  const source = msg.source?.trim() || "contact";
+  const when = (msg.at ? new Date(msg.at) : new Date()).toISOString();
+  const subject = `New Nishaana ${source} message from ${name}`;
+  const text =
+    `New message from the Nishaana website (${source} form).\n\n` +
+    `Name:  ${name}\n` +
+    `Email: ${msg.email}\n` +
+    `Sent:  ${when}\n` +
+    (msg.ipAddress ? `IP:    ${msg.ipAddress}\n` : "") +
+    (msg.userAgent ? `Agent: ${msg.userAgent}\n` : "") +
+    `\n---\n\n${msg.message}\n`;
+  const html =
+    `<div style="font-family:system-ui,sans-serif;font-size:14px;line-height:1.5">` +
+    `<h2>New Nishaana ${escapeHtml(source)} message</h2>` +
+    `<table cellpadding="6">` +
+    `<tr><td><strong>Name</strong></td><td>${escapeHtml(name)}</td></tr>` +
+    `<tr><td><strong>Email</strong></td><td><a href="mailto:${escapeHtml(msg.email)}">${escapeHtml(msg.email)}</a></td></tr>` +
+    `<tr><td><strong>Sent</strong></td><td>${escapeHtml(when)}</td></tr>` +
+    (msg.ipAddress ? `<tr><td><strong>IP</strong></td><td>${escapeHtml(msg.ipAddress)}</td></tr>` : "") +
+    (msg.userAgent ? `<tr><td><strong>Agent</strong></td><td>${escapeHtml(msg.userAgent)}</td></tr>` : "") +
+    `</table>` +
+    `<hr style="border:none;border-top:1px solid #e5e5e5;margin:16px 0">` +
+    `<div style="white-space:pre-wrap">${escapeHtml(msg.message)}</div>` +
+    `</div>`;
+
+  return sendEmail(env, {
+    to: env.NOTIFY_EMAIL_TO,
+    // Replying to the alert goes straight back to the person who wrote in.
+    replyTo: msg.email,
+    subject,
+    text,
+    html,
+    context: "contact form email",
+  });
 }

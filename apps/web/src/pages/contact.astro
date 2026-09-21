@@ -10,6 +10,9 @@ const title = 'Contact Nishaana | Nishaana';
 const description = 'Get in touch with the Nishaana team — support, partnerships, press or feedback. We read everything.';
 const breadcrumb = [['Home', '/'], ['Contact', '/contact']];
 
+// Public contact endpoint on the API worker (api.nishaana.com).
+const API_URL = import.meta.env.PUBLIC_API_URL ?? 'https://api.nishaana.com';
+
 const channels = [
   { k: 'Support & feedback', e: 'hello@nishaana.com', d: 'Questions, bugs, ideas — we read every message.' },
   { k: 'Partnerships', e: 'partners@nishaana.com', d: 'Creators, gyms, brands and coaches.' },
@@ -48,15 +51,17 @@ const ld = [
         </div>
 
         <h2>Drop us a line</h2>
-        <form class="ct-form" id="ctForm">
+        <form class="ct-form" id="ctForm" data-endpoint={`${API_URL}/api/contact`}>
           <div class="ct-fields">
             <input type="text" name="name" required placeholder="Your name" aria-label="Your name" autocomplete="name" />
             <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" autocomplete="email" />
           </div>
           <textarea name="message" required rows="4" placeholder="How can we help?" aria-label="Message"></textarea>
+          <input type="text" name="company" class="ct-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button type="submit" class="btn pri lg round magnetic">Send message<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></button>
         </form>
         <div class="ct-ok" id="ctOk" hidden><b>Thanks — message received.</b> We'll get back to you soon.</div>
+        <div class="ct-err" id="ctErr" hidden role="alert"></div>
       </section>
     </article>
   </main>
@@ -64,9 +69,39 @@ const ld = [
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <script is:inline>
     (function () {
-      var f = document.getElementById('ctForm'), ok = document.getElementById('ctOk');
+      var f = document.getElementById('ctForm');
+      var ok = document.getElementById('ctOk');
+      var err = document.getElementById('ctErr');
       if (!f) return;
-      f.addEventListener('submit', function (e) { e.preventDefault(); f.setAttribute('hidden', ''); ok.removeAttribute('hidden'); });
+      var btn = f.querySelector('button[type="submit"]');
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        err.setAttribute('hidden', '');
+        btn.disabled = true;
+        var data = new FormData(f);
+        fetch(f.dataset.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: data.get('name'),
+            email: data.get('email'),
+            message: data.get('message'),
+            company: data.get('company'),
+            source: 'contact',
+          }),
+        })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; }); })
+          .then(function (res) {
+            if (!res.r.ok) throw new Error(res.b.error || 'Something went wrong.');
+            f.setAttribute('hidden', '');
+            ok.removeAttribute('hidden');
+          })
+          .catch(function (e2) {
+            btn.disabled = false;
+            err.textContent = e2.message + ' You can also email hello@nishaana.com.';
+            err.removeAttribute('hidden');
+          });
+      });
     })();
   </script>
 </Layout>
@@ -96,5 +131,7 @@ const ld = [
   .ct-form .btn { align-self: flex-start; }
   .ct-ok { margin-top: 16px; background: var(--wash); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r2); padding: 18px 22px; color: var(--sub); }
   .ct-ok b { color: var(--txt); }
+  .ct-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .ct-err { margin-top: 16px; border: 1px solid rgba(255, 90, 31, .45); border-radius: var(--r2); padding: 14px 18px; color: var(--sub); font: 500 .92rem var(--fb); }
   @media (max-width: 640px) { .ch-grid { grid-template-columns: 1fr; } .ct-fields { flex-direction: column; } }
 </style>
