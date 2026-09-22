@@ -11,7 +11,7 @@ const arrow = 'M5 12h14M13 6l6 6-6 6';
 export function getStaticPaths() {
   const CATS = {
     beginner: { name: 'Beginner', blurb: 'Simple, proven programs to learn the lifts and add weight fast in your first months of training.' },
-    strength: { name: 'Strength', blurb: 'Programs built to add plates to the bar — linear progression, 5x5 and percentage-based strength training.' },
+    strength: { name: 'Strength', blurb: 'Programs built to add plates to the bar with linear progression, 5x5 and percentage-based strength training.' },
     powerlifting: { name: 'Powerlifting', blurb: 'Programs centred on the squat, bench and deadlift to build the biggest total possible.' },
     bodybuilding: { name: 'Bodybuilding', blurb: 'Higher-volume hypertrophy programs focused on building muscle size, shape and symmetry.' },
     calisthenics: { name: 'Calisthenics', blurb: 'Bodyweight programs that build real strength and skills with little or no equipment.' },
@@ -26,8 +26,22 @@ export function getStaticPaths() {
 const { hub, list, cat } = Astro.props;
 
 const title = `${cat.name} workout programs | Nishaana`;
-const description = `${cat.blurb}`.slice(0, 155);
-const breadcrumb = [['Home', '/'], ['Programs', '/programs'], [cat.name, `/programs/category/${hub}`]];
+const description = ((base) => {
+  for (const n of [3, 2, 1]) {
+    if (list.length < n) continue;
+    const full = `${base} ${list.length} programs including ${list.slice(0, n).map((x) => x.name).join(', ')} — free in Nishaana.`;
+    if (full.length <= 158) return full;
+  }
+  for (const tail of [
+    ` All free in Nishaana, with weights that auto-progress as you hit your targets.`,
+    ` All free in Nishaana, with weights that auto-progress.`,
+    ` All free in Nishaana.`,
+  ]) {
+    if ((base + tail).length <= 158) return base + tail;
+  }
+  return base;
+})(`${cat.blurb}`.replace(/\s+$/, ''));
+const breadcrumb = [['Home', '/'], ['Programs', '/programs/'], [cat.name, `/programs/category/${hub}/`]];
 
 const faqs = [
   { q: `What is the best ${cat.name.toLowerCase()} workout program?`, a: `Popular ${cat.name.toLowerCase()} programs include ${list.slice(0, 3).map((p) => p.name).join(', ')}. The best one depends on your experience and how many days a week you can train — each program page explains who it suits.` },
@@ -36,7 +50,7 @@ const faqs = [
 
 const ld = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: `${cat.name} workout programs`, itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `${SITE}/programs/${p.slug}` })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: `${cat.name} workout programs`, itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `${SITE}/programs/${p.slug}/` })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
@@ -60,7 +74,7 @@ const ld = [
       <div class="wrap">
         <div class="bento">
           {list.map((p) => (
-            <a href={`/programs/${p.slug}`} class="tile col2 reveal">
+            <a href={`/programs/${p.slug}/`} class="tile col2 reveal">
               <span class="badge">{p.days} days</span>
               <h3>{p.name}</h3>
               <p>{p.summary}</p>
@@ -68,7 +82,7 @@ const ld = [
             </a>
           ))}
         </div>
-        <p class="xlink"><a href="/programs">← All programs</a></p>
+        <p class="xlink"><a href="/programs/">← All programs</a></p>
       </div>
     </section>
 

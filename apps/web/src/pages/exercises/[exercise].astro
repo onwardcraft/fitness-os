@@ -37,10 +37,21 @@ let titleBase = c?.titleTag || `${name}: how to & muscles worked`;
 if (!c?.titleTag && titleBase.length + suffix.length > 60) titleBase = `${name} exercise guide`;
 if (!c?.titleTag && titleBase.length + suffix.length > 60) titleBase = name;
 const title = (c?.titleTag ? c.titleTag : titleBase) + suffix;
-const description = (c?.metaDescription ||
-  `How to do the ${name}: a ${kind} ${eq} exercise that targets the ${primaryMuscle}. Form cues, common mistakes, alternatives — and a logger built in.`).slice(0, 158);
+const description = ((d) => {
+  if (d.length >= 110) return d.slice(0, 158);
+  // Pad thin data-supplied descriptions up to a useful length without exceeding 158.
+  for (const tail of [
+    ` Form cues, common mistakes and alternatives for the ${name.toLowerCase()}, with a set logger built in.`,
+    ` Form cues, common mistakes and alternatives — with a set logger built in.`,
+    ` Form cues, mistakes and alternatives.`,
+  ]) {
+    if ((d + tail).length <= 158) return d + tail;
+  }
+  return d.slice(0, 158);
+})((c?.metaDescription ||
+  `How to do the ${name}: a ${kind} ${eq} exercise that targets the ${primaryMuscle}. Form cues, common mistakes, alternatives — and a logger built in.`).trim());
 
-const breadcrumb = [['Home', '/'], ['Exercises', '/exercises'], [muscleGroup, `/exercises/muscle/${groupSlug(muscleGroup)}`], [name, `/exercises/${entry.slug}`]];
+const breadcrumb = [['Home', '/'], ['Exercises', '/exercises/'], [muscleGroup, `/exercises/muscle/${groupSlug(muscleGroup)}/`], [name, `/exercises/${entry.slug}/`]];
 
 // Split prose stored with blank-line breaks into separate <p> blocks.
 // Content data is paragraphed by seo-audit/split-paragraphs.py.
@@ -92,7 +103,7 @@ const ld = [
 ];
 if (c?.author) {
   ld.push({
-    '@context': 'https://schema.org', '@type': 'Article',
+    '@context': 'https://schema.org', '@type': 'Article', image: 'https://nishaana.com/media/hero-poster.jpg',
     headline: `${name}: Muscles Worked, How To & Form`,
     description, datePublished: c.datePublished, dateModified: c.dateModified,
     author: { '@type': c.author.name.includes('Team') ? 'Organization' : 'Person', name: c.author.name, ...(c.author.sameAs ? { sameAs: c.author.sameAs } : {}), ...(c.author.url ? { url: `${SITE}${c.author.url}` } : {}) },
@@ -136,7 +147,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
         {c?.author && (
           <div class="cred">
             <div class="cred-row">
-              <span class="cred-by">By <a href={c.author.url || '/about'}>{c.author.name}</a></span>
+              <span class="cred-by">By <a href={c.author.url || '/about/'}>{c.author.name}</a></span>
               {c.author.credentials && <span class="cred-tag">{c.author.credentials}</span>}
               {c.dateModified && <span class="cred-date">Updated {fmtDate(c.dateModified)}</span>}
             </div>
@@ -156,7 +167,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
           {c?.intro && paras(c.intro).map((p, i) => (<p class={i === 0 ? "lead" : undefined}>{p}</p>))}
 
           <h2 id="muscles">What muscles does the {nm.toLowerCase()} work?</h2>
-          <p>{c?.musclesNote || <>The {name} primarily trains the <strong>{primaryMuscle}</strong>{isCompound ? `, recruiting the surrounding ${mg} musculature and supporting muscles as a compound lift` : `, with the ${mg} as the target group`}. Train it as part of a balanced </>}{!c && <a href={`/exercises/muscle/${groupSlug(muscleGroup)}`}>{mg} routine</a>}{!c && '.'}</p>
+          <p>{c?.musclesNote || <>The {name} primarily trains the <strong>{primaryMuscle}</strong>{isCompound ? `, recruiting the surrounding ${mg} musculature and supporting muscles as a compound lift` : `, with the ${mg} as the target group`}. Train it as part of a balanced </>}{!c && <a href={`/exercises/muscle/${groupSlug(muscleGroup)}/`}>{mg} routine</a>}{!c && '.'}</p>
           {c?.primaryMuscles?.length ? (
             <div class="mw">
               <div class="mw-col"><h3>Primary (target)</h3><ul class="ex-list">{c.primaryMuscles.map((m) => <li>{m}</li>)}</ul></div>
@@ -255,7 +266,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
 
           {c?.variations?.length > 0 && (<>
             <h2 id="variations">{name} variations</h2>
-            <div class="alt-grid">{c.variations.map((v) => (validSlugs.has(v.slug) ? (<a href={`/exercises/${v.slug}`} class="alt"><b>{v.name}</b><span>{v.note}</span></a>) : (<span class="alt alt-soon"><b>{v.name}</b><span>{v.note}</span></span>)))}</div>
+            <div class="alt-grid">{c.variations.map((v) => (validSlugs.has(v.slug) ? (<a href={`/exercises/${v.slug}/`} class="alt"><b>{v.name}</b><span>{v.note}</span></a>) : (<span class="alt alt-soon"><b>{v.name}</b><span>{v.note}</span></span>)))}</div>
           </>)}
 
           {(c?.comparisons?.length || c?.equipmentComparison?.length) && (<h2 id="vs">How does the {nm.toLowerCase()} compare?</h2>)}
@@ -268,7 +279,7 @@ const refLink = (id) => id ? ` [${id}]` : '';
           <h2 id="alternatives">{name} alternatives</h2>
           <div class="alt-grid">
             {(c?.alternatives?.length ? c.alternatives : alternatives).map((a) => (validSlugs.has(a.slug)
-              ? (<a href={`/exercises/${a.slug}`} class="alt"><b>{a.name}</b><span>{a.reason || `${a.equipment} · ${a.muscleGroup}`}</span></a>)
+              ? (<a href={`/exercises/${a.slug}/`} class="alt"><b>{a.name}</b><span>{a.reason || `${a.equipment} · ${a.muscleGroup}`}</span></a>)
               : (<span class="alt alt-soon"><b>{a.name}</b><span>{a.reason || `${a.equipment} · ${a.muscleGroup}`}</span></span>)))}
           </div>
 
@@ -330,11 +341,11 @@ const refLink = (id) => id ? ` [${id}]` : '';
             <span class="lg-note">Sets pre-fill from last time and auto-progress. Free in your browser.</span>
           </div>
           <div class="side-links">
-            <a href={`/exercises/equipment/${groupSlug(equipment)}`}>More {eq} exercises →</a>
-            <a href={`/exercises/muscle/${groupSlug(muscleGroup)}`}>All {mg} exercises →</a>
-            {(c?.relatedPrograms || [{ name: 'Programs that use it', url: '/programs' }]).map((p) => (<a href={p.url}>{p.name} →</a>))}
-            <a href="/tools/1rm-calculator">1RM calculator →</a>
-            <a href="/workout-tracker">The workout tracker →</a>
+            <a href={`/exercises/equipment/${groupSlug(equipment)}/`}>More {eq} exercises →</a>
+            <a href={`/exercises/muscle/${groupSlug(muscleGroup)}/`}>All {mg} exercises →</a>
+            {(c?.relatedPrograms || [{ name: 'Programs that use it', url: '/programs/' }]).map((p) => (<a href={p.url}>{p.name} →</a>))}
+            <a href="/tools/1rm-calculator/">1RM calculator →</a>
+            <a href="/workout-tracker/">The workout tracker →</a>
           </div>
         </aside>
       </div>

@@ -39,8 +39,16 @@ const { slug, meta, list, siblings } = Astro.props;
 const total = list.length;
 
 const title = `${meta.name} glossary — ${total} terms defined | Nishaana`.slice(0, 60);
-const description = `${meta.blurb}`.slice(0, 155);
-const breadcrumb = [['Home', '/'], ['Glossary', '/glossary'], [meta.name, `/glossary/category/${slug}`]];
+const description = ((base) => {
+  for (const n of [3, 2, 1]) {
+    if (list.length < n) continue;
+    const full = `${base} Covers ${total} terms including ${list.slice(0, n).map((x) => x.term.toLowerCase()).join(', ')}.`;
+    if (full.length <= 158) return full;
+  }
+  const tail = `${base} ${total} terms, each defined in one plain sentence with a worked example.`;
+  return tail.length <= 158 ? tail : base;
+})(`${meta.blurb}`.replace(/\s+$/, ''));
+const breadcrumb = [['Home', '/'], ['Glossary', '/glossary/'], [meta.name, `/glossary/category/${slug}/`]];
 
 const faqs = [
   {
@@ -55,8 +63,8 @@ const faqs = [
 
 const ld = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
-  { '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: `${meta.name} glossary`, description: meta.blurb, url: `${SITE}/glossary/category/${slug}`, hasDefinedTerm: list.map((t) => ({ '@type': 'DefinedTerm', name: t.term, url: `${SITE}/glossary/${t.slug}` })) },
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: `${meta.name} glossary`, numberOfItems: total, itemListElement: list.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.term, url: `${SITE}/glossary/${t.slug}` })) },
+  { '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: `${meta.name} glossary`, description: meta.blurb, url: `${SITE}/glossary/category/${slug}/`, hasDefinedTerm: list.map((t) => ({ '@type': 'DefinedTerm', name: t.term, url: `${SITE}/glossary/${t.slug}/` })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: `${meta.name} glossary`, numberOfItems: total, itemListElement: list.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.term, url: `${SITE}/glossary/${t.slug}/` })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
@@ -81,13 +89,13 @@ const ld = [
       <div class="wrap">
         <div class="terms">
           {list.map((t) => (
-            <a href={`/glossary/${t.slug}`} class="term reveal">
+            <a href={`/glossary/${t.slug}/`} class="term reveal">
               <h3>{t.term}</h3>
               <p>{t.shortDef}</p>
             </a>
           ))}
         </div>
-        <p class="xlink"><a href="/glossary">← All terms</a></p>
+        <p class="xlink"><a href="/glossary/">← All terms</a></p>
       </div>
     </section>
 
@@ -95,7 +103,7 @@ const ld = [
       <div class="wrap">
         <div class="sec-head"><div class="sec-kick">Browse</div><h2 class="sec">Other <em>categories</em>.</h2></div>
         <div class="cats">
-          {siblings.map((c) => (<a href={`/glossary/category/${c.slug}`} class="catpill">{c.name}</a>))}
+          {siblings.map((c) => (<a href={`/glossary/category/${c.slug}/`} class="catpill">{c.name}</a>))}
         </div>
       </div>
     </section>

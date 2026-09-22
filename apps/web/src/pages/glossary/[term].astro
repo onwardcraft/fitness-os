@@ -47,7 +47,7 @@ const thinDescription = `${term}: ${shortDef}`.slice(0, 155);
 const richTitle = rich?.titleTag ? ((rich.titleTag + brand).length <= 60 ? rich.titleTag + brand : rich.titleTag) : thinTitle;
 const title = rich ? richTitle : thinTitle;
 const description = rich?.metaDescription ? rich.metaDescription.slice(0, 155) : thinDescription;
-const breadcrumb = [['Home', '/'], ['Glossary', '/glossary'], [term, `/glossary/${entry.slug}`]];
+const breadcrumb = [['Home', '/'], ['Glossary', '/glossary/'], [term, `/glossary/${entry.slug}/`]];
 
 // Split prose stored with blank-line breaks into separate <p> blocks.
 // Content data is paragraphed by seo-audit/split-paragraphs.py; this renders it.
@@ -63,19 +63,19 @@ const thinFaqs = [
 
 let ld: any;
 if (rich) {
-  const url = `${SITE}/glossary/${entry.slug}`;
+  const url = `${SITE}/glossary/${entry.slug}/`;
   const graph: any[] = [
     {
       '@type': 'DefinedTerm', '@id': `${url}#term`,
       name: rich.term || term, description: rich.definition, url,
-      inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Nishaana Fitness Glossary', url: `${SITE}/glossary` },
+      inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Nishaana Fitness Glossary', url: `${SITE}/glossary/` },
     },
   ];
   if (rich.citations?.length) {
     graph.push({
-      '@type': 'Article', '@id': `${url}#article`,
+      '@type': 'Article', image: 'https://nishaana.com/media/hero-poster.jpg', '@id': `${url}#article`,
       headline: title, description, datePublished: rich.datePublished, dateModified: rich.dateModified,
-      author: { '@type': 'Organization', name: rich.author?.name || 'Nishaana Research Team', url: `${SITE}${rich.author?.url || '/about'}` },
+      author: { '@type': 'Organization', name: rich.author?.name || 'Nishaana Research Team', url: `${SITE}${rich.author?.url || '/about/'}` },
       publisher: { '@type': 'Organization', name: 'Nishaana' },
       mainEntityOfPage: url,
       about: { '@id': `${url}#term` },
@@ -96,7 +96,7 @@ if (rich) {
 } else {
   ld = [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
-    { '@context': 'https://schema.org', '@type': 'DefinedTerm', name: term, description: shortDef, inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Nishaana Glossary', url: `${SITE}/glossary` } },
+    { '@context': 'https://schema.org', '@type': 'DefinedTerm', name: term, description: shortDef, inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Nishaana Glossary', url: `${SITE}/glossary/` } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: thinFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   ];
 }
@@ -138,7 +138,7 @@ if (rich) {
             {(rich.author || rich.dateModified) && (
               <div class="cred">
                 <div class="cred-row">
-                  {rich.author && <span class="cred-by">By <a href={rich.author.url || '/about'}>{rich.author.name}</a></span>}
+                  {rich.author && <span class="cred-by">By <a href={rich.author.url || '/about/'}>{rich.author.name}</a></span>}
                   {rich.author?.credentials && <span class="cred-tag">{rich.author.credentials}</span>}
                   {rich.dateModified && <span class="cred-date">Updated {fmtDate(rich.dateModified)}</span>}
                 </div>
@@ -244,10 +244,10 @@ if (rich) {
 
             <h2 id="related">Related terms</h2>
             <div class="gl-rel">
-              {rich.relatedTerms?.map((r: any) => <a href={`/glossary/${r.slug}`} class="gl-pill">{r.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
+              {rich.relatedTerms?.map((r: any) => <a href={`/glossary/${r.slug}/`} class="gl-pill">{r.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
               {rich.demonstratedBy && <a href={rich.demonstratedBy.url} class="gl-pill">{rich.demonstratedBy.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>}
               {rich.blogPillar && <a href={rich.blogPillar.url} class="gl-pill">{rich.blogPillar.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>}
-              <a href="/glossary" class="gl-pill">All terms<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+              <a href="/glossary/" class="gl-pill">All terms<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
             </div>
 
             {rich.faq?.length > 0 && (
@@ -319,8 +319,8 @@ if (rich) {
             <>
               <h2>Related {domain.toLowerCase()} terms</h2>
               <div class="gl-rel">
-                {related.map((r) => <a href={`/glossary/${r.slug}`} class="gl-pill">{r.term}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
-                <a href="/glossary" class="gl-pill">All terms<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
+                {related.map((r) => <a href={`/glossary/${r.slug}/`} class="gl-pill">{r.term}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
+                <a href="/glossary/" class="gl-pill">All terms<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>
               </div>
             </>
           )}
