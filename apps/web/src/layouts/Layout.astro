@@ -198,6 +198,38 @@ const appLd = {
           btn.addEventListener('mouseleave', () => (btn.style.transform = ''));
         });
       }
+
+      // Newsletter boxes: post the email to the API (which notifies the team) instead of
+      // navigating away; on failure keep the form and show an error.
+      document.querySelectorAll<HTMLFormElement>('form.cap-form').forEach((form) => {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const input = form.querySelector<HTMLInputElement>('input[name="email"]');
+          const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+          if (!input || !btn) return;
+          const label = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Subscribing…';
+          try {
+            const res = await fetch('https://api.nishaana.com/api/contact', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: input.value, source: 'subscribe', page: location.pathname }),
+            });
+            if (!res.ok) throw new Error(String(res.status));
+            const done = document.createElement('p');
+            done.setAttribute('role', 'status');
+            done.textContent = "You're subscribed. Thanks!";
+            form.replaceWith(done);
+          } catch {
+            btn.disabled = false;
+            btn.textContent = label;
+            input.setCustomValidity("Couldn't subscribe right now. Please try again.");
+            input.reportValidity();
+            input.addEventListener('input', () => input.setCustomValidity(''), { once: true });
+          }
+        });
+      });
     </script>
   </body>
 </html>
