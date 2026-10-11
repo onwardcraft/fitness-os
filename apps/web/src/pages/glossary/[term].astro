@@ -44,7 +44,10 @@ const thinTitle = (full + brand).length <= 60 ? full + brand
   : short;
 const thinDescription = `${term}: ${shortDef}`.slice(0, 155);
 
-const richTitle = rich?.titleTag ? ((rich.titleTag + brand).length <= 60 ? rich.titleTag + brand : rich.titleTag) : thinTitle;
+// Some authored titleTags already end with the brand; don't append it twice.
+const richTitle = rich?.titleTag
+  ? (rich.titleTag.endsWith(brand) || (rich.titleTag + brand).length > 60 ? rich.titleTag : rich.titleTag + brand)
+  : thinTitle;
 const title = rich ? richTitle : thinTitle;
 const description = rich?.metaDescription ? rich.metaDescription.slice(0, 155) : thinDescription;
 const breadcrumb = [['Home', '/'], ['Glossary', '/glossary/'], [term, `/glossary/${entry.slug}/`]];
@@ -76,7 +79,7 @@ if (rich) {
       '@type': 'Article', image: 'https://nishaana.com/media/hero-poster.jpg', '@id': `${url}#article`,
       headline: title, description, datePublished: rich.datePublished, dateModified: rich.dateModified,
       author: { '@type': 'Organization', name: rich.author?.name || 'Nishaana Research Team', url: `${SITE}${rich.author?.url || '/about/'}` },
-      publisher: { '@type': 'Organization', name: 'Nishaana' },
+      publisher: { '@type': 'Organization', name: 'Nishaana', url: 'https://nishaana.com/', logo: { '@type': 'ImageObject', url: 'https://nishaana.com/logos/nishaana-logo.png' } },
       mainEntityOfPage: url,
       about: { '@id': `${url}#term` },
       citation: rich.citations.map((c: any) => c.title),

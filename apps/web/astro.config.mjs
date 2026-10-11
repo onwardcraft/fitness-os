@@ -15,6 +15,8 @@ const sitemapFilter = (page) => {
   const u = page.replace(/\/$/, '');
   if (u.endsWith('/waitlist')) return false;
   if (u.includes('/community')) return false;
+  // Pages for gym/coach tools that aren't built yet (noindex in the page).
+  if (u.endsWith('/teams') || u.endsWith('/coach-dashboard')) return false;
   // DRAFT: comparison pages are excluded while their competitor claims are unverified.
   if (u.includes('/compare/')) return false;
   const m = u.match(/\/exercises\/([^/]+)$/);
