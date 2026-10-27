@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { isPruned } from './src/seo/prune.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const exercises = JSON.parse(readFileSync(join(root, 'src/data/exercises.json'), 'utf8'));
@@ -15,6 +16,7 @@ const sitemapFilter = (page) => {
   const u = page.replace(/\/$/, '');
   if (u.endsWith('/waitlist')) return false;
   if (u.includes('/community')) return false;
+  if (isPruned(u)) return false;
   // Pages for gym/coach tools that aren't built yet (noindex in the page).
   if (u.endsWith('/teams') || u.endsWith('/coach-dashboard')) return false;
   // DRAFT: comparison pages are excluded while their competitor claims are unverified.
