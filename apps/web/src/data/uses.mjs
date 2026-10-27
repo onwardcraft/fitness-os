@@ -1,7 +1,8 @@
 // /uses/ pages (SEO plan, hub /uses/). Every claim must match the shipped app (gate G-TRUTH):
-// set/rep/weight logging, progression suggestions, three plans (full body 3x, upper/lower 4x,
-// push pull legs 5x), macro tracking, Strong/Hevy CSV import, runs in any browser.
-// Do not add pages for 5/3/1, 5x5, GZCLP, nSuns or training-max maths until the app supports them.
+// set/rep/weight logging, progression suggestions, 23 library programs that load from
+// app.nishaana.com/log?program=<slug> (nishaana repo, packages/shared/src/program-library.ts),
+// macro tracking, Strong/Hevy CSV import, runs in any browser. Percentage programs (5/3/1, nSuns,
+// Texas Method) keep their set shape but the app does not compute training-max percentages.
 
 export const uses = [
   {
@@ -14,10 +15,10 @@ export const uses = [
     answer: 'Nishaana works as a free workout tracker: you can log every set, rep and weight, follow a training plan and get a suggestion for your next session, free in any browser. There is no card to enter and no trial that runs out.',
     steps: [
       ['Open the app', 'Go to app.nishaana.com on your phone or laptop and create an account. Nothing to install.'],
-      ['Pick a plan', 'Answer a few onboarding questions and choose full body, upper/lower or push pull legs.'],
+      ['Pick a program', 'Choose one of 23 programs, from full body and push pull legs to 5x5 and home workouts.'],
       ['Log and progress', 'Enter sets as you train. Next time, Nishaana suggests the weight or reps to beat.'],
     ],
-    free: ['Unlimited workout logging', 'Your training plan and progression suggestions', 'Macro and calorie tracking', 'Import from Strong or Hevy'],
+    free: ['Unlimited workout logging', '23 programs and progression suggestions', 'Macro and calorie tracking', 'Import from Strong or Hevy'],
     notFor: 'If you want a native iPhone or Android app with lock-screen timers and Apple Health sync, Nishaana is not there yet: it runs in the browser today, and a native app is on the roadmap. Premium features such as an AI coach are planned and not on sale.',
     faqs: [
       ['Is Nishaana really free?', 'Yes. Everything that exists in the app today is free. A Premium tier is planned, but it has no price and nothing is on sale.'],
@@ -105,7 +106,7 @@ export const uses = [
     notFor: 'Nishaana does not coach your technique. If you are brand new to barbell lifts, get a session or two with a qualified coach to learn form.',
     faqs: [
       ['Which plan should a beginner pick?', 'Three days of full body suits most beginners. Upper/lower or push pull legs suit people who can train four or five days.'],
-      ['Do I need a gym?', 'The plans assume gym equipment. Home-equipment plans are not in the app yet.'],
+      ['Do I need a gym?', 'No. There are home, dumbbell-only and bodyweight programs as well as gym programs.'],
     ],
     related: ['full-body-workout-tracker', 'free-workout-tracker', 'progressive-overload-tracker'],
   },
@@ -116,16 +117,16 @@ export const uses = [
     title: 'Push Pull Legs App | Run PPL Without a Spreadsheet | Nishaana',
     description: 'Push pull legs app: run a five-day PPL plan with each session laid out and progression suggested after every workout. Free, runs in any browser.',
     h1: 'A push pull legs app that lays out every session',
-    answer: 'Nishaana works as a push pull legs app: you can run a five-day push pull legs plan with each session laid out and a suggestion for the next one, free in any browser.',
+    answer: 'Nishaana works as a push pull legs app: you can run a push pull legs program with each session laid out and a suggestion for the next one, free in any browser.',
     steps: [
-      ['Choose push pull legs', 'Pick the five-day push pull legs plan during onboarding.'],
+      ['Load push pull legs', 'Open the push pull legs program and start it. Every day is pre-filled.'],
       ['Train the day', 'Open push, pull or legs and log each set.'],
       ['Progress', 'Nishaana suggests the next weight or reps from what you just did.'],
     ],
-    free: ['Five-day push pull legs plan', 'Set logging with last-session numbers', 'Progression suggestions', 'Macro tracking'],
-    notFor: 'The app’s push pull legs plan is five days. If you want a six-day PPL or a custom split, use the program guide as a reference and log it yourself.',
+    free: ['Push pull legs program, run twice a week over six days', 'Set logging with last-session numbers', 'Progression suggestions', 'Macro tracking'],
+    notFor: 'The program runs push, pull and legs twice a week. If you can only train three days, a full body program fits better.',
     faqs: [
-      ['How many days is the PPL plan?', 'Five days a week in the app.'],
+      ['How many days is the PPL program?', 'Six days: push, pull and legs, twice each week.'],
       ['Where can I read about PPL?', 'See the push pull legs routine guide for the full split, exercises and progression rules.'],
     ],
     related: ['upper-lower-tracker', 'full-body-workout-tracker', 'progressive-overload-tracker'],
@@ -140,12 +141,12 @@ export const uses = [
     h1: 'An upper lower split app with four days laid out',
     answer: 'Nishaana works as an upper lower split app: you can run a four-day upper/lower plan with each session laid out and the next load suggested, free in any browser.',
     steps: [
-      ['Choose upper/lower', 'Pick the four-day upper/lower plan during onboarding.'],
+      ['Load upper/lower', 'Open the four-day upper/lower program and start it.'],
       ['Log each session', 'Record sets on upper and lower days as you train.'],
       ['Follow the suggestion', 'Nishaana proposes your next weight or rep target per exercise.'],
     ],
     free: ['Four-day upper/lower plan', 'Session history', 'Progression suggestions', 'Calorie and macro targets'],
-    notFor: 'If you want a three-day or a custom upper/lower variation, the app’s plan is fixed at four days for now.',
+    notFor: 'If you can train only three days a week, the full body program is the better fit.',
     faqs: [
       ['How many days is the upper/lower plan?', 'Four days a week.'],
       ['Is it good for intermediates?', 'Upper/lower is a common choice once full body three times a week stops progressing.'],
@@ -162,7 +163,7 @@ export const uses = [
     h1: 'A full body workout tracker for three days a week',
     answer: 'Nishaana works as a full body workout tracker: you can run three full-body sessions a week and track each lift, with the next target suggested, free in any browser.',
     steps: [
-      ['Choose full body', 'Pick the three-day full body plan during onboarding.'],
+      ['Load full body', 'Open the three-day full body program and start it.'],
       ['Train three days', 'Log each set on your full-body days.'],
       ['Watch the lifts move', 'Your history shows each exercise session by session.'],
     ],
@@ -188,7 +189,7 @@ export const uses = [
       ['Get a target', 'Nishaana reads the session and suggests the load or reps for next time.'],
       ['Beat it', 'Next session, your target is waiting when you open the exercise.'],
     ],
-    free: ['Next-session targets for each exercise', 'Full history per lift', 'Three training plans', 'Strong and Hevy import'],
+    free: ['Next-session targets for each exercise', 'Full history per lift', '23 training programs', 'Strong and Hevy import'],
     notFor: 'If you run a percentage-based program such as 5/3/1, Nishaana does not calculate training-max percentages yet. Use the 531 calculator and log the sets yourself.',
     faqs: [
       ['What is progressive overload?', 'Doing a little more over time: more weight, more reps or more sets, so your body keeps adapting.'],
@@ -206,11 +207,11 @@ export const uses = [
     h1: 'A weight lifting tracker for load, sets and reps',
     answer: 'Nishaana works as a weight lifting tracker: you can log the load and reps of every lifting session and see each exercise over time, free in any browser.',
     steps: [
-      ['Pick or skip a plan', 'Follow one of three plans, or log the lifts you choose.'],
+      ['Pick or skip a program', 'Follow one of 23 programs, or log the lifts you choose.'],
       ['Record load and reps', 'Enter each working set in kg or lb.'],
       ['Review the trend', 'See how each exercise has moved across sessions.'],
     ],
-    free: ['Per-exercise history', 'Progression suggestions', 'Three training plans', 'Strong and Hevy import'],
+    free: ['Per-exercise history', 'Progression suggestions', '23 training programs', 'Strong and Hevy import'],
     notFor: 'Nishaana does not compute meet totals, DOTS or Wilks inside the log. Use the free calculators for those.',
     faqs: [
       ['Kilograms or pounds?', 'Either. Set your unit in the app.'],
@@ -227,15 +228,15 @@ export const uses = [
     h1: 'A macro tracker for lifters, next to your training log',
     answer: 'Nishaana works as a macro tracker for lifters: you get calorie and macro targets from your goal and log food in the same app as your workouts, free in any browser.',
     steps: [
-      ['Set your goal', 'Onboarding sets calorie and macro targets from your goal and diet choice.'],
+      ['Set your goal', 'Nishaana sets calorie and macro targets from your goal.'],
       ['Log food', 'Record meals against your daily targets.'],
       ['Train in the same app', 'Your workouts and your nutrition sit side by side.'],
     ],
-    free: ['Calorie and macro targets', 'Food logging', 'Workout tracking in the same account', 'Three diet styles: balanced, high protein, lower carb'],
+    free: ['Calorie and macro targets', 'Food logging', 'Workout tracking in the same account'],
     notFor: 'Barcode scanning is planned and not available yet. If you rely on scanning every packet, a dedicated food app is faster today.',
     faqs: [
       ['Can I scan barcodes?', 'Not yet. Barcode scanning is planned.'],
-      ['How are my targets set?', 'From your goal and the diet style you pick during onboarding.'],
+      ['How are my targets set?', 'From the goal and body details you give when you set up your account.'],
     ],
     related: ['beginner-workout-tracker', 'free-workout-tracker', 'weight-lifting-tracker'],
     guide: ['/nutrition-tracker/', 'Nutrition tracker overview'],
