@@ -1,0 +1,133 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import NextSteps from '../../components/NextSteps.astro';
+import { uses, usesBySlug } from '../../data/uses.mjs';
+
+export function getStaticPaths() {
+  return uses.map((u) => ({ params: { slug: u.slug } }));
+}
+
+const APP = 'https://app.nishaana.com';
+const SITE = 'https://nishaana.com';
+const arrow = 'M5 12h14M13 6l6 6-6 6';
+
+const u = usesBySlug[Astro.params.slug];
+const breadcrumb = [['Home', '/'], ['Uses', '/uses/'], [u.keyword.charAt(0).toUpperCase() + u.keyword.slice(1), `/uses/${u.slug}/`]];
+
+const links = [
+  ...u.related.map((s) => ({ href: `/uses/${s}/`, title: usesBySlug[s].keyword.charAt(0).toUpperCase() + usesBySlug[s].keyword.slice(1), note: usesBySlug[s].description.split(':')[1]?.trim().split('.')[0] ?? '' })),
+  u.guide ? { href: u.guide[0], title: u.guide[1], note: 'The full guide on the main site.' } : { href: '/import/', title: 'Import from Strong or Hevy', note: 'Bring your history across from a CSV.' },
+];
+
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: u.title, description: u.description, url: `${SITE}/uses/${u.slug}/` },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: u.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+
+<Layout title={u.title} description={u.description}>
+  <Nav />
+  <main>
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      {breadcrumb.map(([name, href], i) => i < breadcrumb.length - 1 ? (<><a href={href}>{name}</a><span aria-hidden="true">/</span></>) : (<span aria-current="page">{name}</span>))}
+    </nav>
+
+    <header class="pad-top">
+      <div class="wrap hub-head">
+        <div class="sec-kick">{u.group}</div>
+        <h1>{u.h1}</h1>
+        <p class="answer">{u.answer}</p>
+        <div class="hero-actions">
+          <a href={APP} class="btn pri lg round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </div>
+    </header>
+
+    <section class="pad-sm">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">How it works</div><h2 class="sec">How it works in <em>Nishaana</em></h2></div>
+        <div class="steps">
+          {u.steps.map(([h, p], i) => (<div class="step"><span class="step-n">{i + 1}</span><h3>{h}</h3><p>{p}</p></div>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap src-grid">
+        <div class="src">
+          <h2 class="sec">What you get <em>free</em></h2>
+          <ul class="list">{u.free.map((f) => <li>{f}</li>)}</ul>
+        </div>
+        <div class="src">
+          <h2 class="sec">Who it is <em>not</em> for</h2>
+          <p>{u.notFor}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="faq">
+      <div class="wrap">
+        <div class="sec-head"><div class="sec-kick">FAQ</div><h2 class="sec">Common <em>questions</em></h2></div>
+        <div class="faq">
+          {u.faqs.map(([q, a]) => (<details class="qa"><summary>{q}<span class="pm" aria-hidden="true"></span></summary><p>{a}</p></details>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Start your log <em>today</em>.</h2>
+          <p>Free, in any browser, with no card.</p>
+          <a href={APP} class="btn lg round magnetic ctabtn">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
+        </div>
+      </div>
+    </section>
+    <NextSteps heading="Related uses" links={links} />
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Layout>
+
+<style>
+  .crumbs { display: flex; gap: 9px; align-items: center; padding-top: 104px; font: 500 .82rem var(--fb); color: var(--faint); flex-wrap: wrap; }
+  .crumbs a { color: var(--sub); transition: color .2s; } .crumbs a:hover { color: var(--accent); }
+  .crumbs span[aria-current] { color: var(--txt); }
+  .pad-top { padding: 40px 0 0; } .pad-sm { padding: 30px 0; } .pad { padding: 56px 0; }
+  .hub-head h1 { font: 700 clamp(2.4rem, 5vw, 4rem) var(--fd); line-height: 1.04; letter-spacing: -.035em; margin: 18px 0 20px; }
+  .hub-head h1 em { font-style: italic; color: var(--accent); }
+  .answer { color: var(--sub); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); line-height: 1.62; max-width: 68ch; }
+  .hero-actions { margin-top: 28px; }
+  .sec-head { margin-bottom: 22px; } .sec-kick { font: 600 .72rem var(--fb); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  h2.sec { font: 700 clamp(1.6rem, 3vw, 2.3rem) var(--fd); letter-spacing: -.02em; margin-top: 8px; } h2.sec em { font-style: italic; color: var(--accent); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 26px; }
+  .step-n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--wash); color: var(--accent); font: 700 1rem var(--fd); margin-bottom: 14px; }
+  .step h3 { font: 700 1.12rem var(--fd); letter-spacing: -.01em; margin-bottom: 8px; }
+  .step p { color: var(--sub); line-height: 1.55; }
+  .src-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .src { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 28px; }
+  .src h3 { font: 700 1.2rem var(--fd); letter-spacing: -.01em; margin-bottom: 10px; }
+  .src p { color: var(--sub); line-height: 1.6; margin-bottom: 16px; }
+  .src-go { display: inline-flex; align-items: center; gap: 7px; font: 700 .85rem var(--fd); color: var(--accent); }
+  .src-go svg { width: 14px; height: 14px; transition: transform .25s var(--spring); } .src:hover .src-go svg { transform: translateX(3px); }
+  .faq { max-width: 760px; }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 20px; align-items: center; font: 700 1.12rem var(--fd); letter-spacing: -.01em; padding: 23px 0; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa .pm { position: relative; width: 16px; height: 16px; flex: none; }
+  .qa .pm::before, .qa .pm::after { content: ""; position: absolute; background: var(--accent); transition: transform .3s var(--ease); }
+  .qa .pm::before { top: 7px; left: 0; width: 16px; height: 2px; } .qa .pm::after { top: 0; left: 7px; width: 2px; height: 16px; }
+  .qa[open] .pm::after { transform: scaleY(0); }
+  .qa p { color: var(--sub); line-height: 1.62; padding: 0 0 23px; max-width: 70ch; }
+  .cta-box { background: linear-gradient(135deg, var(--accent), var(--accentDeep)); border-radius: var(--r); padding: 64px 48px; text-align: center; box-shadow: 0 30px 80px -40px rgba(255, 122, 61, .55); }
+  .cta-box h2 { font: 700 clamp(2rem, 4vw, 3rem) var(--fd); color: var(--onAccent); letter-spacing: -.025em; }
+  .cta-box h2 em { color: var(--onAccent); font-style: italic; opacity: .72; }
+  .cta-box p { color: var(--onAccent); opacity: .82; margin: 14px auto 28px; max-width: 46ch; }
+  .ctabtn { background: var(--onAccent); color: var(--accent); } .ctabtn .chip { background: var(--accent); color: var(--onAccent); }
+  @media (max-width: 760px) { .steps, .src-grid { grid-template-columns: 1fr; } .cta-box { padding: 48px 28px; } }
+  .list { padding-left: 1.1em; color: var(--sub); line-height: 1.8; } .src h2.sec { font-size: 1.4rem; margin: 0 0 12px; }
+</style>
