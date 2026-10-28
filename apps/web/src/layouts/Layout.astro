@@ -194,7 +194,7 @@ const appLd = {
         });
       }
 
-      // Newsletter boxes: post the email to the API (which notifies the team) instead of
+      // Newsletter boxes: post the email to FormSubmit (which emails the team) instead of
       // navigating away; on failure keep the form and show an error.
       document.querySelectorAll<HTMLFormElement>('form.cap-form').forEach((form) => {
         form.addEventListener('submit', async (e) => {
@@ -206,12 +206,18 @@ const appLd = {
           btn.disabled = true;
           btn.textContent = 'Subscribing…';
           try {
-            const res = await fetch('https://api.nishaana.com/api/contact', {
+            const res = await fetch('https://formsubmit.co/ajax/ritiknamdevblog@gmail.com', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: input.value, source: 'subscribe', page: location.pathname }),
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({
+                email: input.value,
+                page: location.pathname,
+                _subject: 'New Nishaana newsletter sign-up',
+                _template: 'table',
+              }),
             });
-            if (!res.ok) throw new Error(String(res.status));
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok || String(body.success) !== 'true') throw new Error(String(res.status));
             const done = document.createElement('p');
             done.setAttribute('role', 'status');
             done.textContent = "You're subscribed. Thanks!";

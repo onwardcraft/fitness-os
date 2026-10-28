@@ -11,8 +11,8 @@ const description =
   'Contact Nishaana for support, bug reports, press or partnerships. Email hello@nishaana.com and expect a reply within two working days.';
 const breadcrumb = [['Home', '/'], ['Contact', '/contact/']];
 
-// Public contact endpoint on the API worker (api.nishaana.com).
-const API_URL = import.meta.env.PUBLIC_API_URL ?? 'https://api.nishaana.com';
+// Submissions go through FormSubmit, which emails them to the team inbox.
+const FORM_ENDPOINT = 'https://formsubmit.co/ajax/ritiknamdevblog@gmail.com';
 
 const channels = [
   { k: 'Support & feedback', e: 'hello@nishaana.com', d: 'Questions, bugs, ideas — we read every message.' },
@@ -52,13 +52,13 @@ const ld = [
         </div>
 
         <h2>Drop us a line</h2>
-        <form class="ct-form" id="ctForm" data-endpoint={`${API_URL}/api/contact`}>
+        <form class="ct-form" id="ctForm" data-endpoint={FORM_ENDPOINT}>
           <div class="ct-fields">
             <input type="text" name="name" required placeholder="Your name" aria-label="Your name" autocomplete="name" />
             <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address" autocomplete="email" />
           </div>
           <textarea name="message" required rows="4" placeholder="How can we help?" aria-label="Message"></textarea>
-          <input type="text" name="company" class="ct-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="text" name="_honey" class="ct-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button type="submit" class="btn pri lg round magnetic">Send message<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></button>
         </form>
         <div class="ct-ok" id="ctOk" hidden><b>Thanks — message received.</b> We'll get back to you soon.</div>
@@ -82,18 +82,20 @@ const ld = [
         var data = new FormData(f);
         fetch(f.dataset.endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             name: data.get('name'),
             email: data.get('email'),
             message: data.get('message'),
-            company: data.get('company'),
-            source: 'contact',
+            _honey: data.get('_honey'),
+            _subject: 'New Nishaana contact message from ' + data.get('name'),
+            _replyto: data.get('email'),
+            _template: 'table',
           }),
         })
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { r: r, b: b }; }); })
           .then(function (res) {
-            if (!res.r.ok) throw new Error(res.b.error || 'Something went wrong.');
+            if (!res.r.ok || String(res.b.success) !== 'true') throw new Error(res.b.message || 'Something went wrong.');
             f.setAttribute('hidden', '');
             ok.removeAttribute('hidden');
           })
