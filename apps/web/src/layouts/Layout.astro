@@ -19,6 +19,9 @@ const {
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Drop the trailing brand when the full title would run past ~60 chars (Nov 2026 audit).
+const BRAND_SUFFIX = ' | Nishaana';
+const docTitle = title.length > 60 && title.endsWith(BRAND_SUFFIX) ? title.slice(0, -BRAND_SUFFIX.length) : title;
 const ogImageUrl = new URL(ogImage, Astro.site);
 const path = Astro.url.pathname;
 const isHome = path === '/' || path === '';
@@ -64,7 +67,7 @@ const appLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="canonical" href={canonical} />
-    <title>{title}</title>
+    <title>{docTitle}</title>
     <meta name="description" content={description} />
     {robotsContent && <meta name="robots" content={robotsContent} />}
     <meta name="theme-color" content="#0B0A0C" />
@@ -79,12 +82,12 @@ const appLd = {
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nishaana" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={docTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:title" content={docTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
