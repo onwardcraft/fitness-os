@@ -55,6 +55,8 @@ const programTools: [string, string, string][] = [
   ['/progressive-overload/', 'Progress it automatically', 'Nishaana sets the next weight so the program keeps moving.'],
 ].slice(0, 4);
 
+// Category hubs that exist under /programs/category/ (keep in sync with [hub].astro).
+const PROGRAM_HUBS: Record<string, string> = { beginner: 'beginner', strength: 'strength', powerlifting: 'powerlifting', bodybuilding: 'bodybuilding', calisthenics: 'calisthenics', home: 'home' };
 const START = `${APP}/log?program=${entry.slug}`;
 const breadcrumb = [['Home', '/'], ['Programs', '/programs/'], [name, `/programs/${entry.slug}/`]];
 
@@ -93,6 +95,8 @@ const faqs = [
 ];
 
 const ld = [
+  // Article: the program page is a long-form guide. No dates are emitted because the data has none (never invent them).
+  { '@context': 'https://schema.org', '@type': 'Article', headline: `${name} workout program`, description, image: `${SITE}/media/hero-poster.jpg`, author: { '@type': 'Organization', name: 'Nishaana Research Team', url: `${SITE}/about/` }, publisher: { '@type': 'Organization', name: 'Nishaana', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/logos/nishaana-logo.png` } }, mainEntityOfPage: `${SITE}/programs/${entry.slug}/` },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item === '/' ? '' : item}` })) },
   { '@context': 'https://schema.org', '@type': 'HowTo', name: `${name} weekly schedule`, description: summary, step: schedule.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.d, text: s.f })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
@@ -171,6 +175,10 @@ const ld = [
               ))}
             </div>
           </>
+        )}
+
+        {cats.filter((c) => PROGRAM_HUBS[c]).length > 0 && (
+          <p class="prog-hubs">More {cats.filter((c) => PROGRAM_HUBS[c]).map((c, i, a) => (<>{i > 0 && (i === a.length - 1 ? ' and ' : ', ')}<a href={`/programs/category/${c}/`}>{PROGRAM_HUBS[c]} programs</a></>))}.</p>
         )}
       </section>
 

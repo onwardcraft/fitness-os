@@ -45,10 +45,18 @@ export const lowDemandGlossaryPaths = glossary
   .filter((t) => t.searchDemand < GLOSSARY_DEMAND_FLOOR && !GLOSSARY_KEEP.has(t.slug))
   .map((t) => `/glossary/${t.slug}/`);
 
+/**
+ * Off-topic directory sections (4 Nov 2026 execution plan, wk 1-2: "noindex /gyms/ and
+ * /influencers/ (off-topic for a workout tracker)"). Every URL under these prefixes stays live
+ * for users but is noindex,follow and out of the sitemap.
+ */
+export const offTopicPrefixes = ['/gyms/', '/influencers/'];
+
 export const prunedPaths = new Set([...unshippedProductPaths, ...offCoreToolPaths, ...lowDemandGlossaryPaths]);
 
 /** @param {string} path a pathname or full URL */
 export const isPruned = (path) => {
   const p = path.replace(/^https?:\/\/[^/]+/, '');
-  return prunedPaths.has(p.endsWith('/') ? p : `${p}/`);
+  const slashed = p.endsWith('/') ? p : `${p}/`;
+  return prunedPaths.has(slashed) || offTopicPrefixes.some((prefix) => slashed.startsWith(prefix));
 };
