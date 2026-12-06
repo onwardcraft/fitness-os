@@ -4,6 +4,9 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import glossary from '../../data/glossary.json';
 import content from '../../data/glossary-content.json';
+import exercises from '../../data/exercises.json';
+import exContent from '../../data/exercises-content.json';
+import { muscleTerm } from '../../lib/muscle-glossary.mjs';
 
 const APP = 'https://app.nishaana.com';
 const SITE = 'https://nishaana.com';
@@ -27,6 +30,12 @@ export function getStaticPaths() {
 
 const { entry, related } = Astro.props;
 const { term, shortDef, domain } = entry;
+// Exercises whose main muscle maps to this term (anatomy terms only); written guides first.
+const trainedBy = exercises
+  .filter((x) => muscleTerm(x) === entry.slug)
+  .sort((a, b) => Number(!!(exContent as any)[b.slug]) - Number(!!(exContent as any)[a.slug]) || (b.popularity || 0) - (a.popularity || 0))
+  .slice(0, 8);
+const trainedByBlock = trainedBy.length ? { title: `Exercises that train the ${term.toLowerCase()}`, items: trainedBy } : null;
 
 // Enriched record, if this slug has been upgraded past the thin fallback.
 const rich = (content as Record<string, any>)[entry.slug];
@@ -92,13 +101,13 @@ if (rich) {
     '@type': 'BreadcrumbList',
     itemListElement: breadcrumb.map(([name, item], i) => ({
       '@type': 'ListItem', position: i + 1, name,
-      ...(i < breadcrumb.length - 1 ? { item: `${SITE}${item === '/' ? '' : item}` } : {}),
+      ...(i < breadcrumb.length - 1 ? { item: `${SITE}${item}` } : {}),
     })),
   });
   ld = { '@context': 'https://schema.org', '@graph': graph };
 } else {
   ld = [
-    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item === '/' ? '' : item}` })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${item}` })) },
     { '@context': 'https://schema.org', '@type': 'DefinedTerm', name: term, description: shortDef, inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Nishaana Glossary', url: `${SITE}/glossary/` } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: thinFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   ];
@@ -116,6 +125,7 @@ if (rich) {
   if (rich.comparison) toc.push(['comparison', rich.comparison.title || 'Comparison']);
   if (rich.byGoal?.length) toc.push(['bygoal', 'By goal']);
   if (rich.misconceptions?.length) toc.push(['misconceptions', 'Common misconceptions']);
+  if (trainedBy.length) toc.push(['exercises', 'Exercises']);
   toc.push(['related', 'Related terms']);
   if (rich.faq?.length) toc.push(['faq', 'FAQ']);
   if (rich.citations?.length) toc.push(['references', 'References']);
@@ -245,6 +255,10 @@ if (rich) {
               </div>
             )}
 
+            {trainedByBlock && (<>
+              <h2 id="exercises">{trainedByBlock.title}</h2>
+              <div class="gl-rel">{trainedByBlock.items.map((x) => <a href={`/exercises/${x.slug}/`} class="gl-pill">{x.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}</div>
+            </>)}
             <h2 id="related">Related terms</h2>
             <div class="gl-rel">
               {rich.relatedTerms?.map((r: any) => <a href={`/glossary/${r.slug}/`} class="gl-pill">{r.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
@@ -318,6 +332,10 @@ if (rich) {
             <a href={APP} class="btn pri round magnetic">Start free<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
           </div>
 
+          {trainedByBlock && (<>
+          <h2 id="exercises">{trainedByBlock.title}</h2>
+              <div class="gl-rel">{trainedByBlock.items.map((x) => <a href={`/exercises/${x.slug}/`} class="gl-pill">{x.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}</div>
+            </>)}
           {related.length > 0 && (
             <>
               <h2>Related {domain.toLowerCase()} terms</h2>

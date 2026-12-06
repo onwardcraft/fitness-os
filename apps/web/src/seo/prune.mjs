@@ -39,7 +39,7 @@ export const offCoreToolPaths = [
  */
 export const GLOSSARY_DEMAND_FLOOR = 4;
 /** Slugs to keep indexed regardless of score, e.g. terms that already earn impressions. */
-export const GLOSSARY_KEEP = new Set(['peak-week', 'glycogen']);
+export const GLOSSARY_KEEP = new Set(['peak-week', 'glycogen', 'wilks-score']);
 const glossary = JSON.parse(readFileSync(join(process.cwd(), 'src/data/glossary.json'), 'utf8'));
 export const lowDemandGlossaryPaths = glossary
   .filter((t) => t.searchDemand < GLOSSARY_DEMAND_FLOOR && !GLOSSARY_KEEP.has(t.slug))
@@ -51,6 +51,8 @@ export const lowDemandGlossaryPaths = glossary
  * for users but is noindex,follow and out of the sitemap.
  */
 export const offTopicPrefixes = ['/gyms/', '/influencers/'];
+/** Pages under an off-topic prefix that earned impressions at peak (Dec 2026 recovery): kept indexed. */
+export const offTopicKeep = new Set(['/gyms/new-york/', '/influencers/fitness/india/']);
 
 export const prunedPaths = new Set([...unshippedProductPaths, ...offCoreToolPaths, ...lowDemandGlossaryPaths]);
 
@@ -58,5 +60,5 @@ export const prunedPaths = new Set([...unshippedProductPaths, ...offCoreToolPath
 export const isPruned = (path) => {
   const p = path.replace(/^https?:\/\/[^/]+/, '');
   const slashed = p.endsWith('/') ? p : `${p}/`;
-  return prunedPaths.has(slashed) || offTopicPrefixes.some((prefix) => slashed.startsWith(prefix));
+  return prunedPaths.has(slashed) || (!offTopicKeep.has(slashed) && offTopicPrefixes.some((prefix) => slashed.startsWith(prefix)));
 };
