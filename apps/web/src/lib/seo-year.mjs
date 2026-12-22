@@ -9,7 +9,9 @@ const NAMED_AFTER = /^\s+[a-z]+\s+(surveys?|study|studies|census|reports?)\b/i;
 const MONTH_BEFORE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?,?\s+(\d{1,2},?\s+)?$|\bq[1-4]\s+$/i;
 const DANGLING = /(?:^|\s)(and|or|the|a|an|of|to|for|in|on|with|by|vs\.?|versus|from|at|as|than|into|your|our|is|are|what|how|why|when|which|that|but|plus|including)$/i;
 
-export const isExcluded = (path = '/') => EXCLUDED.test(path);
+// Source-magnet data studies (briefs/source-magnets.md): never year-stamped; the year in their data is the fact.
+const SOURCE_MAGNET_STUDIES = /\/(adu-school-fees-by-district|affordable-adu-statistics|average-age-of-tradespeople|california-dog-bite-statistics|california-e-bike-accident-statistics|california-hit-and-run-statistics|california-medical-board-complaint-statistics|chicago-moving-day-statistics|colorado-moving-company-statistics|colorado-roofing-company-statistics|contractor-marketing-spend-statistics|cost-to-build-a-garage-statistics|dallas-ac-replacement-statistics|dental-implant-fda-recall-statistics|denver-migration-statistics|denver-moving-weather-statistics|dfw-electricity-demand-heat-statistics|dfw-housing-age-statistics|elder-abuse-statistics-by-state|electrician-complaint-statistics|florida-hurricane-claims-statistics|florida-sinkhole-statistics|foundation-repair-cost-statistics|foundation-repair-permit-statistics|frozen-pipe-statistics|garage-burglary-statistics|gas-line-statistics|heat-pump-electricity-rate-statistics|home-service-contractor-profit-margin-statistics|home-solar-after-tax-credit|how-many-people-lift-weights-statistics|hvac-recall-statistics|keyword-stuffed-business-name-statistics|ladder-injury-statistics|lawn-mower-injury-statistics|lithium-in-drinking-water-statistics|los-algodones-border-crossing-statistics|los-angeles-heat-pump-rebate-statistics|los-angeles-hvac-permit-inspection-statistics|lyme-disease-statistics-by-county|moving-company-registration-statistics|moving-company-size-statistics|moving-cost-inflation-statistics|moving-injury-statistics|moving-truck-safety-statistics|nursing-home-staffing-statistics-by-state|reasons-for-moving-statistics|septic-system-statistics|smart-thermostat-demand-response-statistics|solar-battery-recall-statistics|solar-panel-brand-market-share|spotted-lanternfly-statistics|strength-training-statistics|texas-homeowners-insurance-complaint-statistics|tick-borne-disease-statistics-by-state|trade-wage-growth-statistics|utility-energy-efficiency-spending-statistics|virtual-power-plant-statistics|weightlifting-injury-statistics|women-in-trades-statistics)(\/|\.html|$)/i;
+export const isExcluded = (path = '/') => EXCLUDED.test(path) || SOURCE_MAGNET_STUDIES.test(path);
 
 function bump(text) {
   let held = false;
@@ -52,7 +54,8 @@ function clip(text, max, minKeep) {
 export function yearTitle(title, path = '/') {
   if (!title || isExcluded(path)) return title;
   const { out, held } = bump(title);
-  if (out.includes(SEO_YEAR) || held) return out;
+  if (out.includes(SEO_YEAR)) return out;
+  if (held) return `${SEO_YEAR}: ${out}`;
   const Y = ` (${SEO_YEAR})`;
   const i = out.lastIndexOf(' | ');
   const suffix = i > 0 && out.length - i - 3 <= 30 ? out.slice(i) : '';

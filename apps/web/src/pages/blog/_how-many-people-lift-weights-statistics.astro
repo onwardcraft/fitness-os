@@ -1,0 +1,165 @@
+---
+import StudyShell from '../../components/research/StudyShell.astro';
+import Figure from '../../components/research/Figure.astro';
+import d from '../../data/research/how-many-people-lift-weights-statistics.json';
+import { charts05 } from '../../data/research/charts.mjs';
+import { isLiveBlog } from '../../lib/live-pages.mjs';
+
+const PUBLISHED = '2026-12-20';
+const slug = 'how-many-people-lift-weights-statistics';
+const r: any = d.r;
+const p1 = (x: number) => `${x.toFixed(1)}%`;
+const p2 = (x: number) => `${x.toFixed(2)}%`;
+const int = (x: number) => Math.round(x).toLocaleString('en-US');
+const mins = (x: number) => `${x.toFixed(1).replace(/\.0$/, '')} minutes`;
+const [trend, slope, top10, sex, age] = charts05(d);
+const states = isLiveBlog('strength-training-statistics');
+const injuries = isLiveBlog('weightlifting-injury-statistics');
+const oneIn = d.derived.oneInN_R36;
+const diaries = int(d.derived.totalDiaries);
+
+const title = 'How Many People Lift Weights? 23 Years of US Data | Nishaana';
+const description = `${p2(r.R36.num)} of Americans 15+ lift weights on a given day, ${r.R39.num}x the 2011–15 rate, and lifting outranks running ${Math.floor(r.R10.num)} to 1 on exercise days. ${diaries} BLS diaries analysed.`;
+const answer = `About ${p2(r.R36.num)} of Americans age 15 and older lifted weights on an average day in 2024–25, roughly 1 in ${oneIn} and ${r.R39.num} times the ${p2(r.R31.num)} of 2011–15, according to Nishaana's analysis of ${int(r.R36.n_resp)} BLS American Time Use Survey diaries. Among people who exercised on a given day in 2021–23, ${p1(r.R01.num)} lifted weights, second only to walking.`;
+
+const facts: [string, string][] = [
+  ['Lift on a given day', p2(r.R36.num)],
+  ['vs 2011–15', `${r.R39.num}x`],
+  ['Of daily exercisers', p1(r.R01.num)],
+  ['Rank among activities', `No. ${r.R08.num}`],
+  ['Average session', mins(r.R61.num)],
+  ['Diaries analysed', diaries],
+];
+const toc: [string, string][] = [
+  ['given-day', 'On a given day'],
+  ['trend', 'The 23-year trend'],
+  ['vs-running', 'Lifting vs running'],
+  ['women', 'Women and men'],
+  ['age', 'By age'],
+  ['session', 'Session length'],
+  ['bls', 'Our numbers vs BLS'],
+  ['method', 'How we did this'],
+  ['use-data', 'Download and cite'],
+  ['faq', 'FAQ'],
+  ['references', 'Sources'],
+];
+const citations = [
+  { id: 1, title: 'American Time Use Survey multi-year data files, 2003–2025 (activity summary file atussum-0325).', source: 'U.S. Bureau of Labor Statistics (read 13 Dec 2026)', url: 'https://www.bls.gov/tus/data/datafiles-0325.htm' },
+  { id: 2, title: 'Watching the Olympics? Many common sports and exercise activities are part of the competition. The Economics Daily, 26 July 2024 (ATUS 2021–23).', source: 'U.S. Bureau of Labor Statistics', url: 'https://www.bls.gov/opub/ted/2024/watching-the-olympics-many-common-sports-and-exercise-activities-are-part-of-the-competition.htm' },
+  { id: 3, title: 'Sports and exercise among Americans. The Economics Daily, 4 August 2016 (ATUS 2011–15).', source: 'U.S. Bureau of Labor Statistics', url: 'https://www.bls.gov/opub/ted/2016/sports-and-exercise-among-americans.htm' },
+  { id: 4, title: 'Sports and exercise. Spotlight on Statistics, 2008 (ATUS 2003–06).', source: 'U.S. Bureau of Labor Statistics', url: 'https://www.bls.gov/spotlight/2008/sports/pdf/sports_bls_spotlight.pdf' },
+  { id: 5, title: 'Sports and exercise. Spotlight on Statistics, 2017.', source: 'U.S. Bureau of Labor Statistics', url: 'https://www.bls.gov/spotlight/2017/sports-and-exercise/home.htm' },
+  { id: 6, title: 'ATUS activity lexicon 2003 (no examples).', source: 'U.S. Bureau of Labor Statistics', url: 'https://www.bls.gov/tus/lexicons/lexiconnoex2003.pdf' },
+  { id: 7, title: 'ATUS activity lexicon 2025 (no examples).', source: 'U.S. Bureau of Labor Statistics', url: 'https://www.bls.gov/tus/lexicons/lexiconnoex2025.pdf' },
+];
+const walk = r.R13;
+const faqs = [
+  { q: 'How many Americans lift weights?', a: `About ${p2(r.R36.num)} of Americans 15 and older lifted weights on an average day in 2024–25, roughly 1 in ${oneIn}, according to Nishaana's analysis of BLS American Time Use Survey diaries. That counts lifting on a given day, not everyone who lifts at some point in a week.` },
+  { q: 'What percentage of women lift weights?', a: `${p2(r.R44.num)} of women 15 and older lifted weights on an average day in 2024–25, ${r.R47.num} times the ${p2(r.R43.num)} of 2011–15. For men the figures were ${p2(r.R46.num)} and ${p2(r.R45.num)}.` },
+  { q: 'Is weightlifting more popular than running?', a: `Yes, on Americans' exercise days. In 2021–23, ${p1(r.R01.num)} of people who exercised on a given day lifted weights and ${p1(r.R11.to)} ran, a ratio of ${r.R10.num} to 1 (BLS). In 2011–15 the two were almost level (${p1(r.R02.num)} and ${p1(r.R11.from)}).` },
+  { q: 'What is the most popular form of exercise in the US?', a: `Walking. BLS found ${p1(walk.to)} of people who exercised on an average day in 2021–23 walked, and ${p1(r.R01.num)} lifted weights, the No. 2 activity.` },
+  { q: 'How long does the average person spend lifting weights?', a: `People who lifted on their diary day spent an average of ${mins(r.R61.num)} doing it in 2024–25, up from ${mins(r.R59.num)} in 2003–06.` },
+  { q: 'Do older adults lift weights?', a: `${p2(r.R56.num)} of people 65 and older lifted weights on an average day in 2024–25, close to the ${p2(r.R64.num)} of all ages in 2016–19. People aged 15–24 lift most (${p2(r.R51.num)}).` },
+];
+const sideLinks: [string, string][] = [
+  ...(states ? [['/blog/strength-training-statistics/', 'Strength training by state'] as [string, string]] : []),
+  ...(injuries ? [['/blog/weightlifting-injury-statistics/', 'Weightlifting injury statistics'] as [string, string]] : []),
+  ['/blog/beginner-workout-routine/', 'A beginner workout routine'],
+  ['/blog/running-for-lifters/', 'Running for lifters'],
+  ['/blog/longevity-and-strength-training/', 'Strength training and longevity'],
+  ['/tools/workout-builder/', 'Workout builder'],
+  ['/tools/strength-standards/', 'Strength standards'],
+];
+const downloads = [
+  { href: `/research/${slug}/atus-weightlifting-by-year-and-group-2003-2025.csv`, label: 'Lifting by year, sex, age and weekday, 2003–2025 (CSV)' },
+  { href: `/research/${slug}/how-many-people-lift-weights-results.csv`, label: 'All study results (CSV)' },
+];
+const dataset = {
+  name: 'Weightlifting on an average day in the US, 2003–2025 (BLS American Time Use Survey)',
+  description: 'Weighted share of people 15+ who lifted weights on their diary day, by year, sex, age group and weekday/weekend, with minutes per lifter and unweighted cell sizes.',
+  temporalCoverage: '2003/2025', spatialCoverage: 'United States',
+  isBasedOn: 'https://www.bls.gov/tus/data/datafiles-0325.htm',
+  variableMeasured: 'Percent of people age 15+ reporting weightlifting/strength training (ATUS code 130133) on the diary day',
+  distribution: downloads.map((x) => ({ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://nishaana.com${x.href}` })),
+};
+---
+
+<StudyShell
+  slug={slug} title={title} description={description}
+  headline="How many people lift <em>weights</em>?"
+  kicker="Data study · BLS time-use data, 2003–2025"
+  answer={answer} published={PUBLISHED} updated={PUBLISHED}
+  facts={facts} toc={toc} faqs={faqs} citations={citations} sideLinks={sideLinks}
+  downloads={downloads} dataset={dataset}
+  ctaHeading="Be one of the people who lift today."
+  ctaBody="Pick a program, log your sets in two taps and see every session add up. Free in your browser."
+>
+  <p class="lead">Nishaana analysed {diaries} American Time Use Survey diaries from 2003 to 2025, in which the Bureau of Labor Statistics asks one person per household to log everything they did the day before, to measure how many Americans lift weights on a given day and how that has changed.<a href="#ref-1">[1]</a> BLS has published single periods, but no year-by-year series that includes 2024 and 2025. The key findings:</p>
+  <ul class="key-list">
+    <li><strong>{p2(r.R36.num)} of people 15+</strong> lifted weights on an average day in 2024–25, about 1 in {oneIn}.</li>
+    <li><strong>{r.R39.num} times the 2011–15 rate</strong> of {p2(r.R31.num)}; {r.R42.year} was the highest single year at {p2(r.R42.num)}.</li>
+    <li><strong>Weightlifting is the No. {r.R08.num} activity</strong> on Americans' exercise days ({p1(r.R01.num)} in 2021–23), behind walking (BLS).</li>
+    <li><strong>{r.R10.num} times as common as running</strong>, whose share of exercise days fell from {p1(r.R11.from)} to {p1(r.R11.to)}.</li>
+    <li><strong>Women's daily rate rose {r.R47.num} times</strong>, from {p2(r.R43.num)} to {p2(r.R44.num)}; men's from {p2(r.R45.num)} to {p2(r.R46.num)}.</li>
+    <li><strong>People 65+ lift at {p2(r.R56.num)}</strong>, close to the {p2(r.R64.num)} rate of all ages in 2016–19.</li>
+    <li><strong>Lifting is a weekday habit</strong>: {p2(r.R57.num)} on weekdays against {p2(r.R58.num)} at weekends.</li>
+    <li><strong>A session lasts about an hour</strong>: {mins(r.R61.num)} on average in 2024–25.</li>
+  </ul>
+  <div class="callout">
+    <div class="callout-k">Read this first</div>
+    <p>"On an average day" is not the same as "lifts regularly": someone who lifts three times a week shows up on fewer than half of diary days. Strength work logged as "working out, unspecified" is not counted. We did not compute confidence intervals, so small year-to-year moves are noise.</p>
+  </div>
+
+  <h2 id="given-day">How many Americans lift weights on a given day?</h2>
+  <p><strong>About {p2(r.R36.num)} of Americans age 15 and older lifted weights on an average day in 2024–25, roughly 1 in {oneIn}, based on {int(r.R36.n_resp)} diaries with {int(r.R36.n_lift)} lifters.</strong> In {r.R42.year} alone the share was {p2(r.R42.num)}, the highest of any year since the survey began in 2003. Lifting is a weekday habit: {p2(r.R57.num)} of people lifted on weekdays against {p2(r.R58.num)} at weekends.</p>
+  <div class="stat-tiles">
+    <div class="stat-tile"><b>{p2(r.R36.num)}</b><span>of people 15+ lifted on an average day, 2024–25</span></div>
+    <div class="stat-tile"><b>{mins(r.R61.num).replace(' minutes', ' min')}</b><span>average time lifting among lifters, 2024–25</span></div>
+    <div class="stat-tile"><b>{p2(r.R57.num)}</b><span>on weekdays, against {p2(r.R58.num)} at weekends</span></div>
+  </div>
+  {states ? (
+    <p>This counts a single day. For the weekly habit, see our <a href="/blog/strength-training-statistics/">strength training statistics by state</a>, which uses CDC survey data on adults who do muscle-strengthening activity at least twice a week.</p>
+  ) : (
+    <p>This counts a single day, not the share of people who strength train at some point in a week, which is a larger number measured by different surveys.</p>
+  )}
+
+  <h2 id="trend">Has weightlifting grown since 2003?</h2>
+  <p><strong>Daily lifting fell for about a decade, then climbed to a 23-year high. The share of people 15+ lifting on an average day was {p2(r.R34.num)} in 2003–06, {p2(r.R65.num)} in 2007–10 and {p2(r.R31.num)} in 2011–15, with a low of {p2(r.R41.num)} in {r.R41.year}; it then rose to {p2(r.R64.num)} in 2016–19, {p2(r.R27.num)} in 2021–23 and {p2(r.R36.num)} in 2024–25.</strong></p>
+  <Figure spec={trend} slug={slug} />
+  <p>We measure growth from 2011–15 ({r.R39.num} times) rather than 2003–06 ({r.R40.num} times). The activity code for weightlifting carries the same label in the 2003 and 2025 activity lexicons,<a href="#ref-6">[6]</a><a href="#ref-7">[7]</a> and the series shows no break between 2005 and 2006, but we have not checked how coders treated borderline activities in the earliest years. In 2020, no diaries were collected from mid-March to mid-May, and lifting dipped to {p2(d.annual.find((a: any) => a.year === 2020).pct)}.</p>
+
+  <h2 id="vs-running">Is weightlifting more popular than running?</h2>
+  <p><strong>Yes. In BLS's 2021–23 figures, {p1(r.R01.num)} of people who exercised on an average day lifted weights and {p1(r.R11.to)} ran, a ratio of {r.R10.num} to 1; in 2011–15 the two were almost level at {p1(r.R02.num)} and {p1(r.R11.from)}.</strong><a href="#ref-2">[2]</a><a href="#ref-3">[3]</a> Weightlifting's share grew {r.R06.num} times, making it the No. {r.R08.num} activity after walking ({p1(walk.to)}).</p>
+  <Figure spec={slope} slug={slug} />
+  <p>Cardio equipment slipped from {p1(r.R12.from)} to {p1(r.R12.to)}, while yoga rose from {p1(r.R14.from)} to {p1(r.R14.to)}. The full top 10 for 2021–23:</p>
+  <Figure spec={top10} slug={slug} />
+  <p>On our own, broader definition of an exerciser (anyone with any sport, exercise or recreation activity), weightlifting reached {p2(r.R37.num)} of exercisers in 2024–25. That base differs from BLS's, so compare it with our other microdata figures, not with the BLS shares above. If you mix both, our guide to <a href="/blog/running-for-lifters/">running for lifters</a> covers how to combine them.</p>
+
+  <h2 id="women">How many women lift weights?</h2>
+  <p><strong>{p2(r.R44.num)} of women 15 and older lifted weights on an average day in 2024–25, {r.R47.num} times the {p2(r.R43.num)} of 2011–15. Men rose {r.R48.num} times, from {p2(r.R45.num)} to {p2(r.R46.num)}, so men still lift at more than twice the women's rate.</strong></p>
+  <Figure spec={sex} slug={slug} />
+  <p>Among people who exercised on a given day in 2021–23, lifting made up {r.R49.num}% of women's exercise days and {r.R50.num}% of men's. BLS's published figures put women at {p1(r.R15.num)} of weightlifters in 2003–06 and {p1(r.R16.num)} in 2011–15.<a href="#ref-3">[3]</a><a href="#ref-4">[4]</a> Single-year figures for women in 2010–2013 rest on fewer than 50 lifters each, so we do not report them.</p>
+
+  <h2 id="age">Which age groups lift weights the most?</h2>
+  <p><strong>The young: {p2(r.R51.num)} of 15- to 24-year-olds lifted on an average day in 2024–25, against {p2(r.R56.num)} of people 65 and older.</strong> The rate falls steadily with age: {p2(r.R52.num)} at 25–34, {p2(r.R53.num)} at 35–44, {p2(r.R54.num)} at 45–54 and {p2(r.R55.num)} at 55–64.</p>
+  <Figure spec={age} slug={slug} />
+  <p>People 65 and older now lift at close to the rate all ages did in 2016–19 ({p2(r.R64.num)}). Our guide to <a href="/blog/longevity-and-strength-training/">strength training and longevity</a> covers what research says about lifting later in life.</p>
+
+  <h2 id="session">How long do people spend lifting weights?</h2>
+  <p><strong>About an hour. People who lifted on their diary day logged {mins(r.R61.num)} on average in 2024–25, against {mins(r.R60.num)} in 2021–23 and {mins(r.R59.num)} in 2003–06.</strong> The 2003–06 figure matches BLS's published average of {r.R18.num} hours.<a href="#ref-4">[4]</a> These are minutes on the diary day; small groups give volatile averages, so we report only the pooled periods. A <a href="/blog/beginner-workout-routine/">beginner workout routine</a> fits comfortably inside that time.</p>
+
+  <h2 id="bls">Why do these numbers differ slightly from BLS's published figures?</h2>
+  <p><strong>Because the denominators differ, not the counts of lifters. Our "exerciser" is anyone with any activity in the ATUS sport, exercise and recreation category, which includes fishing, hunting, boating and billiards, so our share of exercisers who lift is slightly lower than BLS's: {p2(r.R26.num)} against {p1(r.R01.num)} for 2021–23.</strong></p>
+  <p>Our exerciser base was {p2(r.R28.num)} of people 15+ in 2021–23, against BLS's footnoted {p1(r.R19.num)}. Dividing our population lifting share by BLS's own bases reproduces BLS closely: {p2(r.R29.num)} against {p1(r.R01.num)} for 2021–23, {p2(r.R32.num)} against {p1(r.R02.num)} for 2011–15 and {p2(r.R35.num)} against {p1(r.R03.num)} for 2003–06. That is why this page quotes BLS for the share of exercisers up to 2021–23, and our population shares (share of all people 15+) for the trend, which do not depend on how an exerciser is defined.</p>
+
+  <h2 id="method">How did we analyse the time-use diaries?</h2>
+  <p><strong>We counted everyone whose ATUS diary recorded any minutes of activity code 130133, "Weightlifting/strength training", and weighted each diary with the BLS final weights to estimate the share of people 15+ who lifted on an average day.</strong> All figures come from our results files, which you can download below.</p>
+  <dl class="method">
+    <dt>Dataset</dt><dd>BLS American Time Use Survey 2003–2025 multi-year activity summary file (atussum-0325), {diaries} respondents, read 13 December 2026.<a href="#ref-1">[1]</a> Published comparison figures come from BLS's Economics Daily articles of 2016 and 2024 and its Spotlight reports of 2008 and 2017.<a href="#ref-2">[2]</a><a href="#ref-3">[3]</a><a href="#ref-4">[4]</a><a href="#ref-5">[5]</a></dd>
+    <dt>Definitions</dt><dd>Lifter: more than 0 minutes of code 130133 on the diary day. Exerciser: any minutes in category 1301 (sports, exercise and recreation). Weights: TUFNWGTP (TU20FWGT for 2020). Pooled periods combine annual weights.</dd>
+    <dt>Capture</dt><dd>The BLS file could not be downloaded to our analysis machine, so a script ran in a browser on bls.gov, read the file and saved only aggregated tables. No respondent-level rows were kept.</dd>
+    <dt>Small cells</dt><dd>Every cell carries its count of lifters. Of {r.R25.raw.split(';')[0]} cells, {r.R25.raw.split(';')[1].trim()} rest on fewer than 50 lifters and are flagged unstable; we quote none of them. The only single years quoted ({r.R41.year} and {r.R42.year}) have {r.R41.n_lift} and {r.R42.n_lift} lifters.</dd>
+    <dt>Limits</dt><dd>No standard errors (replicate weights not used); a one-day diary, not a measure of regular habit; "working out, unspecified" is not counted; the 2004–05 lexicons and example-level coding rules were not checked; 2020 is missing spring diaries.</dd>
+    <dt>AI use</dt><dd>Sources were fetched and the capture and analysis scripts written and run by an AI assistant (Claude) for the Nishaana Research Team; every number on this page is read from the results files, not typed by hand.</dd>
+  </dl>
+</StudyShell>

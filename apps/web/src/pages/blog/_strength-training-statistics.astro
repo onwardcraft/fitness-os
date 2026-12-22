@@ -1,0 +1,159 @@
+---
+import StudyShell from '../../components/research/StudyShell.astro';
+import Figure from '../../components/research/Figure.astro';
+import d from '../../data/research/strength-training-statistics.json';
+import { charts03 } from '../../data/research/charts.mjs';
+import { isLiveBlog } from '../../lib/live-pages.mjs';
+
+const PUBLISHED = '2026-12-20';
+const slug = 'strength-training-statistics';
+const r: any = d.r;
+const p1 = (x: number) => `${x.toFixed(1)}%`;
+const pts = (x: number) => `${x.toFixed(1)} points`;
+const int = (x: number) => Math.round(x).toLocaleString('en-US');
+const [map, change, us, sex, age] = charts03(d);
+const sibling = isLiveBlog('how-many-people-lift-weights-statistics');
+const byLoc: Record<string, any> = Object.fromEntries(d.change.map((c: any) => [c.loc, c]));
+const kyPa = `Kentucky (${p1(r.R170.num)}) and Pennsylvania (${p1(r.R171.num)})`;
+
+const title = 'Strength Training Statistics by State, 2011–2023 | Nishaana';
+const description = `${p1(r.R006.num)} of US adults reported strength training 2+ days a week in 2023. Every state's rate, from DC (${p1(r.R042.num)}) to West Virginia (${p1(r.R043.num)}), and the change since 2011.`;
+const answer = `${r.R043.name} had the lowest share of adults doing muscle-strengthening activity at least two days a week in 2023 (${p1(r.R043.num)}), against ${p1(r.R042.num)} in Washington, DC, and it has ranked last in all six CDC survey waves since 2011. Nationally, ${p1(r.R006.num)} of adults reported meeting the guideline in 2023.`;
+
+const facts: [string, string][] = [
+  ['US adults, 2023', p1(r.R006.num)],
+  ['Highest', `DC ${p1(r.R042.num)}`],
+  ['Lowest', `WV ${p1(r.R043.num)}`],
+  ['States at 40%+', `${r.R045.num} of ${r.R041.num}`],
+  ['Respondents, 2023', int(r.R006.n)],
+  ['Survey waves', '2011–2023'],
+];
+const toc: [string, string][] = [
+  ['ranking', 'The 2023 state ranking'],
+  ['west-virginia', 'West Virginia, last six times'],
+  ['change', 'Change since 2011'],
+  ['women', 'Women and men'],
+  ['age', 'Older adults'],
+  ['education', 'Education and income'],
+  ['guideline', 'What the measure counts'],
+  ['method', 'How we did this'],
+  ['use-data', 'Download and cite'],
+  ['faq', 'FAQ'],
+  ['references', 'Sources'],
+];
+const citations = [
+  { id: 1, title: 'Nutrition, Physical Activity, and Obesity – Behavioral Risk Factor Surveillance System (dataset hn4x-zwk7), question Q046.', source: 'CDC Division of Nutrition, Physical Activity, and Obesity, data.cdc.gov (accessed 13 Dec 2026)', url: 'https://data.cdc.gov/resource/hn4x-zwk7.json' },
+  { id: 2, title: 'Nutrition, Physical Activity, and Obesity – Behavioral Risk Factor Surveillance System: catalog record.', source: 'Data.gov', url: 'https://catalog.data.gov/dataset/nutrition-physical-activity-and-obesity-behavioral-risk-factor-surveillance-system' },
+  { id: 3, title: 'BRFSS 2023 calculated variables, version 4.', source: 'Centers for Disease Control and Prevention', url: 'https://cdc.gov/brfss/annual_data/2023/pdf/2023-calculated-variables-version4-508.pdf' },
+  { id: 4, title: 'Exercise measure (aerobic and muscle-strengthening guidelines combined).', source: "America's Health Rankings", url: 'https://www.americashealthrankings.org/explore/measures/exercise' },
+  { id: 5, title: 'Pumping iron in America: Trends in muscle-strengthening exercise among a nationally representative sample of U.S. adults between 2011 and 2017 (accepted manuscript).', source: 'University of Southern Queensland research repository', url: 'https://research.usq.edu.au/download/694115cda38ed47d27f036fd03c8ef608e4bfc9dade42b889a113a2cec922e88/393495/Trends%20in%20MSE_JPAH_accepted.pdf' },
+  { id: 6, title: '2026 fitness participation trends: strength training, yoga, pilates and the return of cardio.', source: 'Sports & Fitness Industry Association', url: 'https://sfia.org/resources/2026-fitness-participation-trends-what-sfias-latest-research-reveals-about-strength-training-yoga-pilates-and-the-return-of-cardio/' },
+];
+const faqs = [
+  { q: 'What percentage of Americans strength train?', a: `${p1(r.R006.num)} of US adults reported doing muscle-strengthening activity on at least two days a week in 2023, according to CDC BRFSS data analysed by Nishaana. In 2011 the reported figure was ${p1(r.R001.num)}.` },
+  { q: 'Which state strength trains the least?', a: `${r.R043.name}, at ${p1(r.R043.num)} of adults in 2023. It has ranked last in every CDC survey wave since 2011. North Carolina and Oklahoma (${p1(r.R096.num)} each) and Alabama (${p1(r.R095.num)}) are next.` },
+  { q: 'Which state strength trains the most?', a: `Washington, DC has the highest rate (${p1(r.R042.num)} in 2023). Among the 50 states, ${r.R047.name} is highest at ${p1(r.R047.num)}, followed by Colorado (${p1(r.R052.num)}) and Utah (${p1(r.R053.num)}).` },
+  { q: 'Do women strength train less than men?', a: `Yes, in every state. In 2023, ${p1(r.R113.num)} of US women and ${p1(r.R114.num)} of men reported meeting the twice-weekly guideline, a gap of ${pts(r.R115.num)}, down from ${pts(r.R112.num)} in 2011.` },
+  { q: 'Do older adults strength train?', a: `${p1(r.R150.num)} of adults 65 and older reported strength training at least twice a week in 2023, up from ${p1(r.R132.num)} in 2011, the largest rise of any age group. Part of that rise happened between 2017 and 2019, when the survey may have changed.` },
+  { q: 'Why are Kentucky and Pennsylvania missing?', a: `The CDC dataset has no 2023 estimate for either state, so they are left out of the 2023 ranking. Their 2019 values were ${kyPa}.` },
+];
+const sideLinks: [string, string][] = [
+  ...(sibling ? [['/blog/how-many-people-lift-weights-statistics/', 'How many people lift weights?'] as [string, string]] : []),
+  ['/blog/longevity-and-strength-training/', 'Strength training and longevity'],
+  ['/blog/beginner-workout-routine/', 'A beginner workout routine'],
+  ['/blog/how-many-sets-per-muscle-per-week/', 'How many sets per muscle'],
+  ['/tools/strength-standards/', 'Strength standards'],
+  ['/tools/1rm-calculator/', '1RM calculator'],
+  ['/programs/', 'Training programs'],
+];
+const downloads = [
+  { href: `/research/${slug}/strength-training-by-state-2011-2023.csv`, label: 'State rates by year, 2011–2023 (CSV)' },
+  { href: `/research/${slug}/strength-training-statistics-results.csv`, label: 'All study results (CSV)' },
+];
+const dataset = {
+  name: 'Strength training by state, 2011–2023 (CDC BRFSS Q046)',
+  description: 'Share of adults in each US state and DC reporting muscle-strengthening activity on 2+ days a week, CDC BRFSS waves 2011–2023, with ranks, changes, and sex and age splits.',
+  temporalCoverage: '2011/2023', spatialCoverage: 'United States',
+  isBasedOn: 'https://data.cdc.gov/resource/hn4x-zwk7.json',
+  variableMeasured: 'Percent of adults who achieve at least 2 days a week of muscle-strengthening activity',
+  distribution: downloads.map((x) => ({ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://nishaana.com${x.href}` })),
+};
+const ranking = [...d.rank2023].sort((a: any, b: any) => a.rank - b.rank);
+---
+
+<StudyShell
+  slug={slug} title={title} description={description}
+  headline="Strength training statistics by <em>state</em>."
+  kicker="Data study · CDC BRFSS, 2011–2023"
+  answer={answer} published={PUBLISHED} updated={PUBLISHED}
+  facts={facts} toc={toc} faqs={faqs} citations={citations} sideLinks={sideLinks}
+  downloads={downloads} dataset={dataset}
+  ctaHeading="Turn the twice-a-week guideline into a habit."
+  ctaBody="Pick a program and log every session free in your browser. Nishaana shows your weekly training at a glance."
+>
+  <p class="lead">Nishaana ranked all 50 states and Washington, DC on the CDC's measure of adults who do muscle-strengthening activity on at least two days a week, using six waves of the Behavioral Risk Factor Surveillance System from 2011 to 2023 ({int(r.R006.n)} US respondents in 2023).<a href="#ref-1">[1]</a> We found no published strength-only state ranking with 2023 data and the change since 2011. The key findings:</p>
+  <ul class="key-list">
+    <li><strong>{r.R043.name} is last</strong> at {p1(r.R043.num)} in 2023, and has been last in all six waves since 2011.</li>
+    <li><strong>Washington, DC is first</strong> at {p1(r.R042.num)}; the top state is {r.R047.name} ({p1(r.R047.num)}).</li>
+    <li><strong>{p1(r.R006.num)} of US adults</strong> reported meeting the guideline in 2023, against {p1(r.R001.num)} in 2011.</li>
+    <li><strong>{r.R045.num} of {r.R041.num} states</strong> (with DC) were at 40% or more in 2023; none were in 2011.</li>
+    <li><strong>{r.R102.name} rose most</strong> (+{r.R102.num} points since 2011); {r.R105.name} least (+{r.R105.num}).</li>
+    <li><strong>Men lead women in every state</strong>: {p1(r.R114.num)} vs {p1(r.R113.num)} nationally, a gap of {pts(r.R115.num)}.</li>
+    <li><strong>Adults 65+</strong> went from {p1(r.R132.num)} to {p1(r.R150.num)}, the biggest rise of any age group.</li>
+    <li><strong>College graduates</strong> report {p1(r.R160.num)}, against {p1(r.R157.num)} for adults without a high-school diploma.</li>
+  </ul>
+  <div class="callout">
+    <div class="callout-k">Read this first</div>
+    <p>The measure is self-reported and counts any muscle-strengthening activity, not only lifting weights. CDC has not confirmed that the 2019 and 2023 waves compare cleanly with 2011–2017, so we describe the rise as <em>reported</em> and make no claim about its cause. The 2023 ranking does not depend on that question.</p>
+  </div>
+
+  <h2 id="ranking">Which states strength train the most and least?</h2>
+  <p><strong>Washington, DC has the highest share of adults meeting the twice-weekly strength guideline ({p1(r.R042.num)} in 2023) and {r.R043.name} the lowest ({p1(r.R043.num)}), a ratio of {r.R048.num} to 1.</strong> Among states, {r.R047.name} leads at {p1(r.R047.num)}, with Colorado ({p1(r.R052.num)}), Utah ({p1(r.R053.num)}), South Carolina ({p1(r.R054.num)}) and Alaska ({p1(r.R055.num)}) close behind. The median state sits at {p1(r.R044.num)}.</p>
+  <Figure spec={map} slug={slug} />
+  <p>Neighbouring ranks are often separated by tenths of a percentage point, inside the survey's margin of error, so read the table in tiers rather than as an exact order. Tied states share a value. {kyPa} have no 2023 estimate; their 2019 values are given for reference only.</p>
+  <div class="tbl-wrap"><table class="tbl rank"><caption class="sr-only">Share of adults meeting the twice-weekly muscle-strengthening guideline by state, 2023, with 2011 value and change</caption><thead><tr><th>Rank</th><th>State</th><th>2023</th><th>2011</th><th>Change (pts)</th><th>Respondents 2023</th></tr></thead>
+    <tbody>{ranking.map((x: any) => (<tr class={x.loc === 'WV' || x.loc === 'DC' ? 'hl' : ''}><td>{x.rank}</td><td><b>{x.name}</b></td><td>{p1(x.value)}</td><td>{byLoc[x.loc] ? p1(byLoc[x.loc].v2011) : '–'}</td><td>{byLoc[x.loc] ? `+${byLoc[x.loc].change.toFixed(1)}` : '–'}</td><td>{int(x.n)}</td></tr>))}</tbody></table></div>
+
+  <h2 id="west-virginia">Has West Virginia always ranked last for strength training?</h2>
+  <p><strong>Yes. {r.R043.name} has the lowest rate in all six BRFSS waves we analysed (2011, 2013, 2015, 2017, 2019 and 2023), rising from {p1(r.R013.num)} in 2011 to {p1(r.R043.num)} in 2023 while staying at the bottom.</strong> The 2023 bottom tier is Southern and Plains states: North Carolina and Oklahoma ({p1(r.R096.num)} each), Alabama ({p1(r.R095.num)}), Mississippi ({p1(r.R094.num)}) and Missouri ({p1(r.R093.num)}).</p>
+  <p>The top has changed more. Washington, DC led in 2011, 2019 and 2023, Alaska in 2013, and Colorado was the top state in 2015 and 2017 ({p1(r.R024.num)} and {p1(r.R030.num)}). Other state rankings, such as America's Health Rankings' exercise measure, combine the aerobic and strength guidelines, so they cannot show a strength-only picture.<a href="#ref-4">[4]</a></p>
+
+  <h2 id="change">How much has strength training changed since 2011?</h2>
+  <p><strong>Every one of the {r.R099.num} states with data in both years reported a higher rate in 2023 than in 2011; the median state rose {pts(r.R101.num)}, and the US figure went from {p1(r.R001.num)} to {p1(r.R006.num)}.</strong> {r.R102.name} rose most (+{r.R102.num} points), followed by {r.R103.name} (+{r.R103.num}) and {r.R104.name} (+{r.R104.num}). {r.R105.name} (+{r.R105.num}), {r.R106.name} (+{r.R106.num}) and {r.R107.name} (+{r.R107.num}) rose least.</p>
+  <Figure spec={change} slug={slug} />
+  <p>Most of the reported rise came late. The national rate moved {pts(r.R008.num)} between 2011 and 2017, then {pts(r.R009.num)} between 2017 and 2019 and {pts(r.R010.num)} between 2019 and 2023. A national study of 2011–2017 BRFSS data also found a nearly flat trend over those years, reported nationally and by region only.<a href="#ref-5">[5]</a> A jump that sharp is consistent with a change in the survey as well as in behaviour. CDC's 2023 documentation shows the strength variable kept its name and source question while the aerobic variables were revised,<a href="#ref-3">[3]</a> but we found no CDC statement on 2019. Industry surveys also report growth in strength-training participation,<a href="#ref-6">[6]</a> yet we treat the size of the BRFSS rise as unconfirmed.</p>
+  <Figure spec={us} slug={slug} />
+
+  <h2 id="women">Are women closing the strength-training gap with men?</h2>
+  <p><strong>Slowly. Nationally, {p1(r.R113.num)} of women and {p1(r.R114.num)} of men reported meeting the guideline in 2023, a gap of {pts(r.R115.num)}, down from {pts(r.R112.num)} in 2011 ({p1(r.R110.num)} vs {p1(r.R111.num)}).</strong> Men lead in every state. The gap is widest in {r.R116.name} ({pts(r.R116.num)}) and {r.R117.name} ({pts(r.R117.num)}) and narrowest in {r.R118.name} ({pts(r.R118.num)}) and {r.R119.name} ({pts(r.R119.num)}).</p>
+  <Figure spec={sex} slug={slug} />
+  <p>Women's rates are highest in {r.R120.name} ({p1(r.R120.num)}) and {r.R121.name} ({p1(r.R121.num)}) and lowest in {r.R122.name} ({p1(r.R122.num)}) and {r.R123.name} ({p1(r.R123.num)}). {r.R124.name} saw the largest rise among women (+{r.R124.num} points). In {r.R126.num} of {r.R126.n} states (with DC), the 2023 rate for women is at or above the 2011 rate for men in the same state.</p>
+
+  <h2 id="age">Do older adults strength train?</h2>
+  <p><strong>More than they used to: {p1(r.R150.num)} of adults 65 and older reported strength training at least twice a week in 2023, up from {p1(r.R132.num)} in 2011, a rise of {pts(r.R151.num)} and the largest of any age group.</strong> Adults 18–24 still report the highest rate ({p1(r.R145.num)}), but they rose only {pts(r.R152.num)}. In 2023 the 65+ rate was level with ages 45–54 ({p1(r.R148.num)}) and 55–64 ({p1(r.R149.num)}).</p>
+  <Figure spec={age} slug={slug} />
+  <p>Much of the 65+ increase arrived in a single step, from {p1(r.R138.num)} in 2017 to {p1(r.R144.num)} in 2019, the same window as the national jump, so the same survey caveat applies. For what research says about lifting later in life, see our guide to <a href="/blog/longevity-and-strength-training/">strength training and longevity</a>.</p>
+
+  <h2 id="education">Does education or income change who strength trains?</h2>
+  <p><strong>Yes. In 2023, {p1(r.R160.num)} of college graduates reported meeting the guideline, against {p1(r.R157.num)} of adults without a high-school diploma; in 2011 the figures were {p1(r.R156.num)} and {p1(r.R153.num)}.</strong> High-school graduates ({p1(r.R158.num)}) and adults with some college ({p1(r.R159.num)}) sit in between.</p>
+  <p>Income points the same way. In 2019, {p1(r.R165.num)} of adults with household incomes of $75,000 or more met the guideline, against {p1(r.R164.num)} of those under $15,000. We do not use 2023 income figures: respondents with no income recorded rose to {int(r.R169.n)} in 2023 from {int(r.R166.n)} in 2019, which points to a change in the income question.</p>
+
+  <h2 id="guideline">What does the CDC strength-training measure actually count?</h2>
+  <p><strong>BRFSS question Q046 counts adults who report muscle-strengthening activity on two or more days a week, the threshold in US physical activity guidance for adults.</strong> It includes any activity the respondent counts as strengthening, such as bodyweight exercise, bands or yoga-type work, not only gym weightlifting. It measures a weekly habit, not how hard or how well people train.</p>
+  {sibling ? (
+    <p>For a different angle, our <a href="/blog/how-many-people-lift-weights-statistics/">weightlifting participation study</a> uses federal time-use diaries to count how many Americans lift weights on a given day. If you are starting out, a simple <a href="/blog/beginner-workout-routine/">beginner workout routine</a> and our <a href="/blog/how-many-sets-per-muscle-per-week/">guide to weekly sets</a> cover the basics.</p>
+  ) : (
+    <p>If you are starting out, a simple <a href="/blog/beginner-workout-routine/">beginner workout routine</a> and our <a href="/blog/how-many-sets-per-muscle-per-week/">guide to weekly sets</a> cover the basics, and the <a href="/tools/strength-standards/">strength standards</a> tool shows where your lifts sit.</p>
+  )}
+
+  <h2 id="method">How did we analyse the CDC data?</h2>
+  <p><strong>We used CDC's published state estimates for BRFSS question Q046 in every wave that asked it (2011, 2013, 2015, 2017, 2019 and 2023), ranked the 50 states and DC, and calculated changes in percentage points.</strong> All figures come from our results file, which you can download below.</p>
+  <dl class="method">
+    <dt>Dataset</dt><dd>CDC, "Nutrition, Physical Activity, and Obesity – Behavioral Risk Factor Surveillance System" (data.cdc.gov dataset hn4x-zwk7), question Q046, public domain, accessed 13 December 2026.<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a> The question is asked in odd years; there is no 2021 wave and no 2025 data yet.</dd>
+    <dt>Population</dt><dd>Non-institutionalised adults 18+ in the BRFSS telephone survey; {int(r.R006.n)} US respondents in 2023. Values are CDC's weighted estimates, used as published.</dd>
+    <dt>Cleaning</dt><dd>55 locations per wave were reduced to the 50 states and DC; Guam, Puerto Rico and the US Virgin Islands were excluded and the US row kept as the national figure. Missing: New Jersey in 2019; Kentucky and Pennsylvania in 2023, leaving {r.R041.num} ranked in 2023. Ties are kept.</dd>
+    <dt>Checks</dt><dd>Each downloaded file was checked against server-side count and sum totals from the CDC API; all matched.</dd>
+    <dt>Limits</dt><dd>Self-reported; confidence intervals were not used in the ranking; comparability of 2019 and 2023 with earlier waves is unconfirmed; 2023 income strata are not comparable with earlier years.</dd>
+    <dt>AI use</dt><dd>Data queries, checks and the analysis script were run by an AI assistant (Claude) for the Nishaana Research Team; every number on this page is read from the results file, not typed by hand.</dd>
+  </dl>
+</StudyShell>
