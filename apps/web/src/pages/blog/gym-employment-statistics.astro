@@ -1,0 +1,172 @@
+---
+import StudyShell from '../../components/research/StudyShell.astro';
+import Figure from '../../components/research/Figure.astro';
+import d from '../../data/research/gym-employment-statistics.json';
+import { charts09 } from '../../data/research/charts-wave2.mjs';
+
+const PUBLISHED = '2026-12-24';
+const slug = 'gym-employment-statistics';
+const r: any = d.r;
+const int = (x: number) => Math.round(x).toLocaleString('en-US');
+const pc = (x: number) => `${Math.abs(x).toFixed(1)}%`;
+const sign = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}%`;
+const [jobs, gyms, staff, pay, down, up, payStates] = charts09(d);
+const us: any[] = d.us;
+const a = us[0], b = us[us.length - 1];
+const y = (n: number) => us.find((x) => x.year === n);
+const st: any[] = d.states;
+const worst = st[0], best = st[st.length - 1];
+const byWage = [...st].sort((p, q) => q.wage25 - p.wage25);
+const top = byWage[0], bottom = byWage[byWage.length - 1];
+const byJobs = [...st].sort((p, q) => q.jobs25 - p.jobs25);
+const alpha = [...st].sort((p, q) => p.name.localeCompare(q.name));
+const moreGyms = r.R063.num;
+
+const title = `Gym Employment Statistics: ${int(b.jobs)} US Gym Jobs | Nishaana`;
+const description = `US gyms had ${int(b.jobs)} jobs in 2025, ${pc(r.R050.num)} above 2019, while gym locations grew ${pc(r.R055.num)}. Jobs, pay and locations for every state, from federal payroll records.`;
+const answer = `US gyms and fitness centers had ${int(b.jobs)} jobs in 2025, ${pc(r.R050.num)} more than in 2019 and the first year above the pre-pandemic level, according to Nishaana's December 2026 analysis of Bureau of Labor Statistics payroll records. The number of locations grew ${pc(r.R055.num)} to ${int(b.estabs)}, and the average weekly wage was $${b.wage}.`;
+
+const facts: [string, string][] = [
+  ['Gym jobs, 2025', int(b.jobs)],
+  ['Change since 2019', sign(r.R050.num)],
+  ['Gym locations, 2025', int(b.estabs)],
+  ['Locations since 2019', sign(r.R055.num)],
+  ['Average weekly wage', `$${b.wage}`],
+  ['States below 2019', `${r.R061.num} of ${r.R061.n}`],
+];
+const toc: [string, string][] = [
+  ['jobs', 'Gym jobs'],
+  ['gyms', 'Gym locations'],
+  ['staff', 'Jobs per gym'],
+  ['pay', 'Gym pay'],
+  ['states', 'Jobs by state'],
+  ['pay-states', 'Pay by state'],
+  ['state-table', 'All states'],
+  ['meaning', 'What it means'],
+  ['method', 'How we did this'],
+  ['use-data', 'Download and cite'],
+  ['faq', 'FAQ'],
+  ['references', 'Sources'],
+];
+const citations = [
+  { id: 1, title: 'Quarterly Census of Employment and Wages, open data files: annual averages for NAICS 71394, 2019 to 2025 (retrieved 24 Dec 2026).', source: 'US Bureau of Labor Statistics', url: 'https://data.bls.gov/cew/data/api/2025/a/industry/71394.csv' },
+  { id: 2, title: 'QCEW industry titles: NAICS 71394, Fitness and recreational sports centers.', source: 'US Bureau of Labor Statistics', url: 'https://data.bls.gov/cew/doc/titles/industry/industry_titles.csv' },
+  { id: 3, title: 'Consumer Price Index for All Urban Consumers, US city average, all items, series CUUR0000SA0, annual averages 2019 to 2025 (retrieved 24 Dec 2026).', source: 'US Bureau of Labor Statistics', url: 'https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0' },
+];
+const faqs = [
+  { q: 'How many people work at gyms in the US?', a: `US gyms and fitness centers had ${int(b.jobs)} jobs in 2025, according to Nishaana's analysis of Bureau of Labor Statistics payroll records for private fitness and recreational sports centers. That is ${pc(r.R050.num)} more than the ${int(a.jobs)} of 2019. The count is of jobs on a payroll, so self-employed trainers are not included.` },
+  { q: 'How many gyms are there in the US?', a: `Federal payroll records show ${int(b.estabs)} private fitness and recreational sports center locations in the US in 2025, up ${pc(r.R055.num)} from ${int(a.estabs)} in 2019. The class includes gyms and fitness studios along with other recreation centers, so it is wider than gyms alone.` },
+  { q: 'How much do gym employees make?', a: `The average gym job paid $${b.wage} a week in 2025, or $${int(b.pay)} over the year, according to Bureau of Labor Statistics payroll records. The figure is total pay divided by the number of jobs, so it is pulled down by part-time work. It is not an hourly rate.` },
+  { q: 'Have gym jobs recovered from the pandemic?', a: `Nationally, yes, as of 2025. Gym jobs fell ${pc(r.R051.num)} in 2020, from ${int(a.jobs)} to ${int(y(2020).jobs)}, and passed the 2019 level for the first time in 2025 at ${int(b.jobs)}. ${r.R061.num} of ${r.R061.n} states, counting the District of Columbia, still had fewer gym jobs in 2025 than in 2019.` },
+  { q: 'Which state has the most gym jobs?', a: `${byJobs[0].name}, with ${int(byJobs[0].jobs25)} gym jobs in 2025. ${byJobs[1].name} had ${int(byJobs[1].jobs25)}, ${byJobs[2].name} ${int(byJobs[2].jobs25)}, ${byJobs[3].name} ${int(byJobs[3].jobs25)} and ${byJobs[4].name} ${int(byJobs[4].jobs25)}.` },
+  { q: 'Which states pay gym workers the most?', a: `${top.name} had the highest average weekly wage per gym job in 2025 at $${top.wage25}, followed by ${byWage[1].name} at $${byWage[1].wage25} and ${byWage[2].name} at $${byWage[2].wage25}. ${bottom.name} was lowest at $${bottom.wage25}. The US average was $${b.wage}.` },
+];
+const sideLinks: [string, string][] = [
+  ['/blog/home-gym/', 'Home gym guide'],
+  ['/blog/gym-equipment/', 'Gym equipment guide'],
+  ['/blog/beginner-workout-routine/', 'Beginner workout routine'],
+  ['/blog/home-gym-on-a-budget/', 'Home gym on a budget'],
+  ['/tools/program-generator/', 'Program generator'],
+  ['/tools/1rm-calculator/', '1RM calculator'],
+];
+const downloads = [
+  { href: `/research/${slug}/gym-employment-statistics-results.csv`, label: 'All study results (CSV)' },
+  { href: `/research/${slug}/us-gym-jobs-pay-by-state-2019-2025.csv`, label: 'Jobs, locations and pay by state and year (CSV)' },
+];
+const dataset = {
+  name: 'US gym jobs, locations and pay by state, 2019–2025',
+  description: 'Annual average jobs, establishments, total wages, average weekly wage and average annual pay for private fitness and recreational sports centers (NAICS 71394) in the United States, the 50 states and the District of Columbia, 2019 to 2025, taken from the US Bureau of Labor Statistics Quarterly Census of Employment and Wages. Includes changes from 2019 to 2025 and weekly wages adjusted with the Consumer Price Index.',
+  temporalCoverage: '2019/2025', spatialCoverage: 'United States',
+  isBasedOn: 'https://data.bls.gov/cew/data/api/2025/a/industry/71394.csv',
+  variableMeasured: 'Jobs, establishments, average weekly wage, average annual pay, total annual wages',
+  distribution: downloads.map((x) => ({ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://nishaana.com${x.href}` })),
+};
+---
+
+<StudyShell
+  slug={slug} title={title} description={description}
+  headline="Gym <em>employment</em> statistics."
+  kicker="Data study · US payroll records, 2019–2025"
+  answer={answer} published={PUBLISHED} updated={PUBLISHED}
+  facts={facts} toc={toc} faqs={faqs} citations={citations} sideLinks={sideLinks}
+  downloads={downloads} dataset={dataset}
+  banner={`Banner: ${int(b.jobs)} gym jobs in the US in 2025, the first year above the 2019 level`}
+  ctaHeading="Your gym changed. Your log does not have to."
+  ctaBody="Track every set, see your estimated max move, and keep your training history in one place. Free in your browser."
+>
+  <p class="lead">Nishaana analysed seven years of federal payroll records for every private gym, fitness center and recreation center in the United States, {int(b.estabs)} locations in 2025.<a href="#ref-1">[1]</a> We counted jobs, locations and pay for the country and for each state, from the last year before the pandemic to 2025. The key findings:</p>
+  <ul class="key-list">
+    <li><strong>US gyms had {int(b.jobs)} jobs in 2025</strong>, {pc(r.R050.num)} more than in 2019. It was the first year above the pre-pandemic level.</li>
+    <li><strong>The number of gym locations grew {pc(r.R055.num)}</strong>, from {int(a.estabs)} to {int(b.estabs)}, and rose in every year, 2020 included.</li>
+    <li><strong>The average location has {b.perGym} jobs, down from {a.perGym}</strong> in 2019, a fall of {pc(r.R056.num)}.</li>
+    <li><strong>Gyms lost {int(Math.abs(r.R051.n))} jobs in 2020</strong>, a {pc(r.R051.num)} drop in one year. They have added {int(r.R052.n)} since.</li>
+    <li><strong>The average gym job paid ${b.wage} a week in 2025</strong>, up {pc(r.R057.num)} from ${a.wage}. After inflation the rise is {pc(r.R058.num)}.</li>
+    <li><strong>Average pay per gym job was ${int(b.pay)} for the year.</strong> The industry's total payroll was ${b.wagesBn} billion.</li>
+    <li><strong>{r.R061.num} of {r.R061.n} states (counting DC) still have fewer gym jobs than in 2019.</strong> The median state is up {pc(r.R064.num)}.</li>
+    <li><strong>{best.name} gained the most ({sign(best.chg)}); {worst.name} lost the most ({sign(worst.chg)}).</strong> {st[1].name} and {st[2].name} are down {pc(st[1].chg)} and {pc(st[2].chg)}.</li>
+    <li><strong>{top.name} pays the most per gym job, ${top.wage25} a week;</strong> {bottom.name} the least, ${bottom.wage25}.</li>
+    <li><strong>{moreGyms} of {r.R063.n} states have more gym locations than in 2019</strong>, yet {r.R061.num} have fewer gym jobs.</li>
+  </ul>
+  <div class="callout">
+    <div class="callout-k">Read this first</div>
+    <p>"Gym" here means the federal industry class titled "Fitness and recreational sports centers".<a href="#ref-2">[2]</a> It holds gyms and fitness studios, and it is wider than gyms alone. The records count jobs on a payroll, so self-employed trainers and instructors paid as contractors are missing. A job is a job whether it is 5 hours a week or 40.</p>
+  </div>
+
+  <h2 id="jobs">How many people work at gyms in the US?</h2>
+  <p><strong>US gyms and fitness centers had {int(b.jobs)} jobs in 2025, {pc(r.R050.num)} above the {int(a.jobs)} of 2019, according to Bureau of Labor Statistics payroll records for {int(b.estabs)} locations.</strong> It took six years to get back: 2025 is the first year in which the count passed 2019.</p>
+  <Figure spec={jobs} slug={slug} />
+  <p>The payroll records show the size of the 2020 fall. Jobs fell from {int(a.jobs)} to {int(y(2020).jobs)} in a single year, a drop of {pc(r.R051.num)}, or {int(Math.abs(r.R051.n))} jobs. The count then rose every year: {int(y(2021).jobs)} in 2021, {int(y(2022).jobs)} in 2022, {int(y(2023).jobs)} in 2023 and {int(y(2024).jobs)} in 2024, which was still {pc(r.R053.num)} short of 2019.</p>
+  <p>The net gain over six years is {int(r.R050.n)} jobs. The next sections show where the growth went instead.</p>
+
+  <h2 id="gyms">How many gyms are there in the US?</h2>
+  <p><strong>There were {int(b.estabs)} private fitness and recreational sports center locations in the US in 2025, up {pc(r.R055.num)} from {int(a.estabs)} in 2019, an increase of {int(r.R055.n)} locations.</strong> Unlike jobs, the number of locations never fell. It rose in 2020 and in each year after.</p>
+  <Figure spec={gyms} slug={slug} />
+  <p>An establishment in these records is a single location that reports payroll, so a chain with 40 clubs counts 40 times and a one-room studio with two employees counts once. The records do not show which kinds of gym opened. They do show that locations grew more than seven times as fast as jobs.</p>
+
+  <h2 id="staff">Are gyms running with fewer staff?</h2>
+  <p><strong>Yes, on average. US gym locations had {a.perGym} jobs each in 2019 and {b.perGym} in 2025, a fall of {pc(r.R056.num)}.</strong> The figure dropped to {y(2020).perGym} in 2020 and has climbed back only part of the way.</p>
+  <Figure spec={staff} slug={slug} />
+  <p>Two things could produce this, and the payroll records cannot tell them apart: existing gyms employing fewer people, or new openings being smaller than the gyms that were already there. The count is also of jobs, not hours. If gyms replaced several part-time jobs with fewer full-time ones, jobs per location would fall without less work being done.</p>
+
+  <h2 id="pay">How much do gym jobs pay?</h2>
+  <p><strong>The average gym job in the US paid ${b.wage} a week in 2025, or ${int(b.pay)} over the year, up {pc(r.R057.num)} from ${a.wage} a week in 2019.</strong> Consumer prices rose {pc(r.R059.num)} over the same years, so after inflation the gain is {pc(r.R058.num)}.<a href="#ref-3">[3]</a></p>
+  <Figure spec={pay} slug={slug} />
+  <p>These are averages per job, not per full-time worker. Total pay is divided by the number of jobs, so the many part-time roles in a gym pull the figure down, and it should not be read as what a full-time trainer or manager earns. In 2025 dollars the weekly wage was ${a.real} in 2019 and ${b.wage} in 2025. It stood higher in 2020 (${y(2020).real}) and 2021 (${y(2021).real}), when there were far fewer jobs to average over.</p>
+  <p>The industry's total payroll rose from ${a.wagesBn} billion to ${b.wagesBn} billion, an increase of {pc(r.R060.num)}, a little more than the rise in prices.</p>
+
+  <h2 id="states">Which states have more gym jobs than before the pandemic?</h2>
+  <p><strong>{r.R062.num} of {r.R062.n} states (counting the District of Columbia) had more gym jobs in 2025 than in 2019, and {r.R061.num} had fewer.</strong> {worst.name} is furthest behind at {sign(worst.chg)}, followed by {st[1].name} ({sign(st[1].chg)}), {st[2].name} ({sign(st[2].chg)}), {st[3].name} ({sign(st[3].chg)}) and {st[4].name} ({sign(st[4].chg)}).</p>
+  <Figure spec={down} slug={slug} />
+  <p>The states still below 2019 include three of the five with the most gym jobs: California, New York and Illinois. The other two, Texas and Florida, are well above their 2019 counts. Every state is in the <a href="#state-table">state table</a>.</p>
+  <Figure spec={up} slug={slug} />
+  <p>{best.name} leads with {int(best.jobs25)} gym jobs against {int(best.jobs19)} in 2019. The median state gained {pc(r.R064.num)}. State counts can shift when a large employer changes how or where it reports its staff, so a single state's figure deserves more caution than the national one.</p>
+
+  <h2 id="pay-states">Where do gym jobs pay the most?</h2>
+  <p><strong>{top.name} had the highest average weekly wage per gym job in 2025, ${top.wage25}, and {bottom.name} the lowest, ${bottom.wage25}, against a US average of ${b.wage}.</strong> The top five are {byWage.slice(0, 5).map((x) => x.name).join(', ')}.</p>
+  <Figure spec={payStates} slug={slug} />
+  <p>The spread reflects hours as well as rates of pay. A state where more gym jobs are part-time will show a lower weekly figure even if hourly pay is the same. These numbers also take no account of living costs.</p>
+
+  <h2 id="state-table">Gym jobs, locations and pay in every state</h2>
+  <p><strong>The table lists gym jobs in 2019 and 2025, the change between them, gym locations in 2025 and the average weekly wage in 2025 for all 50 states and the District of Columbia.</strong> The same figures for every year are in the downloadable file.</p>
+  <div class="tbl-wrap"><table class="tbl"><caption class="sr-only">Gym jobs in 2019 and 2025, change, locations and average weekly wage by US state</caption>
+    <thead><tr><th>State</th><th>Jobs 2019</th><th>Jobs 2025</th><th>Change</th><th>Locations 2025</th><th>Weekly wage 2025</th></tr></thead>
+    <tbody>
+      <tr><td><b>United States</b></td><td>{int(a.jobs)}</td><td>{int(b.jobs)}</td><td>{sign(r.R050.num)}</td><td>{int(b.estabs)}</td><td>${b.wage}</td></tr>
+      {alpha.map((x) => (<tr><td><b>{x.name}</b></td><td>{int(x.jobs19)}</td><td>{int(x.jobs25)}</td><td>{sign(x.chg)}</td><td>{int(x.estabs25)}</td><td>${x.wage25}</td></tr>))}
+    </tbody></table></div>
+
+  <h2 id="meaning">What does this mean for people who train?</h2>
+  <p><strong>There are more places to train than in 2019 and, on average, fewer staff in each one: {moreGyms} of {r.R063.n} states have more gym locations than before the pandemic, while {r.R061.num} have fewer gym jobs.</strong> The records say nothing about quality, opening hours or membership numbers, so this is a statement about staffing and not about how good gyms are.</p>
+  <p>If your gym has fewer people on the floor than it used to, the national average points the same way. It puts more weight on what you bring yourself: a plan and a record of what you lifted last time. Our <a href="/blog/beginner-workout-routine/">beginner workout routine</a> and the <a href="/tools/program-generator/">program generator</a> are free starting points, and the <a href="/blog/home-gym/">home gym guide</a> covers training without a membership.</p>
+
+  <h2 id="method">How did we count gym jobs?</h2>
+  <p><strong>We took the Bureau of Labor Statistics annual files for one industry class, kept the rows for private employers in the US, the 50 states and the District of Columbia, and compared each year from 2019 to 2025.</strong> All figures come from our results file, which you can download below.</p>
+  <dl class="method">
+    <dt>Dataset</dt><dd>Quarterly Census of Employment and Wages, annual average files for NAICS 71394, Fitness and recreational sports centers, 2019 to 2025, retrieved from the BLS open data service on 24 December 2026.<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a> The census counts jobs at employers covered by unemployment insurance.</dd>
+    <dt>Sample</dt><dd>Every covered private establishment: {int(a.estabs)} locations in 2019 and {int(b.estabs)} in 2025. This is a full count, not a survey. 52 rows a year (US, 50 states, DC), 364 in all. No kept row was suppressed.</dd>
+    <dt>Definitions</dt><dd>Jobs = annual average employment. Location = establishment. Weekly wage = total annual wages divided by annual average employment and by 52, as published. Real wage = weekly wage adjusted to 2025 dollars with the annual average CPI-U.<a href="#ref-3">[3]</a></dd>
+    <dt>Checks</dt><dd>State jobs for 2025 sum to within one job of the national row. A second script recomputed the national series and every state change and matched the results file.</dd>
+    <dt>Limits</dt><dd>The class is wider than gyms. Self-employed trainers and contractors are not counted. Government-run centers are not included, because only private ownership rows were kept. A job is counted without regard to hours. State figures can move when a large employer changes its reporting. Figures for 2025 are as published on the retrieval date and can be revised. Puerto Rico and the US Virgin Islands are left out.</dd>
+    <dt>AI use</dt><dd>The download, cleaning and analysis were written and run by an AI assistant (Claude) for the Nishaana Research Team; every number on this page is read from the results file, not typed by hand.</dd>
+  </dl>
+</StudyShell>

@@ -1,0 +1,170 @@
+---
+import StudyShell from '../../components/research/StudyShell.astro';
+import Figure from '../../components/research/Figure.astro';
+import d from '../../data/research/powerlifting-statistics-india.json';
+import { charts02 } from '../../data/research/charts-wave2.mjs';
+
+const PUBLISHED = '2026-12-24';
+const slug = 'powerlifting-statistics-india';
+const r: any = d.r;
+const p1 = (x: number) => `${x.toFixed(1)}%`;
+const int = (x: number) => Math.round(x).toLocaleString('en-US');
+const [noTotal, noTotalYear, events, women, comeBack] = charts02(d);
+const y2018 = d.years.find((y: any) => y.year === 2018);
+const y2026 = d.years.find((y: any) => y.year === 2026);
+
+const title = `Powerlifting Statistics India: ${int(r.R01.num)} Meet Entries Analysed | Nishaana`;
+const description = `${p1(r.R93.num)} of equipped entries at Indian powerlifting meets end with no total, against ${p1(r.R92.num)} of raw entries. Data from ${r.R02.num} meets and ${int(r.R03.num)} lifters, 2017–2026.`;
+const answer = `At Indian powerlifting meets, ${p1(r.R93.num)} of equipped full-power entries ended without a total, against ${p1(r.R92.num)} of raw entries, according to Nishaana's December 2026 analysis of ${int(r.R01.num)} entries at ${r.R02.num} meets in OpenPowerlifting's records for 2017 to 2026. Women were ${p1(r.R133.num)} of the ${int(r.R03.num)} lifters, and ${p1(r.R67.num)} of lifters appear at a single meet.`;
+
+const facts: [string, string][] = [
+  ['Equipped, no total', p1(r.R93.num)],
+  ['Raw, no total', p1(r.R92.num)],
+  ['Entries analysed', int(r.R01.num)],
+  ['Meets', String(r.R02.num)],
+  ['Lifters', int(r.R03.num)],
+  ['Women lifters', p1(r.R133.num)],
+];
+const toc: [string, string][] = [
+  ['no-total', 'Failing to total'],
+  ['by-year', 'Year by year'],
+  ['events', 'Events entered'],
+  ['women', 'Women lifters'],
+  ['return', 'Coming back'],
+  ['how-many', 'How many compete'],
+  ['limits', 'What the data cannot show'],
+  ['method', 'How we did this'],
+  ['use-data', 'Download and cite'],
+  ['faq', 'FAQ'],
+  ['references', 'Sources'],
+];
+const citations = [
+  { id: 1, title: 'opl-data: the OpenPowerlifting project data (meet-data folders pi, wp-india, wpc-india, wrpf-india; commit 0426f201, downloaded 13 Dec 2026).', source: 'OpenPowerlifting', url: 'https://gitlab.com/openpowerlifting/opl-data' },
+  { id: 2, title: 'OpenPowerlifting data documentation: the Place, Equipment and Event columns.', source: 'OpenPowerlifting', url: 'https://openpowerlifting.gitlab.io/opl-csv/bulk-csv-docs.html' },
+  { id: 3, title: 'Rankings: India.', source: 'OpenPowerlifting', url: 'https://www.openpowerlifting.org/rankings/india' },
+  { id: 4, title: 'Meet list: Powerlifting India.', source: 'OpenPowerlifting', url: 'https://www.openpowerlifting.org/mlist/pi' },
+];
+const faqs = [
+  { q: 'How many people compete in powerlifting in India?', a: `OpenPowerlifting's records hold ${int(r.R03.num)} different lifters at ${r.R02.num} meets run by four Indian federations between August 2017 and November 2026, and ${int(r.R47.num)} lifters at the ${r.R49.num} meets recorded in 2026. These are national and zonal meets. State and district meets are not included, so the true number is higher.` },
+  { q: 'What share of Indian powerlifters are women?', a: `Women were ${p1(r.R133.num)} of the ${int(r.R03.num)} lifters at recorded India-federation meets from 2017 to 2026, according to Nishaana's analysis of OpenPowerlifting data. By year the share ranged from ${p1(r.R131.num)} to ${p1(r.R132.num)}, and it was ${p1(r.R48.num)} in 2026.` },
+  { q: 'How often do powerlifters bomb out?', a: `At Indian meets from 2017 to 2026, ${p1(r.R75.num)} of ${int(r.R75.n)} full-power entries were recorded as disqualified, which means no total. The rate was ${p1(r.R93.num)} for equipped entries and ${p1(r.R92.num)} for raw entries. The mark covers bomb-outs and other disqualifications.` },
+  { q: 'Is equipped powerlifting harder to total in than raw?', a: `In this data, yes. Equipped full-power entries ended without a total ${r.R94.num} times as often as raw entries (${p1(r.R93.num)} against ${p1(r.R92.num)}), and the equipped rate was higher in every year from 2017 to 2026. The data do not record why each lifter was disqualified.` },
+  { q: 'What is the biggest powerlifting meet in India?', a: `By entries in OpenPowerlifting's records, Powerlifting India's National Bench Press Championship of ${d.largest[0].year}, with ${int(d.largest[0].entries)} entries. The three largest meets in the data are all bench press championships. The largest full-power meet is the ${d.largest[3].year} National Classic Powerlifting Championship with ${int(d.largest[3].entries)} entries.` },
+  { q: 'How many Indian powerlifters compete more than once?', a: `${int(r.R66.num)} of ${int(r.R03.num)} lifters, about one in three, appear at two or more recorded meets. ${p1(r.R67.num)} appear at one meet only. Because state and district meets are missing from the data, some of those lifters will have competed elsewhere.` },
+];
+const sideLinks: [string, string][] = [
+  ['/blog/powerlifting-for-beginners/', 'Powerlifting for beginners'],
+  ['/blog/powerlifting/', 'Powerlifting guide'],
+  ['/tools/dots-calculator/', 'DOTS calculator'],
+  ['/tools/ipf-gl-points-calculator/', 'IPF GL points calculator'],
+  ['/tools/strength-standards/', 'Strength standards'],
+  ['/blog/powerlifting-vs-bodybuilding/', 'Powerlifting vs bodybuilding'],
+];
+const downloads = [
+  { href: `/research/${slug}/powerlifting-statistics-india-results.csv`, label: 'All study results (CSV)' },
+  { href: `/research/${slug}/india-powerlifting-meets-by-year-2017-2026.csv`, label: 'Meets, entries and lifters by year (CSV)' },
+];
+const dataset = {
+  name: 'Powerlifting meet entries in India, 2017–2026: totals, events, women lifters and return rates',
+  description: 'Aggregate statistics from 23,913 entries at 78 meets run by four Indian powerlifting federations (Powerlifting India, WP India, WPC India, WRPF India), August 2017 to November 2026, built from the OpenPowerlifting opl-data project. Includes the share of entries with no total by equipment, sex and year, entries by event, the women share of lifters by year and the number of meets per lifter. No lifter-level rows.',
+  temporalCoverage: '2017-08-14/2026-11-25', spatialCoverage: 'India',
+  isBasedOn: 'https://gitlab.com/openpowerlifting/opl-data',
+  variableMeasured: 'Meet entries, distinct lifters, share of entries without a total, share of women lifters, meets per lifter',
+  distribution: downloads.map((x) => ({ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://nishaana.com${x.href}` })),
+};
+---
+
+<StudyShell
+  slug={slug} title={title} description={description}
+  headline="Powerlifting <em>statistics</em> India."
+  kicker="Data study · 78 Indian meets, 2017–2026"
+  answer={answer} published={PUBLISHED} updated={PUBLISHED}
+  facts={facts} toc={toc} faqs={faqs} citations={citations} sideLinks={sideLinks}
+  downloads={downloads} dataset={dataset}
+  banner={`Banner: ${p1(r.R93.num)} of equipped entries at Indian powerlifting meets end with no total, against ${p1(r.R92.num)} of raw entries`}
+  ctaHeading="Walk into meet day knowing your numbers."
+  ctaBody="Log every training set, see your estimated max move, and pick attempts from what you have lifted. Free in your browser."
+>
+  <p class="lead">Nishaana analysed every result OpenPowerlifting holds for India's four tracked federations: {int(r.R01.num)} entries at {r.R02.num} meets between August 2017 and November 2026.<a href="#ref-1">[1]</a> We counted who finishes a meet with a total, which events lifters enter, how many are women and how many come back for a second meet. The key findings:</p>
+  <ul class="key-list">
+    <li><strong>{p1(r.R93.num)} of equipped full-power entries ended with no total</strong>, against {p1(r.R92.num)} of raw entries. Equipped lifters missed out {r.R94.num} times as often.</li>
+    <li><strong>{p1(r.R75.num)} of all {int(r.R75.n)} full-power entries</strong> were recorded as disqualified, {int(r.R143.num)} in total.</li>
+    <li><strong>Equipped men had the highest rate, {p1(r.R96.num)}</strong>. Equipped women were at {p1(r.R98.num)}; raw men and women at {p1(r.R95.num)} and {p1(r.R97.num)}.</li>
+    <li><strong>Bench-only entries fail less often: {p1(r.R99.num)}</strong> of {int(r.R99.n)} ended with no result.</li>
+    <li><strong>{int(r.R01.num)} entries, {r.R02.num} meets, {int(r.R03.num)} lifters</strong> make up the public record for 2017 to 2026.</li>
+    <li><strong>Bench press only is {p1(r.R121.num)} of entries</strong>, and the three largest meets are bench championships, the biggest with {int(d.largest[0].entries)} entries.</li>
+    <li><strong>Women are {p1(r.R133.num)} of lifters</strong>, and between {p1(r.R131.num)} and {p1(r.R132.num)} in every year.</li>
+    <li><strong>{p1(r.R67.num)} of lifters appear at one meet only.</strong> {int(r.R129.num)} have three or more meets and {int(r.R130.num)} have five or more.</li>
+    <li><strong>{int(r.R47.num)} lifters competed at recorded meets in 2026</strong>, only {r.R79.num}% more than the {int(r.R12.num)} of 2018.</li>
+  </ul>
+  <div class="callout">
+    <div class="callout-k">Read this first</div>
+    <p>OpenPowerlifting holds India's national and some zonal championships, not state or district meets, and it has not entered the same set of championships every year. Counts here describe the public record, not every Indian powerlifter. Lifters are matched by name, so namesakes merge and spelling variants split.</p>
+  </div>
+
+  <h2 id="no-total">How often do lifters fail to post a total at Indian powerlifting meets?</h2>
+  <p><strong>{p1(r.R93.num)} of equipped full-power entries at Indian meets from 2017 to 2026 ended without a total, against {p1(r.R92.num)} of raw or classic entries, a rate {r.R94.num} times as high.</strong> Across all {int(r.R75.n)} full-power entries (squat, bench press and deadlift) the share was {p1(r.R75.num)}, or more than one entry in nine.</p>
+  <Figure spec={noTotal} slug={slug} />
+  <p>A lifter needs at least one good attempt in each of the three lifts to post a total. Missing all three attempts at any lift, known as bombing out, ends the day with a disqualification. OpenPowerlifting records these entries with the place "DQ", which also covers disqualifications for other procedural reasons, and uses a separate mark for failed drug tests.<a href="#ref-2">[2]</a> The results files do not say which reason applied, so the figures here are the share with no total for any non-doping reason.</p>
+  <div class="tbl-wrap"><table class="tbl"><caption class="sr-only">Share of entries with no total at Indian powerlifting meets by event, equipment and sex, 2017 to 2026</caption>
+    <thead><tr><th>Entries</th><th>No total</th><th>Entries counted</th></tr></thead>
+    <tbody>
+      <tr><td><b>Full power, raw or classic</b></td><td>{p1(r.R92.num)}</td><td>{int(r.R92.n)}</td></tr>
+      <tr><td><b>Full power, equipped</b></td><td>{p1(r.R93.num)}</td><td>{int(r.R93.n)}</td></tr>
+      <tr><td>Raw, men</td><td>{p1(r.R95.num)}</td><td>{int(r.R95.n)}</td></tr>
+      <tr><td>Equipped, men</td><td>{p1(r.R96.num)}</td><td>{int(r.R96.n)}</td></tr>
+      <tr><td>Raw, women</td><td>{p1(r.R97.num)}</td><td>{int(r.R97.n)}</td></tr>
+      <tr><td>Equipped, women</td><td>{p1(r.R98.num)}</td><td>{int(r.R98.n)}</td></tr>
+      <tr><td><b>Bench press only, raw</b></td><td>{p1(r.R100.num)}</td><td>{int(r.R100.n)}</td></tr>
+      <tr><td><b>Bench press only, equipped</b></td><td>{p1(r.R101.num)}</td><td>{int(r.R101.n)}</td></tr>
+    </tbody></table></div>
+  <p>The gap is widest among men: {p1(r.R96.num)} of equipped men's entries ended with no total, about one in five, against {p1(r.R95.num)} raw. Among women the rates were {p1(r.R98.num)} and {p1(r.R97.num)}. The results show the difference and not its cause: they do not record which lift a lifter missed or why.</p>
+
+  <h2 id="by-year">Is the equipped no-total rate higher every year?</h2>
+  <p><strong>Yes. In all nine years with recorded meets, equipped full-power entries ended without a total more often than raw entries, with the equipped rate between {p1(r.R119.num)} and {p1(r.R111.num)} and the raw rate at {p1(r.R114.num)} or below.</strong> The pattern does not come from one unusual championship.</p>
+  <Figure spec={noTotalYear} slug={slug} />
+  <p>Single years rest on fewer entries than the pooled figure, so the line is bumpy. The equipped rate peaked at {p1(r.R111.num)} in 2022 on {int(r.R111.n)} entries and was lowest in 2026 at {p1(r.R119.num)} on {int(r.R119.n)}. The raw rate for 2021 is {p1(r.R108.num)}, but only {int(r.R108.n)} raw full-power entries were recorded that year. No meets were recorded in 2020.</p>
+
+  <h2 id="events">Which events do Indian lifters enter?</h2>
+  <p><strong>Full power (squat, bench press and deadlift) accounts for {p1(r.R120.num)} of the {int(r.R01.num)} entries and bench press only for {p1(r.R121.num)}.</strong> Deadlift-only entries are {p1(r.R122.num)}, push-pull {p1(r.R123.num)} and squat-only {p1(r.R124.num)}.</p>
+  <Figure spec={events} slug={slug} />
+  <p>Bench press championships are the biggest gatherings in the record. Bench-only lifters also finish more reliably: {p1(r.R99.num)} of bench-only entries ended with no result, about half the full-power rate. The median meet has {int(r.R139.num)} entries.</p>
+  <div class="tbl-wrap"><table class="tbl"><caption class="sr-only">The five largest Indian powerlifting meets by entries in OpenPowerlifting, 2017 to 2026</caption>
+    <thead><tr><th>Rank</th><th>Meet</th><th>Year</th><th>Entries</th></tr></thead>
+    <tbody>{d.largest.map((m: any) => (<tr><td>{m.rank}</td><td><b>{m.name}</b></td><td>{m.year}</td><td>{int(m.entries)}</td></tr>))}</tbody>
+  </table></div>
+  <p>All five were run by Powerlifting India, the federation behind {p1(r.R80.num)} of entries in the data.<a href="#ref-4">[4]</a></p>
+
+  <h2 id="women">How many women compete in powerlifting in India?</h2>
+  <p><strong>Women were {p1(r.R133.num)} of the {int(r.R03.num)} lifters at recorded India-federation meets from 2017 to 2026, and between {p1(r.R131.num)} ({r.R131.year}) and {p1(r.R132.num)} ({r.R132.year}) in every single year.</strong> In 2026 the share was {p1(r.R48.num)} of {int(r.R47.num)} lifters.</p>
+  <Figure spec={women} slug={slug} />
+  <p>The yearly share moves with the mix of championships entered, so the safest reading is a range: women are a little under a third of the national-level field. Comparing two-year windows, {int(r.R58.num)} women lifters appear in 2024–25 against {int(r.R57.num)} in 2017–18, {r.R59.num} times as many, while all lifters grew {r.R56.num} times. That points to women's numbers growing faster, with the same caveat about coverage.</p>
+
+  <h2 id="return">How many lifters come back for a second meet?</h2>
+  <p><strong>About one in three. {p1(r.R67.num)} of the {int(r.R03.num)} lifters appear at a single recorded meet, {p1(r.R141.num)} at exactly two and {p1(r.R142.num)} at three or more.</strong> Only {int(r.R130.num)} lifters have five or more recorded meets.</p>
+  <Figure spec={comeBack} slug={slug} />
+  <p>Recent first-timers have had less time to return, so we also looked at older cohorts. Of the {int(r.R127.n)} lifters first seen in 2017–2019, {p1(r.R127.num)} still have one meet only after at least seven years. For lifters first seen in 2021–2023 the figure is {p1(r.R128.num)}. A lifter who qualified once for a national championship and afterwards competed only at state level would show up here as one meet, so these figures describe national-level appearances, not lifting careers.</p>
+
+  <h2 id="how-many">How many people compete in powerlifting in India?</h2>
+  <p><strong>OpenPowerlifting's records show {int(r.R47.num)} different lifters at the {r.R49.num} India-federation meets recorded in 2026, the most of any year, and {int(r.R03.num)} lifters across all {r.R02.num} meets since August 2017.</strong> The 2026 count is {r.R79.num}% above the {int(r.R12.num)} lifters of 2018, the first full year in the data.</p>
+  <div class="tbl-wrap"><table class="tbl"><caption class="sr-only">Indian powerlifting meets, entries and lifters recorded by year, 2017 to 2026</caption>
+    <thead><tr><th>Year</th><th>Meets</th><th>Entries</th><th>Lifters</th><th>Women's share</th></tr></thead>
+    <tbody>{d.years.map((y: any) => (<tr><td><b>{y.year}</b></td><td>{y.meets}</td><td>{int(y.entries)}</td><td>{int(y.lifters)}</td><td>{p1(y.women)}</td></tr>))}</tbody>
+  </table></div>
+  <p>2017 covers August onward and 2026 runs to 25 November. The number of meets entered each year ranges from {Math.min(...d.years.map((y: any) => y.meets))} to {Math.max(...d.years.map((y: any) => y.meets))}, and that drives the yearly totals as much as participation does. With {y2018.meets} meets in 2018 and {y2026.meets} in 2026 the two years are roughly comparable, and the national-level field they show is about the same size.</p>
+
+  <h2 id="limits">What can this data not show?</h2>
+  <p><strong>It cannot show whether Indian powerlifting is shifting from equipped to raw lifting, or whether lifters are getting older, because classic and equipped lifting and each age class are separate championships and not all of them are in the record every year.</strong> The share of raw entries swings from {p1(r.R85.num)} in 2021 to {p1(r.R89.num)} in 2025 depending on which championships were entered. We left those comparisons out.</p>
+  <p>The findings on this page were chosen because they hold inside an entry (did it post a total), inside a lifter (did they return) or in every year (women's share). For training toward a first meet, see <a href="/blog/powerlifting-for-beginners/">powerlifting for beginners</a>, and to compare totals across bodyweights use the <a href="/tools/dots-calculator/">DOTS calculator</a> or the <a href="/tools/ipf-gl-points-calculator/">IPF GL points calculator</a>.</p>
+
+  <h2 id="method">How did we analyse the meet results?</h2>
+  <p><strong>We downloaded the results files for every meet OpenPowerlifting lists under Powerlifting India, WP India, WPC India and WRPF India, removed no-shows, and counted entries, lifters and disqualifications.</strong> All figures come from our results file, which you can download below.</p>
+  <dl class="method">
+    <dt>Dataset</dt><dd>OpenPowerlifting opl-data, a public-domain project, meet-data folders for four India federations at commit 0426f201, downloaded 13 December 2026.<a href="#ref-1">[1]</a><a href="#ref-3">[3]</a></dd>
+    <dt>Sample</dt><dd>{r.R02.num} meets dated {r.R76.raw} to {r.R77.raw}. {int(r.R01.num)} entries after dropping no-shows. {int(r.R75.n)} are full-power entries: {int(r.R125.num)} raw or classic and {int(r.R126.num)} equipped (single-ply).</dd>
+    <dt>Definitions</dt><dd>No total = place recorded as "DQ". Raw or classic = equipment recorded as raw, sleeves, wraps or bare. A lifter = a distinct name, turned into an anonymous key; no names were kept. A meet appearance counts once per lifter per meet.</dd>
+    <dt>Checks</dt><dd>The cleaning and analysis scripts were re-run from the raw archives on 24 December 2026 and reproduced the results file exactly.</dd>
+    <dt>Limits</dt><dd>National and zonal meets only. The set of championships entered changes by year. Name matching merges namesakes and splits spelling variants. One 2026 WRPF India meet was an Asian championship and may include lifters from other countries. The reason for a disqualification is not recorded.</dd>
+    <dt>AI use</dt><dd>The download, cleaning and analysis were written and run by an AI assistant (Claude) for the Nishaana Research Team; every number on this page is read from the results file, not typed by hand.</dd>
+  </dl>
+</StudyShell>

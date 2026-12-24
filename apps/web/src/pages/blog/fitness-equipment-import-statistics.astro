@@ -1,0 +1,166 @@
+---
+import StudyShell from '../../components/research/StudyShell.astro';
+import Figure from '../../components/research/Figure.astro';
+import d from '../../data/research/fitness-equipment-import-statistics.json';
+import { charts10 } from '../../data/research/charts-wave2.mjs';
+
+const PUBLISHED = '2026-12-24';
+const slug = 'fitness-equipment-import-statistics';
+const L: any = d.L;
+const p1 = (x: number) => `${Math.abs(x).toFixed(1)}%`;
+const bn = (m: number) => `$${(m / 1000).toFixed(2)} billion`;
+const mm = (m: number) => `$${m.toFixed(1)} million`;
+const place = (n: string) => (({ 'Other Asia, nes': 'Other Asia, not elsewhere specified', 'Viet Nam': 'Vietnam', USA: 'United States', 'Rep. of Korea': 'South Korea' } as any)[n] || n);
+const [usChart, boom, usSources, shift, indiaChart, indiaSources] = charts10(d);
+const us: any[] = d.us, india: any[] = d.india;
+const U = (y: number) => us.find((x) => x.year === y);
+const I = (y: number) => india.find((x) => x.year === y);
+const peakY = L['US peak year'].num;
+const chinaMin = Math.min(...us.map((x) => x.china)), chinaMax = Math.max(...us.map((x) => x.china));
+const srcTotal = us.reduce((a, x) => a + x.sources, 0) + india.reduce((a, x) => a + x.sources, 0);
+
+const title = `Fitness Equipment Import Statistics: US and India | Nishaana`;
+const description = `US exercise-equipment imports peaked at ${bn(U(peakY).usdM)} in ${peakY} and fell ${p1(L['US 2025 vs peak'].num)} by 2025. India's hit a record ${mm(I(2025).usdM)}. Nine years of customs data.`;
+const answer = `US imports of exercise equipment peaked at ${bn(U(peakY).usdM)} in ${peakY}, ${L['US peak vs 2019'].num} times the 2019 level, and were ${bn(U(2025).usdM)} in 2025, ${p1(L['US 2025 vs peak'].num)} below the peak and ${p1(L['US 2025 vs 2019'].num)} below 2019, according to Nishaana's December 2026 analysis of UN Comtrade customs records. India's imports reached a record ${mm(I(2025).usdM)} in 2025.`;
+
+const facts: [string, string][] = [
+  [`US imports, ${peakY}`, `$${(U(peakY).usdM / 1000).toFixed(2)}B`],
+  ['US imports, 2025', `$${(U(2025).usdM / 1000).toFixed(2)}B`],
+  ['Fall from peak', p1(L['US 2025 vs peak'].num)],
+  ['China share, US 2025', p1(U(2025).china)],
+  ['India imports, 2025', `$${I(2025).usdM.toFixed(1)}M`],
+  ['China share, India 2025', p1(I(2025).china)],
+];
+const toc: [string, string][] = [
+  ['us-imports', 'US imports'],
+  ['boom', 'The 2020–21 surge'],
+  ['us-sources', 'Where it comes from'],
+  ['shift', 'Shifting sources'],
+  ['india', 'India imports'],
+  ['india-sources', "India's sources"],
+  ['compare', 'US and India compared'],
+  ['limits', 'What the data cannot show'],
+  ['method', 'How we did this'],
+  ['use-data', 'Download and cite'],
+  ['faq', 'FAQ'],
+  ['references', 'Sources'],
+];
+const citations = [
+  { id: 1, title: 'UN Comtrade public data API: annual imports reported by the United States, HS 950691, 2017 to 2025 (retrieved 24 Dec 2026).', source: 'United Nations Statistics Division', url: 'https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=842&period=2025&cmdCode=950691&flowCode=M' },
+  { id: 2, title: 'UN Comtrade public data API: annual imports reported by India, HS 950691, 2017 to 2025 (retrieved 24 Dec 2026).', source: 'United Nations Statistics Division', url: 'https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=699&period=2025&cmdCode=950691&flowCode=M' },
+  { id: 3, title: 'UN Comtrade reference tables: HS commodity codes (950691, Athletics and gymnastics equipment).', source: 'United Nations Statistics Division', url: 'https://comtradeapi.un.org/files/v1/app/reference/HS.json' },
+  { id: 4, title: 'UN Comtrade reference tables: partner areas (code 490, Other Asia, not elsewhere specified).', source: 'United Nations Statistics Division', url: 'https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json' },
+];
+const faqs = [
+  { q: 'How much exercise equipment does the US import?', a: `The United States imported ${bn(U(2025).usdM)} of exercise equipment in 2025 under customs code HS 9506.91, according to Nishaana's analysis of UN Comtrade data. The peak was ${bn(U(peakY).usdM)} in ${peakY}. The code covers athletics, gymnastics and general exercise equipment, and values are customs values, not retail sales.` },
+  { q: 'How big was the home gym boom in import terms?', a: `US exercise-equipment imports rose ${p1(L['US 2020 vs 2019'].num)} in 2020 and a further ${p1(L['US 2021 vs 2020'].num)} in 2021. Across the two years the US imported $${L['US total imports 2020-2021'].num} billion, ${L['US imports 2020-2021 vs 2018-2019'].num} times the $${L['US total imports 2018-2019'].num} billion of 2018 and 2019.` },
+  { q: 'Where is gym equipment sold in the US made?', a: `By import value in 2025, ${p1(d.usSources[0].pct)} of US exercise-equipment imports came from ${place(d.usSources[0].name)}, ${p1(d.usSources[1].pct)} from the group UN Comtrade labels ${place(d.usSources[1].name)}, and ${p1(d.usSources[2].pct)} from ${place(d.usSources[2].name)}. Equipment made inside the US is not in import data.` },
+  { q: 'Have US fitness equipment imports fallen since the pandemic?', a: `Yes. Imports fell ${p1(L['US 2022 vs 2021'].num)} in 2022 alone and were ${bn(U(2025).usdM)} in 2025, ${p1(L['US 2025 vs peak'].num)} below the ${peakY} peak and ${p1(L['US 2025 vs 2019'].num)} below 2019. Values are in current dollars, so the fall after inflation is larger.` },
+  { q: 'How much gym equipment does India import?', a: `India imported ${mm(I(2025).usdM)} of exercise equipment in 2025 under customs code HS 9506.91, the highest year on record in this data, ${p1(L['India 2025 vs 2019'].num)} above 2019 and ${p1(L['India 2025 vs 2024'].num)} above 2024, according to Nishaana's analysis of UN Comtrade data.` },
+  { q: 'Where does India import gym equipment from?', a: `China supplied ${p1(I(2025).china)} of India's exercise-equipment imports by value in 2025, up from ${p1(I(2019).china)} in 2019. The next largest sources were ${place(d.indiaSources[1].name)} (${p1(d.indiaSources[1].pct)}), ${place(d.indiaSources[2].name)} (${p1(d.indiaSources[2].pct)}) and ${place(d.indiaSources[3].name)} (${p1(d.indiaSources[3].pct)}).` },
+];
+const sideLinks: [string, string][] = [
+  ['/blog/home-gym/', 'Home gym guide'],
+  ['/blog/best-home-gym-equipment/', 'Best home gym equipment'],
+  ['/blog/home-gym-on-a-budget/', 'Home gym on a budget'],
+  ['/blog/how-to-build-a-home-gym/', 'How to build a home gym'],
+  ['/blog/garage-gym-setup/', 'Garage gym setup'],
+  ['/blog/gym-equipment/', 'Gym equipment guide'],
+];
+const downloads = [
+  { href: `/research/${slug}/fitness-equipment-import-statistics-results.csv`, label: 'All study results (CSV)' },
+  { href: `/research/${slug}/exercise-equipment-imports-us-india-by-source-2017-2025.csv`, label: 'Imports by source country and year, US and India (CSV)' },
+];
+const dataset = {
+  name: 'Exercise-equipment imports of the United States and India by source country, 2017–2025',
+  description: 'Annual import value in US dollars and net weight in kilograms of athletics, gymnastics and general exercise equipment (HS 9506.91) reported by the United States and India, 2017 to 2025, for the world total and every source country or area, taken from UN Comtrade. Includes yearly totals, source shares, peak-to-latest changes and two-year totals.',
+  temporalCoverage: '2017/2025', spatialCoverage: 'United States; India',
+  isBasedOn: 'https://comtradeplus.un.org/',
+  variableMeasured: 'Import value (US$), net weight (kg), share of import value by source',
+  distribution: downloads.map((x) => ({ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://nishaana.com${x.href}` })),
+};
+---
+
+<StudyShell
+  slug={slug} title={title} description={description}
+  headline="Fitness equipment <em>import</em> statistics."
+  kicker="Data study · US and India customs records, 2017–2025"
+  answer={answer} published={PUBLISHED} updated={PUBLISHED}
+  facts={facts} toc={toc} faqs={faqs} citations={citations} sideLinks={sideLinks}
+  downloads={downloads} dataset={dataset}
+  banner={`Banner: US exercise-equipment imports peaked at ${bn(U(peakY).usdM)} in ${peakY} and were ${bn(U(2025).usdM)} in 2025`}
+  ctaHeading="Bought the rack? Now use it."
+  ctaBody="Log every set, see your estimated max move, and follow a plan built for the equipment you own. Free in your browser."
+>
+  <p class="lead">Nishaana analysed nine years of customs records for exercise equipment entering the United States and India, {srcTotal} country-by-year rows from UN Comtrade.<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a> We measured how large the 2020–21 surge in imports was, where imports stand now, and which countries supply the equipment. The key findings:</p>
+  <ul class="key-list">
+    <li><strong>US imports peaked at {bn(U(peakY).usdM)} in {peakY}</strong>, {L['US peak vs 2019'].num} times the 2019 level. In 2025 they were {bn(U(2025).usdM)}, {p1(L['US 2025 vs peak'].num)} below the peak.</li>
+    <li><strong>US imports in 2025 were {p1(L['US 2025 vs 2019'].num)} lower than in 2019</strong>, before any adjustment for inflation.</li>
+    <li><strong>In 2020 and 2021 together the US imported ${L['US total imports 2020-2021'].num} billion</strong>, {L['US imports 2020-2021 vs 2018-2019'].num} times the ${L['US total imports 2018-2019'].num} billion of the two years before.</li>
+    <li><strong>Imports fell {p1(L['US 2022 vs 2021'].num)} in a single year</strong>, from {peakY} to 2022.</li>
+    <li><strong>China supplied {p1(U(2025).china)} of US imports in 2025</strong>, and between {p1(chinaMin)} and {p1(chinaMax)} in every year since 2017.</li>
+    <li><strong>Vietnam's share of US imports rose from {p1(L['US Viet Nam share 2019'].num)} to {p1(L['US Viet Nam share 2025'].num)}</strong> between 2019 and 2025.</li>
+    <li><strong>India imported {mm(I(2025).usdM)} in 2025</strong>, a record, {p1(L['India 2025 vs 2019'].num)} above 2019 and {p1(L['India 2025 vs 2024'].num)} above 2024.</li>
+    <li><strong>China supplied {p1(I(2025).china)} of India's imports in 2025</strong>, up from {p1(I(2019).china)} in 2019.</li>
+    <li><strong>The US imported {L['US imports per US$1 of India imports 2025'].num} times as much as India in 2025</strong>, down from {L['US imports per US$1 of India imports 2019'].num} times in 2019.</li>
+    <li><strong>India's imports average ${L['India import value per kg 2025'].num.toFixed(2)} per kilogram; the US's ${L['US import value per kg 2025'].num.toFixed(2)}.</strong></li>
+  </ul>
+  <div class="callout">
+    <div class="callout-k">Read this first</div>
+    <p>These figures cover one customs code, HS 9506.91, which UN Comtrade labels "Athletics and gymnastics equipment" and which is where general exercise equipment is recorded.<a href="#ref-3">[3]</a> It is wider than gym equipment alone. Values are what importers declared at the border in US dollars of each year. They are not retail sales, and they leave out equipment made at home.</p>
+  </div>
+
+  <h2 id="us-imports">How much exercise equipment does the US import?</h2>
+  <p><strong>The United States imported {bn(U(2025).usdM)} of exercise equipment in 2025, down from a peak of {bn(U(peakY).usdM)} in {peakY}, according to US customs records in UN Comtrade.</strong> The 2025 figure is {p1(L['US 2025 vs peak'].num)} below the peak and {p1(L['US 2025 vs 2019'].num)} below the {bn(U(2019).usdM)} of 2019.</p>
+  <Figure spec={usChart} slug={slug} />
+  <p>Before 2020 the series moved slowly: {bn(U(2017).usdM)} in 2017, {bn(U(2018).usdM)} in 2018 and {bn(U(2019).usdM)} in 2019. Imports then rose {p1(L['US 2020 vs 2019'].num)} in 2020 and another {p1(L['US 2021 vs 2020'].num)} in 2021. The fall was as sharp as the rise: {p1(L['US 2022 vs 2021'].num)} in 2022, and by 2023 the value was {bn(U(2023).usdM)}, close to 2017.</p>
+  <p>Weight tells the same story. The US brought in {U(2019).kt} thousand tonnes in 2019, {U(peakY).kt} thousand tonnes in {peakY} and {U(2025).kt} thousand tonnes in 2025, so the surge was a surge in goods and not only in prices.</p>
+
+  <h2 id="boom">How big was the 2020–21 surge in equipment imports?</h2>
+  <p><strong>Across 2020 and 2021 the US imported ${L['US total imports 2020-2021'].num} billion of exercise equipment, {L['US imports 2020-2021 vs 2018-2019'].num} times the ${L['US total imports 2018-2019'].num} billion of 2018 and 2019, a difference of ${L['US imports 2020-2021 vs 2018-2019'].n} billion.</strong> The two most recent years, 2024 and 2025, total ${L['US total imports 2024-2025'].num} billion, {p1(L['US imports 2024-2025 vs 2018-2019'].num)} less than 2018 and 2019.</p>
+  <Figure spec={boom} slug={slug} />
+  <p>Customs data record goods crossing the border, not who bought them or why. The surge falls in the first two years of the pandemic, and its size is the useful number: about two extra pre-2020 years of imports arrived in 24 months. Since 2023 annual imports have been back inside the 2017–2019 range.</p>
+
+  <h2 id="us-sources">Where does US exercise equipment come from?</h2>
+  <p><strong>China supplied {p1(U(2025).china)} of US exercise-equipment imports by value in 2025, {bn(L['US China share of imports 2025'].n)} of the {bn(U(2025).usdM)} total.</strong> The second-largest source, at {p1(d.usSources[1].pct)}, is the group UN Comtrade labels "Other Asia, not elsewhere specified", followed by {place(d.usSources[2].name)} ({p1(d.usSources[2].pct)}), {place(d.usSources[3].name)} ({p1(d.usSources[3].pct)}) and {place(d.usSources[4].name)} ({p1(d.usSources[4].pct)}).<a href="#ref-4">[4]</a></p>
+  <Figure spec={usSources} slug={slug} />
+  <p>China's share has stayed inside a narrow band, {p1(chinaMin)} to {p1(chinaMax)}, in all nine years, including the peak. The 2025 share is the lowest of the period, and it came with a fall in dollars too: imports from China were {bn(L['US China share of imports 2024'].n)} in 2024 and {bn(L['US China share of imports 2025'].n)} in 2025.</p>
+
+  <h2 id="shift">Which sources gained and lost share?</h2>
+  <p><strong>Vietnam's share of US exercise-equipment imports rose from {p1(L['US Viet Nam share 2019'].num)} in 2019 to {p1(L['US Viet Nam share 2025'].num)} in 2025, while the "Other Asia, not elsewhere specified" group fell from {p1(L['US Other Asia, nes share 2019'].num)} to {p1(L['US Other Asia, nes share 2025'].num)}.</strong> Mexico moved from {p1(L['US Mexico share 2019'].num)} to {p1(L['US Mexico share 2025'].num)}.</p>
+  <Figure spec={shift} slug={slug} />
+  <p>In dollars, imports from Vietnam grew from {mm(L['US Viet Nam share 2019'].n)} to {mm(L['US Viet Nam share 2025'].n)}. The data show where goods were shipped from, not who owns the factories or why buyers moved, so this page does not assign a cause.</p>
+
+  <h2 id="india">How much exercise equipment does India import?</h2>
+  <p><strong>India imported {mm(I(2025).usdM)} of exercise equipment in 2025, the highest year in the data, {p1(L['India 2025 vs 2019'].num)} above the {mm(I(2019).usdM)} of 2019 and {p1(L['India 2025 vs 2024'].num)} above 2024.</strong> By weight the 2025 total was {I(2025).kt} thousand tonnes, against {I(2019).kt} thousand in 2019.</p>
+  <Figure spec={indiaChart} slug={slug} />
+  <p>India's pattern is different from the American one. There was no doubling in 2020 and 2021: imports rose {p1(L['India 2020 vs 2019'].num)} in 2020 and {p1(L['India 2021 vs 2020'].num)} in 2021, dipped {p1(L['India 2022 vs 2021'].num)} in 2022 and then climbed to a new high. The 2017 figure of {mm(I(2017).usdM)} is far below every later year, and the data do not explain the step up in 2018, so we measure growth from 2019.</p>
+
+  <h2 id="india-sources">Where does India's exercise equipment come from?</h2>
+  <p><strong>China supplied {p1(I(2025).china)} of India's exercise-equipment imports by value in 2025, up from {p1(I(2019).china)} in 2019.</strong> The United States was second at {p1(d.indiaSources[1].pct)}, down from {p1(d.indiaSources19[1].pct)} in 2019, followed by {place(d.indiaSources[2].name)} ({p1(d.indiaSources[2].pct)}) and {place(d.indiaSources[3].name)} ({p1(d.indiaSources[3].pct)}).</p>
+  <Figure spec={indiaSources} slug={slug} />
+  <p>India's imports have become more concentrated on one supplier while the US's have become slightly less so. In dollars, India's imports from China went from {mm(L['India China share of imports 2019'].n)} in 2019 to {mm(L['India China share of imports 2025'].n)} in 2025.</p>
+
+  <h2 id="compare">How do the US and India compare?</h2>
+  <p><strong>The US imported {L['US imports per US$1 of India imports 2025'].num} times as much exercise equipment as India by value in 2025, down from {L['US imports per US$1 of India imports 2019'].num} times in 2019.</strong> The gap narrowed from both ends: US imports fell {p1(L['US 2025 vs 2019'].num)} over those years and India's rose {p1(L['India 2025 vs 2019'].num)}.</p>
+  <div class="tbl-wrap"><table class="tbl"><caption class="sr-only">Exercise-equipment imports of the United States and India by year, value and China share, 2017 to 2025</caption>
+    <thead><tr><th>Year</th><th>US imports</th><th>US from China</th><th>India imports</th><th>India from China</th></tr></thead>
+    <tbody>{us.map((x: any, i: number) => (<tr><td><b>{x.year}</b></td><td>${(x.usdM / 1000).toFixed(2)}B</td><td>{p1(x.china)}</td><td>${india[i].usdM.toFixed(1)}M</td><td>{p1(india[i].china)}</td></tr>))}</tbody>
+  </table></div>
+  <p>The average declared value per kilogram also differs: ${L['US import value per kg 2025'].num.toFixed(2)} for the US and ${L['India import value per kg 2025'].num.toFixed(2)} for India in 2025. That is a blunt measure, since a kilo of treadmill and a kilo of weight plate are priced very differently, but it suggests the two countries import a different mix of goods.</p>
+
+  <h2 id="limits">What can this data not show?</h2>
+  <p><strong>It cannot show retail sales, home-gym ownership or how much equipment is in use, because customs records count only goods crossing a border under one code.</strong> Equipment made domestically is missing, and some gym products are classified under other codes.</p>
+  <p>Values are not adjusted for inflation or freight costs. Source country means the country of origin declared to customs. If you are setting up at home, the <a href="/blog/home-gym/">home gym guide</a> and <a href="/blog/home-gym-on-a-budget/">home gym on a budget</a> cover what to buy first.</p>
+
+  <h2 id="method">How did we analyse the customs records?</h2>
+  <p><strong>We pulled every annual import record for HS 9506.91 reported by the United States and India from 2017 to 2025 through UN Comtrade's public data service, then summed values and weights by year and source.</strong> All figures come from our results file, which you can download below.</p>
+  <dl class="method">
+    <dt>Dataset</dt><dd>UN Comtrade, annual data, HS classification, commodity 950691, flow imports, reporters United States and India, 2017 to 2025, retrieved 24 December 2026.<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a></dd>
+    <dt>Sample</dt><dd>18 reporter-years and {srcTotal} source-country rows. This is the full set of records under the code, not a sample.</dd>
+    <dt>Definitions</dt><dd>Value = declared import value in US dollars of the year. Weight = net weight. Share = source value divided by the world total. Peak = the year with the highest value.</dd>
+    <dt>Checks</dt><dd>In all 18 reporter-years the source-country rows add up to the published world total.</dd>
+    <dt>Limits</dt><dd>One customs code, wider than gym equipment. No retail or domestic production data. No inflation adjustment. India's 2017 value is far below later years for reasons the data do not show. "Other Asia, not elsewhere specified" is reported as UN Comtrade labels it.<a href="#ref-4">[4]</a></dd>
+    <dt>AI use</dt><dd>The download, cleaning and analysis were written and run by an AI assistant (Claude) for the Nishaana Research Team; every number on this page is read from the results file, not typed by hand.</dd>
+  </dl>
+</StudyShell>

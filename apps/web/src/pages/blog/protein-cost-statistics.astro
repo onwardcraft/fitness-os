@@ -1,0 +1,161 @@
+---
+import StudyShell from '../../components/research/StudyShell.astro';
+import Figure from '../../components/research/Figure.astro';
+import d from '../../data/research/protein-cost-statistics.json';
+import { charts08 } from '../../data/research/charts-wave2.mjs';
+
+const PUBLISHED = '2026-12-24';
+const slug = 'protein-cost-statistics';
+const L: any = d.L;
+const usd = (x: number) => `$${x.toFixed(2)}`;
+const p1 = (x: number) => `${Math.abs(x).toFixed(1)}%`;
+const int = (x: number) => Math.round(x).toLocaleString('en-US');
+const [rank, change, trend, thenNow] = charts08(d);
+const F: any[] = d.foods;
+const get = (n: string) => F.find((x) => x.name === n);
+const by26 = [...F].sort((a, b) => a.c2026 - b.c2026);
+const byChg = [...F].sort((a, b) => b.chg - a.chg);
+const cheapest = by26[0], dearest = by26[by26.length - 1];
+const beef = get('Ground beef'), egg = get('Eggs'), chk = get('Chicken breast'), beans = get('Dried beans'), milk = get('Whole milk'), rice = get('White rice'), bread = get('White bread'), ched = get('Cheddar cheese'), amer = get('American cheese'), bacon = get('Bacon');
+const obs = L['Monthly observations used'].num;
+const eggPeak = L['Egg price peak month'].n, eggLow = L['Egg price lowest month'].n;
+const eggMonths = L['Months in which eggs cost less per gram of protein than chicken breast'];
+const yr = (f: any, y: number) => f.cost.find((c: any) => c.year === y).usd;
+const unit = (f: any) => (f.name === 'Eggs' ? 'dozen' : f.name === 'Whole milk' ? 'gallon' : 'lb');
+
+const title = `Protein Cost Statistics: 30 g of Protein From 10 Foods | Nishaana`;
+const description = `30 g of protein cost ${usd(beef.c2026)} from ground beef in 2026, up ${p1(beef.chg)} since 2016, and ${usd(cheapest.c2026)} from dried beans. Ten foods priced monthly from US average retail prices.`;
+const answer = `In 2026, 30 g of protein cost ${usd(cheapest.c2026)} from dried beans, ${usd(egg.c2026)} from eggs, ${usd(chk.c2026)} from chicken breast and ${usd(beef.c2026)} from ground beef at US average shelf prices, according to Nishaana's December 2026 analysis of ${int(obs)} monthly Bureau of Labor Statistics prices. Ground beef rose most since 2016, by ${p1(beef.chg)}.`;
+
+const facts: [string, string][] = [
+  ['Dried beans', usd(beans.c2026)],
+  ['Eggs', usd(egg.c2026)],
+  ['Chicken breast', usd(chk.c2026)],
+  ['Ground beef', usd(beef.c2026)],
+  ['Beef since 2016', `+${p1(beef.chg)}`],
+  ['Prices analysed', int(obs)],
+];
+const toc: [string, string][] = [
+  ['cheapest', 'Cheapest protein'],
+  ['rises', 'Biggest price rises'],
+  ['eggs', 'Eggs'],
+  ['beef-chicken', 'Beef and chicken'],
+  ['staples', 'Milk, rice and bread'],
+  ['all-foods', 'All ten foods'],
+  ['limits', 'What the numbers leave out'],
+  ['method', 'How we did this'],
+  ['use-data', 'Download and cite'],
+  ['faq', 'FAQ'],
+  ['references', 'Sources'],
+];
+const citations = [
+  { id: 1, title: 'Average price data, US city average: ten food series, January 2016 to November 2026 (public data API, retrieved 24 Dec 2026).', source: 'US Bureau of Labor Statistics', url: 'https://api.bls.gov/publicAPI/v1/timeseries/data/APU0000703112' },
+  { id: 2, title: 'Series page: Ground beef, 100% beef, per lb. in U.S. city average, average price (item names and units for each series were read from these pages).', source: 'US Bureau of Labor Statistics', url: 'https://data.bls.gov/timeseries/APU0000703112' },
+  { id: 3, title: 'FoodData Central, SR Legacy foods: protein per 100 g and portion weights for the ten matched foods (API, retrieved 24 Dec 2026).', source: 'US Department of Agriculture, Agricultural Research Service', url: 'https://fdc.nal.usda.gov/' },
+];
+const faqs = [
+  { q: 'What is the cheapest source of protein?', a: `Of the ten grocery foods in this study, dried beans were the cheapest source of protein in 2026: 30 g cost ${usd(cheapest.c2026)} at US average shelf prices. Eggs were second at ${usd(by26[1].c2026)}, then ${by26[2].name.toLowerCase()} at ${usd(by26[2].c2026)} and ${by26[3].name.toLowerCase()} at ${usd(by26[3].c2026)}, according to Nishaana's analysis of Bureau of Labor Statistics prices.` },
+  { q: 'How much does 30 g of protein cost?', a: `It depends on the food. At 2026 US average prices, 30 g of protein cost ${usd(beans.c2026)} from dried beans, ${usd(egg.c2026)} from eggs, ${usd(milk.c2026)} from whole milk, ${usd(chk.c2026)} from boneless chicken breast, ${usd(ched.c2026)} from cheddar cheese, ${usd(beef.c2026)} from ground beef and ${usd(bacon.c2026)} from bacon.` },
+  { q: 'Is chicken or beef cheaper per gram of protein?', a: `Chicken breast. In 2026, 30 g of protein from boneless chicken breast cost ${usd(chk.c2026)} against ${usd(beef.c2026)} from ground beef, so beef cost ${L['Beef vs chicken breast cost ratio 2026'].num} times as much. In 2016 the gap was ${L['Beef vs chicken breast cost ratio 2016'].num} times.` },
+  { q: 'Are eggs still a cheap source of protein?', a: `In 2026, yes. Thirty grams of protein from eggs cost ${usd(egg.c2026)}, less than from chicken breast (${usd(chk.c2026)}). That was not true in 2024 or 2025: in March 2025, with eggs at $${eggPeak.toFixed(2)} a dozen, the same protein cost ${usd(L['Cost of 30 g protein from eggs at the peak'].num)}.` },
+  { q: 'Which protein food has risen most in price?', a: `Ground beef. The cost of 30 g of protein from ground beef rose ${p1(beef.chg)} between 2016 and 2026, from ${usd(beef.c2016)} to ${usd(beef.c2026)}. ${byChg[1].name} was next at ${p1(byChg[1].chg)}. ${byChg[byChg.length - 1].name} rose least, ${p1(byChg[byChg.length - 1].chg)}.` },
+  { q: 'How much protein is in a dozen eggs?', a: `About ${egg.proteinPerUnit} g. This study counts a dozen large eggs as 600 g of edible egg at ${egg.proteinPer100} g of protein per 100 g, using USDA FoodData Central values. A pound of boneless chicken breast holds ${chk.proteinPerUnit} g and a pound of 80% lean ground beef ${beef.proteinPerUnit.toFixed(1)} g.` },
+];
+const sideLinks: [string, string][] = [
+  ['/blog/high-protein-foods/', 'High protein foods'],
+  ['/blog/best-protein-sources/', 'Best protein sources'],
+  ['/blog/how-much-protein-per-day/', 'How much protein per day'],
+  ['/tools/protein-calculator/', 'Protein calculator'],
+  ['/blog/meal-prep-guide/', 'Meal prep guide'],
+  ['/tools/macro-calculator/', 'Macro calculator'],
+];
+const downloads = [
+  { href: `/research/${slug}/protein-cost-statistics-results.csv`, label: 'All study results (CSV)' },
+  { href: `/research/${slug}/cost-of-30g-protein-by-food-monthly-2016-2026.csv`, label: 'Cost of 30 g of protein by food, every month (CSV)' },
+];
+const dataset = {
+  name: 'Cost of 30 g of protein from ten US grocery foods, monthly, 2016–2026',
+  description: 'Monthly cost in US dollars of 30 grams of protein from eggs, boneless chicken breast, ground beef, whole milk, dried beans, cheddar cheese, American cheese, bacon, white rice and white bread, January 2016 to November 2026. Calculated from US Bureau of Labor Statistics average retail prices (US city average) and USDA FoodData Central protein values per 100 g. Includes shelf prices, grams of protein per purchase unit, yearly averages and changes.',
+  temporalCoverage: '2016-01/2026-11', spatialCoverage: 'United States',
+  isBasedOn: 'https://data.bls.gov/timeseries/APU0000703112',
+  variableMeasured: 'Average retail price (US$), protein per purchase unit (g), cost of 30 g of protein (US$)',
+  distribution: downloads.map((x) => ({ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://nishaana.com${x.href}` })),
+};
+---
+
+<StudyShell
+  slug={slug} title={title} description={description}
+  headline="Protein <em>cost</em> statistics."
+  kicker="Data study · US grocery prices, 2016–2026"
+  answer={answer} published={PUBLISHED} updated={PUBLISHED}
+  facts={facts} toc={toc} faqs={faqs} citations={citations} sideLinks={sideLinks}
+  downloads={downloads} dataset={dataset}
+  banner={`Banner: 30 g of protein from ground beef cost ${usd(beef.c2026)} in 2026, up from ${usd(beef.c2016)} in 2016`}
+  ctaHeading="Know your protein target before you shop."
+  ctaBody="Set a daily protein goal, log meals in seconds and see where your week landed. Free in your browser."
+>
+  <p class="lead">Nishaana priced 30 g of protein from ten common grocery foods for every month from January 2016 to November 2026, using {int(obs)} average retail prices from the US Bureau of Labor Statistics and protein values from the US Department of Agriculture.<a href="#ref-1">[1]</a><a href="#ref-3">[3]</a> We use 30 g as a round, meal-sized amount so the foods can be compared on one scale. The key findings:</p>
+  <ul class="key-list">
+    <li><strong>30 g of protein from ground beef cost {usd(beef.c2026)} in 2026</strong>, up {p1(beef.chg)} from {usd(beef.c2016)} in 2016. No other food in the study rose as much.</li>
+    <li><strong>Dried beans are the cheapest protein at {usd(beans.c2026)} per 30 g</strong>, and have been the cheapest in every year since 2016.</li>
+    <li><strong>Eggs cost {usd(egg.c2026)} per 30 g of protein in 2026.</strong> At the March 2025 peak the figure was {usd(L['Cost of 30 g protein from eggs at the peak'].num)}; at the June 2019 low, {usd(L['Cost of 30 g protein from eggs at the low'].num)}.</li>
+    <li><strong>Eggs beat chicken breast on cost per gram of protein in {eggMonths.num} of {eggMonths.n} months.</strong> Most of the exceptions fall in 2023 to 2025.</li>
+    <li><strong>Chicken breast costs {usd(chk.c2026)} per 30 g</strong>, up {p1(chk.chg)} since 2016.</li>
+    <li><strong>Beef protein cost {L['Beef vs chicken breast cost ratio 2016'].num} times as much as chicken protein in 2016 and {L['Beef vs chicken breast cost ratio 2026'].num} times as much in 2026.</strong></li>
+    <li><strong>Whole milk delivers 30 g of protein for {usd(milk.c2026)}</strong>, cheaper than chicken breast.</li>
+    <li><strong>Rice ({usd(rice.c2026)}) and bread ({usd(bread.c2026)}) are cheap foods but not cheap protein</strong>: both cost more per gram of protein than eggs.</li>
+    <li><strong>Cheese rose least.</strong> Protein from American cheese is up {p1(amer.chg)} and from cheddar {p1(ched.chg)} since 2016; both cost {usd(ched.c2026)} per 30 g.</li>
+    <li><strong>Bacon is the dearest protein of the ten at {usd(bacon.c2026)} per 30 g</strong>, more than six times the cost of beans.</li>
+  </ul>
+  <div class="callout">
+    <div class="callout-k">Read this first</div>
+    <p>These are prices per gram of protein in the food as you buy it, at the national average shelf price. They do not count cooking loss, how well each protein is digested, or anything else a food offers. Cheap protein is one fact about a food, not a ranking of foods.</p>
+  </div>
+
+  <h2 id="cheapest">What is the cheapest source of protein?</h2>
+  <p><strong>Dried beans were the cheapest source of protein among ten US grocery foods in 2026, at {usd(beans.c2026)} for 30 g, followed by eggs at {usd(egg.c2026)}, white rice at {usd(rice.c2026)}, whole milk at {usd(milk.c2026)} and boneless chicken breast at {usd(chk.c2026)}.</strong> Ground beef ({usd(beef.c2026)}) and bacon ({usd(bacon.c2026)}) were the most expensive.</p>
+  <Figure spec={rank} slug={slug} />
+  <p>The calculation is simple. A pound of dried beans cost {usd(beans.price2026)} on average in 2026 and holds {beans.proteinPerUnit} g of protein, so 30 g costs {usd(beans.c2026)}. A pound of boneless chicken breast cost {usd(chk.price2026)} and holds {chk.proteinPerUnit} g. A pound of ground beef cost {usd(beef.price2026)} and holds {beef.proteinPerUnit.toFixed(1)} g, which is why beef comes out at more than twice the cost of chicken.</p>
+  <p>The same order has held at the bottom for a decade: dried beans were also cheapest in 2016, at {usd(beans.c2016)}.</p>
+
+  <h2 id="rises">Which protein got more expensive fastest?</h2>
+  <p><strong>The cost of 30 g of protein from ground beef rose {p1(beef.chg)} between 2016 and 2026, from {usd(beef.c2016)} to {usd(beef.c2026)}, the largest rise of the ten foods.</strong> White rice was second at {p1(rice.chg)}, then eggs at {p1(egg.chg)} and white bread at {p1(bread.chg)}.</p>
+  <Figure spec={change} slug={slug} />
+  <p>At the other end, protein from American cheese cost {p1(amer.chg)} more than in 2016, cheddar {p1(ched.chg)} more and dried beans {p1(beans.chg)} more. These are shelf-price changes with no adjustment for inflation, so a food that rose less than prices in general became cheaper in real terms. Measured from 2019, ground beef is up {p1(beef.chg19)} and eggs {p1(egg.chg19)}.</p>
+
+  <h2 id="eggs">How much does protein from eggs cost?</h2>
+  <p><strong>Thirty grams of protein from eggs cost {usd(egg.c2026)} at 2026 average prices, down from {usd(yr(egg, 2025))} in 2025, when eggs were the most expensive they have been in this data.</strong> A dozen large eggs holds {egg.proteinPerUnit} g of protein, so each dollar on the price of a dozen adds about 40 cents to the cost of 30 g.</p>
+  <Figure spec={trend} slug={slug} />
+  <p>Egg prices swing more than any other food here. The monthly average for a dozen ranged from ${eggLow.toFixed(2)} in June 2019 to ${eggPeak.toFixed(2)} in March 2025, a {L['Egg price peak vs low'].num}-fold range. Across all {eggMonths.n} months with both prices, eggs were cheaper than chicken breast per gram of protein in {eggMonths.num}, or {p1(L['Share of months eggs cheaper than chicken breast'].num)} of the time. On yearly averages eggs cost more than chicken breast only in 2024 ({usd(yr(egg, 2024))} against {usd(yr(chk, 2024))}) and 2025 ({usd(yr(egg, 2025))} against {usd(yr(chk, 2025))}).</p>
+
+  <h2 id="beef-chicken">Is chicken or beef cheaper per gram of protein?</h2>
+  <p><strong>Chicken breast: 30 g of protein cost {usd(chk.c2026)} from boneless chicken breast and {usd(beef.c2026)} from ground beef in 2026, so beef cost {L['Beef vs chicken breast cost ratio 2026'].num} times as much.</strong> In 2016 the two were closer, {usd(chk.c2016)} and {usd(beef.c2016)}, a ratio of {L['Beef vs chicken breast cost ratio 2016'].num}.</p>
+  <Figure spec={thenNow} slug={slug} />
+  <p>The gap widened because the two prices moved differently. Chicken breast went from {usd(chk.price2016)} to {usd(chk.price2026)} a pound over ten years. Ground beef went from {usd(beef.price2016)} to {usd(beef.price2026)}, and its cost per 30 g of protein has risen in every year since 2017.</p>
+
+  <h2 id="staples">How do milk, rice and bread compare?</h2>
+  <p><strong>Whole milk supplied 30 g of protein for {usd(milk.c2026)} in 2026, white rice for {usd(rice.c2026)} and white bread for {usd(bread.c2026)}.</strong> Milk is cheaper per gram of protein than chicken breast, and a gallon holds {milk.proteinPerUnit.toFixed(0)} g.</p>
+  <p>Rice and bread show why price per pound misleads. Rice was the cheapest food per pound in the study at {usd(rice.price2026)}, but a pound holds only {rice.proteinPerUnit} g of protein, so its protein costs more than protein from eggs. Thirty grams of protein from rice also means eating about {int(30 / rice.proteinPer100 * 100)} g of dry rice, which is why grains are counted here as a comparison and not as a suggestion.</p>
+
+  <h2 id="all-foods">What does 30 g of protein cost from each food?</h2>
+  <p><strong>The table gives the cost of 30 g of protein from all ten foods in 2016, 2019 and 2026, with the 2026 shelf price and the protein in each purchase unit.</strong> Monthly figures for every food are in the downloadable file.</p>
+  <div class="tbl-wrap"><table class="tbl"><caption class="sr-only">Cost of 30 grams of protein from ten US grocery foods in 2016, 2019 and 2026, with shelf price and protein per purchase unit</caption>
+    <thead><tr><th>Food</th><th>2016</th><th>2019</th><th>2026</th><th>Change since 2016</th><th>Shelf price 2026</th><th>Protein per unit</th></tr></thead>
+    <tbody>{by26.map((x) => (<tr><td><b>{x.name}</b></td><td>{usd(x.c2016)}</td><td>{usd(yr(x, 2019))}</td><td>{usd(x.c2026)}</td><td>+{p1(x.chg)}</td><td>{usd(x.price2026)} per {unit(x)}</td><td>{x.proteinPerUnit.toFixed(1)} g</td></tr>))}</tbody>
+  </table></div>
+
+  <h2 id="limits">What do these numbers leave out?</h2>
+  <p><strong>They leave out cooking loss, protein quality, store-to-store price differences and every food the Bureau of Labor Statistics does not price with a clean unit.</strong> Whey powder, canned tuna, tofu, lentils and Greek yogurt are not in the average price data, so they are not here.</p>
+  <p>Two matches needed a judgement. The price series for dried beans covers any type, and we used the protein value for pinto beans. The series for ground beef covers all 100% beef, and we used 80% lean. Bone-in cuts were left out because the edible share would have had to be assumed. For how much protein you need in the first place, see <a href="/blog/how-much-protein-per-day/">how much protein per day</a> or the <a href="/tools/protein-calculator/">protein calculator</a>, and for a wider list of foods see <a href="/blog/high-protein-foods/">high protein foods</a>.</p>
+
+  <h2 id="method">How did we price protein?</h2>
+  <p><strong>For each food and month we divided the national average shelf price by the grams of protein in the purchase unit and multiplied by 30.</strong> All figures come from our results file, which you can download below.</p>
+  <dl class="method">
+    <dt>Prices</dt><dd>US Bureau of Labor Statistics average price series, US city average, ten food items, January 2016 to November 2026, retrieved 24 December 2026.<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a></dd>
+    <dt>Protein</dt><dd>USDA FoodData Central, SR Legacy records, protein per 100 g of the raw or as-sold food.<a href="#ref-3">[3]</a> Unit weights: 453.6 g per pound; a dozen large eggs as 12 × 50 g; a gallon of milk as four quarts of 976 g.</dd>
+    <dt>Sample</dt><dd>{int(obs)} monthly prices across ten foods. Yearly figures are the mean of the months available; 2026 covers January to November.</dd>
+    <dt>Gaps</dt><dd>No price was published for October 2025 for any food, for dried beans in April and May 2020, for rice in April 2020 or for American cheese in November 2018.</dd>
+    <dt>Limits</dt><dd>National averages, not any one store. No inflation adjustment. Raw weight, no cooking loss. Protein quality is not compared. Two foods rest on a matching choice (pinto beans, 80% lean beef).</dd>
+    <dt>AI use</dt><dd>The download, cleaning and analysis were written and run by an AI assistant (Claude) for the Nishaana Research Team; every number on this page is read from the results file, not typed by hand.</dd>
+  </dl>
+</StudyShell>

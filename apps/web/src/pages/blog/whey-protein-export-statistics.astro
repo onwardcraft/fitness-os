@@ -1,0 +1,170 @@
+---
+import StudyShell from '../../components/research/StudyShell.astro';
+import Figure from '../../components/research/Figure.astro';
+import d from '../../data/research/whey-protein-export-statistics.json';
+import { charts12 } from '../../data/research/charts-wave2.mjs';
+
+const PUBLISHED = '2026-12-24';
+const slug = 'whey-protein-export-statistics';
+const L: any = d.L;
+const usd = (x: number) => `$${x.toFixed(2)}`;
+const p1 = (x: number) => `${Math.abs(x).toFixed(1)}%`;
+const int = (x: number) => Math.round(x).toLocaleString('en-US');
+const bn = (m: number) => `US$${(m / 1000).toFixed(2)} billion`;
+const mm = (m: number) => `US$${m.toFixed(1)} million`;
+const place = (n: string) => ({ USA: 'United States', 'Rep. of Korea': 'South Korea' } as any)[n] || n;
+const the = (n: string) => (['USA', 'Netherlands', 'United Kingdom'].includes(n) ? `the ${place(n)}` : place(n));
+const [world, exporters, shift, importers, price] = charts12(d);
+const E: any[] = d.exporters, I: any[] = d.importers;
+const ex: any[] = d.exports, im: any[] = d.imports;
+const exY = (y: number) => ex.find((x) => x.year === y).usdM;
+const imY = (y: number) => im.find((x) => x.year === y).usdM;
+const nE = L['Exports: countries reporting in all nine years'].num, nI = L['Imports: countries reporting in all nine years'].num;
+const records = L['Country-year records used'].num;
+const pl = E.find((x) => x.name === 'Poland'), ie = E.find((x) => x.name === 'Ireland'), nz = E.find((x) => x.name === 'New Zealand');
+const jp = I.find((x) => x.name === 'Japan'), india = I.find((x) => x.name === 'India'), cn = I[0];
+const uv = (c: any, y: number) => c.unit.find((u: any) => u.year === y);
+const kr = (y: number) => L[`Korea import unit value ${y}`].num;
+const us24 = uv(E[0], 2024), us25 = uv(E[0], 2025);
+
+const title = `Whey Protein Export Statistics: $${(exY(2025) / 1000).toFixed(2)}B in 2025 | Nishaana`;
+const description = `${nE} countries exported ${bn(exY(2025))} of whey protein in 2025, ${L['Exports: panel 2025 vs 2019'].num} times the 2019 value. Top exporters, top importers and price per kg from customs records.`;
+const answer = `World whey protein exports reached ${bn(exY(2025))} in 2025, ${L['Exports: panel 2025 vs 2019'].num} times the ${bn(exY(2019))} of 2019, according to Nishaana's December 2026 analysis of ${int(records)} customs records from UN Comtrade. The United States was the largest exporter at ${mm(E[0].usdM)} and China the largest importer at ${mm(cn.usdM)}.`;
+
+const facts: [string, string][] = [
+  ['Exports 2025', `$${(exY(2025) / 1000).toFixed(2)}B`],
+  ['Versus 2019', `${L['Exports: panel 2025 vs 2019'].num}x`],
+  ['Top exporter', `United States, ${p1(E[0].share)}`],
+  ['Top importer', `China, ${p1(cn.share)}`],
+  ['Japan import price', `${usd(uv(jp, 2025).usdKg)}/kg`],
+  ['Records analysed', int(records)],
+];
+const toc: [string, string][] = [
+  ['world', 'World trade by year'],
+  ['exporters', 'Largest exporters'],
+  ['gainers', 'Who gained ground'],
+  ['importers', 'Largest importers'],
+  ['price', 'Price per kg'],
+  ['tables', 'Country tables'],
+  ['limits', 'What the numbers leave out'],
+  ['method', 'How we did this'],
+  ['use-data', 'Download and cite'],
+  ['faq', 'FAQ'],
+  ['references', 'Sources'],
+];
+const citations = [
+  { id: 1, title: 'UN Comtrade public data API: annual exports of HS 350220 to World, all reporting countries, 2017 to 2025 (retrieved 24 Dec 2026).', source: 'United Nations Statistics Division', url: 'https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2025&cmdCode=350220&flowCode=X&partnerCode=0' },
+  { id: 2, title: 'UN Comtrade public data API: annual imports of HS 350220 from World, all reporting countries, 2017 to 2025 (retrieved 24 Dec 2026).', source: 'United Nations Statistics Division', url: 'https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2025&cmdCode=350220&flowCode=M&partnerCode=0' },
+  { id: 3, title: 'HS heading 3502: albumins, including concentrates of two or more whey proteins containing by weight more than 80% whey proteins.', source: 'United Nations Statistics Division, classifications', url: 'https://unstats.un.org/unsd/classifications/Econ/Detail/EN/32/3502' },
+];
+const faqs = [
+  { q: 'Which country exports the most whey protein?', a: `The United States. It exported ${mm(E[0].usdM)} of whey protein (HS 3502.20) in 2025, ${p1(E[0].share)} of the total for ${nE} reporting countries, according to Nishaana's analysis of UN Comtrade customs data. Germany was second at ${mm(E[1].usdM)} and the Netherlands third at ${mm(E[2].usdM)}.` },
+  { q: 'Which country imports the most whey protein?', a: `China. It imported ${mm(cn.usdM)} of whey protein in 2025, ${p1(cn.share)} of the imports reported by ${nI} countries. Japan was second at ${mm(I[1].usdM)}, the Netherlands third at ${mm(I[2].usdM)} and India fourth at ${mm(india.usdM)}.` },
+  { q: 'How big is the world whey protein trade?', a: `The ${nE} countries that reported every year exported ${bn(exY(2025))} of whey protein in 2025, up from ${bn(exY(2019))} in 2019. On the import side, ${nI} countries reported ${bn(imY(2025))}. These are cross-border customs values for one product code, not total market size.` },
+  { q: 'What is the price of whey protein per kg in world trade?', a: `It depends on the country and grade. Japan, which reports weights every year, paid an average of ${usd(uv(jp, 2025).usdKg)} per kg for imported whey protein in 2025, against ${usd(uv(jp, 2019).usdKg)} in 2019. South Korea paid ${usd(kr(2025))}. New Zealand's exports averaged ${usd(uv(nz, 2025).usdKg)} per kg.` },
+  { q: 'Has whey protein become more expensive in trade?', a: `Yes, on the countries with reliable weight data. Japan's average import value per kg rose ${p1(L['Unit value change 2019-2025: Japan imports'].num)} between 2019 and 2025, South Korea's ${p1(L['Unit value change 2019-2025: Rep. of Korea imports'].num)} and New Zealand's export value per kg ${p1(L['Unit value change 2019-2025: New Zealand exports'].num)}. These are border values in US dollars, not shop prices.` },
+  { q: 'What does HS 3502.20 cover?', a: `It is the customs code for lactalbumin, including concentrates of two or more whey proteins with more than 80% whey protein by dry weight. That takes in the whey protein concentrates and isolates used in sports nutrition, and the same grades sold to infant formula and food makers. Ordinary whey powder sits under a different code.` },
+];
+const sideLinks: [string, string][] = [
+  ['/blog/whey-protein-guide/', 'Whey protein guide'],
+  ['/blog/best-protein-sources/', 'Best protein sources'],
+  ['/blog/how-much-protein-per-day/', 'How much protein per day'],
+  ['/tools/protein-calculator/', 'Protein calculator'],
+  ['/blog/high-protein-foods/', 'High protein foods'],
+  ['/tools/macro-calculator/', 'Macro calculator'],
+];
+const downloads = [
+  { href: `/research/${slug}/whey-protein-export-statistics-results.csv`, label: 'All study results (CSV)' },
+  { href: `/research/${slug}/whey-protein-trade-by-country-2017-2025.csv`, label: 'Whey protein exports and imports by country and year (CSV)' },
+];
+const dataset = {
+  name: 'World whey protein exports and imports by country, 2017–2025 (HS 3502.20)',
+  description: 'Annual exports and imports of whey protein (HS 3502.20) with World as partner, as reported by each country to UN Comtrade, 2017 to 2025. Includes customs value in US dollars, net weight in kilograms where given, a flag for weights estimated by Comtrade, and value per kilogram. Also includes totals for the countries that reported in all nine years, rankings and shares.',
+  temporalCoverage: '2017/2025', spatialCoverage: 'World',
+  isBasedOn: 'https://comtradeplus.un.org/',
+  variableMeasured: 'Customs value (US$), net weight (kg), value per kg (US$)',
+  distribution: downloads.map((x) => ({ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://nishaana.com${x.href}` })),
+};
+---
+
+<StudyShell
+  slug={slug} title={title} description={description}
+  headline="Whey protein <em>export</em> statistics."
+  kicker="Data study · world customs records, 2017–2025"
+  answer={answer} published={PUBLISHED} updated={PUBLISHED}
+  facts={facts} toc={toc} faqs={faqs} citations={citations} sideLinks={sideLinks}
+  downloads={downloads} dataset={dataset}
+  banner={`Banner: whey protein exports reached $${(exY(2025) / 1000).toFixed(2)} billion in 2025, up from $${(exY(2019) / 1000).toFixed(2)} billion in 2019`}
+  ctaHeading="Track the protein you eat, whatever it costs."
+  ctaBody="Set a daily protein goal, log meals in seconds and see where your week landed. Free in your browser."
+>
+  <p class="lead">Nishaana added up nine years of whey protein trade for every country that reports to UN Comtrade: {int(records)} country-year customs records for HS 3502.20, the code for whey protein concentrates and isolates, from 2017 to 2025.<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a><a href="#ref-3">[3]</a> The key findings:</p>
+  <ul class="key-list">
+    <li><strong>{nE} countries exported {bn(exY(2025))} of whey protein in 2025</strong>, {L['Exports: panel 2025 vs 2019'].num} times the {bn(exY(2019))} they exported in 2019.</li>
+    <li><strong>Exports rose {p1(L['Exports: panel change 2024 to 2025'].num)} in 2025 alone</strong>, after falling {p1(L['Exports: panel change 2022 to 2023'].num)} in 2023.</li>
+    <li><strong>The United States is the largest exporter at {mm(E[0].usdM)}</strong>, {p1(E[0].share)} of the total.</li>
+    <li><strong>Three countries supply {p1(L['Exports: top three share of panel 2025'].num)} of exports</strong>: the United States, Germany and the Netherlands.</li>
+    <li><strong>Poland's exports went from {mm(pl.usdM17)} in 2017 to {mm(pl.usdM)} in 2025</strong>, moving it to fourth place.</li>
+    <li><strong>China is the largest importer at {mm(cn.usdM)}</strong>, {p1(cn.share)} of reported imports.</li>
+    <li><strong>Japan paid {usd(uv(jp, 2025).usdKg)} per kg for imported whey protein in 2025</strong>, {p1(L['Unit value change 2019-2025: Japan imports'].num)} more than in 2019.</li>
+    <li><strong>South Korea's import price per kg rose {p1(L['Unit value change 2019-2025: Rep. of Korea imports'].num)}</strong> over the same years, to {usd(kr(2025))}.</li>
+    <li><strong>India is now the fourth-largest importer at {mm(india.usdM)}</strong>, {india.mult} times its 2019 value. It ranked {india.rank19}th in 2019.</li>
+    <li><strong>Ireland's exports averaged {usd(uv(ie, 2025).usdKg)} per kg in 2025</strong>, the highest among the ten largest exporters that report weight and nearly three times its 2019 figure of {usd(uv(ie, 2019).usdKg)}.</li>
+  </ul>
+  <div class="callout">
+    <div class="callout-k">Read this first</div>
+    <p>These are customs values for goods crossing a border, in current US dollars. They are not shop prices and not total market size: whey protein made and sold inside one country never appears. The code also covers whey protein sold to infant formula and food makers, and the data cannot split it by use.</p>
+  </div>
+
+  <h2 id="world">How big is world whey protein trade?</h2>
+  <p><strong>The {nE} countries that reported whey protein exports in every year from 2017 to 2025 exported {bn(exY(2025))} in 2025, against {bn(exY(2019))} in 2019 and {bn(exY(2017))} in 2017.</strong> Those {nE} countries account for {p1(L['Exports: panel share of all reporters 2025'].num)} of all exports reported for 2025, so little is lost by holding the group fixed.</p>
+  <Figure spec={world} slug={slug} />
+  <p>The rise was not smooth. Exports reached {bn(exY(2022))} in 2022, fell {p1(L['Exports: panel change 2022 to 2023'].num)} to {bn(exY(2023))} in 2023, then set new highs in 2024 and 2025. The import side tells the same story: {nI} countries reported {bn(imY(2025))} of imports in 2025, {L['Imports: panel 2025 vs 2019'].num} times their 2019 total. Value can rise because more product moved or because each kilogram cost more, and the price section below shows that price did a large part of the work.</p>
+
+  <h2 id="exporters">Which countries export the most whey protein?</h2>
+  <p><strong>The United States exported {mm(E[0].usdM)} of whey protein in 2025, {p1(E[0].share)} of the {nE}-country total, followed by Germany at {mm(E[1].usdM)} and the Netherlands at {mm(E[2].usdM)}.</strong> Together the three supplied {p1(L['Exports: top three share of panel 2025'].num)}, and the ten largest exporters supplied {p1(L['Exports: top ten share of panel 2025'].num)}.</p>
+  <Figure spec={exporters} slug={slug} />
+  <p>The same three countries held the top three places in 2019. The United States' share was {p1(E[0].share19)} then, so it has slipped slightly while more than doubling in value. The Netherlands is also the third-largest importer, so part of its export figure may be product that was imported and shipped on. Customs data cannot separate that.</p>
+
+  <h2 id="gainers">Which exporters gained the most ground?</h2>
+  <p><strong>Poland's whey protein exports grew from {mm(pl.usdM19)} in 2019 to {mm(pl.usdM)} in 2025, taking it from {pl.rank19}th to {pl.rank}th among exporters.</strong> In 2017 it exported {mm(pl.usdM17)}.</p>
+  <Figure spec={shift} slug={slug} />
+  <p>Among the ten largest exporters, the United Kingdom ({E.find((x) => x.name === 'United Kingdom').mult} times its 2019 value), France ({E.find((x) => x.name === 'France').mult} times) and Ireland ({ie.mult} times) also grew faster than the total. New Zealand ({nz.mult} times) and Australia ({E.find((x) => x.name === 'Australia').mult} times) grew more slowly and each dropped a place or more in the ranking.</p>
+
+  <h2 id="importers">Which countries import the most whey protein?</h2>
+  <p><strong>China imported {mm(cn.usdM)} of whey protein in 2025, {p1(cn.share)} of the imports reported by {nI} countries, ahead of Japan at {mm(I[1].usdM)} and the Netherlands at {mm(I[2].usdM)}.</strong> Buying is far less concentrated than selling: the top three importers took {p1(L['Imports: top three share of panel 2025'].num)} and the top ten {p1(L['Imports: top ten share of panel 2025'].num)}.</p>
+  <Figure spec={importers} slug={slug} />
+  <p>India moved from {india.rank19}th in 2019 to fourth, with imports {india.mult} times higher. Only Poland ({I.find((x) => x.name === 'Poland').mult} times) and Brazil ({I.find((x) => x.name === 'Brazil').mult} times) grew faster among the top ten. Poland appears on both lists, importing {mm(I.find((x) => x.name === 'Poland').usdM)} and exporting {mm(pl.usdM)}.</p>
+
+  <h2 id="price">What does whey protein cost per kg in world trade?</h2>
+  <p><strong>Japan paid an average of {usd(uv(jp, 2025).usdKg)} per kg for imported whey protein in 2025, up {p1(L['Unit value change 2019-2025: Japan imports'].num)} from {usd(uv(jp, 2019).usdKg)} in 2019, and South Korea paid {usd(kr(2025))}, up {p1(L['Unit value change 2019-2025: Rep. of Korea imports'].num)}.</strong> We lead with these two because both reported the weight of their imports in all nine years. For many other countries Comtrade fills in an estimated weight, which makes price per kg less dependable.</p>
+  <Figure spec={price} slug={slug} />
+  <p>Japan's figure shows the same shape as world trade value: {usd(uv(jp, 2022).usdKg)} in 2022, down to {usd(uv(jp, 2023).usdKg)} in 2023, then a new high in 2025. Japan's import weight was {p1(L['Japan import weight 2025 vs 2019'].num)} higher in 2025 than in 2019, so for that country volume and price rose by similar amounts.</p>
+  <p>Exporters with reported weights point the same way. New Zealand's exports averaged {usd(uv(nz, 2025).usdKg)} per kg in 2025 against {usd(uv(nz, 2019).usdKg)} in 2019, and Ireland's {usd(uv(ie, 2025).usdKg)} against {usd(uv(ie, 2019).usdKg)}. United States exports averaged {usd(us25.usdKg)} per kg in 2025 and {usd(us24.usdKg)} in 2024, the two years with reported US weights. Countries sell different grades, so a gap between two countries is not a like-for-like price difference.</p>
+
+  <h2 id="tables">What are the figures for each country?</h2>
+  <p><strong>The tables list the ten largest exporters and importers of whey protein in 2025 with their 2019 values and shares.</strong> Every reporting country and year is in the downloadable file.</p>
+  <div class="tbl-wrap"><table class="tbl"><caption class="sr-only">Ten largest whey protein exporters in 2025 with 2019 value, multiple and share</caption>
+    <thead><tr><th>Exporter</th><th>2019, US$ million</th><th>2025, US$ million</th><th>2025 vs 2019</th><th>Share 2025</th></tr></thead>
+    <tbody>{E.map((x) => (<tr><td><b>{place(x.name)}</b></td><td>{x.usdM19.toFixed(1)}</td><td>{x.usdM.toFixed(1)}</td><td>{x.mult}x</td><td>{p1(x.share)}</td></tr>))}</tbody>
+  </table></div>
+  <div class="tbl-wrap"><table class="tbl"><caption class="sr-only">Ten largest whey protein importers in 2025 with 2019 value, multiple and share</caption>
+    <thead><tr><th>Importer</th><th>2019, US$ million</th><th>2025, US$ million</th><th>2025 vs 2019</th><th>Share 2025</th></tr></thead>
+    <tbody>{I.map((x) => (<tr><td><b>{place(x.name)}</b></td><td>{x.usdM19.toFixed(1)}</td><td>{x.usdM.toFixed(1)}</td><td>{x.mult}x</td><td>{p1(x.share)}</td></tr>))}</tbody>
+  </table></div>
+
+  <h2 id="limits">What do these numbers leave out?</h2>
+  <p><strong>They leave out whey protein that never crosses a border, countries that do not report to UN Comtrade or have not yet filed 2025, and any split between sports nutrition and other uses.</strong> Trade inside the European Union is counted, because member states report it, so shipments between Germany, the Netherlands and Poland are in the totals.</p>
+  <p>Export and import totals do not match, and are not meant to: most countries value imports with freight and insurance and exports without, different countries report each side, and goods can be counted again when re-exported. The 2025 figures are the first published and may be revised. If you are choosing a powder, none of this replaces reading the label; the <a href="/blog/whey-protein-guide/">whey protein guide</a> covers that, and the <a href="/tools/protein-calculator/">protein calculator</a> gives a daily target.</p>
+
+  <h2 id="method">How did we count whey protein trade?</h2>
+  <p><strong>We downloaded every country's reported exports and imports of HS 3502.20 with the world as partner for each year from 2017 to 2025, and compared years using only the countries that reported in all nine.</strong> All figures come from our results file, which you can download below.</p>
+  <dl class="method">
+    <dt>Dataset</dt><dd>UN Comtrade public data API, annual, HS 350220, flows export and import, partner World, all reporters, retrieved 24 December 2026.<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a></dd>
+    <dt>Sample</dt><dd>{int(records)} country-year records. Fixed groups: {nE} exporters and {nI} importers that reported in every year.</dd>
+    <dt>Definitions</dt><dd>Value is the customs value in current US dollars. Price per kg is value divided by net weight. We state where a weight was reported by the country and avoid leading with weights that Comtrade estimated.</dd>
+    <dt>Checks</dt><dd>One record per country, year and flow; the fixed groups cover {p1(L['Exports: panel share of all reporters 2025'].num)} of reported 2025 exports and {p1(L['Imports: panel share of all reporters 2025'].num)} of imports.</dd>
+    <dt>Limits</dt><dd>Cross-border trade only. No split by end use or grade. Re-exports are inside the figures. The United Kingdom and Australia gave no export weight for 2025. Nominal dollars.</dd>
+    <dt>AI use</dt><dd>The download, cleaning and analysis were written and run by an AI assistant (Claude) for the Nishaana Research Team; every number on this page is read from the results file, not typed by hand.</dd>
+  </dl>
+</StudyShell>

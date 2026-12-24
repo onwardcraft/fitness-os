@@ -1,0 +1,170 @@
+---
+import StudyShell from '../../components/research/StudyShell.astro';
+import Figure from '../../components/research/Figure.astro';
+import d from '../../data/research/physical-inactivity-statistics.json';
+import { charts13 } from '../../data/research/charts-wave2.mjs';
+
+const PUBLISHED = '2026-12-24';
+const slug = 'physical-inactivity-statistics';
+const L: any = d.L;
+const p1 = (x: number) => `${Math.abs(x).toFixed(1)}%`;
+const int = (x: number) => Math.round(x).toLocaleString('en-US');
+const pts = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}`;
+const [usChart, least, most, change, who, education] = charts13(d);
+const S: any[] = d.states;
+const us = (y: number) => d.us.find((x: any) => x.year === y);
+const top = S[0], second = S[1], bottom = S[S.length - 1], bottom2 = S[S.length - 2];
+const dc = (n: string) => (n === 'District of Columbia' ? 'the District of Columbia' : n);
+const chg = S.filter((x) => x.chg !== null).sort((a, b) => a.chg - b.chg);
+const fell = L['States where inactivity fell 2012-2024'], rose = L['States where inactivity rose 2012-2024'];
+const g = (cat: string, name: string) => (d.groups as any)[cat].find((x: any) => x.group === name);
+const women = g('sex', 'Female'), men = g('sex', 'Male');
+const young = g('age', '18 - 24'), old = g('age', '65 or older');
+const noHs = g('education', 'Less than high school'), college = g('education', 'College graduate');
+const respondents = L['Respondents 2011-2025, US totals'].num;
+const low23 = L['Lowest US value before 2024'];
+const hi = L['Highest US value 2011-2024: year'];
+const miss25 = L['States and DC with a value 2025'];
+
+const title = `Physical Inactivity Statistics: ${p1(us(2024).pct)} of US Adults | Nishaana`;
+const description = `${p1(us(2024).pct)} of US adults did no leisure-time physical activity in 2024, the lowest share since 2011. ${top.name} ${p1(top.pct)}, ${bottom.name} ${p1(bottom.pct)}. All states ranked from CDC survey data.`;
+const answer = `In 2024, ${p1(us(2024).pct)} of US adults reported no leisure-time physical activity, the lowest share in CDC survey data going back to 2011, according to Nishaana's December 2026 analysis of the Behavioral Risk Factor Surveillance System. ${top.name} had the highest share at ${p1(top.pct)} and ${dc(bottom.name)} the lowest at ${p1(bottom.pct)}.`;
+
+const facts: [string, string][] = [
+  ['US adults inactive, 2024', p1(us(2024).pct)],
+  ['Least active state', `${top.name}, ${p1(top.pct)}`],
+  ['Most active', `DC, ${p1(bottom.pct)}`],
+  ['Women / men', `${p1(women.pct)} / ${p1(men.pct)}`],
+  ['Age 65 or older', p1(old.pct)],
+  ['2024 respondents', int(us(2024).n)],
+];
+const toc: [string, string][] = [
+  ['national', 'National share by year'],
+  ['least-active', 'Least active states'],
+  ['most-active', 'Most active states'],
+  ['change', 'Change since 2012'],
+  ['who', 'Sex and age'],
+  ['education', 'Education'],
+  ['all-states', 'All states'],
+  ['limits', 'What the numbers leave out'],
+  ['method', 'How we did this'],
+  ['use-data', 'Download and cite'],
+  ['faq', 'FAQ'],
+  ['references', 'Sources'],
+];
+const citations = [
+  { id: 1, title: 'Nutrition, Physical Activity, and Obesity – Behavioral Risk Factor Surveillance System (dataset hn4x-zwk7), question Q047: percent of adults who engage in no leisure-time physical activity.', source: 'CDC Division of Nutrition, Physical Activity, and Obesity, data.cdc.gov (accessed 24 Dec 2026)', url: 'https://data.cdc.gov/resource/hn4x-zwk7.json?questionid=Q047' },
+  { id: 2, title: 'Nutrition, Physical Activity, and Obesity – Behavioral Risk Factor Surveillance System: catalog record.', source: 'Data.gov', url: 'https://catalog.data.gov/dataset/nutrition-physical-activity-and-obesity-behavioral-risk-factor-surveillance-system' },
+];
+const faqs = [
+  { q: 'What percentage of Americans do not exercise?', a: `In 2024, ${p1(us(2024).pct)} of US adults reported no leisure-time physical activity, based on ${int(us(2024).n)} survey responses in the CDC Behavioral Risk Factor Surveillance System. That is the lowest share in the series, which starts in 2011. The previous low was ${p1(low23.num)} in ${low23.n}.` },
+  { q: 'What is the least active state in the US?', a: `${top.name}. In 2024, ${p1(top.pct)} of adults there reported no leisure-time physical activity, the highest share of the 50 states and DC with data. ${second.name} was next at ${p1(second.pct)}, followed by ${S[2].name} at ${p1(S[2].pct)}.` },
+  { q: 'What is the most active state in the US?', a: `By this measure, ${dc(bottom.name)} had the lowest share of inactive adults in 2024 at ${p1(bottom.pct)}. Among the states, ${bottom2.name} was lowest at ${p1(bottom2.pct)}, followed by ${S[S.length - 3].name} at ${p1(S[S.length - 3].pct)}.` },
+  { q: 'Are men or women more physically inactive?', a: `Women. In 2024, ${p1(women.pct)} of women and ${p1(men.pct)} of men reported no leisure-time physical activity, a gap of ${L['Sex gap 2024: women minus men'].num} points. In 2012 the gap was ${L['Sex gap 2012: women minus men'].num} points.` },
+  { q: 'Does physical inactivity increase with age?', a: `Yes, in every age step of the 2024 data. The share of adults with no leisure-time physical activity rises from ${p1(young.pct)} at ages 18 to 24 to ${p1(old.pct)} at 65 or older, a gap of ${L['Age gap 2024: 65 or older minus 18-24'].num} points.` },
+  { q: 'What counts as physical inactivity in this data?', a: `An adult counts as inactive if they report no leisure-time physical activity at all. Activity done as part of a job is not counted. The figure says nothing about how much activity the other adults do, only that it was more than none.` },
+];
+const sideLinks: [string, string][] = [
+  ['/blog/beginner-workout-routine/', 'Beginner workout routine'],
+  ['/blog/calisthenics-for-beginners/', 'Calisthenics for beginners'],
+  ['/tools/calories-burned-calculator/', 'Calories burned calculator'],
+  ['/tools/heart-rate-zone-calculator/', 'Heart rate zone calculator'],
+  ['/tools/bmr-calculator/', 'BMR calculator'],
+  ['/blog/home-gym-on-a-budget/', 'Home gym on a budget'],
+];
+const downloads = [
+  { href: `/research/${slug}/physical-inactivity-statistics-results.csv`, label: 'All study results (CSV)' },
+  { href: `/research/${slug}/physical-inactivity-by-state-year-group-2011-2025.csv`, label: 'Inactivity by state, year and group, 2011–2025 (CSV)' },
+];
+const dataset = {
+  name: 'Physical inactivity among US adults by state, year and group, 2011–2025',
+  description: 'Share of adults who report no leisure-time physical activity, for the United States, the 50 states, the District of Columbia and three territories, 2011 to 2025, in total and by sex, age, education, income and race or ethnicity. Values, 95% confidence limits and sample sizes are taken from the CDC Behavioral Risk Factor Surveillance System as published on data.cdc.gov. Includes state rankings for 2024 and changes from 2012.',
+  temporalCoverage: '2011/2025', spatialCoverage: 'United States',
+  isBasedOn: 'https://data.cdc.gov/resource/hn4x-zwk7.json',
+  variableMeasured: 'Percent of adults who engage in no leisure-time physical activity',
+  distribution: downloads.map((x) => ({ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `https://nishaana.com${x.href}` })),
+};
+---
+
+<StudyShell
+  slug={slug} title={title} description={description}
+  headline="Physical <em>inactivity</em> statistics."
+  kicker="Data study · CDC survey data, 2011–2025"
+  answer={answer} published={PUBLISHED} updated={PUBLISHED}
+  facts={facts} toc={toc} faqs={faqs} citations={citations} sideLinks={sideLinks}
+  downloads={downloads} dataset={dataset}
+  banner={`Banner: ${p1(us(2024).pct)} of US adults did no leisure-time physical activity in 2024; ${top.name} ${p1(top.pct)}`}
+  ctaHeading="The first session is the one that counts."
+  ctaBody="Pick a beginner plan, log your first workout and see your week fill in. Free in your browser."
+>
+  <p class="lead">Nishaana ranked the 50 states and the District of Columbia on physical inactivity: the share of adults who say they do no leisure-time physical activity at all. The numbers come from the CDC's Behavioral Risk Factor Surveillance System, 2011 to 2025, built on {int(respondents)} survey responses.<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a> The key findings:</p>
+  <ul class="key-list">
+    <li><strong>{p1(us(2024).pct)} of US adults did no leisure-time physical activity in 2024</strong>, the lowest share since the series began in 2011. The previous low was {p1(low23.num)} in {low23.n}.</li>
+    <li><strong>{top.name} is the least active state at {p1(top.pct)}</strong>; {dc(bottom.name)} ({p1(bottom.pct)}) and {bottom2.name} ({p1(bottom2.pct)}) are the most active.</li>
+    <li><strong>The gap between the top and bottom is {L['Gap between most and least inactive state 2024'].num} points</strong>: an adult in {top.name} is {L['Most to least inactive ratio 2024'].num} times as likely to be inactive as one in {dc(bottom.name)}.</li>
+    <li><strong>{L['States at or above 25% in 2024'].num} states are at or above 25%</strong>, and {L['States below 20% in 2024'].num} are below 20%.</li>
+    <li><strong>Inactivity fell in {fell.num} of {fell.n} states between 2012 and 2024</strong> and rose in {rose.num}.</li>
+    <li><strong>{chg[0].name} improved most, down {Math.abs(chg[0].chg)} points</strong>; {chg[chg.length - 1].name} rose most, up {chg[chg.length - 1].chg} points.</li>
+    <li><strong>{p1(women.pct)} of women were inactive against {p1(men.pct)} of men.</strong> The gap was {L['Sex gap 2012: women minus men'].num} points in 2012 and {L['Sex gap 2024: women minus men'].num} in 2024.</li>
+    <li><strong>{p1(old.pct)} of adults aged 65 or older were inactive</strong>, against {p1(young.pct)} of those aged 18 to 24.</li>
+    <li><strong>The partial 2025 figure is {p1(us(2025).pct)}</strong>, with {miss25.n - miss25.num} states not yet in the data.</li>
+    <li><strong>{p1(noHs.pct)} of adults who did not finish high school were inactive, against {p1(college.pct)} of college graduates</strong>, a {L['Education gap 2024: less than high school vs college graduate'].num}-fold gap.</li>
+  </ul>
+  <div class="callout">
+    <div class="callout-k">Read this first</div>
+    <p>These are survey answers, not measurements, and "inactive" means no leisure-time activity at all. Physical work on the job is not counted. We use 2024 as the main year because three states are missing from 2025, and state figures carry a margin of error, so states a point or two apart should be read as level.</p>
+  </div>
+
+  <h2 id="national">How many Americans are physically inactive?</h2>
+  <p><strong>In 2024, {p1(us(2024).pct)} of US adults reported no leisure-time physical activity, based on {int(us(2024).n)} survey responses, the lowest national share in the series that starts in 2011.</strong> The highest was {p1(hi.n)} in {hi.num}.</p>
+  <Figure spec={usChart} slug={slug} />
+  <p>The year-to-year line needs care. From 2011 to 2019 the figure was higher in every odd year than in the even years beside it: odd years averaged {p1(L['Odd-year mean 2011-2019'].num)} and even years {p1(L['Even-year mean 2012-2018'].num)}. The dataset does not say why, so we do not read a 2-point move between neighbouring years as a real change. Compared with 2012, another even year, the 2024 figure is {Math.abs(L['US change 2012 to 2024'].num)} points lower. Compared with 2022 it is {Math.abs(L['US change 2022 to 2024'].num)} points lower.</p>
+  <p>The partial 2025 figure is {p1(us(2025).pct)}, from {int(us(2025).n)} responses. {miss25.notes.replace('missing: ', '')} have no 2025 value yet, so that number may move.</p>
+
+  <h2 id="least-active">Which states are the least active?</h2>
+  <p><strong>{top.name} had the highest share of inactive adults in 2024 at {p1(top.pct)}, followed by {second.name} at {p1(second.pct)}, {S[2].name} at {p1(S[2].pct)}, {S[3].name} at {p1(S[3].pct)} and {S[4].name} at {p1(S[4].pct)}.</strong> {L['States at or above 25% in 2024'].num} states were at or above 25%, meaning at least one adult in four did no leisure-time activity.</p>
+  <Figure spec={least} slug={slug} />
+  <p>The order at the very top is not firm. {top.name}'s 95% confidence interval runs from {top.ci.replace('-', '% to ')}% and {second.name}'s from {second.ci.replace('-', '% to ')}%, so the two overlap. Tennessee has no 2024 value and is not ranked.</p>
+
+  <h2 id="most-active">Which states are the most active?</h2>
+  <p><strong>{bottom.name === 'District of Columbia' ? 'The District of Columbia' : bottom.name} had the lowest share of inactive adults in 2024 at {p1(bottom.pct)}, followed by {bottom2.name} at {p1(bottom2.pct)}, {S[S.length - 3].name} at {p1(S[S.length - 3].pct)} and {S[S.length - 4].name} at {p1(S[S.length - 4].pct)}.</strong> {L['States below 20% in 2024'].num} states were below 20%.</p>
+  <Figure spec={most} slug={slug} />
+  <p>Top to bottom, the spread is {L['Gap between most and least inactive state 2024'].num} points. Put another way, the share of inactive adults in {top.name} is {L['Most to least inactive ratio 2024'].num} times the share in {dc(bottom.name)}.</p>
+
+  <h2 id="change">Where has inactivity changed since 2012?</h2>
+  <p><strong>The share of inactive adults fell in {fell.num} of the {fell.n} states with data for both years between 2012 and 2024, and rose in {rose.num}.</strong> {chg[0].name} fell most, by {Math.abs(chg[0].chg)} points, followed by {chg[1].name} ({Math.abs(chg[1].chg)}) and {dc(chg[2].name)} ({Math.abs(chg[2].chg)}).</p>
+  <Figure spec={change} slug={slug} />
+  <p>{chg[chg.length - 1].name} rose most, by {chg[chg.length - 1].chg} points, then {chg[chg.length - 2].name} ({chg[chg.length - 2].chg}) and {chg[chg.length - 3].name} ({chg[chg.length - 3].chg}). We measure from 2012 and not 2011 because of the odd-year pattern described above. Many of the smaller state changes are inside the margin of error of the two surveys.</p>
+
+  <h2 id="who">Are men or women more inactive, and does age matter?</h2>
+  <p><strong>In 2024, {p1(women.pct)} of women and {p1(men.pct)} of men reported no leisure-time physical activity, and the share rose with every age group, from {p1(young.pct)} at 18 to 24 to {p1(old.pct)} at 65 or older.</strong></p>
+  <Figure spec={who} slug={slug} />
+  <p>The gap between women and men has widened. It was {L['Sex gap 2012: women minus men'].num} points in 2012 and {L['Sex gap 2024: women minus men'].num} in 2024: the men's figure fell from {p1(g('sex2012', 'Male').pct)} to {p1(men.pct)} while the women's barely moved, from {p1(g('sex2012', 'Female').pct)} to {p1(women.pct)}. By age, the oldest group improved most, from {p1(g('age2012', '65 or older').pct)} in 2012 to {p1(old.pct)}, while the youngest went from {p1(g('age2012', '18 - 24').pct)} to {p1(young.pct)}.</p>
+
+  <h2 id="education">How does inactivity differ by education?</h2>
+  <p><strong>In 2024, {p1(noHs.pct)} of adults who did not finish high school reported no leisure-time physical activity, against {p1(college.pct)} of college graduates, a ratio of {L['Education gap 2024: less than high school vs college graduate'].num}.</strong> High school graduates were at {p1(g('education', 'High school graduate').pct)} and adults with some college at {p1(g('education', 'Some college or technical school').pct)}.</p>
+  <Figure spec={education} slug={slug} />
+  <p>This is the widest gap in the study, wider than the gap between any two states, and it has not narrowed: the ratio was {L['Education gap 2012: less than high school vs college graduate'].num} in 2012. The measure leaves out physical work, so it does not show that one group moves less overall. It shows who is active outside work.</p>
+
+  <h2 id="all-states">What is the figure for every state?</h2>
+  <p><strong>The table ranks the 50 states and DC with a 2024 value from least to most active, with the 2012 figure and the change.</strong> Yearly figures and group breakdowns for every state are in the downloadable file.</p>
+  <div class="tbl-wrap"><table class="tbl"><caption class="sr-only">Share of adults with no leisure-time physical activity by state, 2024, with 2012 value and change</caption>
+    <thead><tr><th>Rank</th><th>State</th><th>2024</th><th>95% interval</th><th>2012</th><th>Change, points</th></tr></thead>
+    <tbody>{S.map((x) => (<tr><td>{x.rank}</td><td><b>{x.name}</b></td><td>{p1(x.pct)}</td><td>{x.ci.replace('-', '–')}</td><td>{x.pct2012 !== null ? p1(x.pct2012) : 'n/a'}</td><td>{x.chg !== null ? pts(x.chg) : 'n/a'}</td></tr>))}</tbody>
+  </table></div>
+
+  <h2 id="limits">What do these numbers leave out?</h2>
+  <p><strong>They leave out how much activity people do, activity at work, and anything a survey answer cannot capture.</strong> Someone who took one walk and someone who trains six days a week both count as active here.</p>
+  <p>The answers are self-reported and were not checked against measured activity. We did not use the income groups in the dataset, because the size of the top band changes sharply between years in a way that suggests the bands were redefined. If you are in the inactive group and want out, a short plan beats a perfect one: the <a href="/blog/beginner-workout-routine/">beginner workout routine</a> and <a href="/blog/calisthenics-for-beginners/">calisthenics for beginners</a> both start from zero.</p>
+
+  <h2 id="method">How did we measure physical inactivity?</h2>
+  <p><strong>We took the CDC's published estimates of the share of adults who engage in no leisure-time physical activity for every state, year and group, and ranked the states on 2024.</strong> All figures come from our results file, which you can download below.</p>
+  <dl class="method">
+    <dt>Dataset</dt><dd>CDC Nutrition, Physical Activity, and Obesity data from the Behavioral Risk Factor Surveillance System, question Q047, 2011 to 2025, retrieved 24 December 2026.<a href="#ref-1">[1]</a></dd>
+    <dt>Sample</dt><dd>{int(L['Rows in dataset'].num)} rows; national samples of {int(Math.min(...d.us.map((x: any) => x.n)))} to {int(Math.max(...d.us.map((x: any) => x.n)))} respondents a year, {int(respondents)} across 15 years.</dd>
+    <dt>Definitions</dt><dd>Inactive means the respondent reported no leisure-time physical activity. Percentages, confidence limits and sample sizes are the CDC's own; we did not re-weight anything.</dd>
+    <dt>Choices</dt><dd>Main year 2024 (Tennessee missing). 2025 is shown as partial. Change is measured from 2012. Guam, Puerto Rico and the Virgin Islands are in the download but not ranked.</dd>
+    <dt>Limits</dt><dd>Self-reported. Excludes activity at work. State estimates have a margin of error. Income groups not used.</dd>
+    <dt>AI use</dt><dd>The download, cleaning and analysis were written and run by an AI assistant (Claude) for the Nishaana Research Team; every number on this page is read from the results file, not typed by hand.</dd>
+  </dl>
+</StudyShell>
