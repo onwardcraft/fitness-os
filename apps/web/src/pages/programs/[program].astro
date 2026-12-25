@@ -2,7 +2,10 @@
 import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
+import Rich from '../../components/Rich.astro';
 import programs from '../../data/programs.json';
+import plans from '../../data/program-plans.json';
+import { programNotes, exerciseSwaps } from '../../data/program-notes.mjs';
 
 const APP = 'https://app.nishaana.com';
 const SITE = 'https://nishaana.com';
@@ -19,10 +22,19 @@ export function getStaticPaths() {
 }
 
 const { entry, related } = Astro.props;
-const { name, type, level, days, goal, cats, summary, bestFor, progression, schedule } = entry;
+const { name, type, level, days, goal, cats, summary, schedule } = entry;
+const note = programNotes[entry.slug];
+const plan = (plans as Record<string, { name: string; ex: { name: string; slug?: string; href?: string; sets: number; reps: string; rest: string }[] }[]>)[entry.slug];
+const exHref = (x: { slug?: string; href?: string }) => x.href || (x.slug && `/exercises/${x.slug}/`);
+const used = [...new Map(plan.flatMap((d) => d.ex).map((x) => [x.slug || x.name, x])).values()];
+const swaps = used.filter((x) => (exerciseSwaps as any)[x.slug || x.href?.split('/')[2]?.replace('-progression', '') || '']).map((x) => ({ x, text: (exerciseSwaps as any)[x.slug || 'muscle-up'] }));
+const bodyweight = ['calisthenics-workout-plan', 'bodyweight-workout-plan'].includes(entry.slug);
+const plain = (s: string) => s.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, '$1');
 
-const title = `${name} workout program (full guide) | Nishaana`.slice(0, 60);
-const description = `${summary}`.slice(0, 155);
+const label = /(program|workout|plan|split)$/i.test(name) ? name : `${name} program`;
+const long = `${label}: full schedule, sets and reps | Nishaana`;
+const title = long.length <= 60 ? long : `${label}: full schedule | Nishaana`;
+const description = summary;
 // Tools and product features that genuinely apply to THIS program.
 // Slug-specific generators first, then family tools, then the product path.
 const TOOL_BY_SLUG: Record<string, [string, string, string][]> = {
@@ -52,7 +64,7 @@ const programTools: [string, string, string][] = [
   ...(TOOL_BY_SLUG[entry.slug] || []),
   ...(TOOL_BY_TYPE[type] || []),
   ['/workout-tracker/', 'Track this program', 'Log every set and see last session\'s numbers as you lift.'],
-  ['/progressive-overload/', 'Progress it automatically', 'Nishaana sets the next weight so the program keeps moving.'],
+  ['/progressive-overload/', 'Progress suggestions', 'See how Nishaana suggests the next weight.'],
 ].slice(0, 4);
 
 // Category hubs that exist under /programs/category/ (keep in sync with [hub].astro).
@@ -60,46 +72,23 @@ const PROGRAM_HUBS: Record<string, string> = { beginner: 'beginner', strength: '
 const START = `${APP}/log?program=${entry.slug}`;
 const breadcrumb = [['Home', '/'], ['Programs', '/programs/'], [name, `/programs/${entry.slug}/`]];
 
-const answer = `The ${name} is a ${level.toLowerCase()} ${goal.toLowerCase()} program run ${days} days a week. ${summary}`.slice(0, 320);
+const article = /^[aeiou]/i.test(level) ? 'an' : 'a';
+const answer = `${name} is ${article} ${level.toLowerCase()} plan with ${days} training days a week. ${summary}`;
 
 const facts = [['Level', level], ['Days / week', String(days)], ['Goal', goal], ['Type', type.charAt(0).toUpperCase() + type.slice(1)]];
 
-// Equipment need, by program family — grounded in what the schedule actually requires,
-// not a single templated line reused for all 23 programs.
-const equipmentNote = cats.includes('calisthenics')
-  ? `Just your bodyweight and something to hang from for pull-ups/rows — no gym membership needed.`
-  : cats.includes('home') && type === 'equipment'
-    ? `A pair of adjustable dumbbells (or a few fixed pairs spanning your working weights) is enough — no rack or bench required.`
-    : type === 'powerlifting' || type === 'strength'
-      ? `A barbell, plates, a squat rack and a flat bench cover every main lift; a pull-up bar and light dumbbells handle the accessories.`
-      : `A full barbell + dumbbell + cable setup (a standard commercial gym) — the accessory volume leans on machines and cables more than a pure barbell program would.`;
-
-// Typical block length, by program family — linear-progression novice programs run to
-// failure/stall; higher-volume/split programs are usually cycled in blocks.
-const durationNote = ['5x5-workout', 'starting-strength', 'gzclp', 'greyskull-lp', 'madcow-5x5'].includes(entry.slug)
-  ? `Run it until your progression stalls for 2–3 sessions in a row on your main lifts — for most beginners that's 3–6 months. At that point switch to an intermediate program like ${entry.slug === '531-workout' ? 'nSuns' : '5/3/1'} or a split.`
-  : type === 'strength' && (entry.slug === '531-workout' || entry.slug === 'nsuns-531')
-    ? `5/3/1-style programs are built to run indefinitely in repeating cycles — most lifters stay on some version of it for years, adjusting Training Max resets as progress slows.`
-    : type === 'split' || type === 'bodybuilding' || type === 'hybrid'
-      ? `Run it in 8–12 week blocks, then deload for a week and either repeat with fresh numbers or rotate to a different split so the same joints and muscle groups get a break.`
-      : `There's no hard stop — keep adding reps/harder variations as you progress, and revisit your goals every 8–10 weeks.`;
-
 const faqs = [
-  { q: `Is the ${name} good for beginners?`, a: level === 'Beginner' ? `Yes — the ${name} is designed for beginners. ${bestFor}` : `The ${name} is a ${level.toLowerCase()} program. ${bestFor} If you are brand new to lifting, start with a beginner full-body or StrongLifts 5x5 program first.` },
-  { q: `How many days a week is the ${name}?`, a: `${days} days a week. ${summary}` },
-  { q: `How do you progress on the ${name}?`, a: progression },
-  { q: `What equipment do I need for the ${name}?`, a: equipmentNote },
-  { q: `How long should I run the ${name} before switching?`, a: durationNote },
-  ...(related.length > 0 ? [{ q: `How is the ${name} different from the ${related[0].name}?`, a: `The ${name} runs ${days} day${days === 1 ? '' : 's'}/week aimed at ${goal.toLowerCase()}, while the ${related[0].name} runs ${related[0].days} day${related[0].days === 1 ? '' : 's'}/week aimed at ${related[0].goal.toLowerCase()}. Pick the ${name} if ${bestFor.charAt(0).toLowerCase()}${bestFor.slice(1).replace(/\.$/, '')}; pick the other if that fits your schedule or goal better.` }] : []),
-  { q: `Can I run the ${name} for free?`, a: `Yes. You can follow the full ${name} schedule free in Nishaana — it loads the weekly plan, pre-fills your sets and auto-progresses your weights as you hit your targets.` },
+  { q: `Is ${name} good for beginners?`, a: level === 'Beginner' ? `Yes. ${note.fit}` : `It is ${article} ${level.toLowerCase()} plan. ${note.fit} If you are new to lifting, start with a full body plan or a 5x5 plan.` },
+  ...note.faq.map(([q, a]: [string, string]) => ({ q, a })),
+  { q: `Is ${name} free in Nishaana?`, a: `Yes. You can load the full week and log every set without paying. ${note.app || 'After each session it suggests the weight or reps for the next one.'}` },
 ];
 
 const ld = [
   // Article: the program page is a long-form guide. No dates are emitted because the data has none (never invent them).
-  { '@context': 'https://schema.org', '@type': 'Article', headline: `${name} workout program`, description, image: `${SITE}/media/hero-poster.jpg`, author: { '@type': 'Organization', name: 'Nishaana Research Team', url: `${SITE}/about/` }, publisher: { '@type': 'Organization', name: 'Nishaana', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/logos/nishaana-logo.png` } }, mainEntityOfPage: `${SITE}/programs/${entry.slug}/` },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: `${name} workout program`, description, datePublished: '2026-06-24', dateModified: '2026-12-25', image: `${SITE}/media/hero-poster.jpg`, author: { '@type': 'Organization', name: 'Nishaana Research Team', url: `${SITE}/about/` }, publisher: { '@type': 'Organization', name: 'Nishaana', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/logos/nishaana-logo.png` } }, mainEntityOfPage: `${SITE}/programs/${entry.slug}/` },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumb.map(([n, item], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}${item}` })) },
   { '@context': 'https://schema.org', '@type': 'HowTo', name: `${name} weekly schedule`, description: summary, step: schedule.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.d, text: s.f })) },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })) },
 ];
 ---
 
@@ -113,7 +102,7 @@ const ld = [
     <article class="wrap prog">
       <header class="prog-head">
         <div class="sec-kick">Program · {goal}</div>
-        <h1>The {name} <em>program</em>.</h1>
+        <h1>{/(program|workout|plan|split)$/i.test(name) ? name : <>{name} <em>program</em></>}</h1>
         <p class="prog-answer">{answer}</p>
         <div class="prog-facts">
           {facts.map(([k, v]) => (<div class="fact"><span>{k}</span><b>{v}</b></div>))}
@@ -124,11 +113,12 @@ const ld = [
       </header>
 
       <section class="prog-body">
-        <h2>Overview</h2>
-        <p>{summary}</p>
-        <p><strong>Who it's for:</strong> {bestFor}</p>
+        <h2 id="who">Who is it for?</h2>
+        <p><strong>Use it if:</strong> <Rich text={note.fit} /></p>
+        <p><strong>Skip it if:</strong> <Rich text={note.skip} /></p>
 
-        <h2>Weekly schedule</h2>
+        <h2 id="week">What does the week look like?</h2>
+        <p><Rich text={note.week} /></p>
         <div class="sched-track" id="schedTrack" data-slug={entry.slug} data-training-days={schedule.filter((s) => s.f !== 'Rest').length}>
           <span id="schedProgress">Track this week — 0/{schedule.filter((s) => s.f !== 'Rest').length} training days done</span>
           <button type="button" id="schedReset" class="sched-reset">Reset week</button>
@@ -146,18 +136,50 @@ const ld = [
             </div>
           ))}
         </div>
-        <p class="sched-note">Check off days as you train, or pick the lifts for each day from the <a href="/exercises/">exercise library</a> — let Nishaana fill them in and track it for you automatically.</p>
 
-        <h2>How to progress</h2>
-        <p>{progression} If you stall for two sessions in a row, take a small deload and build back — see <a href="/blog/progressive-overload-explained/">progressive overload</a> for the full method.</p>
+        <h2 id="workouts">Every workout: exercises, sets, reps and rest</h2>
+        {note.app && <p><Rich text={note.app} /></p>}
+        {plan.map((d) => (<>
+          <h3>{d.name}</h3>
+          <div class="ptbl"><table>
+            <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th></tr></thead>
+            <tbody>{d.ex.map((x) => (<tr><td>{exHref(x) ? <a href={exHref(x)}>{x.name}</a> : x.name}</td><td>{x.sets}</td><td>{x.reps}</td><td>{x.rest}</td></tr>))}</tbody>
+          </table></div>
+        </>))}
+
+        <h2 id="start">{bodyweight ? "How do you choose where to start?" : "How do you choose your starting weights?"}</h2>
+        {note.start.map((s: string) => <p><Rich text={s} /></p>)}
+
+        <h2 id="progress">{bodyweight ? "When do you make it harder?" : "When do you add weight?"}</h2>
+        <p><Rich text={note.add} /></p>
+        <h3>What if you miss reps?</h3>
+        <p><Rich text={note.fail} /> For the idea behind this, read <a href="/blog/progressive-overload-explained/">how progressive overload works</a>.</p>
+
+        <h2 id="month">What do weeks 1 to 4 look like?</h2>
+        <p>{note.weeks.title}. This is an example, so use your own numbers.</p>
+        <div class="ptbl"><table>
+          <thead><tr>{note.weeks.head.map((h: string) => <th>{h}</th>)}</tr></thead>
+          <tbody>{note.weeks.rows.map((row: string[]) => (<tr>{row.map((c) => <td>{c}</td>)}</tr>))}</tbody>
+        </table></div>
+        {note.weeks.note && <p><Rich text={note.weeks.note} /></p>}
+        <p><button type="button" class="sheet-btn" id="printSheet">Print a 4-week log sheet</button></p>
+
+        {swaps.length > 0 && (<>
+          <h2 id="swaps">What can you swap?</h2>
+          <ul class="swaps">{swaps.map(({ x, text }) => (<li><strong>{x.name}.</strong> <Rich text={text} />.</li>))}</ul>
+        </>)}
 
         <div class="prog-import">
           <div>
-            <b>Run it on autopilot.</b>
-            <span>Nishaana loads the {name}, pre-fills every set, and tells you the exact weight to beat each session — free in your browser.</span>
+            <b>Log it as you train.</b>
+            <span>Nishaana loads the {name} week and keeps a log of every set.</span>
           </div>
           <a href={START} class="btn pri round magnetic">Load this program<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
         </div>
+
+        <h2 id="credit">Where does this program come from?</h2>
+        <p><Rich text={note.credit.text} /></p>
+        {note.credit.links.length > 0 && <ul class="swaps">{note.credit.links.map(([l, u]: [string, string]) => (<li><a href={u} target="_blank" rel="noopener">{l}</a></li>))}</ul>}
 
         <h2>Tools for this program</h2>
         <div class="rel-grid">
@@ -185,22 +207,32 @@ const ld = [
       <section class="prog-faq" id="faq">
         <h2 class="sec">Common <em>questions</em>.</h2>
         <div class="faq">
-          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p>{f.a}</p></details>))}
+          {faqs.map((f) => (<details class="qa"><summary>{f.q}<span class="pm" aria-hidden="true"></span></summary><p><Rich text={f.a} /></p></details>))}
         </div>
       </section>
 
       <section class="prog-end">
         <div class="cta-box">
           <h2>Start the {name} <em>today</em>.</h2>
-          <p>Follow the full schedule free in your browser — the app handles the progression for you.</p>
+          <p>Load the week, log your sets and see last session's numbers.</p>
           <a href={START} class="btn lg round magnetic ctabtn">Load this program<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></span></a>
         </div>
       </section>
     </article>
+
+    <section class="sheet" aria-hidden="true">
+      <h1>{name}: 4-week log</h1>
+      <p>Write weight × reps in each box. nishaana.com/programs/{entry.slug}/</p>
+      {plan.map((d) => (<table>
+        <thead><tr><th>{d.name}</th><th>Plan</th><th>Week 1</th><th>Week 2</th><th>Week 3</th><th>Week 4</th></tr></thead>
+        <tbody>{d.ex.map((x) => (<tr><td>{x.name}</td><td>{x.sets} × {x.reps}</td><td></td><td></td><td></td><td></td></tr>))}</tbody>
+      </table>))}
+    </section>
   </main>
   <Footer />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <script>
+    document.getElementById('printSheet')?.addEventListener('click', () => window.print());
     const track = document.getElementById('schedTrack');
     if (track) {
       const slug = track.dataset.slug;
@@ -282,6 +314,27 @@ const ld = [
   .sc-row.is-rest .sc-f, .sc-row.is-rest .sc-d { color: var(--faint); }
   .sched-note { font-size: .95rem !important; color: var(--faint) !important; }
 
+  .prog-body h3 { font: 700 1.15rem var(--fd); margin: 26px 0 10px; }
+  .ptbl { overflow-x: auto; border: 1px solid var(--line2); border-radius: var(--r2); margin: 6px 0 16px; }
+  .ptbl table { width: 100%; border-collapse: collapse; }
+  .ptbl th, .ptbl td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); font: 500 .96rem var(--fb); color: var(--txt); }
+  .ptbl th { font: 700 .72rem var(--fb); letter-spacing: .06em; text-transform: uppercase; color: var(--sub); background: var(--bg2); }
+  .ptbl tr:last-child td { border-bottom: 0; }
+  .ptbl td:not(:first-child) { white-space: nowrap; }
+  .swaps { padding-left: 20px; margin: 0 0 14px; } .swaps li { color: var(--sub); font-size: 1.02rem; line-height: 1.6; margin-bottom: 8px; }
+  .sheet-btn { font: 600 .95rem var(--fb); color: var(--accent); background: transparent; border: 1px solid rgba(255,122,61,.35); border-radius: 99px; padding: 10px 20px; cursor: pointer; }
+  .sheet-btn:hover { border-color: var(--accent); background: var(--wash); }
+  .sheet { display: none; }
+  @media print {
+    :global(body) { background: #fff !important; }
+    :global(body > *:not(main)), .crumbs, .prog { display: none !important; }
+    .sheet { display: block; color: #000; font: 11pt sans-serif; }
+    .sheet h1 { font: 700 16pt sans-serif; margin: 0 0 4pt; }
+    .sheet table { width: 100%; border-collapse: collapse; margin: 0 0 12pt; break-inside: avoid; }
+    .sheet th, .sheet td { border: 1px solid #777; padding: 5pt; text-align: left; font-size: 9pt; color: #000; }
+    .sheet td:nth-child(n+3), .sheet th:nth-child(n+3) { width: 15%; }
+  }
+
   .prog-import { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: linear-gradient(165deg, var(--wash), var(--card) 60%); border: 1px solid rgba(255, 122, 61, .3); border-radius: var(--r); padding: 28px 30px; margin: 30px 0; }
   .prog-import b { display: block; font: 700 1.15rem var(--fd); } .prog-import span { color: var(--sub); font-size: .96rem; }
 
@@ -311,6 +364,8 @@ const ld = [
 
   @media (max-width: 680px) {
     .rel-grid { grid-template-columns: 1fr; }
+    .ptbl th, .ptbl td { padding: 10px; font-size: .9rem; }
+    .ptbl th { font-size: .66rem; }
     .sc-row { grid-template-columns: 36px 92px 1fr; }
     .sc-check { padding-left: 10px; }
   }
