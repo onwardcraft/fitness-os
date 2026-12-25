@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { isPruned, isBlockedForGoogleOnly } from '../seo/prune.mjs';
 import { fitDescription } from '../lib/meta.mjs';
+import { metaDescriptions } from '../data/meta-descriptions.mjs';
 
 interface Props {
   title?: string;
@@ -25,7 +26,7 @@ const BRAND_SUFFIX = ' | Nishaana';
 const docTitle = title.length > 60 && title.endsWith(BRAND_SUFFIX) ? title.slice(0, -BRAND_SUFFIX.length) : title;
 const ogImageUrl = new URL(ogImage, Astro.site);
 const path = Astro.url.pathname;
-const metaDescription = fitDescription(description);
+const metaDescription = metaDescriptions[path as keyof typeof metaDescriptions] ?? fitDescription(description);
 const isHome = path === '/' || path === '';
 const isCommunity = path === '/community/' || path.startsWith('/community/');
 // DRAFT: competitor comparison pages are held back from the index until every
@@ -55,7 +56,7 @@ const websiteLd = {
 };
 const appLd = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
+  '@type': 'WebApplication',
   name: 'Nishaana',
   applicationCategory: 'HealthApplication',
   operatingSystem: 'Web',
