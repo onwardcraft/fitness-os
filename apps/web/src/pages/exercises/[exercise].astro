@@ -7,6 +7,7 @@ import content from '../../data/exercises-content.json';
 import { fallbackSteps, fallbackMistakes, fallbackSetsReps } from '../../lib/exercise-fallback';
 import { muscleTerm } from '../../lib/muscle-glossary.mjs';
 import glossary from '../../data/glossary.json';
+import Rich from '../../components/Rich.astro';
 import { EXERCISE_TERMS, termParts } from '../../data/exercise-terms.mjs';
 
 const APP = 'https://app.nishaana.com';
@@ -42,7 +43,7 @@ if (!c?.titleTag && titleBase.length + suffix.length > 60) titleBase = `${name} 
 if (!c?.titleTag && titleBase.length + suffix.length > 60) titleBase = name;
 const title = (c?.titleTag ? c.titleTag : titleBase) + suffix;
 const description = ((d) => {
-  if (d.length >= 110) return d.slice(0, 158);
+  if (d.length >= 110) return d;
   // Pad thin data-supplied descriptions up to a useful length without exceeding 158.
   for (const tail of [
     ` Form cues, common mistakes and alternatives for the ${name.toLowerCase()}, with a set logger built in.`,
@@ -51,7 +52,7 @@ const description = ((d) => {
   ]) {
     if ((d + tail).length <= 158) return d + tail;
   }
-  return d.slice(0, 158);
+  return d;
 })((c?.metaDescription ||
   `How to do the ${name}: a ${kind} ${eq} exercise that targets the ${primaryMuscle}. Form cues, common mistakes, alternatives — and a logger built in.`).trim());
 
@@ -77,6 +78,7 @@ const faqs = c?.faq?.length ? c.faq : [
 
 // ---- Build a Table of Contents from the sections that will render ----
 const toc = [['muscles', `Muscles worked`], ['how-to', `How to do it`]];
+for (const s of c?.extraSections || []) toc.push([s.id, s.h.replace(/\?$/, '')]);
 if (c?.formCues?.length) toc.push(['form', 'Form tips']);
 if (c?.warmup) toc.push(['warmup', 'Warm-up']);
 if (c?.commonMistakes?.length) toc.push(['mistakes', 'Common mistakes']);
@@ -152,13 +154,12 @@ const refLink = (id) => id ? ` [${id}]` : '';
     <article class="wrap ex">
       <header class="ex-head">
         <div class="sec-kick">Exercise · {muscleGroup}{c?.aliases?.length ? ` · also: ${c.aliases.slice(0, 2).join(', ')}` : ''}</div>
-        <h1>{c?.h1 || name} {!c && <em>guide</em>}</h1>
+        <h1>{c?.h1Text || c?.h1 || name} {!c && <em>guide</em>}</h1>
         <p class="ex-answer">{answer}</p>
         {c?.author && (
           <div class="cred">
             <div class="cred-row">
               <span class="cred-by">By <a href={c.author.url || '/about/'}>{c.author.name}</a></span>
-              {c.author.credentials && <span class="cred-tag">{c.author.credentials}</span>}
               {c.dateModified && <span class="cred-date">Updated {fmtDate(c.dateModified)}</span>}
             </div>
           </div>
@@ -200,7 +201,6 @@ const refLink = (id) => id ? ` [${id}]` : '';
           </>)}
 
           <h2 id="how-to">How do you do the {nm.toLowerCase()}?</h2>
-          <p>To do the {name}: {steps.slice(0, 4).map((s) => (typeof s === 'string' ? s : s.text).replace(/\.$/, '').toLowerCase()).join('; ')}.</p>
           {c?.video && (
             <figure class="vid" data-embed={c.video.embed}>
               <button type="button" class="vid-play" aria-label={`Play video: ${c.video.title || name}`}>
@@ -212,10 +212,22 @@ const refLink = (id) => id ? ` [${id}]` : '';
           )}
           <ol class="ex-steps">{steps.map((s) => <li>{typeof s === 'string' ? s : s.text}</li>)}</ol>
 
+          {(c?.extraSections || []).map((s) => (<>
+            <h2 id={s.id}>{s.h}</h2>
+            {(s.p || []).map((x) => <p><Rich text={x} /></p>)}
+            {s.ol && <ol class="ex-steps">{s.ol.map((x) => <li><span><Rich text={x} /></span></li>)}</ol>}
+            {s.ul && <ul class="ex-list">{s.ul.map((x) => <li><Rich text={x} /></li>)}</ul>}
+            {s.table && (
+              <div class="tbl-wrap"><table class="tbl"><thead><tr>{s.table.head.map((x) => <th><Rich text={x} /></th>)}</tr></thead>
+                <tbody>{s.table.rows.map((row) => (<tr>{row.map((x, i) => <td>{i === 0 ? <b><Rich text={x} /></b> : <Rich text={x} />}</td>)}</tr>))}</tbody></table></div>
+            )}
+            {s.after && <p><Rich text={s.after} /></p>}
+          </>))}
+
           {c?.formCues?.length > 0 && (<>
             <h2 id="form">What are the key {nm.toLowerCase()} form cues?</h2>
             <dl class="cues">{c.formCues.map((cue) => (<div class="cue"><dt>{cue.label}</dt><dd>{cue.text}</dd></div>))}</dl>
-            {c.coachCues?.length > 0 && (<div class="coach">{c.coachCues.map((cc) => (<blockquote class="coach-q">“{cc.cue}”<cite>— {cc.by}</cite></blockquote>))}</div>)}
+            {c.coachCues?.length > 0 && (<div class="coach">{c.coachCues.map((cc) => (<p class="coach-q">{cc.cue}</p>))}</div>)}
             {c.breathingTempo && <p><strong>Breathing &amp; tempo:</strong> {c.breathingTempo}</p>}
           </>)}
 
@@ -287,6 +299,8 @@ const refLink = (id) => id ? ` [${id}]` : '';
               <tbody>{c.equipmentComparison.map((e) => (<tr><td><b>{e.option}</b></td><td>{e.best}</td></tr>))}</tbody></table></div>
           )}
           {c?.comparisons?.length > 0 && c.comparisons.map((cmp) => (<><h3 class="cmp-h">{cmp.title}</h3><p>{cmp.text}</p></>))}
+
+          {c?.seeAlso && <p><Rich text={c.seeAlso} /></p>}
 
           <h2 id="alternatives">{name} alternatives</h2>
           <div class="alt-grid">

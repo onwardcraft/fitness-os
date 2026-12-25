@@ -1,0 +1,14 @@
+---
+import { linkParts } from '../lib/inline-links.mjs';
+
+interface Props { text: string }
+const parts = linkParts(Astro.props.text).flatMap((p) =>
+  p.href ? [p] : p.text.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((t) =>
+    t.startsWith('**') ? { text: t.slice(2, -2), bold: true } : { text: t }));
+---
+{parts.map((p: any) => p.href ? <a href={p.href}>{p.text}</a> : p.bold ? <strong>{p.text}</strong> : p.text)}
+
+<style>
+  a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+  strong { color: var(--txt); }
+</style>

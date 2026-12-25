@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { isPruned, isBlockedForGoogleOnly } from '../seo/prune.mjs';
-import { yearTitle, yearDescription } from '../lib/seo-year.mjs';
+import { fitDescription } from '../lib/meta.mjs';
 
 interface Props {
   title?: string;
@@ -25,8 +25,7 @@ const BRAND_SUFFIX = ' | Nishaana';
 const docTitle = title.length > 60 && title.endsWith(BRAND_SUFFIX) ? title.slice(0, -BRAND_SUFFIX.length) : title;
 const ogImageUrl = new URL(ogImage, Astro.site);
 const path = Astro.url.pathname;
-const yTitle = yearTitle(docTitle, path);
-const yDesc = yearDescription(description, path);
+const metaDescription = fitDescription(description);
 const isHome = path === '/' || path === '';
 const isCommunity = path === '/community/' || path.startsWith('/community/');
 // DRAFT: competitor comparison pages are held back from the index until every
@@ -72,8 +71,8 @@ const appLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="canonical" href={canonical} />
-    <title>{yTitle}</title>
-    <meta name="description" content={yDesc} />
+    <title>{docTitle}</title>
+    <meta name="description" content={metaDescription} />
     {robotsContent && <meta name="robots" content={robotsContent} />}
     {!robotsContent && isBlockedForGoogleOnly(path) && <meta name="googlebot" content="noindex, follow" />}
     <meta name="theme-color" content="#0B0A0C" />
@@ -88,13 +87,13 @@ const appLd = {
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nishaana" />
-    <meta property="og:title" content={yTitle} />
-    <meta property="og:description" content={yDesc} />
+    <meta property="og:title" content={docTitle} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={yTitle} />
-    <meta name="twitter:description" content={yDesc} />
+    <meta name="twitter:title" content={docTitle} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />

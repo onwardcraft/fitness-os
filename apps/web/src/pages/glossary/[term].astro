@@ -13,11 +13,11 @@ const SITE = 'https://nishaana.com';
 const arrow = 'M5 12h14M13 6l6 6-6 6';
 
 // hand-built rich pages take precedence — exclude their slugs from the dynamic route
-const HANDBUILT = new Set(['progressive-overload', 'hypertrophy', 'strength-training', 'resistance-training', 'repetition']);
+const HANDBUILT = new Set(['hypertrophy', 'strength-training', 'resistance-training', 'repetition']);
 
 export function getStaticPaths() {
   const all = glossary;
-  const handbuilt = new Set(['progressive-overload', 'hypertrophy', 'strength-training', 'resistance-training', 'repetition']);
+  const handbuilt = new Set(['hypertrophy', 'strength-training', 'resistance-training', 'repetition']);
   const aliases = new Set<string>();
   return all.filter((t) => !handbuilt.has(t.slug) && !aliases.has(t.slug)).map((entry) => {
     const related = all
@@ -51,14 +51,14 @@ const thinTitle = (full + brand).length <= 60 ? full + brand
   : (mid + brand).length <= 60 ? mid + brand
   : mid.length <= 60 ? mid
   : short;
-const thinDescription = `${term}: ${shortDef}`.slice(0, 155);
+const thinDescription = `${term}: ${shortDef}`;
 
 // Some authored titleTags already end with the brand; don't append it twice.
 const richTitle = rich?.titleTag
   ? (rich.titleTag.endsWith(brand) || (rich.titleTag + brand).length > 60 ? rich.titleTag : rich.titleTag + brand)
   : thinTitle;
 const title = rich ? richTitle : thinTitle;
-const description = rich?.metaDescription ? rich.metaDescription.slice(0, 155) : thinDescription;
+const description = rich?.metaDescription ? rich.metaDescription : thinDescription;
 const breadcrumb = [['Home', '/'], ['Glossary', '/glossary/'], [term, `/glossary/${entry.slug}/`]];
 
 // Split prose stored with blank-line breaks into separate <p> blocks.
@@ -145,14 +145,13 @@ if (rich) {
 
           <header class="gl-head">
             <div class="sec-kick">Glossary · {rich.domain || domain}</div>
-            <h1>What is <em>{rich.term || term}</em>?</h1>
+            {rich.h1Text ? <h1>{rich.h1Text}</h1> : <h1>What is <em>{rich.term || term}</em>?</h1>}
             <p class="gl-def">{rich.definition}</p>
 
             {(rich.author || rich.dateModified) && (
               <div class="cred">
                 <div class="cred-row">
                   {rich.author && <span class="cred-by">By <a href={rich.author.url || '/about/'}>{rich.author.name}</a></span>}
-                  {rich.author?.credentials && <span class="cred-tag">{rich.author.credentials}</span>}
                   {rich.dateModified && <span class="cred-date">Updated {fmtDate(rich.dateModified)}</span>}
                 </div>
               </div>
@@ -261,7 +260,7 @@ if (rich) {
             </>)}
             <h2 id="related">Related terms</h2>
             <div class="gl-rel">
-              {rich.relatedTerms?.map((r: any) => <a href={`/glossary/${r.slug}/`} class="gl-pill">{r.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
+              {rich.relatedTerms?.map((r: any) => <a href={r.href || `/glossary/${r.slug}/`} class="gl-pill">{r.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>)}
               {rich.demonstratedBy && <a href={rich.demonstratedBy.url} class="gl-pill">{rich.demonstratedBy.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>}
               {rich.blogPillar && <a href={rich.blogPillar.url} class="gl-pill">{rich.blogPillar.name}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>}
               <a href="/glossary/" class="gl-pill">All terms<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={arrow} /></svg></a>

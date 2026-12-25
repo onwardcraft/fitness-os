@@ -72,7 +72,10 @@ export const offTopicPrefixes = ['/gyms/', '/influencers/'];
 /** Pages under an off-topic prefix that earned impressions at peak (Dec 2026 recovery): kept indexed. */
 export const offTopicKeep = new Set(['/gyms/new-york/', '/influencers/fitness/india/']);
 
-export const prunedPaths = new Set([...unshippedProductPaths, ...offCoreToolPaths, ...lowDemandGlossaryPaths]);
+/** Hub whose pages were merged into programs, tools and product pages (Dec 2026). */
+export const mergedHubPaths = ['/uses/'];
+
+export const prunedPaths = new Set([...mergedHubPaths, ...unshippedProductPaths, ...offCoreToolPaths, ...lowDemandGlossaryPaths]);
 
 /** @param {string} path a pathname or full URL */
 export const isPruned = (path) => {
