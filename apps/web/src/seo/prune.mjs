@@ -42,7 +42,8 @@ export const GLOSSARY_DEMAND_FLOOR = 4;
 export const GLOSSARY_KEEP = new Set(['peak-week', 'glycogen', 'wilks-score']);
 /**
  * Below the demand floor for Google, but in Copilot's top cited list (Dec 2026). These get a
- * googlebot-only noindex and stay in the sitemap, so Bing can index them. To open one to Google
+ * googlebot-only noindex and are listed in sitemap-bing.xml, not the main sitemap, so Bing can
+ * index them. To open one to Google
  * too, move its slug to GLOSSARY_KEEP.
  */
 export const GLOSSARY_BING_ONLY = new Set([
